@@ -1824,7 +1824,7 @@ class Call {
       _media.followSystemAudioOutput(device);
 
   /// Sets the audio bitrate profile used to publish the microphone, and
-  /// captures the live microphone again with the matching audio constraints.
+  /// captures the live microphone again to match it.
   ///
   /// [SfuAudioBitrateProfile.musicHighQuality] turns voice processing and
   /// noise cancellation off; leaving it turns noise cancellation back on only
@@ -1834,12 +1834,8 @@ class Call {
   /// HiFi audio to be enabled for the call. Going back to
   /// [SfuAudioBitrateProfile.voiceStandard] is always allowed.
   ///
-  /// Fails when HiFi audio is required but not enabled, or when the
-  /// microphone could not be captured again; it is then reported muted, and
-  /// the new profile applies when it is unmuted.
-  ///
-  /// Switches run one at a time, in the order they were made. The microphone
-  /// is captured again after audio processing is toggled.
+  /// Fails when the microphone could not be captured again; it is then
+  /// reported muted, and the new profile applies when it is unmuted.
   Future<Result<None>> setAudioBitrateProfile(
     SfuAudioBitrateProfile profile,
   ) async {
