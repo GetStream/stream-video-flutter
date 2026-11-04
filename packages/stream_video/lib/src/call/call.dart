@@ -298,6 +298,7 @@ class Call {
   late final _logger = taggedLogger(tag: '$_tag-${_callSeq++}');
   late final _subscriptions = Subscriptions();
   late final _callInitLock = Lock();
+  late final _audioBitrateProfileLock = Lock();
 
   /// Runs the starts and stops of audio processing one at a time, across
   /// every call, since they share the client's audio processor.
@@ -1836,6 +1837,9 @@ class Call {
   /// Fails when HiFi audio is required but not enabled, or when the
   /// microphone could not be captured again; it is then reported muted, and
   /// the new profile applies when it is unmuted.
+  ///
+  /// Switches run one at a time, in the order they were made. The microphone
+  /// is captured again after audio processing is toggled.
   Future<Result<None>> setAudioBitrateProfile(
     SfuAudioBitrateProfile profile,
   ) async {
@@ -1846,6 +1850,14 @@ class Call {
       );
     }
 
+    return _audioBitrateProfileLock.synchronized(
+      () => _switchAudioBitrateProfile(profile),
+    );
+  }
+
+  Future<Result<None>> _switchAudioBitrateProfile(
+    SfuAudioBitrateProfile profile,
+  ) async {
     await _applyNoiseCancellationForProfile(profile);
     _stateManager.setAudioBitrateProfile(profile);
     await _applyStereoPlayoutPreference();
