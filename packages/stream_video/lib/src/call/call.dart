@@ -1822,7 +1822,8 @@ class Call {
   Future<void> followSystemAudioOutput(RtcMediaDevice device) =>
       _media.followSystemAudioOutput(device);
 
-  /// Sets the audio bitrate profile used to publish the microphone.
+  /// Sets the audio bitrate profile used to publish the microphone, and
+  /// captures the live microphone again with the matching audio constraints.
   ///
   /// [SfuAudioBitrateProfile.musicHighQuality] turns voice processing and
   /// noise cancellation off; leaving it turns noise cancellation back on only
@@ -1831,7 +1832,13 @@ class Call {
   /// The profiles other than [SfuAudioBitrateProfile.voiceStandard] require
   /// HiFi audio to be enabled for the call. Going back to
   /// [SfuAudioBitrateProfile.voiceStandard] is always allowed.
-  Result<None> setAudioBitrateProfile(SfuAudioBitrateProfile profile) {
+  ///
+  /// Fails when HiFi audio is required but not enabled, or when the
+  /// microphone could not be captured again; it is then reported muted, and
+  /// the new profile applies when it is unmuted.
+  Future<Result<None>> setAudioBitrateProfile(
+    SfuAudioBitrateProfile profile,
+  ) async {
     if (profile != SfuAudioBitrateProfile.voiceStandard &&
         !state.value.settings.audio.hifiAudioEnabled) {
       return failureWithError(
@@ -1839,26 +1846,29 @@ class Call {
       );
     }
 
-    _applyNoiseCancellationForProfile(profile);
+    await _applyNoiseCancellationForProfile(profile);
     _stateManager.setAudioBitrateProfile(profile);
-    unawaited(_applyStereoPlayoutPreference());
+    await _applyStereoPlayoutPreference();
 
-    _session?.rtcManager?.changeDefaultAudioConstraints(
+    final rtcManager = _session?.rtcManager;
+    if (rtcManager == null) return const Result.success(none);
+
+    return rtcManager.changeDefaultAudioConstraints(
       AudioConstraints.forBitrateProfile(profile),
     );
-
-    return const Result.success(none);
   }
 
   /// Turns noise cancellation off when entering music, and back to what it
   /// was before when leaving it. A call that never entered music keeps
   /// whatever the app or the user chose.
-  void _applyNoiseCancellationForProfile(SfuAudioBitrateProfile profile) {
+  Future<void> _applyNoiseCancellationForProfile(
+    SfuAudioBitrateProfile profile,
+  ) async {
     if (!_host.isAudioProcessorConfigured()) return;
 
     if (profile == SfuAudioBitrateProfile.musicHighQuality) {
       _audioProcessingBeforeMusic ??= state.value.isAudioProcessing;
-      unawaited(stopAudioProcessing());
+      _logAudioProcessingFailure(await stopAudioProcessing());
       return;
     }
 
@@ -1867,10 +1877,18 @@ class Call {
     _audioProcessingBeforeMusic = null;
     _audioProcessingRestoreIsAutoOn = false;
     if (restore ?? false) {
-      unawaited(
-        startAudioProcessing(
+      _logAudioProcessingFailure(
+        await startAudioProcessing(
           requireAdvancedAudioProcessingSupport: restoreIsAutoOn,
         ),
+      );
+    }
+  }
+
+  void _logAudioProcessingFailure(Result<None> result) {
+    if (result case Failure(:final error)) {
+      _logger.w(
+        () => '[setAudioBitrateProfile] audio processing not toggled: $error',
       );
     }
   }
