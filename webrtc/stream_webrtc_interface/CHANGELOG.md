@@ -3,6 +3,7 @@
 --------------------------------------------
 [Unreleased]
 
+* Added `WebRtcCapabilities.needsEncodedInsertableStreams`.
 * Added `AudioProcessor`, moved from `stream_video`, with `toFilter` for a processor that filters the microphone stream itself.
 * Added `WebRtcCapabilities.supportsAudioProcessingModule`, whether a native audio processing module can be installed.
 * Added `WebRtcCapabilities.supportsVideoEffects`, whether named frame processors can be attached to a local video track.
