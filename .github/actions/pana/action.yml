@@ -17,7 +17,7 @@ runs:
     # Pana resolves the package on its own, so a dependency on a sibling package would come from pub.dev and miss
     # the changes in this checkout. Point it at the sibling's directory instead.
     - name: 🔗 Resolve Sibling Packages From The Checkout
-      uses: mikefarah/yq@751d8ad57b84f1794661bc70c0afb92a22ad7b3c # v4.53.2
+      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
       with:
         cmd: |
           yq eval '.dependencies.stream_video = {"path": "../stream_video"}' -i packages/stream_video_flutter/pubspec.yaml

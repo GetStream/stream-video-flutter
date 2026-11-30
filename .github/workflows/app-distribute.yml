@@ -29,11 +29,6 @@ on:
         default: true
 
 env:
-  MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-  CREDENTIAL_FILE_CONTENT: ${{ secrets.CREDENTIAL_FILE_CONTENT }}
-  APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
-  FASTLANE_APPLE_ID: ${{ secrets.FASTLANE_APPLE_ID }}
-  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 120
   # workflow_dispatch picks the flavor; a release is prod and a push is beta.
   FLAVOR: ${{ github.event_name == 'workflow_dispatch' && inputs.flavor || github.event_name == 'release' && 'prod' || 'beta' }}
 
@@ -50,6 +45,11 @@ jobs:
     runs-on: { group: scaleway-macos }
     timeout-minutes: 60
     if: ${{ github.event_name == 'push' || github.event_name == 'release'  || inputs.build_ios == true }}
+    env:
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
+      FASTLANE_APPLE_ID: ${{ secrets.FASTLANE_APPLE_ID }}
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 120
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
@@ -107,6 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: ${{ github.event_name == 'push' || github.event_name == 'release'  || inputs.build_android == true }}
+    env:
+      CREDENTIAL_FILE_CONTENT: ${{ secrets.CREDENTIAL_FILE_CONTENT }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -32,7 +32,6 @@ jobs:
         run: melos run generate:all
 
       - name: 🖼️ Update Goldens
-        continue-on-error: true
         run: melos run update:goldens
 
       # A leading `**/` keeps the paths from the repository root.
