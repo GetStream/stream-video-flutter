@@ -168,6 +168,16 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     );
   }
 
+  /// The push token of [kind] this device was issued, or an empty string
+  /// when there is none yet.
+  Future<String> getPushToken(PushTokenKind kind) {
+    throw UnimplementedError('getPushToken() has not been implemented.');
+  }
+
+  /// The push tokens other than the VoIP one, as the platform issues them.
+  /// Each is sent once per process and again when it changes.
+  Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
+
   /// Silence CallKit events
   Future<void> silenceEvents() {
     throw UnimplementedError('silenceEvents() has not been implemented.');
@@ -200,6 +210,27 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('reportCallEnded() has not been implemented.');
   }
 }
+
+/// A device push token other than the PushKit VoIP one, by the name the
+/// native sides give it.
+enum PushTokenKind {
+  /// The APNs device token, for alert pushes. iOS only.
+  apns,
+
+  /// The Firebase Cloud Messaging token. Android only.
+  fcm;
+
+  /// The kind named [name], or null for one this version does not know.
+  static PushTokenKind? fromName(Object? name) {
+    for (final kind in values) {
+      if (kind.name == name) return kind;
+    }
+    return null;
+  }
+}
+
+/// A push token the platform issued.
+typedef PushTokenUpdate = ({PushTokenKind kind, String token});
 
 /// How a call ended, as reported to the system call history.
 ///

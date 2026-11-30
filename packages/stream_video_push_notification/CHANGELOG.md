@@ -2,6 +2,11 @@
 
 ### ⚠️ Breaking
 
+- The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`. It reads the push tokens natively, so an iOS app that rings over PushKit and does not use Firebase itself no longer links the Firebase SDK. An app that receives Stream's pushes through Firebase, as every Android app that rings does, adds `firebase_core` and `firebase_messaging` to its own `pubspec.yaml` if it relied on this package for them, and keeps initialising Firebase and registering its background message handler as before.
+- An app that used `stream_video_flutter` without depending on it, through this package, adds it to its own `pubspec.yaml`.
+- `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
+- `StreamVideoPushProvider.firebase` registers the device's FCM token on Android only. An iOS app that registers an FCM token with Stream passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
+- `StreamVideoPushNotificationPlatform` adds `getPushToken` and `onPushTokenUpdated`, which the SDK reads the APNs and FCM tokens from. A custom platform implementation has to implement `getPushToken`; `onPushTokenUpdated` is empty unless it overrides it.
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 - The SDK ends a native ring on the backend's events only through the `Call` it rings: a native ring the SDK has no `Call` for, because the app does not observe the core ringing events or the call could not be fetched when the ring arrived, is no longer ended when the backend ends the call, the caller cancels or another device answers; it ends when its native ring times out. A participant count of zero ends only an incoming ring the user has not answered; it no longer ends an outgoing ring, or an incoming one accepted and not yet joined.
 - [Android] `dismissRingingCall` reports its end of the ring as an `ActionCallDismissed` with the reason, where it used to report an `ActionCallEnded`. It no longer dismisses every call when no stored call has the cid. An unknown reason fails and dismisses nothing. `StreamVideoPushNotificationPlatform.dismissRingingCall` takes a `reason`, so a custom platform implementation has to add it. `IncomingCallBroadcastReceiver.getIntentEnded` no longer takes `keepSystemCall`, and `IncomingCallConstants.EXTRA_KEEP_SYSTEM_CALL` is removed. A timeout broadcast, such as one built with `getIntentTimeout`, ends only a call that is still stored and not accepted.
@@ -44,7 +49,8 @@
 ### 🔄 Changed
 
 - [iOS] With `registerApnDeviceToken` on, the plugin registers the app for remote notifications itself, and an `AppDelegate` that overrides `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` has to call `super`, so the plugin gets the APNs token.
-- [Android] The plugin depends on Firebase Messaging at the app's FlutterFire BoM version.
+- [Android] The plugin depends on Firebase Messaging at the app's FlutterFire BoM version, and brings in its manifest entries, as `firebase_messaging` did.
+- [Android] The FCM token registered with Stream is read by the plugin from the app's default `FirebaseApp`. A token Firebase issues while the app runs is registered the next time the client connects; `firebase_messaging`'s `onTokenRefresh` no longer registers it straight away. Until the default `FirebaseApp` exists, initialised from `google-services.json` or with `Firebase.initializeApp`, there is no token to register, and the plugin logs that once.
 - `StreamVideoPushHandler.handleBackgroundMessage` registers the Dart plugins in its isolate.
 - `stream_video` now tells this package when a call's ring is over, when a call is left and when the user accepts a call in the app. That covers, as before, the app leaving a call, a ring the backend ends, the caller cancels or another device answers, and a call accepted in the app. A ring that is over ends without being reported as declined, unless the user answered it on the native call screen; a call accepted in the app has its ring dismissed while the native side still shows it unanswered, and on Android stays with the Telecom stack.
 - [iOS] `dismissRingingCallByCid` ends the CallKit call silently: its end is no longer reported as `ActionCallDecline` or `ActionCallEnded`.
@@ -78,6 +84,7 @@
 
 ### ✅ Added
 
+- `StreamVideoPushNotificationPlatform.getPushToken` and `onPushTokenUpdated`, with `PushTokenKind` and `PushTokenUpdate`: the device's APNs token on iOS and FCM token on Android, read natively, and the APNs tokens iOS issues.
 - [Android] `AndroidPushConfiguration.reportOutgoingCalls` registers the ringing calls the current user starts with Telecom as outgoing calls, as `IOSPushConfiguration.reportOutgoingCalls` reports them to CallKit. They then get Telecom's audio routes and audio focus management like incoming calls, and a Telecom hold leaves them. Off by default; leave it off if the app calls `startOutgoingCall` itself.
 - [Android] `StreamVideoPushNotificationManager.systemManagedCallCids` reports the calls the Telecom integration holds: those already held when the manager starts, such as a call answered while the app was not running, and every change after. The client uses it to leave the audio focus of those calls to Telecom.
 - `StreamVideoPushNotificationPlatform.requestAudioEndpoint` and `TelecomAudioEndpoint`: on Android, asks Telecom to route the audio of a call it holds to the earpiece, the speaker, a wired headset or a Bluetooth headset, the one with the given `name` among several, and answers whether it did. Always `false` on iOS.

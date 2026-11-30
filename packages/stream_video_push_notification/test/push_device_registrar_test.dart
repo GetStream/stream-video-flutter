@@ -25,6 +25,9 @@ class _FakeTokenSource extends PushTokenSource {
   String? _token;
   final _refreshes = StreamController<String>.broadcast();
 
+  /// How many times the token was read.
+  int reads = 0;
+
   Future<void> close() => _refreshes.close();
 
   set current(String? token) => _token = token;
@@ -32,7 +35,10 @@ class _FakeTokenSource extends PushTokenSource {
   void refresh(String token) => _refreshes.add(token);
 
   @override
-  Future<String?> token() async => _token;
+  Future<String?> token() async {
+    reads++;
+    return _token;
+  }
 
   @override
   Stream<String> get onRefresh => _refreshes.stream;
@@ -270,6 +276,40 @@ void main() {
       expect(createdIds(), [_voipToken]);
     });
 
+    test(
+      'registers an APNs token issued after the registration started',
+      () async {
+        apnsTokens.current = null;
+
+        registrar(registerApnDeviceToken: true).registerDevice();
+        await pumpEventQueue();
+        apnsTokens.refresh(_apnToken);
+        await pumpEventQueue();
+
+        expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+        expect(
+          (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenKey),
+          _apnToken,
+        );
+      },
+    );
+
+    test('reads the APNs token once while it follows it', () async {
+      final instance = registrar(registerApnDeviceToken: true);
+      instance
+        ..registerDevice()
+        ..registerDevice();
+      await pumpEventQueue();
+      apnsTokens.refresh('apn-token-2');
+      await pumpEventQueue();
+
+      expect(apnsTokens.reads, 1);
+      expect(
+        createdIds(),
+        unorderedEquals([_voipToken, _apnToken, 'apn-token-2']),
+      );
+    });
+
     test('does not resend a token it registered before', () async {
       registrar(
         storedValues: {PushDeviceRegistrar.userDeviceTokenVoIPKey: _voipToken},
@@ -359,6 +399,24 @@ void main() {
 
       expect(createdIds(), [_voipToken]);
     });
+
+    test(
+      'a failed APNs token read is retried by the next registration',
+      () async {
+        final apns = _PendingTokenSource();
+        final instance = registrarWithApns(apns);
+
+        instance.registerDevice();
+        apns.fail(StateError('offline'));
+        await pumpEventQueue();
+
+        apns.succeed(_apnToken);
+        instance.registerDevice();
+        await pumpEventQueue();
+
+        expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+      },
+    );
 
     test('works before the preferences have loaded', () async {
       // Registration waits for the preferences to load.
@@ -520,15 +578,16 @@ void main() {
     });
 
     test('stops registering refreshed tokens', () async {
-      final instance = registrar();
+      final instance = registrar(registerApnDeviceToken: true);
       instance.registerDevice();
       await pumpEventQueue();
 
       await instance.unregisterDevice();
       voipTokens.refresh('voip-token-2');
+      apnsTokens.refresh('apn-token-2');
       await pumpEventQueue();
 
-      expect(createdIds(), [_voipToken]);
+      expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
     });
 
     test('works off mobile, where nothing was registered', () async {

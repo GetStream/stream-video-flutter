@@ -15,8 +15,8 @@ enum Event {
   /// A push token other than the VoIP one, with its `kind` and `token` in the
   /// body, sent once each time the plugin is configured and again when it
   /// changes; or, with an `error` in place of the token, why the platform
-  /// refused to issue one.
-  /// Not a ringing event.
+  /// refused to issue one. Not a ringing event: it reaches
+  /// `onPushTokenUpdated` instead.
   actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,

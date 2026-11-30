@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
@@ -92,9 +91,6 @@ const _foreignPush = {'sender': 'some.other.app', 'body': 'hello'};
 ActionCallDecline _declined(String callCid) => ActionCallDecline(
   data: CallData(uuid: 'u', callCid: callCid),
 );
-
-RemoteMessage _message([Map<String, dynamic>? data]) =>
-    RemoteMessage(data: data ?? _ringingPush);
 
 /// [source], through a subscription whose `cancel` completes on fake time.
 ///
@@ -205,7 +201,7 @@ void main() {
     Map<String, dynamic>? data,
   }) {
     return StreamVideoPushHandler.handleBackgroundMessage(
-      _message(data),
+      data ?? _ringingPush,
       createStreamVideo: createStreamVideo,
       existingClient: existingClient,
       onDispose: () => onDisposeCalled = true,
@@ -493,7 +489,7 @@ void main() {
         var disposeCalls = 0;
         var setUp = 0;
         Future<bool> race() => StreamVideoPushHandler.handleBackgroundMessage(
-          _message(),
+          _ringingPush,
           createStreamVideo: () async {
             factoryCalls++;
             setUp++;

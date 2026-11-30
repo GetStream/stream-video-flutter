@@ -14,8 +14,6 @@ resolution: workspace
 
 dependencies:
   collection: ^1.19.1
-  firebase_core: ^4.1.1
-  firebase_messaging: ^16.0.2
   flutter:
     sdk: flutter
   json_annotation: ^4.9.0
@@ -24,7 +22,6 @@ dependencies:
   rxdart: ^0.28.0
   shared_preferences: ^2.5.3
   stream_video: ^2.0.0-alpha
-  stream_video_flutter: ^2.0.0-alpha
   stream_webrtc_flutter: ^5.0.0
   synchronized: ^3.1.0
   uuid: ^4.5.1
