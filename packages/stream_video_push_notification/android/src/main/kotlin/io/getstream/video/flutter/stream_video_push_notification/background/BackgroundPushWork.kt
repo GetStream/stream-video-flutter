@@ -31,17 +31,19 @@ internal object BackgroundPushWork {
     private const val EXTRA_DATA = "io.getstream.video.push.EXTRA_DATA"
 
     /**
-     * The `<meta-data>` an app sets on its `<application>` to change the job id, should it clash
-     * with a job id of its own: an integer `android:value`, or a string holding a decimal or `0x`
-     * hexadecimal one.
+     * The `<meta-data>` an app sets on its `<application>`, with an integer `android:value`, to
+     * change the job id should it clash with a job id of its own.
      */
     const val JOB_ID_META_DATA = "io.getstream.video.push.BACKGROUND_JOB_ID"
 
     /** The job id without the `<meta-data>`. */
     const val DEFAULT_JOB_ID = 0x53564246
 
-    /** How long one push may keep the work before it is let go, decided or not. */
-    const val WORK_TIMEOUT_MS = 60_000L
+    /**
+     * How long one push may hold a wake lock below Android 8: the runner decides every push
+     * within its handshake and decision timeouts, 40 s at most.
+     */
+    const val WAKE_LOCK_TIMEOUT_MS = 45_000L
 
     /** Queues [data] to be run through the registered background handler. */
     fun enqueue(context: Context, data: Map<String, String>) {
@@ -79,44 +81,15 @@ internal object BackgroundPushWork {
         } catch (error: PackageManager.NameNotFoundException) {
             null
         }
-        return when (val value = metaData?.get(JOB_ID_META_DATA)) {
-            null -> DEFAULT_JOB_ID
-            is Int -> value
-            is String -> try {
-                Integer.decode(value.trim())
-            } catch (error: NumberFormatException) {
-                Log.w(TAG, "[jobId] $JOB_ID_META_DATA is not an integer: $value")
-                DEFAULT_JOB_ID
-            }
-            else -> {
-                Log.w(TAG, "[jobId] $JOB_ID_META_DATA is not an integer: $value")
-                DEFAULT_JOB_ID
-            }
-        }
+        return metaData?.getInt(JOB_ID_META_DATA, DEFAULT_JOB_ID) ?: DEFAULT_JOB_ID
     }
 
     /**
-     * Runs one push and calls [onDone] once, when Dart decided about it or after
-     * [WORK_TIMEOUT_MS].
+     * Runs one push and calls [onDone] once Dart decided about it, which the runner reports
+     * within its handshake and decision timeouts.
      */
-    fun run(
-        context: Context,
-        data: Map<String, String>,
-        handler: Handler,
-        onDone: () -> Unit,
-    ) {
-        var done = false
-        val timeout = Runnable {
-            if (done) return@Runnable
-            done = true
-            Log.w(TAG, "[run] no decision within $WORK_TIMEOUT_MS ms; letting the work go")
-            onDone()
-        }
-        handler.postDelayed(timeout, WORK_TIMEOUT_MS)
+    fun run(context: Context, data: Map<String, String>, onDone: () -> Unit) {
         BackgroundEngineRunner.get(context).run(data) { outcome ->
-            if (done) return@run
-            done = true
-            handler.removeCallbacks(timeout)
             Log.i(TAG, "[run] $outcome")
             onDone()
         }
@@ -125,7 +98,7 @@ internal object BackgroundPushWork {
 
 /** Runs the queued pushes one after the other while the job lasts. */
 @RequiresApi(Build.VERSION_CODES.O)
-class BackgroundPushJobService : JobService() {
+internal class BackgroundPushJobService : JobService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var stopped = false
@@ -148,7 +121,7 @@ class BackgroundPushJobService : JobService() {
             null
         } ?: return
 
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent), handler) {
+        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent)) {
             if (stopped) return@run
             try {
                 params.completeWork(work)
@@ -175,9 +148,8 @@ class BackgroundPushJobService : JobService() {
  * not the CPU, so each push holds a wake lock until it is decided, as a job's work does. The
  * service stops once no push is left in flight.
  */
-class BackgroundPushService : Service() {
+internal class BackgroundPushService : Service() {
 
-    private val handler = Handler(Looper.getMainLooper())
     private var inFlight = 0
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -186,9 +158,9 @@ class BackgroundPushService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
             .apply {
                 setReferenceCounted(false)
-                acquire(BackgroundPushWork.WORK_TIMEOUT_MS)
+                acquire(BackgroundPushWork.WAKE_LOCK_TIMEOUT_MS)
             }
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(intent), handler) {
+        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(intent)) {
             if (wakeLock.isHeld) wakeLock.release()
             inFlight--
             if (inFlight == 0) stopSelf()

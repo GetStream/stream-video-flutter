@@ -42,14 +42,7 @@ class BackgroundPushWorkTest {
             }))
             onInitialized()
         }
-        // Outlasts the work's own cap, so that cap is what lets the push go.
-        return BackgroundEngineRunner(
-            context,
-            store,
-            starter,
-            handler,
-            decisionTimeoutMs = BackgroundPushWork.WORK_TIMEOUT_MS * 2,
-        )
+        return BackgroundEngineRunner(context, store, starter, handler)
     }
 
     @Test
@@ -80,20 +73,14 @@ class BackgroundPushWorkTest {
     }
 
     @Test
-    fun `the job id is the meta-data's integer, decimal or hexadecimal`() {
+    fun `the job id is the meta-data's integer`() {
         setJobIdMetaData(42)
         assertEquals(42, BackgroundPushWork.jobId(context))
-
-        setJobIdMetaData("77")
-        assertEquals(77, BackgroundPushWork.jobId(context))
-
-        setJobIdMetaData("0x1F")
-        assertEquals(31, BackgroundPushWork.jobId(context))
     }
 
     @Test
     fun `a job id meta-data that is not an integer falls back to the default`() {
-        setJobIdMetaData("not a number")
+        setJobIdMetaData("77")
         assertEquals(BackgroundPushWork.DEFAULT_JOB_ID, BackgroundPushWork.jobId(context))
 
         setJobIdMetaData(1.5f)
@@ -105,23 +92,9 @@ class BackgroundPushWorkTest {
         BackgroundEngineRunner.reset(silentRunner(null))
         var done = 0
 
-        BackgroundPushWork.run(context, mapOf("call_cid" to "default:a"), handler) { done++ }
+        BackgroundPushWork.run(context, mapOf("call_cid" to "default:a")) { done++ }
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(1, done)
-    }
-
-    @Test
-    fun `the work lets a push go once after its own cap, should the runner never answer`() {
-        BackgroundEngineRunner.reset(silentRunner(BackgroundHandles(1, 2, null)))
-        var done = 0
-
-        BackgroundPushWork.run(context, mapOf("call_cid" to "default:a"), handler) { done++ }
-        shadowOf(Looper.getMainLooper())
-            .idleFor(Duration.ofMillis(BackgroundPushWork.WORK_TIMEOUT_MS - 1))
-        assertEquals(0, done)
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1))
         assertEquals(1, done)
     }
 }

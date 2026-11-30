@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:stream_video/stream_video.dart';
 
-import '../background_push_handler.dart';
+import 'background_push_router.dart';
 
 /// The channel between the plugin and its background dispatcher.
 @internal
@@ -48,7 +48,7 @@ class BackgroundDispatcher {
     CallbackLookup? lookup,
     BackgroundPushRunner? runPush,
   }) : _lookup = lookup ?? _lookupCallback,
-       _runPush = runPush ?? StreamVideoPushHandler.handlePluginPush;
+       _runPush = runPush ?? _routerPush;
 
   static const _tag = 'SV:BackgroundDispatcher';
 
@@ -98,6 +98,21 @@ class BackgroundDispatcher {
       onDispose: onDispose is FutureOr<void> Function() ? onDispose : null,
     );
   }
+
+  /// This isolate's router. A client that could not be built fails the call,
+  /// so the plugin hands the push back to the app's own handler.
+  static final _router = BackgroundPushRouter();
+
+  static Future<bool> _routerPush(
+    Map<String, dynamic> data, {
+    required CreateStreamVideo createStreamVideo,
+    FutureOr<void> Function()? onDispose,
+  }) => _router.handle(
+    data,
+    createStreamVideo: createStreamVideo,
+    onDispose: onDispose,
+    rethrowStartFailure: true,
+  );
 
   static Function? _lookupCallback(int handle) =>
       PluginUtilities.getCallbackFromHandle(

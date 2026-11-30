@@ -168,24 +168,6 @@ class StreamVideoPushHandler {
         .unregisterBackgroundHandler();
   }
 
-  /// Runs a push the plugin's background engine received. Like
-  /// [handleBackgroundMessage], except that a client that could not be built
-  /// fails the call, so the plugin hands the push back.
-  @internal
-  static Future<bool> handlePluginPush(
-    Map<String, dynamic> data, {
-    required CreateStreamVideo createStreamVideo,
-    FutureOr<void> Function()? onDispose,
-  }) {
-    DartPluginRegistrant.ensureInitialized();
-    return _router.handle(
-      data,
-      createStreamVideo: createStreamVideo,
-      onDispose: onDispose,
-      rethrowStartFailure: true,
-    );
-  }
-
   static int _handleOf(Function function, String name) {
     final handle = PluginUtilities.getCallbackHandle(function);
     if (handle == null) {

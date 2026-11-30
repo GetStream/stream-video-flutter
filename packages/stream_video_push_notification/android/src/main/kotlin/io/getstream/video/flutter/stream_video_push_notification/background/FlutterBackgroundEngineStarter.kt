@@ -9,6 +9,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.view.FlutterCallbackInformation
+import io.getstream.video.flutter.stream_video_push_notification.channel.invokeForResult
 
 /**
  * Starts a [FlutterEngine] that runs the plugin's Dart dispatcher, as FlutterFire's
@@ -62,21 +63,8 @@ internal class FlutterBackgroundEngineStarter : BackgroundEngineStarter {
         private val channel: MethodChannel,
     ) : BackgroundEngine {
 
-        override fun handlePush(arguments: Map<String, Any?>, onResult: (Result<Any?>) -> Unit) {
-            channel.invokeMethod(
-                "handlePush",
-                arguments,
-                object : MethodChannel.Result {
-                    override fun success(result: Any?) = onResult(Result.success(result))
-
-                    override fun error(code: String, message: String?, details: Any?) =
-                        onResult(Result.failure(IllegalStateException("$code: $message")))
-
-                    override fun notImplemented() =
-                        onResult(Result.failure(IllegalStateException("handlePush not implemented")))
-                },
-            )
-        }
+        override fun handlePush(arguments: Map<String, Any?>, onResult: (Result<Any?>) -> Unit) =
+            channel.invokeForResult("handlePush", arguments, onResult)
 
         override fun destroy() {
             channel.setMethodCallHandler(null)
