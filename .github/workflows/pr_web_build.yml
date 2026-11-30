@@ -1,11 +1,7 @@
-name: PR Web Build
+name: pr_web_build
 
-# Deploys the dogfooding web app of a pull request labeled `build` to
-# https://flutter.getstream.io/video/pr/<number>/ and comments the link,
-# through the shared actions in stream-core-flutter. Every push deploys again;
-# removing the label or closing the pull request removes the build. Builds left
-# behind are removed after 30 days by App Distribute CI. Fork pull requests are
-# skipped: their runs get no identity token.
+# Deploys a pull request labeled `build` to flutter.getstream.io/video/pr/<number>/
+# and comments the link; unlabeling or closing removes it. Forks get no identity token, so are skipped.
 
 on:
   pull_request:
@@ -17,9 +13,7 @@ permissions:
 jobs:
   deploy:
     name: Build and Deploy
-    # Any label change starts this workflow, so a `labeled` run only builds
-    # when the label added is `build`. A closed pull request gets no build:
-    # no `closed` event would come to remove it.
+    # Only when `build` is the label added, and never on a closed PR: nothing would remove it.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.state == 'open' &&
@@ -29,8 +23,7 @@ jobs:
       (github.event.action != 'labeled' || github.event.label.name == 'build')
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # On the jobs rather than the workflow, so a run that skips both (another
-    # label added) leaves a running deploy alone.
+    # Per job, so a run for another label leaves a running deploy alone.
     concurrency:
       group: pr-web-build-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -43,28 +36,22 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Checkout code
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@e338514373956150868ee67d325c96efe1c758ec
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           app: video
           flavor: pr
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: dogfooding
         env:
           BUILD_ARGS: ${{ steps.target.outputs.build-args }}
@@ -72,30 +59,33 @@ jobs:
           read -ra args <<< "$BUILD_ARGS"
           flutter build web --release --wasm "${args[@]}"
 
-      - name: Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@e338514373956150868ee67d325c96efe1c758ec
+      - name: 🚀 Deploy
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
           build-dir: dogfooding/build/web
 
-  # Commenting needs a token, and so the static-IP runners.
   comment:
     name: Comment the Link
     needs: deploy
+    # Queued with remove_comment, so a late link can't overwrite "removed".
+    concurrency:
+      group: pr-web-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on:
       group: github-public-amd64
     timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
-      - name: Comment the link
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@e338514373956150868ee67d325c96efe1c758ec
+      - name: 💬 Comment the Link
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           app: video
           url: ${{ needs.deploy.outputs.url }}
 
-  cleanup:
+  remove:
     name: Remove Build
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -112,29 +102,32 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@e338514373956150868ee67d325c96efe1c758ec
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           app: video
           flavor: pr
 
-      - name: Remove
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@e338514373956150868ee67d325c96efe1c758ec
+      - name: 🗑️ Remove
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
 
-  cleanup-comment:
+  remove_comment:
     name: Update the Comment
-    needs: cleanup
+    needs: remove
+    concurrency:
+      group: pr-web-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on:
       group: github-public-amd64
     timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
-      - name: Update the comment
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@e338514373956150868ee67d325c96efe1c758ec
+      - name: 💬 Update the Comment
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           app: video

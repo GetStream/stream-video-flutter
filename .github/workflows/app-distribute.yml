@@ -46,7 +46,6 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  actions: write
   contents: read
 
 jobs:
@@ -58,7 +57,7 @@ jobs:
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -67,47 +66,52 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
         with:
           # Pinned, so a runner image update doesn't change the Xcode that uploads to TestFlight.
           xcode-version: "26.3.0"
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Setup FlutterFire CLI
-        run: flutter pub global activate flutterfire_cli
+      - name: 📦 Install Tools
+        run: flutter pub global activate flutterfire_cli 1.5.0
 
-      - name: Setup Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Prepare environment
+      - name: 🔑 Setup App Store API Key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ env.APPSTORE_API_KEY }}" | base64 --decode > ~/.ssh/appstore_api_key
+          echo "$APPSTORE_API_KEY" | base64 --decode > ~/.ssh/appstore_api_key
 
-      - name: Setup Ruby and Gems
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           working-directory: dogfooding/ios
           bundler-cache: true
 
-      - name: Set build flavor to Env
+      - name: 🏷️ Set Build Flavor
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_FLAVOR: ${{ inputs.flavor }}
         run: |
-          if [[ ${{ github.event_name == 'workflow_dispatch' }} == true ]]; then
-            FLAVOR=${{ inputs.flavor }}
-          elif [[ ${{ github.event_name == 'release' }} == true ]]; then
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            FLAVOR=$INPUT_FLAVOR
+          elif [[ "$EVENT" == release ]]; then
             FLAVOR=prod
           else
             FLAVOR=beta
           fi
-          echo "FLAVOR=$FLAVOR" >> $GITHUB_ENV
+          echo "FLAVOR=$FLAVOR" >> "$GITHUB_ENV"
 
-      - name: Build and Distribute
+      - name: 🚀 Build and Distribute
         env:
           CERTS_TOKEN: ${{ steps.certs-token.outputs.token }}
         run: |
@@ -115,7 +119,7 @@ jobs:
           export MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$CERTS_TOKEN" | base64 | tr -d '\n')"
           echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
           cd dogfooding/ios
-          bundle exec fastlane ios build_and_deploy flavor:${{ env.FLAVOR }}
+          bundle exec fastlane ios build_and_deploy "flavor:$FLAVOR"
 
   build_and_deploy_macos:
     name: Build and Distribute Dogfooding macOS
@@ -125,7 +129,7 @@ jobs:
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -134,42 +138,47 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
         with:
           # Pinned, so a runner image update doesn't change the Xcode that uploads to TestFlight.
           xcode-version: "26.3.0"
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Setup FlutterFire CLI
-        run: flutter pub global activate flutterfire_cli
+      - name: 📦 Install Tools
+        run: flutter pub global activate flutterfire_cli 1.5.0
 
-      - name: Setup Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Setup Ruby and Gems
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           working-directory: dogfooding/macos
           bundler-cache: true
 
-      - name: Set build flavor to Env
+      - name: 🏷️ Set Build Flavor
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_FLAVOR: ${{ inputs.flavor }}
         run: |
-          if [[ ${{ github.event_name == 'workflow_dispatch' }} == true ]]; then
-            FLAVOR=${{ inputs.flavor }}
-          elif [[ ${{ github.event_name == 'release' }} == true ]]; then
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            FLAVOR=$INPUT_FLAVOR
+          elif [[ "$EVENT" == release ]]; then
             FLAVOR=prod
           else
             FLAVOR=beta
           fi
-          echo "FLAVOR=$FLAVOR" >> $GITHUB_ENV
+          echo "FLAVOR=$FLAVOR" >> "$GITHUB_ENV"
 
-      - name: Build and Distribute
+      - name: 🚀 Build and Distribute
         env:
           CERTS_TOKEN: ${{ steps.certs-token.outputs.token }}
         run: |
@@ -177,7 +186,7 @@ jobs:
           export MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$CERTS_TOKEN" | base64 | tr -d '\n')"
           echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
           cd dogfooding/macos
-          bundle exec fastlane mac build_and_deploy flavor:${{ env.FLAVOR }}
+          bundle exec fastlane mac build_and_deploy "flavor:$FLAVOR"
 
   build_and_deploy_android:
     name: Build and Distribute Dogfooding Android
@@ -185,58 +194,59 @@ jobs:
     timeout-minutes: 30
     if: ${{ github.event_name == 'push' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'stream-video-v')) || inputs.build_android == true }}
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Checkout code
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           java-version: "17"
 
-      - name: Setup Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Prepare environment
+      - name: 🔑 Setup Google Play Service Account
         run: |
-          echo "${{ env.CREDENTIAL_FILE_CONTENT }}" | base64 --decode | jq > dogfooding/android/google-play-service-account.json
+          echo "$CREDENTIAL_FILE_CONTENT" | base64 --decode | jq > dogfooding/android/google-play-service-account.json
 
-      - name: Setup Ruby and Gems
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           working-directory: dogfooding/android
           bundler-cache: true
 
-      - name: Setup Keystore
+      - name: 🔑 Setup Keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
         run: |
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > dogfooding/android/upload-keystore.jks
-          echo ${{ secrets.KEYSTORE_PROPERTIES }} | base64 --decode > dogfooding/android/key.properties
+          echo "$KEYSTORE" | base64 --decode > dogfooding/android/upload-keystore.jks
+          echo "$KEYSTORE_PROPERTIES" | base64 --decode > dogfooding/android/key.properties
 
-      - name: Set build flavor to Env
+      - name: 🏷️ Set Build Flavor
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_FLAVOR: ${{ inputs.flavor }}
         run: |
-          if [[ ${{ github.event_name == 'workflow_dispatch' }} == true ]]; then
-            echo "FLAVOR=${{ inputs.flavor }}" >> $GITHUB_ENV
-          elif [[ ${{ github.event_name == 'release' }} == true ]]; then
-            echo "FLAVOR=prod" >> $GITHUB_ENV
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            FLAVOR=$INPUT_FLAVOR
+          elif [[ "$EVENT" == release ]]; then
+            FLAVOR=prod
           else
-            echo "FLAVOR=beta" >> $GITHUB_ENV
+            FLAVOR=beta
           fi
+          echo "FLAVOR=$FLAVOR" >> "$GITHUB_ENV"
 
-      - name: Build and Distribute
+      - name: 🚀 Build and Distribute
         run: |
           cd dogfooding/android
-          bundle exec fastlane android build_and_deploy flavor:${{ env.FLAVOR }}
+          bundle exec fastlane android build_and_deploy "flavor:$FLAVOR"
 
-      - name: Upload AAB artifact
+      - name: 📤 Upload AAB
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-${{ env.FLAVOR }}-release-aab
           path: dogfooding/build/app/outputs/bundle/${{ env.FLAVOR }}Release/app-${{ env.FLAVOR }}-release.aab
@@ -245,6 +255,7 @@ jobs:
 
   build_and_deploy_web:
     name: Build and Deploy Dogfooding Web
+    # Static IPs: pushes to gh-pages with the checkout's credentials.
     runs-on:
       group: github-public-amd64
     timeout-minutes: 10
@@ -252,20 +263,20 @@ jobs:
       contents: write
     if: ${{ github.event_name == 'push' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'stream-video-v')) || inputs.build_web == true }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: config git
+      - name: 🔧 Configure Git
         run: |
           git config --global user.email "$(git log --format='%ae' HEAD^!)"
           git config --global user.name "$(git log --format='%an' HEAD^!)"
           git fetch origin gh-pages:gh-pages
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build and Deploy
-        uses: bluefireteam/flutter-gh-pages@v9
+      - name: 🚀 Build and Deploy
+        uses: bluefireteam/flutter-gh-pages@cf4a9312849577dbfd9df8f3d63d12ef6b09898e # v9
         with:
           baseHref: /stream-video-flutter/
           workingDir: dogfooding
@@ -285,28 +296,22 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Checkout code
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@e338514373956150868ee67d325c96efe1c758ec
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           app: video
           flavor: ${{ github.event_name == 'release' && 'prod' || inputs.flavor || 'beta' }}
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: dogfooding
         env:
           BUILD_ARGS: ${{ steps.target.outputs.build-args }}
@@ -314,8 +319,8 @@ jobs:
           read -ra args <<< "$BUILD_ARGS"
           flutter build web --release --wasm "${args[@]}"
 
-      - name: Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@e338514373956150868ee67d325c96efe1c758ec
+      - name: 🚀 Deploy
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}

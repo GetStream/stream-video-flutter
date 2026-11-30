@@ -10,29 +10,31 @@ on:
   workflow_dispatch: # manual re-runs against a tag ref
 
 concurrency:
-  # false: don't let a re-run cancel an in-flight publish of the same tag.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: false # never cancel a publish in flight
+
+permissions: {}
 
 jobs:
   release:
-    # Publishing waits for a flutter-developers approval, and pub.dev only
-    # accepts uploads from this environment.
+    name: Publish to pub.dev
+    # Waits for a flutter-developers approval; pub.dev accepts uploads only from here.
     environment: pub.dev
     permissions:
-      contents: write # create the GitHub Release
+      contents: read  # the GitHub Release is created with the CI bot's app token
       id-token: write # OIDC auth to pub.dev
+    # Static IPs: creating the GitHub Release calls the API.
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 30
     steps:
-      - name: 📚 Checkout branch
-        # Default GITHUB_TOKEN: this job never pushes to git (the release step
-        # passes its own token), so no bot PAT sits in git config during setup.
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: 🏷️ Parse packages and version from tag
+      - name: 🏷️ Parse Packages and Version From Tag
         id: parse
         shell: bash
         run: |
@@ -93,14 +95,14 @@ jobs:
             echo "make_latest=$make_latest"
           } >> "$GITHUB_OUTPUT"
 
-      # Set up the Dart SDK and provision the OIDC token used for publishing.
       - name: 🎯 Setup Dart
-        uses: dart-lang/setup-dart@v1
+        # Before Flutter: provides the pub.dev OIDC token.
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: 📦 Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
       - name: 🌵 Dry Run
@@ -109,7 +111,7 @@ jobs:
         env:
           MELOS_PACKAGES: ${{ steps.parse.outputs.packages }}
 
-      - name: ⏳ Wait for in-workspace dependencies
+      - name: ⏳ Wait for In-Workspace Dependencies
         # A dependent can reach pub.dev before its dependency is indexed (each
         # tag publishes separately), which the server rejects. Wait via the
         # per-version endpoint — fresh in CI, unlike the listing
@@ -194,7 +196,7 @@ jobs:
             echo "✅ $pkg v$VERSION is live on pub.dev."
           done
 
-      - name: 📝 Extract CHANGELOG section
+      - name: 📝 Extract CHANGELOG Section
         id: notes
         shell: bash
         env:
@@ -234,13 +236,14 @@ jobs:
 
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
 
       - name: 🚀 Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ steps.parse.outputs.product }} v${{ steps.parse.outputs.version }}

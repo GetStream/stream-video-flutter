@@ -18,20 +18,17 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  # Centralizes every gating decision for this workflow — path filter,
-  # draft state, and push-vs-PR semantics. Downstream jobs only need a
-  # single `if: needs.gate.outputs.should_run == 'true'`. A job skipped
-  # this way reports `success` to branch protection (vs. `on.paths`
-  # filtering, which hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
-  #
-  # `push` events to main and v2 always run the full suite, except the native
-  # unit tests, which run only when the native code they build changed.
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending. Pushes run the full suite,
+  # except the native unit tests, which run only when their native code changed.
+  # dorny rather than core's detect_changes, for the per-package lists; without
+  # a token it diffs with git, so it runs on a free runner.
   gate:
+    name: Detect Changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       should_run: ${{ github.event_name == 'push' || (steps.filter.outputs.relevant == 'true' && github.event.pull_request.draft != true) }}
       # The packages whose native unit tests run, as JSON lists. A package's
@@ -40,20 +37,13 @@ jobs:
       android_test_packages: ${{ steps.native_tests.outputs.android }}
       ios_test_packages: ${{ steps.native_tests.outputs.ios }}
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests. The path
-      # filters run without a token, so they fetch the base from origin with git, anonymously.
-      - name: "Git Checkout"
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q --depth=1 --no-tags origin "$SHA"
-          git checkout -q --detach FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: "Detect Path Changes"
-        uses: dorny/paths-filter@v4
+      - name: 🔍 Detect Path Changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           token: ''
@@ -79,8 +69,8 @@ jobs:
       # and the native code of the packages that example also builds. An iOS
       # package is listed only when its example has RunnerTests, since each one
       # takes a macOS runner.
-      - name: "Detect Native Changes"
-        uses: dorny/paths-filter@v4
+      - name: 🔍 Detect Native Changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: native
         with:
           token: ''
@@ -107,7 +97,7 @@ jobs:
               - 'packages/stream_video_flutter/ios/**'
               - 'webrtc/stream_webrtc_flutter/ios/**'
 
-      - name: "List Native Test Packages"
+      - name: 📋 List Native Test Packages
         id: native_tests
         env:
           CHANGES: ${{ steps.native.outputs.changes }}
@@ -122,83 +112,84 @@ jobs:
             echo "$platform=$packages" >> "$GITHUB_OUTPUT"
           done
 
+  # No `name:` on analyze, build and sdk-verified: the ruleset requires them by
+  # job ID. The gated jobs also run when the gate fails.
   analyze:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     timeout-minutes: 25
     # Goldens compare pixels, so this matches the image update_goldens.yml
     # renders them on: pinned, not ubuntu-latest.
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pull-requests: read
       # Codecov authenticates the coverage upload with a GitHub OIDC token.
       id-token: write
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Install Tools
-        run: flutter pub global activate remove_from_coverage
+      - name: 📦 Install Tools
+        run: flutter pub global activate remove_from_coverage 2.0.0
 
-      - name: Prepare environment
+      - name: ⚙️ Generate Code
         run: |
           melos run generate:all
 
-        # TODO: Treat info and warning as error once all packages solve their issues.
-      - name: Dart Analyze
+      # TODO: Treat info and warning as error once all packages solve their issues.
+      - name: 🔍 Dart Analyze
         run: |
           melos run analyze:error
 
-      - name: Check formatting
+      - name: 🎨 Check Formatting
         run: |
           melos run format:verify
 
-      ## Test and coverage reporting
-      - name: "Flutter Test"
+      - name: 🧪 Flutter Test
         run: melos run test:all
-      - name: "Collect Coverage"
+
+      - name: 📊 Collect Coverage
         run: melos run coverage:ignore-file --no-select
-      - name: "Upload Coverage"
-        uses: codecov/codecov-action@v7
+
+      - name: 📤 Upload Coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           files: packages/*/coverage/lcov.info
-      - name: "Keep Coverage for the Report"
+          disable_search: true
+
+      - name: 📤 Upload Coverage for the Report
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lcov
           path: packages/*/coverage/lcov.info
           retention-days: 1
+
       # Pull requests into main and v2 compare against this total.
-      - name: "Save Coverage Total"
+      - name: 📊 Save Coverage Total
         if: github.event_name == 'push'
         run: dart tools/coverage_report.dart --save-total coverage-total.json
-      - name: "Cache Coverage Total"
+
+      - name: 📦 Cache Coverage Total
         if: github.event_name == 'push'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: coverage-total.json
           key: coverage-total-${{ github.ref_name }}-${{ github.sha }}
-      - name: "Test dart fixes"
+
+      - name: 🧪 Test Dart Fixes
         run: melos run test:fixes
-      - name: "Browser Test"
+
+      - name: 🧪 Browser Test
         run: melos run test:web --no-select
 
   # Gates cognitive complexity on the declarations a PR touches.
@@ -206,28 +197,29 @@ jobs:
   # PR-only: on a push there is no base ref, and the scanner would then check
   # whole files and fail on existing hotspots this gate is not meant to block.
   complexity:
+    name: Cognitive Complexity
     needs: gate
-    if: needs.gate.outputs.should_run == 'true' && github.event_name == 'pull_request'
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     timeout-minutes: 10
     runs-on:
       group: github-public-amd64
-    # Posting the sticky audit comment needs write access; without it the
-    # action still annotates the diff but skips the comment.
+    # Static IPs: the action posts a sticky comment with the token.
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       # `targets` leaves out `stream_video/lib/open_api` and `lib/protobuf`,
       # which hold generated code the scanner does not recognise as generated.
-      - name: Cognitive Complexity
+      - name: 🧠 Cognitive Complexity
         uses: kevmoo/analytica.dart/packages/cognitive_complexity@447ff3ee2f0c12b735cc4fea80532549f7df5132 # main
         with:
           targets: >-
@@ -246,41 +238,34 @@ jobs:
 
   build:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           java-version: "17"
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Prepare environment
+      - name: ⚙️ Generate Code
         run: |
           melos run generate:all
 
-      - name: Build Example
+      - name: 🏗️ Build Example
         run: |
           melos run build:example:android
 
       # The JVM unit tests of each package whose Android code changed, through
       # its example app. webrtc/ runs its own in the webrtc workflow.
-      - name: Android Unit Tests
+      - name: 🧪 Android Unit Tests
         if: needs.gate.outputs.android_test_packages != '[]'
         env:
           PACKAGES: ${{ needs.gate.outputs.android_test_packages }}
@@ -291,46 +276,44 @@ jobs:
 
   # The iOS unit tests of each package, run through its example app's
   # RunnerTests target. The example builds against the local plugin sources.
+  # When the gate fails, every package with RunnerTests runs.
   ios-unit-tests:
     needs: gate
-    if: needs.gate.outputs.ios_test_packages != '[]'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.ios_test_packages != '[]') }}
     name: iOS unit tests (${{ matrix.package }})
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.gate.outputs.ios_test_packages) }}
+        package: ${{ fromJSON(needs.gate.outputs.ios_test_packages || '["stream_video_noise_cancellation", "stream_video_push_notification"]') }}
     timeout-minutes: 45
     runs-on: xcode-27
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: iOS Unit Tests
-        run: .github/workflows/scripts/native-tests.sh ios "packages/${{ matrix.package }}"
+      - name: 🧪 iOS Unit Tests
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: .github/workflows/scripts/native-tests.sh ios "packages/$PACKAGE"
 
   # Reports the coverage of the lines a PR changes, and of the whole branch
   # against the target branch, as a PR comment. Fails when the changed lines
   # are covered less than the target branch. Codecov only stores the uploads.
   coverage:
+    name: Coverage Report
     needs: [gate, analyze]
-    if: needs.gate.outputs.should_run == 'true' && github.event_name == 'pull_request'
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.analyze.result == 'success' }}
     timeout-minutes: 5
     runs-on:
       group: github-public-amd64
@@ -338,23 +321,24 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Install Dart
-        uses: dart-lang/setup-dart@v1
+      - name: 🎯 Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - name: Download Coverage
-        uses: actions/download-artifact@v8
+      - name: 📥 Download Coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lcov
           path: packages
 
       # A stacked PR compares against the trunk its stack starts from: main or
       # v2, whichever the branch left most recently.
-      - name: Find Trunk
+      - name: 🔎 Find Trunk
         id: trunk
         env:
           BASE: ${{ github.base_ref }}
@@ -371,14 +355,14 @@ jobs:
 
       # Saved by the trunk's push runs. A stacked PR can't read v2's cache, and
       # a miss falls back to Codecov.
-      - name: Restore Trunk Coverage
-        uses: actions/cache/restore@v5
+      - name: 📦 Restore Trunk Coverage
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: coverage-total.json
           key: coverage-total-${{ steps.trunk.outputs.name }}-${{ steps.trunk.outputs.merge-base }}
           restore-keys: coverage-total-${{ steps.trunk.outputs.name }}-
 
-      - name: Report Coverage
+      - name: 📊 Report Coverage
         env:
           BASE: ${{ github.base_ref }}
           TRUNK: ${{ steps.trunk.outputs.name }}
@@ -389,14 +373,14 @@ jobs:
             --base-total coverage-total.json \
             --output coverage.md
 
-      - name: Add Report to Summary
+      - name: 📝 Add Report to Summary
         if: ${{ !cancelled() && hashFiles('coverage.md') != '' }}
         run: cat coverage.md >> "$GITHUB_STEP_SUMMARY"
 
       # A fork's token can't comment, so its report stays in the summary.
-      - name: Comment Report
+      - name: 💬 Comment Report
         if: ${{ !cancelled() && hashFiles('coverage.md') != '' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const body = require('fs').readFileSync('coverage.md', 'utf8');
@@ -416,10 +400,9 @@ jobs:
     if: always()
     needs: [gate, analyze, complexity, build, coverage, ios-unit-tests]
     timeout-minutes: 5
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     steps:
-      - name: Check results
+      - name: ✅ Check Results
         env:
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |

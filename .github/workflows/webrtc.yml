@@ -18,23 +18,20 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 env:
   example: webrtc/stream_webrtc_flutter/example
   package: webrtc/stream_webrtc_flutter
 
 jobs:
-  # Centralizes every gating decision for this workflow — path filter,
-  # draft state, and push-vs-PR semantics. Downstream jobs only need a
-  # single `if: needs.gate.outputs.should_run == 'true'`. A job skipped
-  # this way reports `success` to branch protection (vs. `on.paths`
-  # filtering, which hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
-  #
-  # `push` events to main and v2 run when the push changed webrtc/.
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending. Pushes run when they changed
+  # webrtc/. dorny rather than core's detect_changes, for the per-platform
+  # outputs; without a token it diffs with git, so it runs on a free runner.
   gate:
+    name: Detect Changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       should_run: ${{ steps.filter.outputs.relevant == 'true' && github.event.pull_request.draft != true }}
       # The native unit tests of a platform run only when native code for it,
@@ -43,20 +40,13 @@ jobs:
       ios_tests: ${{ steps.filter.outputs.ios_tests }}
       macos_tests: ${{ steps.filter.outputs.macos_tests }}
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests. The path
-      # filters run without a token, so they fetch the base from origin with git, anonymously.
-      - name: "Git Checkout"
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q --depth=1 --no-tags origin "$SHA"
-          git checkout -q --detach FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: "Detect Path Changes"
-        uses: dorny/paths-filter@v4
+      - name: 🔍 Detect Path Changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           token: ''
@@ -88,209 +78,176 @@ jobs:
               - 'webrtc/stream_webrtc_flutter/example/macos/**'
               - 'webrtc/stream_webrtc_flutter/example/ios/RunnerTests/**'
 
+  # No `name:`: the ruleset requires `analyze` by job ID, which this job shares.
   analyze:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Check formatting
+      - name: 🎨 Check Formatting
         run: melos run webrtc:format:verify
 
-      - name: Analyze
+      - name: 🔍 Analyze
         run: melos run webrtc:analyze --no-select
 
-      - name: Test
+      - name: 🧪 Test
         run: melos run webrtc:test --no-select
 
   build-android:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (Android)
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           java-version: "17"
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build apk
 
-      - name: Unit tests
+      - name: 🧪 Unit Tests
         if: needs.gate.outputs.android_tests == 'true'
         run: .github/workflows/scripts/native-tests.sh android "$package"
 
   build-ios:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (iOS)
     timeout-minutes: 45
     runs-on: xcode-27
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: |
           flutter config --enable-swift-package-manager
           flutter build ios --no-codesign
 
-      - name: Unit tests
+      - name: 🧪 Unit Tests
         if: needs.gate.outputs.ios_tests == 'true'
         run: .github/workflows/scripts/native-tests.sh ios "$package"
 
   build-macos:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (macOS)
     timeout-minutes: 45
     runs-on: xcode-27
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build macos --release
 
-      - name: Unit tests
+      - name: 🧪 Unit Tests
         if: needs.gate.outputs.macos_tests == 'true'
         run: .github/workflows/scripts/native-tests.sh macos "$package"
 
   build-windows:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (Windows)
     timeout-minutes: 45
     runs-on: windows-latest
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build windows --release
 
   build-linux:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (Linux)
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Linux build dependencies
+      - name: 📦 Install Linux Build Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtk-3-dev
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build linux
 
   build-elinux:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (Embedded Linux)
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Linux build dependencies
+      - name: 📦 Install Linux Build Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtk-3-dev
 
-      - name: Install flutter-elinux
+      - name: 🐦 Setup flutter-elinux
         run: git clone --depth 1 https://github.com/flutter-elinux/flutter-elinux.git -b 3.47.1 ~/flutter-elinux
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: |
           # flutter-elinux reads the package config and graph from the app's
@@ -308,48 +265,32 @@ jobs:
 
   build-web:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
     name: Build example (Web)
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build web
 
-  # The one check to mark as required: it passes when every check above
-  # passed or was skipped by the gate.
+  # One check for the whole workflow: it passes when every check above passed
+  # or was skipped by the gate. Unnamed, so a ruleset can require it by job ID.
   webrtc-verified:
     if: always()
-    needs:
-      - gate
-      - analyze
-      - build-android
-      - build-ios
-      - build-macos
-      - build-windows
-      - build-linux
-      - build-elinux
-      - build-web
+    needs: [gate, analyze, build-android, build-ios, build-macos, build-windows, build-linux, build-elinux, build-web]
     timeout-minutes: 5
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     steps:
-      - name: Check results
+      - name: ✅ Check Results
         env:
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
