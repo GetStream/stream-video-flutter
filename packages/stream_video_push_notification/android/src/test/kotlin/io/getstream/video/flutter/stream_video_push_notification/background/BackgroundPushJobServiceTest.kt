@@ -34,7 +34,7 @@ class BackgroundPushJobServiceTest {
         val store = mockk<BackgroundHandlerStore>()
         every { store.load() } returns BackgroundHandles(1, 2, null)
         val starter = BackgroundEngineStarter { _, _, onInitialized, onStarted ->
-            onStarted(object : BackgroundEngine {
+            onStarted(Result.success(object : BackgroundEngine {
                 override fun handlePush(
                     arguments: Map<String, Any?>,
                     onResult: (Result<Any?>) -> Unit,
@@ -46,7 +46,7 @@ class BackgroundPushJobServiceTest {
                 }
 
                 override fun destroy() = Unit
-            })
+            }))
             onInitialized()
         }
         BackgroundEngineRunner.reset(

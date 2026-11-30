@@ -33,6 +33,7 @@ class BackgroundEngineRunnerTest {
             starter,
             Handler(Looper.getMainLooper()),
             handshakeTimeoutMs = 1_000,
+            decisionTimeoutMs = 5_000,
         )
     }
 
@@ -63,12 +64,18 @@ class BackgroundEngineRunnerTest {
             context: Context,
             dispatcherHandle: Long,
             onInitialized: () -> Unit,
-            onStarted: (BackgroundEngine?) -> Unit,
+            onStarted: (Result<BackgroundEngine>) -> Unit,
         ) {
             dispatchers += dispatcherHandle
             this.onInitialized = onInitialized
             val finish = {
-                onStarted(if (startsEngine) FakeEngine().also { engines += it } else null)
+                onStarted(
+                    if (startsEngine) {
+                        Result.success(FakeEngine().also { engines += it })
+                    } else {
+                        Result.failure(IllegalStateException("the entry point was not found"))
+                    },
+                )
             }
             if (defers) deferred += finish else finish()
         }
@@ -126,7 +133,7 @@ class BackgroundEngineRunnerTest {
     }
 
     @Test
-    fun `a push that is not Stream's, or not rung, is decided unhandled`() {
+    fun `a false answer from Dart is reported as decided, unhandled`() {
         run()
         starter.onInitialized()
         idle()
@@ -160,16 +167,6 @@ class BackgroundEngineRunnerTest {
             listOf("default:a", "default:b"),
             starter.engines.single().pushes.map { (it["data"] as Map<*, *>)["call_cid"] },
         )
-    }
-
-    @Test
-    fun `an entry point that cannot be found releases the push`() {
-        starter.startsEngine = false
-
-        run()
-
-        assertEquals(1, outcomes.size)
-        assertTrue(outcomes.single() is PushOutcome.Released)
     }
 
     @Test
@@ -226,6 +223,53 @@ class BackgroundEngineRunnerTest {
             (freshEngine.pushes.single()["data"] as Map<*, *>)["call_cid"],
         )
         assertTrue(!freshEngine.destroyed)
+    }
+
+    @Test
+    fun `an entry point that cannot be found releases the push with the reason`() {
+        starter.startsEngine = false
+
+        run()
+
+        assertEquals(
+            PushOutcome.Released(
+                "the background handler could not start: the entry point was not found",
+            ),
+            outcomes.single(),
+        )
+    }
+
+    @Test
+    fun `a push Dart does not decide in time is released once, and the engine is kept`() {
+        run()
+        starter.onInitialized()
+        idle()
+        val engine = starter.engines.single()
+
+        advance(4_999)
+        assertTrue(outcomes.isEmpty())
+        advance(1)
+        assertTrue(outcomes.single() is PushOutcome.Released)
+
+        engine.answers.single()(Result.success(true))
+        idle()
+        assertEquals(1, outcomes.size)
+        assertTrue(!engine.destroyed)
+
+        run(mapOf("call_cid" to "default:b"))
+        assertEquals(2, engine.pushes.size)
+    }
+
+    @Test
+    fun `a push decided in time is not also released`() {
+        run()
+        starter.onInitialized()
+        idle()
+        starter.engines.single().answers.single()(Result.success(true))
+        idle()
+
+        advance(5_000)
+        assertEquals(listOf(PushOutcome.Decided(true)), outcomes)
     }
 
     @Test

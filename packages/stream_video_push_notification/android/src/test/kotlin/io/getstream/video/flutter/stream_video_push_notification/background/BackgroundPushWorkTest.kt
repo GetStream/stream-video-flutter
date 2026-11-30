@@ -32,17 +32,24 @@ class BackgroundPushWorkTest {
     private fun silentRunner(handles: BackgroundHandles?): BackgroundEngineRunner {
         val store = mockk<BackgroundHandlerStore>().also { every { it.load() } returns handles }
         val starter = BackgroundEngineStarter { _, _, onInitialized, onStarted ->
-            onStarted(object : BackgroundEngine {
+            onStarted(Result.success(object : BackgroundEngine {
                 override fun handlePush(
                     arguments: Map<String, Any?>,
                     onResult: (Result<Any?>) -> Unit,
                 ) = Unit
 
                 override fun destroy() = Unit
-            })
+            }))
             onInitialized()
         }
-        return BackgroundEngineRunner(context, store, starter, handler)
+        // Outlasts the work's own cap, so that cap is what lets the push go.
+        return BackgroundEngineRunner(
+            context,
+            store,
+            starter,
+            handler,
+            decisionTimeoutMs = BackgroundPushWork.WORK_TIMEOUT_MS * 2,
+        )
     }
 
     @Test
@@ -105,7 +112,7 @@ class BackgroundPushWorkTest {
     }
 
     @Test
-    fun `a push Dart never decides lets the work go once, after the timeout`() {
+    fun `the work lets a push go once after its own cap, should the runner never answer`() {
         BackgroundEngineRunner.reset(silentRunner(BackgroundHandles(1, 2, null)))
         var done = 0
 

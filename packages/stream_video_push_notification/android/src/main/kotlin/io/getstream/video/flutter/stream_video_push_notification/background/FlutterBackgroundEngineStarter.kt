@@ -21,7 +21,7 @@ internal class FlutterBackgroundEngineStarter : BackgroundEngineStarter {
         context: Context,
         dispatcherHandle: Long,
         onInitialized: () -> Unit,
-        onStarted: (BackgroundEngine?) -> Unit,
+        onStarted: (Result<BackgroundEngine>) -> Unit,
     ) {
         val app = context.applicationContext
         val loader = FlutterInjector.instance().flutterLoader()
@@ -30,7 +30,7 @@ internal class FlutterBackgroundEngineStarter : BackgroundEngineStarter {
             // Only answers once the loader has initialised.
             val callback = FlutterCallbackInformation.lookupCallbackInformation(dispatcherHandle)
             if (callback == null) {
-                onStarted(null)
+                onStarted(Result.failure(IllegalStateException("the entry point was not found")))
                 return@ensureInitializationCompleteAsync
             }
 
@@ -38,7 +38,7 @@ internal class FlutterBackgroundEngineStarter : BackgroundEngineStarter {
                 FlutterEngine(app)
             } catch (error: Exception) {
                 Log.e(TAG, "[start] the background engine could not be created", error)
-                onStarted(null)
+                onStarted(Result.failure(error))
                 return@ensureInitializationCompleteAsync
             }
             val channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
@@ -53,7 +53,7 @@ internal class FlutterBackgroundEngineStarter : BackgroundEngineStarter {
             engine.dartExecutor.executeDartCallback(
                 DartExecutor.DartCallback(app.assets, loader.findAppBundlePath(), callback),
             )
-            onStarted(FlutterBackgroundEngine(engine, channel))
+            onStarted(Result.success(FlutterBackgroundEngine(engine, channel)))
         }
     }
 

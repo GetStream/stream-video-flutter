@@ -17,8 +17,7 @@ class BackgroundHandlerStoreTest {
     private val preferences
         get() = context.getSharedPreferences("background-test", Context.MODE_PRIVATE)
 
-    private var versionCode = 7L
-    private val store by lazy { BackgroundHandlerStore(preferences) { versionCode } }
+    private val store by lazy { BackgroundHandlerStore(preferences) }
 
     @Before
     fun clearPreferences() {
@@ -46,13 +45,10 @@ class BackgroundHandlerStoreTest {
     }
 
     @Test
-    fun `handles saved by another version of the app count as none`() {
+    fun `a new save replaces the handles`() {
         store.save(BackgroundHandles(1, 2, 3))
-
-        versionCode = 8
-        assertNull(store.load())
-
         store.save(BackgroundHandles(4, 5, null))
+
         assertEquals(BackgroundHandles(4, 5, null), store.load())
     }
 

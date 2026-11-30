@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.RequiresApi
 
@@ -169,17 +170,35 @@ class BackgroundPushJobService : JobService() {
     }
 }
 
-/** Runs one push per start, below Android 8. */
+/**
+ * Runs the pushes it is started with, below Android 8. A started service keeps the process but
+ * not the CPU, so each push holds a wake lock until it is decided, as a job's work does. The
+ * service stops once no push is left in flight.
+ */
 class BackgroundPushService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private var inFlight = 0
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        inFlight++
+        val wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
+            .apply {
+                setReferenceCounted(false)
+                acquire(BackgroundPushWork.WORK_TIMEOUT_MS)
+            }
         BackgroundPushWork.run(this, BackgroundPushWork.dataOf(intent), handler) {
-            stopSelf(startId)
+            if (wakeLock.isHeld) wakeLock.release()
+            inFlight--
+            if (inFlight == 0) stopSelf()
         }
         return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private companion object {
+        const val WAKE_LOCK_TAG = "StreamVideo:BackgroundPush"
+    }
 }

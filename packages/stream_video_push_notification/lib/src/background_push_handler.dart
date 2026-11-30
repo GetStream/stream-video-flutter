@@ -126,13 +126,14 @@ class StreamVideoPushHandler {
   /// need `firebase_messaging` to receive them. Android only; does nothing on
   /// other platforms.
   ///
-  /// Call it once at start-up, every launch: the registration is kept for the
-  /// build that made it, and an update drops it until the app registers again.
+  /// Call it at start-up. The registration is kept, across app updates too,
+  /// until [unregisterBackgroundHandler]; a function an update renamed or
+  /// removed is not found, and its pushes are left to the app.
   ///
   /// Both functions run in an isolate that never ran `main()`, so they have
-  /// to be top-level or static functions annotated with
-  /// `@pragma('vm:entry-point')`. Throws an [ArgumentError] for anything else,
-  /// such as a closure.
+  /// to be top-level or static functions, annotated with
+  /// `@pragma('vm:entry-point')` so a release build keeps them. Throws an
+  /// [ArgumentError] for a closure, which has no callback handle.
   ///
   /// The plugin does not run pushes through it yet.
   static Future<void> registerBackgroundHandler(

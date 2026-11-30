@@ -30,14 +30,15 @@ internal interface BackgroundEngine {
 /** Starts a background engine running the dispatcher whose callback handle is given. */
 internal fun interface BackgroundEngineStarter {
     /**
-     * Starts the engine and reports it through [onStarted], or null when the dispatcher's
-     * callback cannot be found. Calls [onInitialized] once the dispatcher said it listens.
+     * Starts the engine and reports it through [onStarted], or why it could not: the dispatcher's
+     * callback was not found, or the engine could not be created. Calls [onInitialized] once the
+     * dispatcher said it listens.
      */
     fun start(
         context: Context,
         dispatcherHandle: Long,
         onInitialized: () -> Unit,
-        onStarted: (BackgroundEngine?) -> Unit,
+        onStarted: (Result<BackgroundEngine>) -> Unit,
     )
 }
 
@@ -45,10 +46,11 @@ internal fun interface BackgroundEngineStarter {
  * Runs pushes through the Dart background handler the app registered, in a Flutter engine of the
  * plugin's own, the way FlutterFire's background isolate runs `onBackgroundMessage`.
  *
- * One per process. The engine is started for the first push, kept for later ones while the
- * process lives, and pushes wait until its dispatcher said it is ready. When the engine cannot be
- * started, or its dispatcher does not answer in time, every waiting push is released. Main thread
- * only.
+ * One per process. The engine is started for the first push and kept, like FlutterFire's, for the
+ * life of the process: the ring sessions it holds outlive the push that started them. Pushes wait
+ * until its dispatcher said it is ready. When the engine cannot be started, or its dispatcher does
+ * not answer in time, every waiting push is released; so is a push Dart has not decided about
+ * within [decisionTimeoutMs]. Main thread only.
  */
 internal class BackgroundEngineRunner @VisibleForTesting constructor(
     private val context: Context,
@@ -56,6 +58,7 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
     private val starter: BackgroundEngineStarter,
     private val handler: Handler = Handler(Looper.getMainLooper()),
     private val handshakeTimeoutMs: Long = HANDSHAKE_TIMEOUT_MS,
+    private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
 ) {
 
     private enum class State { IDLE, STARTING, READY }
@@ -77,8 +80,8 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
     }
 
     /**
-     * Runs [data] through the registered handler and reports what became of it. Released at once
-     * when no handler is registered for this version of the app.
+     * Runs [data] through the registered handler and reports what became of it, once. Released at
+     * once when no handler is registered.
      */
     fun run(data: Map<String, String>, onOutcome: (PushOutcome) -> Unit) {
         val handles = handlers.load()
@@ -100,21 +103,20 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
             context,
             dispatcher,
             onInitialized = { handler.post { onInitialized(started) } },
-            onStarted = { engine -> onStarted(started, engine) },
+            onStarted = { result -> onStarted(started, result) },
         )
     }
 
-    private fun onStarted(started: Int, startedEngine: BackgroundEngine?) {
+    private fun onStarted(started: Int, result: Result<BackgroundEngine>) {
         if (started != generation || state != State.STARTING) {
             // This start timed out and released its pushes; a later one may be under way.
-            startedEngine?.destroy()
+            result.getOrNull()?.destroy()
             return
         }
-        if (startedEngine == null) {
-            fail("the background handler's entry point could not be found")
-            return
-        }
-        engine = startedEngine
+        result.fold(
+            onSuccess = { engine = it },
+            onFailure = { fail("the background handler could not start: ${it.message}") },
+        )
     }
 
     private fun onInitialized(started: Int) {
@@ -127,15 +129,37 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
 
     private fun flush() {
         val engine = engine ?: return
-        while (pending.isNotEmpty()) {
-            val push = pending.removeFirst()
-            val arguments = mapOf(
-                "data" to push.data,
-                "factory" to push.handles.factory,
-                "onDispose" to push.handles.onDispose,
-            )
-            engine.handlePush(arguments) { result ->
-                handler.post { push.onOutcome(outcomeOf(result)) }
+        while (pending.isNotEmpty()) send(engine, pending.removeFirst())
+    }
+
+    /**
+     * Hands [push] to Dart and reports the first of its answer and [decisionTimeoutMs], when the
+     * push is released. The engine is kept either way: it may hold the sessions of rings still
+     * waiting on the user.
+     */
+    private fun send(engine: BackgroundEngine, push: Pending) {
+        var reported = false
+        fun report(outcome: PushOutcome) {
+            if (reported) return
+            reported = true
+            push.onOutcome(outcome)
+        }
+
+        val timeout = Runnable {
+            Log.w(TAG, "[send] no decision within $decisionTimeoutMs ms")
+            report(PushOutcome.Released("no decision within $decisionTimeoutMs ms"))
+        }
+        handler.postDelayed(timeout, decisionTimeoutMs)
+
+        val arguments = mapOf(
+            "data" to push.data,
+            "factory" to push.handles.factory,
+            "onDispose" to push.handles.onDispose,
+        )
+        engine.handlePush(arguments) { result ->
+            handler.post {
+                handler.removeCallbacks(timeout)
+                report(outcomeOf(result))
             }
         }
     }
@@ -157,10 +181,19 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
 
     companion object {
         private const val TAG = "StreamBackgroundEngine"
-        private const val HANDSHAKE_TIMEOUT_MS = 15_000L
+
+        /**
+         * How long the dispatcher may take to say it listens. A push grants the app about 20 s to
+         * start the ringing foreground service, so a push released after this one still leaves
+         * time for its fallback.
+         */
+        private const val HANDSHAKE_TIMEOUT_MS = 10_000L
+
+        /** How long Dart may take to decide about one push, about a ring's default timeout. */
+        private const val DECISION_TIMEOUT_MS = 30_000L
 
         /** The reason a push is released when the app registered no handler. */
-        const val NO_HANDLER = "no background handler is registered for this version of the app"
+        const val NO_HANDLER = "no background handler is registered"
 
         @SuppressLint("StaticFieldLeak") // Holds the application context only.
         @Volatile
