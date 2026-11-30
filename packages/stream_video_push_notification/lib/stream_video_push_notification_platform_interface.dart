@@ -180,6 +180,27 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   /// refuses to issue is logged, not sent.
   Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
 
+  /// Stores the callback handles of the background handler the app
+  /// registered: the plugin's [dispatcher] and the app's [factory] and
+  /// [onDispose]. Android only.
+  Future<void> registerBackgroundHandler({
+    required int dispatcher,
+    required int factory,
+    int? onDispose,
+  }) {
+    throw UnimplementedError(
+      'registerBackgroundHandler() has not been implemented.',
+    );
+  }
+
+  /// Forgets the background handler [registerBackgroundHandler] stored.
+  /// Android only.
+  Future<void> unregisterBackgroundHandler() {
+    throw UnimplementedError(
+      'unregisterBackgroundHandler() has not been implemented.',
+    );
+  }
+
   /// Silence CallKit events
   Future<void> silenceEvents() {
     throw UnimplementedError('silenceEvents() has not been implemented.');

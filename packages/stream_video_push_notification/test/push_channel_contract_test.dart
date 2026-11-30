@@ -81,6 +81,8 @@ const _androidOnlyMethods = {
   'canUseFullScreenIntent',
   'requestAudioEndpoint',
   'telecomCallCids',
+  'registerBackgroundHandler',
+  'unregisterBackgroundHandler',
 };
 
 /// Events only the iOS plugin declares.

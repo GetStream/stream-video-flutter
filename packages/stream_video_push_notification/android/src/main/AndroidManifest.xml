@@ -71,5 +71,14 @@
             android:name="io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationService">
         </service>
 
+        <!-- Keep the process alive while the registered background handler runs a push. -->
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushService"
+            android:exported="false" />
+
     </application>
 </manifest>

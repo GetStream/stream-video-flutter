@@ -3,6 +3,10 @@ import 'dart:ui';
 
 import 'package:meta/meta.dart';
 
+import 'package:stream_video/stream_video.dart';
+
+import '../stream_video_push_notification_platform_interface.dart';
+import 'background/background_dispatcher.dart';
 import 'background/background_push_router.dart';
 
 export 'background/background_push_router.dart'
@@ -115,6 +119,82 @@ class StreamVideoPushHandler {
       existingClient: existingClient,
       onDispose: onDispose,
     );
+  }
+
+  /// Registers [createStreamVideo] and [onDispose] for the plugin to run
+  /// Stream pushes with in a background engine of its own, so the app does not
+  /// need `firebase_messaging` to receive them. Android only; does nothing on
+  /// other platforms.
+  ///
+  /// Call it once at start-up, every launch: the registration is kept for the
+  /// build that made it, and an update drops it until the app registers again.
+  ///
+  /// Both functions run in an isolate that never ran `main()`, so they have
+  /// to be top-level or static functions annotated with
+  /// `@pragma('vm:entry-point')`. Throws an [ArgumentError] for anything else,
+  /// such as a closure.
+  ///
+  /// The plugin does not run pushes through it yet.
+  static Future<void> registerBackgroundHandler(
+    CreateStreamVideo createStreamVideo, {
+    FutureOr<void> Function()? onDispose,
+  }) async {
+    if (!CurrentPlatform.isAndroid) return;
+
+    final dispatcher = PluginUtilities.getCallbackHandle(
+      streamVideoPushBackgroundDispatcher,
+    );
+    if (dispatcher == null) {
+      throw StateError('The background dispatcher has no callback handle.');
+    }
+
+    await StreamVideoPushNotificationPlatform.instance
+        .registerBackgroundHandler(
+          dispatcher: dispatcher.toRawHandle(),
+          factory: _handleOf(createStreamVideo, 'createStreamVideo'),
+          onDispose: onDispose == null
+              ? null
+              : _handleOf(onDispose, 'onDispose'),
+        );
+  }
+
+  /// Forgets the handler [registerBackgroundHandler] registered. Android
+  /// only; does nothing on other platforms.
+  static Future<void> unregisterBackgroundHandler() async {
+    if (!CurrentPlatform.isAndroid) return;
+
+    await StreamVideoPushNotificationPlatform.instance
+        .unregisterBackgroundHandler();
+  }
+
+  /// Runs a push the plugin's background engine received. Like
+  /// [handleBackgroundMessage], except that a client that could not be built
+  /// fails the call, so the plugin hands the push back.
+  @internal
+  static Future<bool> handlePluginPush(
+    Map<String, dynamic> data, {
+    required CreateStreamVideo createStreamVideo,
+    FutureOr<void> Function()? onDispose,
+  }) {
+    DartPluginRegistrant.ensureInitialized();
+    return _router.handle(
+      data,
+      createStreamVideo: createStreamVideo,
+      onDispose: onDispose,
+      rethrowStartFailure: true,
+    );
+  }
+
+  static int _handleOf(Function function, String name) {
+    final handle = PluginUtilities.getCallbackHandle(function);
+    if (handle == null) {
+      throw ArgumentError.value(
+        function,
+        name,
+        "must be a top-level or static function annotated with @pragma('vm:entry-point')",
+      );
+    }
+    return handle.toRawHandle();
   }
 
   /// Drops the session this isolate is holding, for tests that run more than

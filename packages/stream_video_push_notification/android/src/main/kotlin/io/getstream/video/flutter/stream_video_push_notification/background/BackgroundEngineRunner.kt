@@ -1,0 +1,186 @@
+package io.getstream.video.flutter.stream_video_push_notification.background
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.annotation.VisibleForTesting
+
+/** What became of a push handed to the background engine. */
+internal sealed interface PushOutcome {
+    /** Dart ran the push: [handled] is what `BackgroundPushRouter.handle` answered. */
+    data class Decided(val handled: Boolean) : PushOutcome
+
+    /**
+     * The plugin could not run the push, so whoever would otherwise handle it should: the app's
+     * own FlutterFire handler, as without a registered handler.
+     */
+    data class Released(val reason: String) : PushOutcome
+}
+
+/** A started background engine, as far as the runner needs one. */
+internal interface BackgroundEngine {
+    /** Asks the Dart dispatcher to run a push and reports its answer, or why there is none. */
+    fun handlePush(arguments: Map<String, Any?>, onResult: (Result<Any?>) -> Unit)
+
+    fun destroy()
+}
+
+/** Starts a background engine running the dispatcher whose callback handle is given. */
+internal fun interface BackgroundEngineStarter {
+    /**
+     * Starts the engine and reports it through [onStarted], or null when the dispatcher's
+     * callback cannot be found. Calls [onInitialized] once the dispatcher said it listens.
+     */
+    fun start(
+        context: Context,
+        dispatcherHandle: Long,
+        onInitialized: () -> Unit,
+        onStarted: (BackgroundEngine?) -> Unit,
+    )
+}
+
+/**
+ * Runs pushes through the Dart background handler the app registered, in a Flutter engine of the
+ * plugin's own, the way FlutterFire's background isolate runs `onBackgroundMessage`.
+ *
+ * One per process. The engine is started for the first push, kept for later ones while the
+ * process lives, and pushes wait until its dispatcher said it is ready. When the engine cannot be
+ * started, or its dispatcher does not answer in time, every waiting push is released. Main thread
+ * only.
+ */
+internal class BackgroundEngineRunner @VisibleForTesting constructor(
+    private val context: Context,
+    private val handlers: BackgroundHandlerStore,
+    private val starter: BackgroundEngineStarter,
+    private val handler: Handler = Handler(Looper.getMainLooper()),
+    private val handshakeTimeoutMs: Long = HANDSHAKE_TIMEOUT_MS,
+) {
+
+    private enum class State { IDLE, STARTING, READY }
+
+    private class Pending(
+        val data: Map<String, String>,
+        val handles: BackgroundHandles,
+        val onOutcome: (PushOutcome) -> Unit,
+    )
+
+    private var state = State.IDLE
+    private var engine: BackgroundEngine? = null
+
+    /** Counts engine starts, so a callback from a start that was given up is ignored. */
+    private var generation = 0
+    private val pending = ArrayDeque<Pending>()
+    private val handshakeTimeout = Runnable {
+        fail("the background handler did not start within $handshakeTimeoutMs ms")
+    }
+
+    /**
+     * Runs [data] through the registered handler and reports what became of it. Released at once
+     * when no handler is registered for this version of the app.
+     */
+    fun run(data: Map<String, String>, onOutcome: (PushOutcome) -> Unit) {
+        val handles = handlers.load()
+            ?: return onOutcome(PushOutcome.Released(NO_HANDLER))
+
+        pending.addLast(Pending(data, handles, onOutcome))
+        when (state) {
+            State.READY -> flush()
+            State.STARTING -> Unit
+            State.IDLE -> start(handles.dispatcher)
+        }
+    }
+
+    private fun start(dispatcher: Long) {
+        state = State.STARTING
+        val started = ++generation
+        handler.postDelayed(handshakeTimeout, handshakeTimeoutMs)
+        starter.start(
+            context,
+            dispatcher,
+            onInitialized = { handler.post { onInitialized(started) } },
+            onStarted = { engine -> onStarted(started, engine) },
+        )
+    }
+
+    private fun onStarted(started: Int, startedEngine: BackgroundEngine?) {
+        if (started != generation || state != State.STARTING) {
+            // This start timed out and released its pushes; a later one may be under way.
+            startedEngine?.destroy()
+            return
+        }
+        if (startedEngine == null) {
+            fail("the background handler's entry point could not be found")
+            return
+        }
+        engine = startedEngine
+    }
+
+    private fun onInitialized(started: Int) {
+        if (started != generation || state != State.STARTING || engine == null) return
+        handler.removeCallbacks(handshakeTimeout)
+        state = State.READY
+        Log.i(TAG, "[onInitialized] background handler ready")
+        flush()
+    }
+
+    private fun flush() {
+        val engine = engine ?: return
+        while (pending.isNotEmpty()) {
+            val push = pending.removeFirst()
+            val arguments = mapOf(
+                "data" to push.data,
+                "factory" to push.handles.factory,
+                "onDispose" to push.handles.onDispose,
+            )
+            engine.handlePush(arguments) { result ->
+                handler.post { push.onOutcome(outcomeOf(result)) }
+            }
+        }
+    }
+
+    private fun outcomeOf(result: Result<Any?>): PushOutcome = result.fold(
+        onSuccess = { PushOutcome.Decided(it == true) },
+        onFailure = { PushOutcome.Released("the background handler failed: ${it.message}") },
+    )
+
+    /** Releases every waiting push and drops the engine, so the next push starts over. */
+    private fun fail(reason: String) {
+        Log.w(TAG, "[fail] $reason")
+        handler.removeCallbacks(handshakeTimeout)
+        state = State.IDLE
+        engine?.destroy()
+        engine = null
+        while (pending.isNotEmpty()) pending.removeFirst().onOutcome(PushOutcome.Released(reason))
+    }
+
+    companion object {
+        private const val TAG = "StreamBackgroundEngine"
+        private const val HANDSHAKE_TIMEOUT_MS = 15_000L
+
+        /** The reason a push is released when the app registered no handler. */
+        const val NO_HANDLER = "no background handler is registered for this version of the app"
+
+        @SuppressLint("StaticFieldLeak") // Holds the application context only.
+        @Volatile
+        private var instance: BackgroundEngineRunner? = null
+
+        fun get(context: Context): BackgroundEngineRunner =
+            instance ?: synchronized(this) {
+                instance ?: context.applicationContext.let { app ->
+                    BackgroundEngineRunner(
+                        app,
+                        BackgroundHandlerStore(app),
+                        FlutterBackgroundEngineStarter(),
+                    )
+                }.also { instance = it }
+            }
+
+        /** Replaces the instance; null forgets it, so the next [get] builds a new one. */
+        @VisibleForTesting
+        fun reset(runner: BackgroundEngineRunner? = null) {
+            instance = runner
+        }
+    }
+}

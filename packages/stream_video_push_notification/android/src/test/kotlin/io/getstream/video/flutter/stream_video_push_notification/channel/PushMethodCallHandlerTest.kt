@@ -9,6 +9,8 @@ import androidx.test.core.app.ApplicationProvider
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandlerStore
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandles
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
 import io.getstream.video.flutter.stream_video_push_notification.core.DismissReason
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
@@ -45,6 +47,7 @@ class PushMethodCallHandlerTest {
     private val notificationPermission = mockk<NotificationPermissionFlow>(relaxed = true)
     private val fullScreenIntent = mockk<FullScreenIntentPermission>(relaxed = true)
     private val firebaseTokens = mockk<FirebaseTokenProvider>(relaxed = true)
+    private val backgroundHandlers = mockk<BackgroundHandlerStore>(relaxed = true)
     private val result = mockk<MethodChannel.Result>(relaxed = true)
 
     private lateinit var handler: PushMethodCallHandler
@@ -60,6 +63,7 @@ class PushMethodCallHandlerTest {
             notificationPermission,
             fullScreenIntent,
             firebaseTokens,
+            backgroundHandlers,
         )
     }
 
@@ -70,6 +74,40 @@ class PushMethodCallHandlerTest {
 
     private fun call(method: String, arguments: Any? = null) =
         handler.onMethodCall(MethodCall(method, arguments), result)
+
+    @Test
+    fun `registerBackgroundHandler stores the three handles, ints and longs alike`() {
+        call(
+            "registerBackgroundHandler",
+            mapOf("dispatcher" to 1, "factory" to 5_000_000_000L, "onDispose" to 3),
+        )
+
+        verify { backgroundHandlers.save(BackgroundHandles(1L, 5_000_000_000L, 3L)) }
+        verify { result.success(null) }
+    }
+
+    @Test
+    fun `registerBackgroundHandler without onDispose stores none`() {
+        call("registerBackgroundHandler", mapOf("dispatcher" to 1, "factory" to 2))
+
+        verify { backgroundHandlers.save(BackgroundHandles(1L, 2L, null)) }
+    }
+
+    @Test
+    fun `registerBackgroundHandler without a factory stores nothing and fails`() {
+        call("registerBackgroundHandler", mapOf("dispatcher" to 1))
+
+        verify(exactly = 0) { backgroundHandlers.save(any()) }
+        verify { result.error("error", "factory handle missing", "") }
+    }
+
+    @Test
+    fun `unregisterBackgroundHandler clears the stored handles`() {
+        call("unregisterBackgroundHandler")
+
+        verify { backgroundHandlers.clear() }
+        verify { result.success(null) }
+    }
 
     @Test
     fun `endCall, callConnected and endAllCalls go to the controller by call id`() {
