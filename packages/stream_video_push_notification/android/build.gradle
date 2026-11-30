@@ -9,16 +9,14 @@ allprojects {
     }
 }
 
-// The Firebase BoM the app's FlutterFire plugins use, so this plugin never raises it: the root
+// The Firebase BoM the app's FlutterFire plugins use, so this plugin does not raise it: the root
 // project's `ext.FlutterFire.FirebaseSDKVersion` when set, else firebase_core's own pin. Without
-// firebase_core in the app, a BoM of its own.
+// firebase_core in the app, a BoM of its own, and Gradle uses the newer of it and the app's.
 def firebaseSdkVersion() {
     def flutterFire = rootProject.ext.has('FlutterFire') ? rootProject.ext.get('FlutterFire') : null
     if (flutterFire && flutterFire['FirebaseSDKVersion']) return flutterFire['FirebaseSDKVersion']
-    def firebaseCore = findProject(':firebase_core')
-    if (firebaseCore?.properties?.get('FirebaseSDKVersion')) {
-        return firebaseCore.properties['FirebaseSDKVersion']
-    }
+    def firebaseCoreVersion = findProject(':firebase_core')?.findProperty('FirebaseSDKVersion')
+    if (firebaseCoreVersion) return firebaseCoreVersion
     return '34.15.0'
 }
 

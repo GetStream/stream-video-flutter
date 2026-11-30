@@ -46,12 +46,16 @@ class FirebaseTokenProviderTest {
         FirebaseApp.clearInstancesForTest()
     }
 
-    /** The token the provider answers, once the main thread ran Firebase's listener. */
+    /**
+     * The token the provider answers, once the main thread ran Firebase's listener. Fails unless
+     * it answered exactly once: the method channel accepts one reply per call.
+     */
     private fun token(): String? {
-        var answer: String? = "not answered"
-        provider.token { answer = it }
+        val answers = mutableListOf<String?>()
+        provider.token { answers += it }
         shadowOf(Looper.getMainLooper()).idle()
-        return answer
+        assertEquals("answers", 1, answers.size)
+        return answers.single()
     }
 
     private fun missingAppWarnings() = ShadowLog.getLogsForTag("StreamFirebaseToken").count {
@@ -106,16 +110,7 @@ class FirebaseTokenProviderTest {
         FirebaseApp.initializeApp(context, options)
         every { messaging.token } throws IllegalStateException("not ready")
 
-        var answers = 0
-        var answer: String? = "not answered"
-        provider.token {
-            answers++
-            answer = it
-        }
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertNull(answer)
-        assertEquals(1, answers)
+        assertNull(token())
     }
 
     @Test
