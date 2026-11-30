@@ -2,7 +2,8 @@
 <!--
   Unit tests only. With includeAndroidResources the test manifest is merged with every library on
   the test classpath, and these declare minSdk 23 against this module's 21: Firebase and Play
-  services (pulled in by the example app's firebase_messaging plugin) and androidx core-telecom.
+  services (pulled in by the plugin's own firebase-messaging and by the example app's
+  firebase_messaging plugin) and androidx core-telecom.
   The minSdk check is overridden for the tests here and nowhere else; an app using the plugin runs
   at Flutter's minimum, which is above all of them.
 -->

@@ -9,6 +9,19 @@ allprojects {
     }
 }
 
+// The Firebase BoM the app's FlutterFire plugins use, so this plugin never raises it: the root
+// project's `ext.FlutterFire.FirebaseSDKVersion` when set, else firebase_core's own pin. Without
+// firebase_core in the app, a BoM of its own.
+def firebaseSdkVersion() {
+    def flutterFire = rootProject.ext.has('FlutterFire') ? rootProject.ext.get('FlutterFire') : null
+    if (flutterFire && flutterFire['FirebaseSDKVersion']) return flutterFire['FirebaseSDKVersion']
+    def firebaseCore = findProject(':firebase_core')
+    if (firebaseCore?.properties?.get('FirebaseSDKVersion')) {
+        return firebaseCore.properties['FirebaseSDKVersion']
+    }
+    return '34.15.0'
+}
+
 android {
     if (project.android.hasProperty("namespace")) {
         namespace = "io.getstream.video.flutter.stream_video_push_notification"
@@ -40,6 +53,10 @@ android {
         implementation "io.coil-kt:coil:1.4.0"
         implementation 'androidx.core:core-telecom:1.0.1'
         implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+
+        // The FCM token, read natively.
+        implementation platform("com.google.firebase:firebase-bom:${firebaseSdkVersion()}")
+        implementation 'com.google.firebase:firebase-messaging'
 
         // Unit tests run on the JUnit Platform: Vintage for the Robolectric tests, which need
         // JUnit 4's runner (every test so far), Jupiter for plain tests (none yet). The BOM
