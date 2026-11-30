@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
@@ -66,6 +68,19 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   final _logger = taggedLogger(tag: 'SV:Ringing');
 
   final Map<String, Timer> _incomingAutoRejectTimers = {};
+
+  /// The pushes being handled, and those handled in the last
+  /// [_duplicatePushWindow], by type and call cid.
+  final Map<String, _RecentPush> _recentPushes = {};
+
+  /// How long after handling it a push counts as the same push delivered
+  /// again. The same push can arrive twice, through the app's own Firebase
+  /// handler and the push plugin's, or when Firebase delivers it again.
+  static const _duplicatePushWindow = Duration(seconds: 5);
+
+  /// How long a handling that never finishes keeps a push from being handled
+  /// again.
+  static const _duplicatePushLimit = Duration(seconds: 60);
   final Set<String> _handledIncomingCallCids = {};
   final Set<String> _acceptingCallCids = {};
 
@@ -834,6 +849,47 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   Future<bool> handleRingingFlowNotifications(
     Map<String, dynamic> payload, {
     bool handleMissedCall = true,
+  }) {
+    final callCid = StreamPushPayload.isStreamPush(payload)
+        ? StreamPushPayload.callCidOf(payload)
+        : null;
+    if (callCid == null) {
+      return _handleRingingFlowNotifications(
+        payload,
+        handleMissedCall: handleMissedCall,
+      );
+    }
+
+    final key = '${payload[StreamPushPayload.typeKey]}|$callCid';
+    final now = clock.now();
+    _recentPushes.removeWhere((_, push) => push.expired(now));
+
+    final recent = _recentPushes[key];
+    if (recent != null) {
+      _logger.d(() => '[handleRingingFlowNotifications] already handled: $key');
+      return recent.handled;
+    }
+
+    final push = _RecentPush(
+      startedAt: now,
+      handled: _handleRingingFlowNotifications(
+        payload,
+        handleMissedCall: handleMissedCall,
+      ),
+    );
+    _recentPushes[key] = push;
+    unawaited(
+      push.handled.then<void>(
+        (_) => push.finishedAt = clock.now(),
+        onError: (Object _) => push.finishedAt = clock.now(),
+      ),
+    );
+    return push.handled;
+  }
+
+  Future<bool> _handleRingingFlowNotifications(
+    Map<String, dynamic> payload, {
+    required bool handleMissedCall,
   }) async {
     _logger.d(() => '[handleRingingFlowNotifications] payload: $payload');
     final manager = _pushNotificationManager();
@@ -1018,5 +1074,26 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     _state.ringingCalls[cid] = call;
 
     return Result.success(call);
+  }
+}
+
+/// A push the coordinator is handling, or handled a moment ago.
+class _RecentPush {
+  _RecentPush({required this.startedAt, required this.handled});
+
+  final DateTime startedAt;
+  final Future<bool> handled;
+  DateTime? finishedAt;
+
+  /// Whether it no longer counts as the push a later one repeats: handled
+  /// longer than the window ago, or started longer than the limit ago.
+  bool expired(DateTime now) {
+    final finished = finishedAt;
+    if (finished != null) {
+      return now.difference(finished) >=
+          RingingFlowCoordinatorImpl._duplicatePushWindow;
+    }
+    return now.difference(startedAt) >=
+        RingingFlowCoordinatorImpl._duplicatePushLimit;
   }
 }

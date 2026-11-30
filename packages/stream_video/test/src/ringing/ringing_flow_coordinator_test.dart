@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -597,6 +599,103 @@ void main() {
         expect(handled, isTrue);
       },
     );
+
+    test('handles the same push delivered twice once', () async {
+      final first = ringing().handleRingingFlowNotifications(
+        pushOf('call.ring'),
+      );
+      final second = ringing().handleRingingFlowNotifications(
+        pushOf('call.ring'),
+      );
+
+      expect(await first, isTrue);
+      expect(await second, isTrue);
+      verify(
+        () => push.showIncomingCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+          hasVideo: any(named: 'hasVideo'),
+          ringTimeout: any(named: 'ringTimeout'),
+        ),
+      ).called(1);
+    });
+
+    test('handles a missed call after its ring', () async {
+      await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+      await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(1);
+    });
+
+    test('counts the window from when the first handling finished', () async {
+      final answered = Completer<Result<CallReceivedData>>();
+      when(
+        () => fixture.client.getCall(
+          callCid: any(named: 'callCid'),
+          membersLimit: any(named: 'membersLimit'),
+          ringing: any(named: 'ringing'),
+          notify: any(named: 'notify'),
+          video: any(named: 'video'),
+        ),
+      ).thenAnswer((_) => answered.future);
+
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        final first = ringing().handleRingingFlowNotifications(
+          pushOf('call.ring'),
+        );
+        now = now.add(const Duration(seconds: 6));
+        final second = ringing().handleRingingFlowNotifications(
+          pushOf('call.ring'),
+        );
+
+        answered.complete(
+          Result.success(
+            CallReceivedData(callCid: callCid, metadata: metadata()),
+          ),
+        );
+        expect(await first, isTrue);
+        expect(await second, isTrue);
+      });
+
+      verify(
+        () => push.showIncomingCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+          hasVideo: any(named: 'hasVideo'),
+          ringTimeout: any(named: 'ringTimeout'),
+        ),
+      ).called(1);
+    });
+
+    test('handles the same push again after a few seconds', () async {
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+        now = now.add(const Duration(seconds: 5));
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+      });
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(2);
+    });
 
     test('ignores a push that is not from Stream', () async {
       final handled = await ringing().handleRingingFlowNotifications(const {
