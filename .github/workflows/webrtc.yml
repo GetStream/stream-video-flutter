@@ -283,8 +283,9 @@ jobs:
         run: flutter build web
 
   # One check for the whole workflow: it passes when every check above passed
-  # or was skipped by the gate. Unnamed, so a ruleset can require it by job ID.
+  # or was skipped by the gate.
   webrtc-verified:
+    name: WebRTC Verified
     if: always()
     needs: [gate, analyze, build-android, build-ios, build-macos, build-windows, build-linux, build-elinux, build-web]
     timeout-minutes: 5
