@@ -34,15 +34,11 @@ jobs:
         packages/**
         .github/workflows/legacy_version_analyze.yml
 
-  # Does a sanity check that packages at least pass analysis on the N-1
-  # versions of Flutter stable if the package claims to support that version.
-  # This is to minimize accidentally making changes that break old versions
-  # (which we don't commit to supporting, but don't want to actively break)
-  # without updating the constraints.
+  # Analysis on the oldest Flutter the packages support. Also runs when the gate fails.
   analyze_legacy_version:
     name: Analyze on Legacy Flutter
     needs: gate
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:

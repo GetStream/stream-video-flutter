@@ -1,4 +1,4 @@
-name: "PR is Conventional and Semantic"
+name: 'PR is Conventional and Semantic'
 on:
   pull_request:
     types:
@@ -45,8 +45,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   semantic_changelog_update:
-    needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
     name: Check Changelog Update
+    needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
     runs-on:
       group: github-public-amd64
     timeout-minutes: 5

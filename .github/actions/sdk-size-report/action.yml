@@ -29,7 +29,7 @@ runs:
         git config --global user.name "Stream Bot"
         git config --global user.email "ci@getstream.io"
 
-    - name: 📊 Report Sizes
+    - name: 📏 Report Sizes
       shell: bash
       working-directory: metrics/sdk_size
       env:

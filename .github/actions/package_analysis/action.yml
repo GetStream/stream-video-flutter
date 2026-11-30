@@ -1,5 +1,5 @@
 name: Package Analysis
-description: Bootstraps the stream packages, analyzes their lib/ and runs their non-golden tests. Run setup-flutter first.
+description: Bootstraps the stream packages, then analyzes each package's lib/ and runs its non-golden tests. Run setup-flutter first.
 
 runs:
   using: "composite"
