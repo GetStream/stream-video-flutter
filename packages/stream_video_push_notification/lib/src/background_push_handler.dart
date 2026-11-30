@@ -109,16 +109,45 @@ class StreamVideoPushHandler {
     required CreateStreamVideo createStreamVideo,
     ResolveExistingClient? existingClient,
     FutureOr<void> Function()? onDispose,
-  }) {
+  }) async {
     // Registers the Dart side of the app's plugins, such as the WebRTC
     // engine, in case the isolate that runs this did not.
     DartPluginRegistrant.ensureInitialized();
+
+    // A push the plugin ran through the handler registered with
+    // [registerBackgroundHandler] is not run again: its answer is the
+    // plugin's.
+    final claim = await _pluginClaim(data);
+    if (claim == PushClaim.handled) return true;
+    if (claim == PushClaim.unhandled) return false;
+
     return _router.handle(
       data,
       createStreamVideo: createStreamVideo,
       existingClient: existingClient,
       onDispose: onDispose,
     );
+  }
+
+  /// What became of [data] in the plugin's own delivery, through the handler
+  /// registered with [registerBackgroundHandler]. Waits while the plugin is
+  /// still deciding, up to 40 seconds. Android only.
+  static Future<PushClaim> _pluginClaim(Map<String, dynamic> data) async {
+    if (!CurrentPlatform.isAndroid) return PushClaim.unknown;
+    final isRouted =
+        StreamPushPayload.isRingingPush(data) ||
+        StreamPushPayload.isMissedCallPush(data);
+    final callCid = isRouted ? StreamPushPayload.callCidOf(data) : null;
+    if (callCid == null) return PushClaim.unknown;
+
+    try {
+      return await StreamVideoPushNotificationPlatform.instance.pushClaim(
+        callCid: callCid,
+        type: data[StreamPushPayload.typeKey] as String?,
+      );
+    } catch (_) {
+      return PushClaim.unknown;
+    }
   }
 
   /// Registers [createStreamVideo] and [onDispose] for the plugin to run
@@ -138,8 +167,6 @@ class StreamVideoPushHandler {
   /// isolate, but is not found in the background one, so its pushes are left
   /// to the app's own Firebase handler, if it has one, with a warning in the
   /// Android log. That goes for [onDispose] too.
-  ///
-  /// The plugin does not run pushes through it yet.
   static Future<void> registerBackgroundHandler(
     CreateStreamVideo createStreamVideo, {
     FutureOr<void> Function()? onDispose,

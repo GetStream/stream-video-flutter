@@ -9,6 +9,8 @@ import androidx.test.core.app.ApplicationProvider
 import io.mockk.every
 import io.mockk.mockk
 import java.time.Duration
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -85,6 +87,50 @@ class BackgroundPushWorkTest {
 
         setJobIdMetaData(1.5f)
         assertEquals(BackgroundPushWork.DEFAULT_JOB_ID, BackgroundPushWork.jobId(context))
+    }
+
+    @Test
+    fun `the work tells the claims what became of the push`() {
+        val claims = PushClaims(handler, { 0L }, waitTimeoutMs = 1_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            BackgroundEngineRunner.reset(silentRunner(null))
+            claims.claim("call.ring", "default:a")
+
+            BackgroundPushWork.run(
+                context,
+                mapOf("call_cid" to "default:a", "type" to "call.ring"),
+            ) {}
+            shadowOf(Looper.getMainLooper()).idle()
+
+            var state: PushClaims.State? = null
+            claims.query("call.ring", "default:a") { state = it }
+            assertEquals(PushClaims.State.RELEASED, state)
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
+    }
+
+    @Test
+    fun `a push left to the app's own handler is not run`() {
+        val claims = PushClaims(handler, { 0L }, waitTimeoutMs = 1_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            BackgroundEngineRunner.reset(silentRunner(BackgroundHandles(1, 2, null)))
+            claims.claim("call.ring", "default:a")
+            claims.query("call.ring", "default:a") {}
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_000))
+            var done = 0
+
+            BackgroundPushWork.run(
+                context,
+                mapOf("call_cid" to "default:a", "type" to "call.ring"),
+            ) { done++ }
+
+            assertEquals(1, done)
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
     }
 
     @Test

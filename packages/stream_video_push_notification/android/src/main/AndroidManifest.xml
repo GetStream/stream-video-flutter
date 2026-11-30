@@ -71,6 +71,21 @@
             android:name="io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationService">
         </service>
 
+        <!--
+          Routes Stream's pushes for an app that registered a background handler. Play services
+          sends this broadcast to every receiver of the app, so it takes nothing away from the
+          app's own Firebase handling; it runs before receivers of a lower priority and never
+          aborts the broadcast.
+        -->
+        <receiver
+            android:name="io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushReceiver"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter android:priority="999">
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+
         <!-- Keep the process alive while the registered background handler runs a push. -->
         <service
             android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushJobService"

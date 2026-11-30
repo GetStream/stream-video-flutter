@@ -7,8 +7,11 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
 import io.getstream.video.flutter.stream_video_push_notification.channel.PushMethodCallHandler
+import io.getstream.video.flutter.stream_video_push_notification.channel.invokeForResult
 import io.getstream.video.flutter.stream_video_push_notification.channel.RingingEventDispatcher
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
+import io.getstream.video.flutter.stream_video_push_notification.messaging.ForegroundPushTarget
+import io.getstream.video.flutter.stream_video_push_notification.messaging.ForegroundPushTargets
 
 /**
  * The plugin of one Flutter engine: it handles the engine's method channel and sends the engine
@@ -29,6 +32,7 @@ class StreamVideoPushNotificationPlugin : FlutterPlugin, ActivityAware {
     private var eventChannel: EventChannel? = null
     private var eventSink: RingingEventDispatcher.EngineSink? = null
     private var activityBinding: ActivityPluginBinding? = null
+    private var pushTarget: ForegroundPushTarget? = null
 
     private val permissionsResultListener =
         PluginRegistry.RequestPermissionsResultListener { requestCode, _, grantResults ->
@@ -40,9 +44,12 @@ class StreamVideoPushNotificationPlugin : FlutterPlugin, ActivityAware {
         val components = RingingComponents.get(context).also { this.components = it }
 
         val handler = PushMethodCallHandler.create(context, components).also { this.handler = it }
-        methodChannel = MethodChannel(binding.binaryMessenger, METHOD_CHANNEL).apply {
+        val channel = MethodChannel(binding.binaryMessenger, METHOD_CHANNEL).apply {
             setMethodCallHandler(handler)
         }
+        methodChannel = channel
+
+        pushTarget = EnginePushTarget(handler, channel).also { ForegroundPushTargets.add(it) }
 
         val sink = components.events.attach().also { eventSink = it }
         eventChannel = EventChannel(binding.binaryMessenger, EVENT_CHANNEL).apply {
@@ -56,6 +63,8 @@ class StreamVideoPushNotificationPlugin : FlutterPlugin, ActivityAware {
      * detaches, and no call is in flight.
      */
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        pushTarget?.let { ForegroundPushTargets.remove(it) }
+        pushTarget = null
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
         eventChannel?.setStreamHandler(null)
@@ -83,6 +92,22 @@ class StreamVideoPushNotificationPlugin : FlutterPlugin, ActivityAware {
         activityBinding = binding
         handler?.activity = binding.activity
         binding.addRequestPermissionsResultListener(permissionsResultListener)
+    }
+
+    /**
+     * This engine as a target for foreground pushes, while it shows an activity. Background
+     * engines never do. Its Dart answers `notImplemented` while no push manager takes pushes, and
+     * the router then sends the push to the background engine.
+     */
+    private class EnginePushTarget(
+        private val handler: PushMethodCallHandler,
+        private val channel: MethodChannel,
+    ) : ForegroundPushTarget {
+
+        override val isReady: Boolean get() = handler.activity != null
+
+        override fun handlePush(data: Map<String, String>, onResult: (Result<Any?>) -> Unit) =
+            channel.invokeForResult("handlePush", data, onResult)
     }
 
     private fun detachActivity() {

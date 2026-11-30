@@ -201,6 +201,22 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     );
   }
 
+  /// Takes the Stream pushes the plugin receives while the app is in the
+  /// foreground, for an app that registered a background handler. Android
+  /// only.
+  void setPushHandler(PushHandler handler) {}
+
+  /// Stops taking foreground pushes, if [handler] is the one taking them.
+  /// Android only.
+  void removePushHandler(PushHandler handler) {}
+
+  /// What became of the Stream push of [type] for [callCid]: whether the
+  /// plugin ran it, in which case the app's own Firebase handler leaves it
+  /// alone. Waits while the plugin is still deciding. Android only; answers
+  /// [PushClaim.unknown] elsewhere.
+  Future<PushClaim> pushClaim({required String callCid, String? type}) async =>
+      PushClaim.unknown;
+
   /// Silence CallKit events
   Future<void> silenceEvents() {
     throw UnimplementedError('silenceEvents() has not been implemented.');
@@ -257,6 +273,30 @@ enum PushTokenKind {
 
 /// A push token the platform issued.
 typedef PushTokenUpdate = ({PushTokenKind kind, String token});
+
+/// Handles a push's data and answers whether it was handled.
+typedef PushHandler = Future<bool> Function(Map<String, dynamic> data);
+
+/// What became of a Stream push, as far as the plugin's own delivery goes.
+enum PushClaim {
+  /// The plugin did not take the push on, or left it to the asker.
+  unknown,
+
+  /// The plugin ran the push and handled it.
+  handled,
+
+  /// The plugin ran the push, which needed nothing, such as a ring for a call
+  /// that already ended.
+  unhandled;
+
+  /// The claim with [name], or [unknown] for one this version does not know.
+  static PushClaim fromName(Object? name) {
+    for (final claim in values) {
+      if (claim.name == name) return claim;
+    }
+    return unknown;
+  }
+}
 
 /// How a call ended, as reported to the system call history.
 ///

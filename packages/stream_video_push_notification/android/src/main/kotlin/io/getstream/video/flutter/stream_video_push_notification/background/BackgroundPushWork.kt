@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.RequiresApi
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 
 /**
  * Hands a push to [BackgroundEngineRunner] inside work the system keeps the process alive for,
@@ -92,16 +93,31 @@ internal object BackgroundPushWork {
 
     /**
      * Runs one push and calls [onDone] once Dart decided about it, which the runner reports
-     * within its handshake and decision timeouts.
+     * within its handshake and decision timeouts. A push already left to the app's own handler is
+     * not run.
      */
     fun run(context: Context, data: Map<String, String>, onDone: () -> Unit) {
+        val callCid = data["call_cid"]
+        if (callCid != null && StreamPushRouter.claims().isReleased(data["type"], callCid)) {
+            Log.i(TAG, "[run] the app handles ${data["type"]} for $callCid itself")
+            onDone()
+            return
+        }
+
         BackgroundEngineRunner.get(context).run(data) { outcome ->
             when (outcome) {
                 is PushOutcome.Decided -> Log.i(TAG, "[run] $outcome")
                 is PushOutcome.Released -> Log.w(TAG, "[run] $outcome")
             }
+            // Tells the app's own Firebase handler, should it ask, whether the push is left to it.
+            resolve(data, outcome)
             onDone()
         }
+    }
+
+    /** Settles the claim of the push in [data], if the router took it on. */
+    fun resolve(data: Map<String, String>, outcome: PushOutcome) {
+        data["call_cid"]?.let { StreamPushRouter.claims().resolve(data["type"], it, outcome) }
     }
 }
 
@@ -118,6 +134,9 @@ internal class BackgroundPushJobService : JobService() {
      * compared with this: only one run of the job is active at a time.
      */
     private var running: JobParameters? = null
+
+    /** The push being run, until it is decided. */
+    private var current: Map<String, String>? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
         running = params
@@ -138,7 +157,10 @@ internal class BackgroundPushJobService : JobService() {
             null
         } ?: return
 
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent)) {
+        val data = BackgroundPushWork.dataOf(work.intent)
+        current = data
+        BackgroundPushWork.run(this, data) {
+            if (current === data) current = null
             if (running !== params) return@run
             try {
                 params.completeWork(work)
@@ -151,18 +173,37 @@ internal class BackgroundPushJobService : JobService() {
     }
 
     /**
-     * The system stopped the job. Its waiting pushes are dropped rather than rescheduled: by the
-     * time the job ran again, their calls would have stopped ringing.
+     * The system stopped the job. Its pushes are released rather than rescheduled, so the app's
+     * own handler, if it waits for one, handles it now: by the time the job ran again, their calls
+     * would have stopped ringing.
      *
-     * Answering false is what drops them. `JobSchedulerService.onJobCompletedLocked` builds no
-     * rescheduled job, so `JobStatus.stopTrackingJobLocked(null)` discards both the work this
-     * job dequeued without completing and the work still pending, rather than handing it to a
-     * later job. The work is redelivered only when the system reschedules the job anyway, as
-     * when the process dies while a push runs.
+     * Answering false reschedules nothing: `JobSchedulerService.onJobCompletedLocked` builds no
+     * rescheduled job, so `JobStatus.stopTrackingJobLocked(null)` discards the push in flight,
+     * which was dequeued but not completed, rather than handing it to a later job. The work is
+     * redelivered only when the system reschedules the job anyway, as when the process dies while
+     * a push runs.
      */
     override fun onStopJob(params: JobParameters): Boolean {
         running = null
+        val released = PushOutcome.Released("the job was stopped")
+        current?.let { BackgroundPushWork.resolve(it, released) }
+        current = null
+        generateSequence { dequeueOrNull(params) }.forEach { work ->
+            BackgroundPushWork.resolve(BackgroundPushWork.dataOf(work.intent), released)
+            try {
+                params.completeWork(work)
+            } catch (error: Exception) {
+                Log.w(BackgroundPushWork.TAG, "[onStopJob] could not complete a push", error)
+            }
+        }
         return false
+    }
+
+    private fun dequeueOrNull(params: JobParameters): JobWorkItem? = try {
+        params.dequeueWork()
+    } catch (error: Exception) {
+        Log.w(BackgroundPushWork.TAG, "[onStopJob] the job is gone", error)
+        null
     }
 }
 

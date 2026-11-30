@@ -37,6 +37,12 @@ internal class FakeDartSide(context: Context) : BinaryMessenger {
     private val handlers = mutableMapOf<String, BinaryMessenger.BinaryMessageHandler>()
     private val events = mutableListOf<Map<String, Any?>>()
 
+    /** The method calls the plugin made to Dart. */
+    val callsToDart = mutableListOf<MethodCall>()
+
+    /** What Dart answers the plugin's method calls. */
+    var answerToPlugin: Any? = true
+
     val plugin = StreamVideoPushNotificationPlugin()
     val binding: FlutterPlugin.FlutterPluginBinding = mockk {
         every { applicationContext } returns context.applicationContext
@@ -58,6 +64,12 @@ internal class FakeDartSide(context: Context) : BinaryMessenger {
             message.rewind()
             @Suppress("UNCHECKED_CAST")
             events += codec.decodeEnvelope(message) as Map<String, Any?>
+        }
+        if (channel == METHODS && message != null) {
+            message.rewind()
+            callsToDart += codec.decodeMethodCall(message)
+            callback?.reply(codec.encodeSuccessEnvelope(answerToPlugin).also { it.rewind() })
+            return
         }
         callback?.reply(null)
     }

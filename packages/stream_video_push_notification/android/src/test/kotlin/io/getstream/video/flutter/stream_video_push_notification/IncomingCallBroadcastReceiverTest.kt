@@ -255,7 +255,12 @@ class IncomingCallBroadcastReceiverTest {
     @Test
     fun `clearing a call that no longer owns the ring leaves the ringing service running`() {
         incoming()
-        incoming(data("id" to OTHER_CALL_ID).toBundle())
+        incoming(
+            data(
+                "id" to OTHER_CALL_ID,
+                "extra" to hashMapOf<String, Any?>("callCid" to "default:bob"),
+            ).toBundle(),
+        )
         runRingingService()
 
         receive(IncomingCallBroadcastReceiver.getIntentDecline(context, data().toBundle()))

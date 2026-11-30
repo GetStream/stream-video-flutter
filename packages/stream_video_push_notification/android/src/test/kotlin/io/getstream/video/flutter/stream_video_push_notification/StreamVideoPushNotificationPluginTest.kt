@@ -7,6 +7,7 @@ import io.getstream.video.flutter.stream_video_push_notification.telecom.Telecom
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
+import io.getstream.video.flutter.stream_video_push_notification.messaging.ForegroundPushTargets
 import io.mockk.CapturingSlot
 import io.mockk.every
 import io.mockk.mockk
@@ -15,6 +16,7 @@ import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
@@ -46,6 +48,31 @@ class StreamVideoPushNotificationPluginTest {
     @After
     fun detachPlugin() {
         RingingComponents.reset()
+        ForegroundPushTargets.clear()
+    }
+
+    @Test
+    fun `an engine takes foreground pushes while it shows an activity`() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        assertNull("not without an activity", ForegroundPushTargets.ready())
+
+        dart.plugin.onAttachedToActivity(activityBinding(activity, slot()))
+        val target = ForegroundPushTargets.ready()
+        assertNotNull(target)
+        target!!
+
+        var answer: Result<Any?>? = null
+        target.handlePush(mapOf("call_cid" to "default:a")) { answer = it }
+        assertEquals("handlePush", dart.callsToDart.single().method)
+        assertEquals(mapOf("call_cid" to "default:a"), dart.callsToDart.single().arguments)
+        assertEquals(Result.success(true), answer)
+
+        dart.plugin.onDetachedFromActivity()
+        assertNull("not once its activity is gone", ForegroundPushTargets.ready())
+
+        dart.plugin.onAttachedToActivity(activityBinding(activity, slot()))
+        dart.detach()
+        assertNull("not once detached", ForegroundPushTargets.ready())
     }
 
     @Test

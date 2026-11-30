@@ -55,6 +55,13 @@ internal class RingingController(
     @SuppressLint("MissingPermission")
     fun onIncoming(data: Bundle) = step {
         val call = CallPayloadMapper.fromBundle(data)
+        // Two clients can handle the same push, the app's Firebase isolate and the plugin's
+        // background engine, when one gave up waiting on the other: ring the call once.
+        val ringing = call.callCid?.let { cid -> store.byCallCid(cid).filter { !it.isAccepted } }
+        if (!ringing.isNullOrEmpty()) {
+            Log.w(TAG, "[onIncoming] ${call.callCid} rings already as ${ringing.first().id}")
+            return@step
+        }
         try {
             telecom.registerIncomingCall(call)
         } catch (error: Exception) {

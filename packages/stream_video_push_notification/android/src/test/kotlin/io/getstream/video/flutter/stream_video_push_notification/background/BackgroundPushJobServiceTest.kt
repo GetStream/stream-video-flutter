@@ -10,6 +10,8 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -99,20 +101,35 @@ class BackgroundPushJobServiceTest {
     }
 
     @Test
-    fun `a stopped job takes no further push and completes nothing`() {
-        val params = params(work("default:a"), work("default:b"))
-        val service = service
+    fun `a stopped job runs no further push and releases the ones it held`() {
+        val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 1_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            val first = work("default:a")
+            val second = work("default:b")
+            claims.claim(null, "default:a")
+            claims.claim(null, "default:b")
+            val params = params(first, second)
+            val service = service
 
-        service.onStartJob(params)
-        idle()
-        // Over binder, onStopJob gets its own copy of the parameters.
-        assertEquals(false, service.onStopJob(params()))
+            service.onStartJob(params)
+            idle()
+            assertEquals(false, service.onStopJob(params))
 
-        runs.single().second(PushOutcome.Decided(true))
-        idle()
+            runs.single().second(PushOutcome.Decided(true))
+            idle()
 
-        assertEquals(1, runs.size)
-        verify(exactly = 0) { params.completeWork(any()) }
+            assertEquals(1, runs.size)
+            verify(exactly = 0) { params.completeWork(first) }
+            verify(exactly = 1) { params.completeWork(second) }
+            for (cid in listOf("default:a", "default:b")) {
+                var state: PushClaims.State? = null
+                claims.query(null, cid) { state = it }
+                assertEquals(PushClaims.State.RELEASED, state)
+            }
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
     }
 
     @Test

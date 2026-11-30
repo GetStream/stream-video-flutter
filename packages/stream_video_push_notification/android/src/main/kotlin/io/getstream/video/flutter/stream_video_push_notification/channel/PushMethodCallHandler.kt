@@ -16,6 +16,8 @@ import io.getstream.video.flutter.stream_video_push_notification.core.RingingCom
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
 import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
 import io.getstream.video.flutter.stream_video_push_notification.permissions.NotificationPermissionFlow
 import io.getstream.video.flutter.stream_video_push_notification.telecom.AudioEndpointUtils
@@ -36,6 +38,7 @@ internal class PushMethodCallHandler(
     private val fullScreenIntentPermission: FullScreenIntentPermission,
     private val firebaseTokens: FirebaseTokenProvider,
     private val backgroundHandlers: BackgroundHandlerStore,
+    private val pushClaims: () -> PushClaims = { StreamPushRouter.claims() },
 ) : MethodChannel.MethodCallHandler {
 
     /** The activity this engine is attached to, for the permission requests. */
@@ -165,6 +168,18 @@ internal class PushMethodCallHandler(
                     ),
                 )
                 result.success(null)
+            }
+
+            "pushClaim" -> {
+                val arguments = mapArgument(call)
+                val callCid = arguments["callCid"] as? String
+                if (callCid == null) {
+                    result.success(PushClaims.State.UNKNOWN.wireName)
+                } else {
+                    pushClaims().query(arguments["type"] as? String, callCid) {
+                        result.success(it.wireName)
+                    }
+                }
             }
 
             "unregisterBackgroundHandler" -> {
