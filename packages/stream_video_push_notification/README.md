@@ -23,7 +23,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 ```
 
-The FCM token is read from the app's default `FirebaseApp`. On iOS, an app that rings over PushKit
+Register it when the app starts, with
+`FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler)`. The FCM token is read
+from the app's default `FirebaseApp`. On iOS, an app that rings over PushKit
 needs no Firebase at all.
 
 ### Android Telecom integration

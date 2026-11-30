@@ -28,6 +28,9 @@ class _FakeTokenSource extends PushTokenSource {
   /// How many times the token was read.
   int reads = 0;
 
+  /// When set, a read waits for it.
+  Completer<void>? readGate;
+
   Future<void> close() => _refreshes.close();
 
   set current(String? token) => _token = token;
@@ -37,6 +40,7 @@ class _FakeTokenSource extends PushTokenSource {
   @override
   Future<String?> token() async {
     reads++;
+    await readGate?.future;
     return _token;
   }
 
@@ -293,6 +297,35 @@ void main() {
         );
       },
     );
+
+    test('an APNs refresh carrying the token just read is not registered '
+        'again', () async {
+      // The backend answers once both copies could have been sent.
+      final backend = Completer<void>();
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer((_) async {
+        await backend.future;
+        return const Result.success(none);
+      });
+      apnsTokens.readGate = Completer<void>();
+      registrar(registerApnDeviceToken: true).registerDevice();
+      await pumpEventQueue();
+
+      // iOS stored the token and sent it while it was being read.
+      apnsTokens.refresh(_apnToken);
+      apnsTokens.readGate!.complete();
+      await pumpEventQueue();
+      backend.complete();
+      await pumpEventQueue();
+
+      expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+    });
 
     test('reads the APNs token once while it follows it', () async {
       final instance = registrar(registerApnDeviceToken: true);

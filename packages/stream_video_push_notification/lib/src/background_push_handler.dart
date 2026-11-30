@@ -106,8 +106,8 @@ class StreamVideoPushHandler {
     ResolveExistingClient? existingClient,
     FutureOr<void> Function()? onDispose,
   }) {
-    // Registers the Dart side of the plugins, such as stream_video_flutter's
-    // WebRTC engine, in case the isolate that runs this did not.
+    // Registers the Dart side of the app's plugins, such as the WebRTC
+    // engine, in case the isolate that runs this did not.
     DartPluginRegistrant.ensureInitialized();
     return _router.handle(
       data,

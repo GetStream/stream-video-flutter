@@ -175,7 +175,8 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   }
 
   /// The push tokens other than the VoIP one, as the platform issues them.
-  /// Each is sent once per process and again when it changes.
+  /// iOS sends the APNs token once per process and again when it changes;
+  /// Android sends none yet.
   Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
 
   /// Silence CallKit events

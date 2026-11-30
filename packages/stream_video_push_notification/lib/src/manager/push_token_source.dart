@@ -21,7 +21,8 @@ abstract class PushTokenSource {
   /// Refreshes are listened to before the current token is read, and held
   /// until it is emitted, so one the platform sends while the read is in
   /// flight is not lost and still comes after the token it replaces. A read
-  /// that fails ends the stream, so the next registration reads again.
+  /// that fails ends the stream, so the next registration reads again. A
+  /// refresh that carries the token just read is left out.
   Stream<String> get tokens async* {
     final refreshes = ReplaySubject<String>();
     final subscription = onRefresh.listen(
@@ -34,7 +35,7 @@ abstract class PushTokenSource {
       final current = await token();
       if (current != null) yield current;
 
-      yield* refreshes;
+      yield* refreshes.where((refreshed) => refreshed != current);
     } finally {
       await subscription.cancel();
       await refreshes.close();
