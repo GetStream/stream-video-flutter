@@ -14,22 +14,18 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   stream_video:
+    name: Pana stream_video
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -37,16 +33,15 @@ jobs:
           min_score: 120 # Missing official support for WASM
 
   stream_video_flutter:
+    name: Pana stream_video_flutter
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -54,16 +49,15 @@ jobs:
           min_score: 120 # Missing official support for WASM
 
   stream_video_push_notification:
+    name: Pana stream_video_push_notification
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -71,16 +65,15 @@ jobs:
           min_score: 130
 
   stream_video_screen_sharing:
+    name: Pana stream_video_screen_sharing
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -88,16 +81,15 @@ jobs:
           min_score: 140
 
   stream_video_noise_cancellation:
+    name: Pana stream_video_noise_cancellation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:

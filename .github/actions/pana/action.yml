@@ -1,28 +1,27 @@
 name: Pana Workflow
-description: "Runs pana and checks the score for the package"
+description: Scores a package with pana and fails below a minimum.
 
 inputs:
   min_score:
-    description: "The minimum pana score required"
+    description: The lowest acceptable pana score.
     required: false
     default: "120"
   pana_version:
-    description: "The pana version to use"
+    description: The pana version to install.
     required: false
-  runs_on:
-    description: "The runner to use"
-    required: false
-    default: "ubuntu-latest"
+    default: "0.23.19"
   working_directory:
-    description: "The working directory"
+    description: The package to score, relative to the repository root.
     required: false
     default: "."
 
 runs:
   using: "composite"
   steps:
-    - name: Temporary Override Local Dependencies
-      uses: mikefarah/yq@v4.53.2
+    # Pana resolves the package on its own, so a dependency on a sibling package would come from pub.dev and miss
+    # the changes in this checkout. Point it at the sibling's directory instead.
+    - name: 🔗 Resolve Sibling Packages From The Checkout
+      uses: mikefarah/yq@751d8ad57b84f1794661bc70c0afb92a22ad7b3c # v4.53.2
       with:
         cmd: |
           yq eval '.dependencies.stream_video = {"path": "../stream_video"}' -i packages/stream_video_flutter/pubspec.yaml
@@ -31,19 +30,23 @@ runs:
           yq eval '.dependencies.stream_video = {"path": "../stream_video"}' -i packages/stream_video_noise_cancellation/pubspec.yaml
           yq eval '.dependencies.stream_video = {"path": "../stream_video"}' -i packages/stream_video_filters/pubspec.yaml
 
-    - name: Install Flutter
+    - name: 🐦 Setup Flutter
       uses: ./.github/actions/setup-flutter
 
-    - name: Install Pana
-      working-directory: ${{ inputs.working_directory }}
+    - name: 📦 Install Pana
       shell: bash
-      run: flutter pub global activate pana ${{inputs.pana_version}}
+      env:
+        PANA_VERSION: ${{ inputs.pana_version }}
+      run: flutter pub global activate pana "$PANA_VERSION"
 
-    - name: Verify Pana Score
+    - name: 📊 Verify Pana Score
       working-directory: ${{ inputs.working_directory }}
       shell: bash
+      env:
+        MIN_SCORE: ${{ inputs.min_score }}
+        PROJECT_ROOT: ${{ github.workspace }}
       run: |
-        PANA=$(pana . --no-warning --project-root "${{ github.workspace }}"); PANA_SCORE=$(echo $PANA | sed -n "s/.*Points: \([0-9]*\)\/\([0-9]*\)./\1\/\2/p")
+        PANA=$(pana . --no-warning --project-root "$PROJECT_ROOT"); PANA_SCORE=$(echo $PANA | sed -n "s/.*Points: \([0-9]*\)\/\([0-9]*\)./\1\/\2/p")
         echo "Score: $PANA_SCORE"
         IFS='/'; read -a SCORE_ARR <<< "$PANA_SCORE"; SCORE=SCORE_ARR[0];
-        if (( $SCORE < ${{inputs.min_score}} )); then echo "The minimum score of ${{inputs.min_score}} was not met!"; exit 1; fi
+        if (( $SCORE < MIN_SCORE )); then echo "The minimum score of $MIN_SCORE was not met!"; exit 1; fi

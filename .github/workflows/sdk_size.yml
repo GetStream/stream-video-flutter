@@ -31,72 +31,70 @@ permissions:
 jobs:
   measure-android:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Measure Android
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           java-version: "17"
 
-      - name: Measure app size
+      - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform android
 
-      - name: Measure pub archives
+      - name: 📏 Measure Pub Archives
         run: dart run metrics/sdk_size/tool/measure.dart --platform pub
 
-      - name: Upload results
-        uses: actions/upload-artifact@v7
+      - name: 📤 Upload Results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-android
           path: build/sdk_size/results/*.json
 
-      - name: Upload size analysis
-        uses: actions/upload-artifact@v7
+      - name: 📤 Upload Size Analysis
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-android
           path: build/sdk_size/results/analysis/
           retention-days: 90
 
   measure-ios:
+    name: Measure iOS
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 60
     # Pinned, so a runner image update doesn't change the iOS numbers.
     runs-on: { group: scaleway-macos }
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1.7.0
+      - name: 🍎 Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: "26.3.0"
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Measure app size
+      - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform ios
 
-      - name: Upload results
-        uses: actions/upload-artifact@v7
+      - name: 📤 Upload Results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-ios
           path: build/sdk_size/results/*.json
 
-      - name: Upload size analysis
-        uses: actions/upload-artifact@v7
+      - name: 📤 Upload Size Analysis
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-ios
           path: build/sdk_size/results/analysis/
@@ -105,6 +103,7 @@ jobs:
   # Reports Android while iOS is still building. Pull requests from this
   # repository only; a push needs the complete report.
   report-android:
+    name: Report Android Sizes
     needs: measure-android
     if: >-
       github.event_name == 'pull_request'
@@ -123,12 +122,14 @@ jobs:
       # On a pull request, github.sha is the merge commit, not the pushed one.
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 🔑 Mint Metrics Token
         id: metrics-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -137,7 +138,7 @@ jobs:
           repositories: stream-internal-metrics
           permission-contents: write
 
-      - name: Report sizes
+      - name: 📏 Report Sizes
         uses: ./.github/actions/sdk-size-report
         with:
           metrics-token: ${{ steps.metrics-token.outputs.token }}
@@ -146,6 +147,7 @@ jobs:
   # the partial one rather than racing it. On a pull request, it also reports
   # a platform that failed to measure; a push only reports a complete run.
   report:
+    name: Report Sizes
     needs: [measure-android, measure-ios, report-android]
     if: >-
       !cancelled()
@@ -171,12 +173,14 @@ jobs:
       FAILED_PLATFORMS: >-
         ${{ needs.measure-android.result != 'success' && 'android' || '' }},${{ needs.measure-ios.result != 'success' && 'ios' || '' }}
     steps:
-      - name: Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 🔑 Mint Metrics Token
         id: metrics-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -185,7 +189,7 @@ jobs:
           repositories: stream-internal-metrics
           permission-contents: write
 
-      - name: Report sizes
+      - name: 📏 Report Sizes
         uses: ./.github/actions/sdk-size-report
         with:
           metrics-token: ${{ steps.metrics-token.outputs.token }}
