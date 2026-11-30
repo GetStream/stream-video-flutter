@@ -151,30 +151,61 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # flutter-gh-pages pushes to gh-pages with the checkout's credentials.
-  build_and_deploy_web:
-    name: Build and Deploy Dogfooding Web
-    runs-on:
-      group: github-public-amd64
+  build_web:
+    name: Build Dogfooding Web
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
     if: ${{ github.event_name == 'push' || github.event_name == 'release'  || inputs.build_web == true }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: 🔧 Configure Git
-        run: |
-          git config --global user.email "$(git log --format='%ae' HEAD^!)"
-          git config --global user.name "$(git log --format='%an' HEAD^!)"
-          git fetch origin gh-pages:gh-pages
+        with:
+          persist-credentials: false
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: 🚀 Build and Deploy
-        uses: bluefireteam/flutter-gh-pages@cf4a9312849577dbfd9df8f3d63d12ef6b09898e # v9
+      - name: 🏗️ Build
+        working-directory: dogfooding
+        run: flutter build web --release --base-href /stream-video-flutter/
+
+      - name: 📤 Upload Web Build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          baseHref: /stream-video-flutter/
-          workingDir: dogfooding
+          name: web-build
+          path: dogfooding/build/web
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy_web:
+    name: Deploy Dogfooding Web
+    needs: build_web
+    # Static IPs: pushes the build to gh-pages with git.
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: 📚 Checkout
+        # Keeps its credentials: the deploy pushes with them.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 📥 Download Web Build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: ${{ runner.temp }}/web
+
+      # As bluefireteam/flutter-gh-pages did: one commit holding the build, on top
+      # of the source commit, force-pushed so gh-pages keeps no history.
+      - name: 🚀 Deploy
+        env:
+          BUILD_DIR: ${{ runner.temp }}/web
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git --work-tree "$BUILD_DIR" add --all
+          git commit -m "Automatic deployment by github-actions"
+          git push origin HEAD:gh-pages --force
