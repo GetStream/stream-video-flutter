@@ -38,7 +38,7 @@ jobs:
   analyze_legacy_version:
     name: Analyze on Legacy Flutter
     needs: gate
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
