@@ -31,6 +31,12 @@ internal class RingingController(
 ) : TelecomIntegration.Listener {
 
     /**
+     * The calls rung in this process. The store outlives the process, and can keep a ring a
+     * killed process never ended, so only these count as ringing already.
+     */
+    private val rungHere = mutableSetOf<String>()
+
+    /**
      * Runs the step for [action], one of the `IncomingCallConstants.ACTION_CALL_*` names without
      * the package prefix. An unknown action does nothing.
      */
@@ -56,10 +62,12 @@ internal class RingingController(
     fun onIncoming(data: Bundle) = step {
         val call = CallPayloadMapper.fromBundle(data)
         // Two clients can handle the same push, the app's Firebase isolate and the plugin's
-        // background engine, when one gave up waiting on the other: ring the call once.
-        val ringing = call.callCid?.let { cid -> store.byCallCid(cid).filter { !it.isAccepted } }
-        if (!ringing.isNullOrEmpty()) {
-            Log.w(TAG, "[onIncoming] ${call.callCid} rings already as ${ringing.first().id}")
+        // engine, or the same client twice: ring the call once.
+        val ringing = call.callCid?.let { cid ->
+            store.byCallCid(cid).firstOrNull { !it.isAccepted && it.id in rungHere }
+        }
+        if (ringing != null) {
+            Log.w(TAG, "[onIncoming] ${call.callCid} rings already as ${ringing.id}")
             return@step
         }
         try {
@@ -70,6 +78,7 @@ internal class RingingController(
         notifications.showIncomingNotification(data)
         report(IncomingCallConstants.ACTION_CALL_INCOMING, data)
         store.add(call)
+        rungHere += call.id
         ringTimer.start(call)
     }
 

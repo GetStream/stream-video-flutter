@@ -101,32 +101,46 @@ class BackgroundPushJobServiceTest {
     }
 
     @Test
-    fun `a stopped job runs no further push and releases the ones it held`() {
-        val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 1_000)
+    fun `a stopped job releases the pushes it had not started, and Dart settles the one it runs`() {
+        val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 60_000)
         StreamPushRouter.claims = { claims }
         try {
-            val first = work("default:a")
-            val second = work("default:b")
+            BackgroundPushWork.releaseWaiting("an earlier test")
+            val a = mapOf("sender" to "stream.video", "call_cid" to "default:a")
+            val b = mapOf("sender" to "stream.video", "call_cid" to "default:b")
             claims.claim(null, "default:a")
             claims.claim(null, "default:b")
-            val params = params(first, second)
+            BackgroundPushWork.enqueue(context, a)
+            BackgroundPushWork.enqueue(context, b)
+
+            // A stopping job is handed no more work.
+            var stopping = false
+            val queue = ArrayDeque(listOf(work("default:a"), work("default:b")))
+            val params = mockk<JobParameters>(relaxed = true) {
+                every { dequeueWork() } answers { if (stopping) null else queue.removeFirstOrNull() }
+            }
             val service = service
 
             service.onStartJob(params)
             idle()
-            assertEquals(false, service.onStopJob(params))
+            stopping = true
+            // Over binder, onStopJob gets its own copy of the parameters.
+            assertEquals(false, service.onStopJob(params()))
+
+            var b2: PushClaims.State? = null
+            claims.query(null, "default:b") { b2 = it }
+            assertEquals(PushClaims.State.RELEASED, b2)
+
+            var a2: PushClaims.State? = null
+            claims.query(null, "default:a") { a2 = it }
+            assertEquals("the push Dart runs is not released", null, a2)
 
             runs.single().second(PushOutcome.Decided(true))
             idle()
 
             assertEquals(1, runs.size)
-            verify(exactly = 0) { params.completeWork(first) }
-            verify(exactly = 1) { params.completeWork(second) }
-            for (cid in listOf("default:a", "default:b")) {
-                var state: PushClaims.State? = null
-                claims.query(null, cid) { state = it }
-                assertEquals(PushClaims.State.RELEASED, state)
-            }
+            assertEquals(PushClaims.State.HANDLED, a2)
+            verify(exactly = 0) { params.completeWork(any()) }
         } finally {
             StreamPushRouter.claims = { PushClaims.shared }
         }

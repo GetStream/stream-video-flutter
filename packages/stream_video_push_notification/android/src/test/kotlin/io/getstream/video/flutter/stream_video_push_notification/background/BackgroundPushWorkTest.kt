@@ -13,6 +13,7 @@ import io.getstream.video.flutter.stream_video_push_notification.messaging.PushC
 import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -106,6 +107,53 @@ class BackgroundPushWorkTest {
             var state: PushClaims.State? = null
             claims.query("call.ring", "default:a") { state = it }
             assertEquals(PushClaims.State.RELEASED, state)
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
+    }
+
+    @Test
+    fun `a push Dart answers late lets the work go once, and its answer settles the claim`() {
+        val claims = PushClaims(handler, { 0L }, waitTimeoutMs = 60_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            var answer: ((Result<Any?>) -> Unit)? = null
+            val store = mockk<BackgroundHandlerStore>()
+            every { store.load() } returns BackgroundHandles(1, 2, null)
+            val starter = BackgroundEngineStarter { _, _, onInitialized, onStarted ->
+                onStarted(Result.success(object : BackgroundEngine {
+                    override fun handlePush(
+                        arguments: Map<String, Any?>,
+                        onResult: (Result<Any?>) -> Unit,
+                    ) {
+                        answer = onResult
+                    }
+
+                    override fun destroy() = Unit
+                }))
+                onInitialized()
+            }
+            BackgroundEngineRunner.reset(
+                BackgroundEngineRunner(context, store, starter, handler, decisionTimeoutMs = 1_000),
+            )
+            claims.claim("call.ring", "default:a")
+            var done = 0
+
+            BackgroundPushWork.run(
+                context,
+                mapOf("call_cid" to "default:a", "type" to "call.ring"),
+            ) { done++ }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_000))
+            assertEquals(1, done)
+
+            var state: PushClaims.State? = null
+            claims.query("call.ring", "default:a") { state = it }
+            assertNull("an undecided push is not released", state)
+
+            answer!!(Result.success(true))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(PushClaims.State.HANDLED, state)
+            assertEquals(1, done)
         } finally {
             StreamPushRouter.claims = { PushClaims.shared }
         }

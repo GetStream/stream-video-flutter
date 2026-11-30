@@ -60,13 +60,20 @@ internal class PushClaims @VisibleForTesting constructor(
         return true
     }
 
-    /** Records what became of a push [claim]ed before, and answers whoever waits for it. */
+    /**
+     * Records what became of a push [claim]ed before, and answers whoever waits for it. An
+     * undecided push stays pending: Dart may still be running it.
+     */
     fun resolve(type: String?, callCid: String, outcome: PushOutcome) {
-        val claim = claims[keyOf(type, callCid)] ?: return
+        claims[keyOf(type, callCid)]?.let { settle(it, outcome) }
+    }
+
+    private fun settle(claim: Claim, outcome: PushOutcome) {
         if (claim.state != State.PENDING) return
         claim.state = when (outcome) {
             is PushOutcome.Decided -> if (outcome.handled) State.HANDLED else State.UNHANDLED
             is PushOutcome.Released -> State.RELEASED
+            is PushOutcome.Undecided -> return
         }
         val waiters = claim.waiters.toList()
         claim.waiters.clear()
@@ -79,7 +86,8 @@ internal class PushClaims @VisibleForTesting constructor(
 
     /**
      * Answers what became of the push, waiting while it is pending. A push still pending after
-     * the wait is released to the asker.
+     * the wait is released to the asker: the plugin's engine is stuck, and the app's handler is
+     * the last chance to run it.
      */
     fun query(type: String?, callCid: String, onAnswer: (State) -> Unit) {
         prune()
@@ -97,7 +105,7 @@ internal class PushClaims @VisibleForTesting constructor(
         }
         timeout = Runnable {
             claim.waiters.remove(waiter)
-            if (claim.state == State.PENDING) resolve(type, callCid, PushOutcome.Released("asker"))
+            settle(claim, PushOutcome.Released("the app's handler stopped waiting"))
             if (!answered) {
                 answered = true
                 onAnswer(State.RELEASED)

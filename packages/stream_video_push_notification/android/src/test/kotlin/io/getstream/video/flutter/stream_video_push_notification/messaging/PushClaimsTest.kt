@@ -66,6 +66,31 @@ class PushClaimsTest {
     }
 
     @Test
+    fun `an undecided push stays pending until Dart answers`() {
+        claims.claim("call.ring", "default:a")
+        val answers = answer()
+
+        claims.resolve("call.ring", "default:a", PushOutcome.Undecided("slow"))
+        assertTrue(answers.isEmpty())
+
+        claims.resolve("call.ring", "default:a", PushOutcome.Decided(true))
+        assertEquals(listOf(PushClaims.State.HANDLED), answers)
+    }
+
+    @Test
+    fun `an asker that stops waiting releases only the claim it waited on`() {
+        claims.claim("call.ring", "default:a")
+        val answers = answer()
+
+        now = 1_000
+        assertTrue("a stale pending claim is replaced", claims.claim("call.ring", "default:a"))
+        advance(1_000)
+
+        assertEquals(listOf(PushClaims.State.RELEASED), answers)
+        assertTrue("the newer claim is still pending", answer().isEmpty())
+    }
+
+    @Test
     fun `a released push is answered released`() {
         claims.claim("call.ring", "default:a")
         val answers = answer()

@@ -263,7 +263,7 @@ class BackgroundEngineRunnerTest {
     }
 
     @Test
-    fun `a push Dart does not decide in time is released once, and the engine is kept`() {
+    fun `a push Dart does not decide in time is undecided, then decided, and the engine is kept`() {
         run()
         starter.onInitialized()
         idle()
@@ -272,11 +272,12 @@ class BackgroundEngineRunnerTest {
         advance(4_999)
         assertTrue(outcomes.isEmpty())
         advance(1)
-        assertTrue(outcomes.single() is PushOutcome.Released)
+        assertEquals(listOf(PushOutcome.Undecided("no decision within 5000 ms")), outcomes)
 
         engine.answers.single()(Result.success(true))
         idle()
-        assertEquals(1, outcomes.size)
+        assertEquals(PushOutcome.Decided(true), outcomes.last())
+        assertEquals(2, outcomes.size)
         assertTrue(!engine.destroyed)
 
         run(mapOf("call_cid" to "default:b"))

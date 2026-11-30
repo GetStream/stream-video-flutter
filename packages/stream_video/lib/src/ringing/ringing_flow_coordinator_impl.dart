@@ -69,14 +69,16 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
   final Map<String, Timer> _incomingAutoRejectTimers = {};
 
-  /// The pushes being handled, and those handled in the last
-  /// [_duplicatePushWindow], by type and call cid.
+  /// The pushes being handled, and the missed calls handled in the last
+  /// [_duplicateMissedCallWindow], by type and call cid.
   final Map<String, _RecentPush> _recentPushes = {};
 
-  /// How long after handling it a push counts as the same push delivered
-  /// again. The same push can arrive twice, through the app's own Firebase
-  /// handler and the push plugin's, or when Firebase delivers it again.
-  static const _duplicatePushWindow = Duration(seconds: 5);
+  /// How long after handling it a missed-call push counts as the same push
+  /// delivered again. The same push can arrive twice, through the app's own
+  /// Firebase handler and the push plugin's, or when Firebase delivers it
+  /// again. A ring counts only while it is being handled: the caller can ring
+  /// the same call again, and a ring still showing is not shown twice.
+  static const _duplicateMissedCallWindow = Duration(seconds: 5);
 
   /// How long a handling that never finishes keeps a push from being handled
   /// again.
@@ -872,6 +874,9 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
     final push = _RecentPush(
       startedAt: now,
+      window: StreamPushPayload.isMissedCallPush(payload)
+          ? _duplicateMissedCallWindow
+          : Duration.zero,
       handled: _handleRingingFlowNotifications(
         payload,
         handleMissedCall: handleMissedCall,
@@ -1079,20 +1084,24 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
 /// A push the coordinator is handling, or handled a moment ago.
 class _RecentPush {
-  _RecentPush({required this.startedAt, required this.handled});
+  _RecentPush({
+    required this.startedAt,
+    required this.window,
+    required this.handled,
+  });
 
   final DateTime startedAt;
+
+  /// How long after it was handled the push still counts.
+  final Duration window;
   final Future<bool> handled;
   DateTime? finishedAt;
 
   /// Whether it no longer counts as the push a later one repeats: handled
-  /// longer than the window ago, or started longer than the limit ago.
+  /// longer than its window ago, or started longer than the limit ago.
   bool expired(DateTime now) {
     final finished = finishedAt;
-    if (finished != null) {
-      return now.difference(finished) >=
-          RingingFlowCoordinatorImpl._duplicatePushWindow;
-    }
+    if (finished != null) return now.difference(finished) >= window;
     return now.difference(startedAt) >=
         RingingFlowCoordinatorImpl._duplicatePushLimit;
   }

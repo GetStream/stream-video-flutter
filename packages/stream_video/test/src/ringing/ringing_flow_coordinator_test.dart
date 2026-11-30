@@ -679,6 +679,43 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'rings again for a ring delivered after the first was handled',
+      () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+        await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+
+        verify(
+          () => push.showIncomingCall(
+            uuid: any(named: 'uuid'),
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+            hasVideo: any(named: 'hasVideo'),
+            ringTimeout: any(named: 'ringTimeout'),
+          ),
+        ).called(2);
+      },
+    );
+
+    test('handles a missed call delivered again within seconds once', () async {
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+        now = now.add(const Duration(seconds: 4));
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+      });
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(1);
+    });
+
     test('handles the same push again after a few seconds', () async {
       var now = DateTime(2026);
       await withClock(Clock(() => now), () async {
