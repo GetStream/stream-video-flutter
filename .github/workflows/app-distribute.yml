@@ -154,7 +154,7 @@ jobs:
   build_web:
     name: Build Dogfooding Web
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     if: ${{ github.event_name == 'push' || github.event_name == 'release'  || inputs.build_web == true }}
     steps:
       - name: 📚 Checkout
