@@ -181,7 +181,7 @@ jobs:
 
       - name: 📦 Cache Coverage Total
         if: github.event_name == 'push'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: coverage-total.json
           key: coverage-total-${{ github.ref_name }}-${{ github.sha }}
@@ -328,7 +328,8 @@ jobs:
       - name: 🧪 Android Unit Tests
         if: needs.gate.outputs.android_test_packages != '[]'
         env:
-          PACKAGES: ${{ needs.gate.outputs.android_test_packages }}
+          # When the gate fails: every package with an android_ filter in the gate; keep them in step.
+          PACKAGES: ${{ needs.gate.outputs.android_test_packages || '["stream_video_filters", "stream_video_flutter", "stream_video_noise_cancellation", "stream_video_push_notification"]' }}
         run: |
           for package in $(jq -r '.[]' <<< "$PACKAGES"); do
             .github/workflows/scripts/native-tests.sh android "packages/$package"
@@ -344,6 +345,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # When the gate fails: every package with an ios_ filter in the gate; keep them in step.
         package: ${{ fromJSON(needs.gate.outputs.ios_test_packages || '["stream_video_noise_cancellation", "stream_video_push_notification"]') }}
     timeout-minutes: 45
     runs-on: xcode-27
@@ -416,7 +418,7 @@ jobs:
       # Saved by the trunk's push runs. A stacked PR can't read v2's cache, and
       # a miss falls back to Codecov.
       - name: 📦 Restore Trunk Coverage
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: coverage-total.json
           key: coverage-total-${{ steps.trunk.outputs.name }}-${{ steps.trunk.outputs.merge-base }}

@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   stream_video:
-    name: Pana (stream_video)
+    name: Pana stream_video
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,7 +37,7 @@ jobs:
           min_score: 50
 
   stream_video_flutter:
-    name: Pana (stream_video_flutter)
+    name: Pana stream_video_flutter
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,7 +61,7 @@ jobs:
           min_score: 50
 
   stream_video_push_notification:
-    name: Pana (stream_video_push_notification)
+    name: Pana stream_video_push_notification
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,7 +84,7 @@ jobs:
           min_score: 55
 
   stream_video_screen_sharing:
-    name: Pana (stream_video_screen_sharing)
+    name: Pana stream_video_screen_sharing
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -103,7 +103,7 @@ jobs:
           min_score: 135
 
   stream_video_noise_cancellation:
-    name: Pana (stream_video_noise_cancellation)
+    name: Pana stream_video_noise_cancellation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

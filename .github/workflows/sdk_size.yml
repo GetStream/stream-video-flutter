@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   measure-android:
-    name: Measure Android Size
+    name: Measure Android
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 60
     runs-on: ubuntu-latest
@@ -67,7 +67,7 @@ jobs:
   # Pull requests don't measure iOS, except release pull requests. Pushes do,
   # for the benchmark.
   measure-ios:
-    name: Measure iOS Size
+    name: Measure iOS
     if: >-
       github.event_name != 'pull_request'
       || (startsWith(github.head_ref, 'release/') && github.event.pull_request.draft == false)
@@ -109,7 +109,7 @@ jobs:
   # Static IPs: the report comments with GITHUB_TOKEN and pushes the benchmark
   # to stream-internal-metrics.
   report-android:
-    name: Report Android Size
+    name: Report Android Sizes
     needs: measure-android
     if: >-
       github.event_name == 'pull_request'
@@ -154,7 +154,7 @@ jobs:
   # Reports every platform: a push stores it as the benchmark, a release pull
   # request as the `release` benchmark.
   report:
-    name: Report Size
+    name: Report Sizes
     needs: [measure-android, measure-ios]
     if: >-
       !cancelled()
