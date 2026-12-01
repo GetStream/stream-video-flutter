@@ -153,33 +153,43 @@ class _ParticipantGrid extends StatelessWidget {
         final shown = participants.take(grid.columns * grid.rows).toList();
         final rows = shown.slices(grid.columns).toList();
 
-        return Column(
-          spacing: spacing,
-          children: [
-            for (final row in rows)
-              Expanded(
-                child: Row(
+        // A tile fills its cell's width, and is no taller than the picture
+        // it shows: a taller one would only add bars above and below it.
+        final tileWidth =
+            (size.width - spacing * (grid.columns - 1)) / grid.columns;
+        final cellHeight =
+            (size.height - spacing * (grid.rows - 1)) / grid.rows;
+        final tileHeight = math.min(cellHeight, tileWidth / _tileAspectRatio);
+
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: spacing,
+            children: [
+              for (final row in rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
                   spacing: spacing,
                   children: [
                     for (final participant in row)
-                      Expanded(
+                      SizedBox(
+                        width: tileWidth,
+                        height: tileHeight,
                         child: StreamParticipantTile(
                           key: ValueKey(participant.uniqueParticipantKey),
                           call: call,
                           participant: participant,
                           rendererScopePrefix: 'web-pip-',
+                          videoFit: VideoFit.cover,
                           style: const StreamParticipantTileStyle(
                             showMoreButton: false,
                           ),
                         ),
                       ),
-                    // Keeps the last row's tiles the size of the others.
-                    for (var i = row.length; i < grid.columns; i++)
-                      const Expanded(child: SizedBox.shrink()),
                   ],
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
