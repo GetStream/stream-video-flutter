@@ -406,6 +406,103 @@ void main() {
         expect(call.state.value.audioOutputDevice, speaker);
       });
 
+      test('a move from one Bluetooth headset to another', () async {
+        const otherHeadset = RtcMediaDevice(
+          id: 'bluetooth',
+          label: 'Other headset',
+          groupId: 'bluetooth',
+          kind: RtcMediaDeviceKind.audioOutput,
+        );
+        final call = await joinWith(
+          const CallConnectOptions(audioOutputDevice: speaker),
+          streamVideo: streamVideo,
+        );
+        await call.followSystemAudioOutput(bluetooth);
+
+        await call.followSystemAudioOutput(otherHeadset);
+
+        expect(call.state.value.audioOutputDevice?.label, 'Other headset');
+        expect(call.connectOptions.audioOutputDevice?.label, 'Other headset');
+      });
+
+      test('not again for the output it already follows', () async {
+        final call = await joinWith(
+          const CallConnectOptions(audioOutputDevice: speaker),
+          streamVideo: streamVideo,
+        );
+        await call.followSystemAudioOutput(bluetooth);
+
+        await call.followSystemAudioOutput(bluetooth);
+
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+      });
+
+      test('names the output WebRTC cannot switch to yet, and tries WebRTC '
+          'again on its next report', () async {
+        final call = await joinWith(
+          const CallConnectOptions(audioOutputDevice: speaker),
+          streamVideo: streamVideo,
+        );
+        when(
+          () => callSession.setAudioOutputDevice(bluetooth),
+        ).thenAnswer((_) async => failureWithError('not listed yet'));
+
+        await call.followSystemAudioOutput(bluetooth);
+
+        expect(call.state.value.audioOutputDevice, bluetooth);
+        expect(call.connectOptions.audioOutputDevice, bluetooth);
+
+        when(
+          () => callSession.setAudioOutputDevice(bluetooth),
+        ).thenAnswer((_) async => const Result.success(none));
+        await call.followSystemAudioOutput(bluetooth);
+        await call.followSystemAudioOutput(bluetooth);
+
+        // The failed switch, its retry, and nothing once WebRTC is on it.
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(2);
+      });
+
+      test('the last of the reports that arrive while one is followed, '
+          'after it', () async {
+        const wiredHeadset = RtcMediaDevice(
+          id: 'wired-headset',
+          label: 'wired-headset',
+          groupId: 'wired-headset',
+          kind: RtcMediaDeviceKind.audioOutput,
+        );
+        const earpiece = RtcMediaDevice(
+          id: 'earpiece',
+          label: 'earpiece',
+          groupId: 'earpiece',
+          kind: RtcMediaDeviceKind.audioOutput,
+        );
+        final call = await joinWith(
+          const CallConnectOptions(audioOutputDevice: speaker),
+          streamVideo: streamVideo,
+        );
+        final firstSwitch = Completer<Result<None>>();
+        when(
+          () => callSession.setAudioOutputDevice(bluetooth),
+        ).thenAnswer((_) => firstSwitch.future);
+
+        final first = call.followSystemAudioOutput(bluetooth);
+        await pumpEventQueue();
+        unawaited(call.followSystemAudioOutput(earpiece));
+        final last = call.followSystemAudioOutput(wiredHeadset);
+        await pumpEventQueue();
+
+        verifyNever(() => callSession.setAudioOutputDevice(wiredHeadset));
+
+        firstSwitch.complete(failureWithError('not listed yet'));
+        await first;
+        await last;
+
+        verifyNever(() => callSession.setAudioOutputDevice(earpiece));
+        verify(() => callSession.setAudioOutputDevice(wiredHeadset)).called(1);
+        expect(call.state.value.audioOutputDevice, wiredHeadset);
+        expect(call.connectOptions.audioOutputDevice, wiredHeadset);
+      });
+
       test('not off Android', () async {
         final call = await joinWith(
           const CallConnectOptions(audioOutputDevice: speaker),
