@@ -25,6 +25,10 @@ import io.getstream.video.flutter.stream_video_push_notification.core.RingingCom
  */
 internal class StreamFirebaseMessagingService : FirebaseMessagingService() {
 
+    // Deprecated from firebase-messaging 25 for `onRegistered`, which older versions an app may
+    // pin do not have. Firebase still calls this one unless installation-ID mode is on, which
+    // [receivesTokens] checks.
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(token: String) {
         RingingComponents.get(applicationContext).events.send(
             IncomingCallConstants.ACTION_DID_UPDATE_PUSH_TOKEN,
@@ -50,6 +54,8 @@ internal class StreamFirebaseMessagingService : FirebaseMessagingService() {
                 return false
             }
             val intent = Intent(MESSAGING_EVENT).setPackage(context.packageName)
+            // The flags overload Firebase itself calls; the ResolveInfoFlags one needs API 33.
+            @Suppress("DEPRECATION")
             val service = context.packageManager.resolveService(intent, 0)?.serviceInfo
             return service?.name == StreamFirebaseMessagingService::class.java.name
         }
