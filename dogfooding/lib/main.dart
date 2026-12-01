@@ -10,6 +10,7 @@ import 'package:stream_video_filters/stream_video_filters.dart';
 
 // 🌎 Project imports:
 import 'app/app.dart';
+import 'app/app_views.dart';
 import 'app/design/m3e/m3e_design.dart';
 
 /// Whether a web build keeps the route after a `#`, set with
@@ -51,5 +52,10 @@ Future<void> main() async {
   // Web URLs carry the route as a path (`/join/<id>`) rather than after a `#`.
   if (!_kWebHashUrls) usePathUrlStrategy();
 
-  runApp(const StreamDogFoodingApp());
+  if (kIsWeb) {
+    // Multi-view mode, so a call's picture-in-picture window can hold a view.
+    runWidget(const AppViews(child: StreamDogFoodingApp()));
+  } else {
+    runApp(const StreamDogFoodingApp());
+  }
 }
