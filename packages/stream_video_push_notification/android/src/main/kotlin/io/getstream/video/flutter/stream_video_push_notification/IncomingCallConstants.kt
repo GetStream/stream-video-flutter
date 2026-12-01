@@ -22,6 +22,9 @@ object IncomingCallConstants {
         "io.getstream.video.ACTION_CALL_CUSTOM"
     const val ACTION_CALL_CONNECTED = "io.getstream.video.ACTION_CALL_CONNECTED"
 
+    /** A push token Firebase issued while the app runs, with its kind, `fcm`. */
+    const val ACTION_DID_UPDATE_PUSH_TOKEN = "io.getstream.video.DID_UPDATE_PUSH_TOKEN"
+
     /**
      * The ring of a call ended because the SDK dismissed it, with a reason: accepted in the app,
      * cancelled by the caller, answered on another device, or missed.

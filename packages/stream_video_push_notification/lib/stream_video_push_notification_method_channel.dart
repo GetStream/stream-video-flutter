@@ -192,6 +192,20 @@ class MethodChannelStreamVideoPushNotification
   }
 
   @override
+  Future<bool> receivesPushTokenUpdates(PushTokenKind kind) async {
+    if (CurrentPlatform.isIos) {
+      return kind == PushTokenKind.voip || kind == PushTokenKind.apns;
+    }
+    if (!CurrentPlatform.isAndroid) return false;
+
+    final receives = await methodChannel.invokeMethod<bool>(
+      'receivesPushTokenUpdates',
+      {'kind': kind.name},
+    );
+    return receives ?? false;
+  }
+
+  @override
   Future<void> registerBackgroundHandler({
     required int dispatcher,
     required int factory,

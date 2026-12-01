@@ -16,6 +16,7 @@ import io.getstream.video.flutter.stream_video_push_notification.core.RingingCom
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
 import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamFirebaseMessagingService
 import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
 import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
@@ -39,6 +40,9 @@ internal class PushMethodCallHandler(
     private val firebaseTokens: FirebaseTokenProvider,
     private val backgroundHandlers: BackgroundHandlerStore,
     private val pushClaims: () -> PushClaims = { StreamPushRouter.claims() },
+    private val receivesFcmTokens: () -> Boolean = {
+        StreamFirebaseMessagingService.receivesTokens(context)
+    },
 ) : MethodChannel.MethodCallHandler {
 
     /** The activity this engine is attached to, for the permission requests. */
@@ -207,6 +211,14 @@ internal class PushMethodCallHandler(
                 } else {
                     result.success("")
                 }
+            }
+
+            // Whether the plugin sends the FCM tokens Firebase issues from now on: only when its
+            // own messaging service is the one Firebase hands them to.
+            "receivesPushTokenUpdates" -> {
+                result.success(
+                    mapArgument(call)["kind"] == FirebaseTokenProvider.KIND && receivesFcmTokens(),
+                )
             }
 
             "silenceEvents" -> {

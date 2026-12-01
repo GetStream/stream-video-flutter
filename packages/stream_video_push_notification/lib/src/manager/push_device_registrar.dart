@@ -56,8 +56,9 @@ class PushDeviceRegistrar {
   StreamSubscription<String>? _apnsTokenSubscription;
 
   /// The token each followed stream sent last. The next [registerDevice]
-  /// registers it again while the stream goes on, so a registration that
-  /// failed is retried, as when the stream had ended and is read again.
+  /// registers it again, so a registration that failed is retried even for
+  /// a stream that does not send its current token again when it is
+  /// followed anew.
   String? _lastToken;
   String? _lastApnsToken;
 
@@ -75,7 +76,9 @@ class PushDeviceRegistrar {
       CurrentPlatform.isIos && _registerApnDeviceToken;
 
   /// Starts registering the device: the provider's token now and on every
-  /// refresh, and the APNs token the same way when asked for.
+  /// refresh, and the APNs token the same way when asked for. Each call reads
+  /// the tokens again and follows them anew, so a refresh that never reached
+  /// Dart is registered by the next call.
   void registerDevice() {
     final pushProvider = switch (CurrentPlatform.type) {
       PlatformType.ios => _iosPushProvider,
@@ -89,30 +92,26 @@ class PushDeviceRegistrar {
     }
 
     if (_registersApnsToken) {
-      if (_apnsTokenSubscription == null) {
-        _apnsTokenSubscription = _follow(
-          _apnsTokenSource.tokens,
-          pushProvider,
-          isVoIP: false,
-        );
-      } else {
-        _registerAgain(_lastApnsToken, pushProvider, isVoIP: false);
-      }
+      _logCancelFailure(_apnsTokenSubscription?.cancel());
+      _apnsTokenSubscription = _follow(
+        _apnsTokenSource.tokens,
+        pushProvider,
+        isVoIP: false,
+      );
+      _registerAgain(_lastApnsToken, pushProvider, isVoIP: false);
     }
 
-    if (_tokenSubscription == null) {
-      _tokenSubscription = _follow(
-        pushProvider.onTokenRefresh,
-        pushProvider,
-        isVoIP: true,
-      );
-    } else {
-      _registerAgain(_lastToken, pushProvider, isVoIP: true);
-    }
+    _logCancelFailure(_tokenSubscription?.cancel());
+    _tokenSubscription = _follow(
+      pushProvider.onTokenRefresh,
+      pushProvider,
+      isVoIP: true,
+    );
+    _registerAgain(_lastToken, pushProvider, isVoIP: true);
   }
 
-  /// Registers [token], the last one a stream still followed sent, unless it
-  /// is registered already.
+  /// Registers [token], the last one a followed stream sent, unless it is
+  /// registered already.
   void _registerAgain(
     String? token,
     StreamVideoPushProvider pushProvider, {
@@ -129,8 +128,8 @@ class PushDeviceRegistrar {
     );
   }
 
-  /// Registers each of [tokens] with [pushProvider]. A stream that ended,
-  /// after an error too, is subscribed to again by the next registration.
+  /// Registers each of [tokens] with [pushProvider], until the next
+  /// registration follows a new stream, or the stream ends.
   StreamSubscription<String> _follow(
     Stream<String> tokens,
     StreamVideoPushProvider pushProvider, {
@@ -276,21 +275,23 @@ class PushDeviceRegistrar {
   /// Cancels the token subscriptions without waiting for the cancels to
   /// complete.
   void _stopTokenRefreshes() {
-    final cancels = [
-      ?_tokenSubscription?.cancel(),
-      ?_apnsTokenSubscription?.cancel(),
-    ];
+    _logCancelFailure(_tokenSubscription?.cancel());
+    _logCancelFailure(_apnsTokenSubscription?.cancel());
     _tokenSubscription = null;
     _apnsTokenSubscription = null;
     _lastToken = null;
     _lastApnsToken = null;
-    for (final cancel in cancels) {
-      unawaited(
-        cancel.onError<Object>(
-          (error, _) =>
-              _logger.w(() => 'Stopping the token refreshes failed: $error'),
-        ),
-      );
-    }
+  }
+
+  /// Lets a subscription's [cancel], if any, complete on its own, logging
+  /// its failure.
+  void _logCancelFailure(Future<void>? cancel) {
+    if (cancel == null) return;
+    unawaited(
+      cancel.onError<Object>(
+        (error, _) =>
+            _logger.w(() => 'Stopping the token refreshes failed: $error'),
+      ),
+    );
   }
 }

@@ -84,12 +84,12 @@ const _androidOnlyMethods = {
   'registerBackgroundHandler',
   'unregisterBackgroundHandler',
   'pushClaim',
+  'receivesPushTokenUpdates',
 };
 
 /// Events only the iOS plugin declares.
 const _iosOnlyEvents = {
   Event.actionDidUpdateDevicePushTokenVoip,
-  Event.actionDidUpdatePushToken,
   Event.actionCallIncomingFailed,
   Event.actionCallToggleDtmf,
   Event.actionCallToggleAudioSession,

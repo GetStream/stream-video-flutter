@@ -18,8 +18,9 @@ enum Event {
   /// A push token other than the VoIP one, with its `kind` and `token` in the
   /// body. iOS sends the APNs token once each time the plugin is configured
   /// and again when it changes, or, with an `error` in place of the token,
-  /// why iOS refused to issue one; Android sends none yet. Not a ringing
-  /// event: it reaches `onPushTokenUpdated` instead.
+  /// why iOS refused to issue one. Android sends each FCM token Firebase
+  /// issues to the plugin's messaging service. Not a ringing event: it
+  /// reaches `onPushTokenUpdated` instead.
   actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,

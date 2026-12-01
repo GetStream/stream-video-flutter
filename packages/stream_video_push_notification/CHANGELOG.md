@@ -57,7 +57,8 @@
 - [iOS] An app that rings over PushKit without using Firebase no longer links the Firebase SDK.
 - [Android] The plugin depends on Firebase Messaging at the app's FlutterFire BoM version, and brings in its manifest entries, as `firebase_messaging` did.
 - [Android] The plugin reads the FCM token from the app's default `FirebaseApp`, so there is no token to register until it is initialised, from `google-services.json` or with `Firebase.initializeApp`.
-- [Android] An FCM token Firebase issues while the app runs is registered the next time the client connects.
+- [Android] An FCM token Firebase issues while the app runs is registered at once when the plugin's own `FirebaseMessagingService` receives it; every connect reads the token again either way.
+- [Android] Firebase hands new FCM tokens to the plugin's messaging service only in an app without `firebase_messaging` or a messaging service of its own.
 - [Android] An FCM token Firebase fails to issue, as when the device is offline, is logged as an error and read again the next time the client connects.
 - A push token whose registration failed is registered again the next time the client connects.
 - `StreamVideoPushHandler.handleBackgroundMessage` registers the Dart plugins in its isolate.
@@ -99,7 +100,7 @@
   - The app still needs `google-services.json` and the Google Services Gradle plugin, which create the default `FirebaseApp` the FCM token comes from.
   - An app with its own `FirebaseMessagingService` can remove the receiver with `tools:node="remove"` and call `StreamPushMessageHandler.handleMessage(context, remoteMessage)` from it.
   - Without a registered handler, Stream pushes are handled as before.
-- `StreamVideoPushNotificationPlatform.getPushToken` and `onPushTokenUpdated`, with `PushTokenKind` and `PushTokenUpdate`, read the device's VoIP, APNs and FCM tokens natively.
+- `StreamVideoPushNotificationPlatform.getPushToken`, `onPushTokenUpdated` and `receivesPushTokenUpdates`, with `PushTokenKind` and `PushTokenUpdate`, read the device's VoIP, APNs and FCM tokens natively, and the ones the platform issues while the app runs.
 - [Android] `AndroidPushConfiguration.reportOutgoingCalls` registers the ringing calls the current user starts with Telecom as outgoing calls, as `IOSPushConfiguration.reportOutgoingCalls` reports them to CallKit. They then get Telecom's audio routes and audio focus management like incoming calls, and a Telecom hold leaves them. Off by default; leave it off if the app calls `startOutgoingCall` itself.
 - [Android] `StreamVideoPushNotificationManager.systemManagedCallCids` reports the calls the Telecom integration holds: those already held when the manager starts, such as a call answered while the app was not running, and every change after. The client uses it to leave the audio focus of those calls to Telecom.
 - `StreamVideoPushNotificationPlatform.requestAudioEndpoint` and `TelecomAudioEndpoint`: on Android, asks Telecom to route the audio of a call it holds to the earpiece, the speaker, a wired headset or a Bluetooth headset, the one with the given `name` among several, and answers whether it did. Always `false` on iOS.
