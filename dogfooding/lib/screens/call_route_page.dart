@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
@@ -288,6 +290,7 @@ class _CallRoutePageState extends State<CallRoutePage> {
       call: call,
       callExists: _callExists,
       initialEncryptionKey: widget.encryptionKey,
+      onEncryptionKeyChanged: _showEncryptionKeyInAddress,
       onJoinCallPressed:
           ({
             required call,
@@ -305,6 +308,20 @@ class _CallRoutePageState extends State<CallRoutePage> {
             });
           },
     );
+  }
+
+  /// Puts [key] in the browser's address as `encryption_key`, so the address
+  /// is an invite to the call.
+  void _showEncryptionKeyInAddress(String? key) {
+    if (!kIsWeb) return;
+    final current = GoRouter.of(context).routeInformationProvider.value.uri;
+    final query = {...current.queryParameters}..remove('encryption_key');
+    if (key != null) query['encryption_key'] = key;
+    final uri = Uri(
+      path: current.path,
+      queryParameters: query.isEmpty ? null : query,
+    );
+    SystemNavigator.routeInformationUpdated(uri: uri, replace: true);
   }
 }
 

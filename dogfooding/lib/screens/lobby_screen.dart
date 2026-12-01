@@ -41,6 +41,7 @@ class LobbyScreen extends StatefulWidget {
     required this.call,
     this.callExists = true,
     this.initialEncryptionKey,
+    this.onEncryptionKeyChanged,
   });
 
   final OnJoinCallPressed onJoinCallPressed;
@@ -49,6 +50,10 @@ class LobbyScreen extends StatefulWidget {
   /// A shared passphrase that arrived with an invite — a scanned QR code or a
   /// followed link.
   final String? initialEncryptionKey;
+
+  /// Called with the shared passphrase whenever the user changes it, null
+  /// when there is none.
+  final ValueChanged<String?>? onEncryptionKeyChanged;
 
   /// Whether [call] has already been created on the backend.
   ///
@@ -316,12 +321,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
             : '',
       );
     });
+    _reportEncryptionKey();
   }
 
   void _setEncryptionKey(String key) {
     _encryptionKey = key;
     _encryptionKeyController.text = key;
   }
+
+  void _reportEncryptionKey() => widget.onEncryptionKeyChanged?.call(
+    _encryptionKey.isEmpty ? null : _encryptionKey,
+  );
 
   void _showError(String message) {
     if (!mounted) return;
@@ -395,9 +405,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   // Only the join button and the hint depend on the key, and
                   // only on whether there is one at all.
                   if (wasEmpty != next.isEmpty) setState(() {});
+                  _reportEncryptionKey();
                 },
-                onGenerateKey: () =>
-                    setState(() => _setEncryptionKey(getRandomWords())),
+                onGenerateKey: () {
+                  setState(() => _setEncryptionKey(getRandomWords()));
+                  _reportEncryptionKey();
+                },
               ),
               // Inert while a device is still opening: that track
               // would land on the factory the policy change discards.
