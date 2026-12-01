@@ -54,20 +54,23 @@ class StreamCallReactionPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing.xs,
       children: [
+        // Centred in a picker wider than the row, such as a bottom sheet.
         // Scrolls rather than wraps, so a long list of reactions does not
         // change the picker's height.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: spacing.xxxs,
-            children: [
-              for (final reaction in emoji)
-                StreamEmojiButton(
-                  size: StreamEmojiButtonSize.lg,
-                  emoji: StreamUnicodeEmoji(reaction.icon),
-                  onPressed: () => _send(reaction),
-                ),
-            ],
+        Center(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: spacing.xxxs,
+              children: [
+                for (final reaction in emoji)
+                  StreamEmojiButton(
+                    size: StreamEmojiButtonSize.lg,
+                    emoji: StreamUnicodeEmoji(reaction.icon),
+                    onPressed: () => _send(reaction),
+                  ),
+              ],
+            ),
           ),
         ),
         if (raiseHand != null)
