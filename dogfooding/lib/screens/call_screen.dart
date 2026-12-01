@@ -605,7 +605,10 @@ class _CallScreenState extends State<CallScreen>
           _microphoneButton(call),
           _cameraButton(call),
         ],
-        trailing: panels,
+        trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
+          ...panels,
+        ],
       ),
       large: CallControlBarLayout(
         // The settings window takes over from the more menu here, and the
@@ -639,6 +642,7 @@ class _CallScreenState extends State<CallScreen>
           ),
         ],
         trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
           CallFeatureButton(
             icon: Icon(context.streamIcons.statsFill),
             tooltip: 'Stats',
@@ -903,6 +907,27 @@ class _CurrentUserLabel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Opens and closes the call's picture-in-picture window on the web.
+class _PictureInPictureButton extends StatelessWidget {
+  const _PictureInPictureButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = StreamWebPictureInPictureController.maybeOf(context);
+    if (controller == null || !controller.isSupported) {
+      return const SizedBox.shrink();
+    }
+
+    final isOpen = controller.isOpen;
+    return CallFeatureButton(
+      icon: Icon(context.streamIcons.pipFill),
+      tooltip: isOpen ? 'Close picture-in-picture' : 'Picture-in-picture',
+      selected: isOpen,
+      onPressed: isOpen ? controller.close : () => unawaited(controller.open()),
     );
   }
 }

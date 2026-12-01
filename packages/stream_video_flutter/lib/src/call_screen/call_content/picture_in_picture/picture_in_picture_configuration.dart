@@ -20,6 +20,7 @@ class PictureInPictureConfiguration {
     this.sort,
     this.androidPiPConfiguration = const AndroidPictureInPictureConfiguration(),
     this.iOSPiPConfiguration = const IOSPictureInPictureConfiguration(),
+    this.webPiPConfiguration = const WebPictureInPictureConfiguration(),
   });
 
   /// Whether to enable picture-in-picture mode.
@@ -49,6 +50,56 @@ class PictureInPictureConfiguration {
 
   /// Configuration for picture-in-picture mode on iOS.
   final IOSPictureInPictureConfiguration iOSPiPConfiguration;
+
+  /// Configuration for picture-in-picture mode on the web.
+  final WebPictureInPictureConfiguration webPiPConfiguration;
+}
+
+/// Configuration for picture-in-picture mode on the web.
+///
+/// Chrome and Edge open the window by themselves when the user switches to
+/// another tab while the call uses the camera or the microphone. They do so
+/// only for pages served over `https://` (or opened as `file://`); a page on
+/// `http://localhost` never qualifies. The first time, the browser asks the
+/// user whether to allow it.
+///
+/// The window shows the call's participants and the microphone and camera
+/// buttons when the app runs Flutter in multi-view mode and keeps its
+/// `FlutterApp` in the global named by [flutterAppProperty]. This needs
+/// Flutter 3.50 or later, and the app has to leave the picture-in-picture
+/// view out of its own views (see
+/// [StreamPictureInPictureWebView.isPictureInPictureView]). Otherwise, and in
+/// browsers without Document Picture-in-Picture such as Safari, the window
+/// shows the video of the first participant by [PictureInPictureConfiguration.sort],
+/// with the browser's own microphone, camera and hang-up buttons.
+class WebPictureInPictureConfiguration {
+  const WebPictureInPictureConfiguration({
+    this.enableAutomaticPictureInPicture = true,
+    this.flutterAppProperty = 'flutterApp',
+    this.windowSize = const Size(300, 520),
+    this.windowBuilder,
+  });
+
+  /// Whether the browser may open the window when the user switches tabs.
+  ///
+  /// When false, the window only opens through
+  /// [StreamWebPictureInPictureController.open].
+  final bool enableAutomaticPictureInPicture;
+
+  /// The global the app's `flutter_bootstrap.js` keeps the `FlutterApp` that
+  /// `runApp` returns in, as in `window.flutterApp = await
+  /// appRunner.runApp();`.
+  ///
+  /// Null shows the video window even when the app runs in multi-view mode.
+  final String? flutterAppProperty;
+
+  /// The size the window first opens at. Later windows open at the size the
+  /// user left the last one at.
+  final Size windowSize;
+
+  /// Builds what the window shows instead of the participants and the
+  /// microphone and camera buttons.
+  final CallWidgetBuilder? windowBuilder;
 }
 
 class AndroidPictureInPictureConfiguration {

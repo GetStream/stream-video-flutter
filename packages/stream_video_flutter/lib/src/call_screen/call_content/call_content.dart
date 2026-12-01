@@ -227,7 +227,7 @@ class _StreamCallContentState extends State<StreamCallContent> {
           const SizedBox.shrink();
     }
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor:
           theme.callContentTheme.callContentBackgroundColor ??
           context.streamColorScheme.backgroundApp,
@@ -257,6 +257,18 @@ class _StreamCallContentState extends State<StreamCallContent> {
       extendBody: widget.extendBody,
       bottomNavigationBar: _buildControls(context),
     );
+
+    // Around the whole screen, so the call controls can open the window
+    // through StreamWebPictureInPictureController.
+    if (CurrentPlatform.isWeb &&
+        widget.pictureInPictureConfiguration.enablePictureInPicture) {
+      return StreamPictureInPictureWebView(
+        call: call,
+        configuration: widget.pictureInPictureConfiguration,
+        child: scaffold,
+      );
+    }
+    return scaffold;
   }
 
   // Null in picture-in-picture, as are the controls: the overlay covers the
