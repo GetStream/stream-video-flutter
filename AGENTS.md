@@ -314,6 +314,7 @@ jobs that only check out, build and test run on `ubuntu-latest`; jobs that call 
 group (`github-public-amd64`), billed per minute, and stay small — do the heavy work in a free job and hand the result
 over. `legacy_version_analyze` gates on stream-core-flutter's reusable `detect_changes.yml`; the main and `webrtc` gates
 keep `dorny/paths-filter`, with `token: ''` so it diffs with git, because they emit per-package and per-platform lists.
-A gate's dependent job still runs when the gate fails, since a skipped required check passes. `update_goldens` commits
-through stream-core-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a
-comment, which Dependabot keeps current on `main` and `v2`.
+When a gate fails, the main and `webrtc` workflows' final checks (`sdk-verified`, `webrtc-verified`) fail too, while
+`legacy_version_analyze`'s job still runs, since a skipped required check passes. `update_goldens` commits through
+stream-core-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which
+Dependabot keeps current on `main` and `v2`.

@@ -81,7 +81,7 @@ jobs:
   # No `name:`: the ruleset requires `analyze` by job ID, which this job shares.
   analyze:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -107,7 +107,7 @@ jobs:
 
   build-android:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (Android)
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -132,7 +132,7 @@ jobs:
 
   build-ios:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (iOS)
     timeout-minutes: 45
     runs-on: xcode-27
@@ -160,7 +160,7 @@ jobs:
 
   build-macos:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (macOS)
     timeout-minutes: 45
     runs-on: xcode-27
@@ -186,7 +186,7 @@ jobs:
 
   build-windows:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (Windows)
     timeout-minutes: 45
     runs-on: windows-latest
@@ -205,7 +205,7 @@ jobs:
 
   build-linux:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (Linux)
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -229,7 +229,7 @@ jobs:
 
   build-elinux:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (Embedded Linux)
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -265,7 +265,7 @@ jobs:
 
   build-web:
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: needs.gate.outputs.should_run == 'true'
     name: Build example (Web)
     timeout-minutes: 30
     runs-on: ubuntu-latest
