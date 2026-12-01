@@ -16,6 +16,7 @@
   "callControlsToggleSpeakerphone": "Luidspreker aan- of uitzetten",
   "callControlsFlipCamera": "Camera omdraaien",
   "callControlsReaction": "Reactie sturen",
+  "callControlsRaiseHand": "Hand opsteken",
   "callControlsLeave": "Gesprek verlaten",
   "layoutDefault": "Standaard",
   "layoutGrid": "Raster",

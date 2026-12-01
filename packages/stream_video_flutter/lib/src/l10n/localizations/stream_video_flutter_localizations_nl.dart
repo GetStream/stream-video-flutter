@@ -62,6 +62,9 @@ class StreamVideoFlutterLocalizationsNl
   String get callControlsReaction => 'Reactie sturen';
 
   @override
+  String get callControlsRaiseHand => 'Hand opsteken';
+
+  @override
   String get callControlsLeave => 'Gesprek verlaten';
 
   @override

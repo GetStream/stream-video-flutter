@@ -203,6 +203,12 @@ abstract class StreamVideoFlutterLocalizations {
   /// **'Send a reaction'**
   String get callControlsReaction;
 
+  /// Label of the button in the reaction picker that raises a hand
+  ///
+  /// In en, this message translates to:
+  /// **'Raise hand'**
+  String get callControlsRaiseHand;
+
   /// Tooltip of the call control that leaves the call
   ///
   /// In en, this message translates to:

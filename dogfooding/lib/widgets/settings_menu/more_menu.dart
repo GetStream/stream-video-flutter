@@ -6,7 +6,6 @@ import '../../utils/consts.dart';
 import '../../utils/feedback_dialog.dart';
 import 'background_filters_menu_item.dart';
 import 'connection_failure_section.dart';
-import 'reactions_menu_content.dart';
 
 /// What the control bar already carries at a given width.
 ///
@@ -116,7 +115,7 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
     return [
       if (!size.hasReactions)
         StreamMenuSection(
-          content: (context, handle) => ReactionsMenuContent(
+          content: (context, handle) => StreamCallReactionPicker(
             call: widget.call,
             onReactionSent: handle.close,
           ),
