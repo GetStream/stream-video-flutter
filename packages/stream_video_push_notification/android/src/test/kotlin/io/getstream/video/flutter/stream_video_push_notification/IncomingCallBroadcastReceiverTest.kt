@@ -76,7 +76,7 @@ class IncomingCallBroadcastReceiverTest {
             "handle" to "ada",
             "type" to 1,
             "duration" to 15000,
-            "extra" to hashMapOf<String, Any?>("callCid" to "default:ada"),
+            "extra" to hashMapOf<String, Any?>("callCid" to CALL_CID),
             "android" to hashMapOf<String, Any?>(
                 "ringtonePath" to "ring.mp3",
                 "defaultAvatar" to "avatar.png",
@@ -190,6 +190,7 @@ class IncomingCallBroadcastReceiverTest {
 
         assertEquals(IncomingCallConstants.ACTION_CALL_TIMEOUT, eventNames().last())
         assertEquals(emptyList<Int>(), shownNotificationIds())
+        assertTrue(fullScreenActivityWasToldToClose())
         assertEquals(emptyList<Any?>(), activeCalls())
         verify { telecom.disconnect(CALL_ID, DisconnectCause.MISSED) }
     }
@@ -228,9 +229,27 @@ class IncomingCallBroadcastReceiverTest {
 
         assertEquals(emptyList<Int>(), shownNotificationIds())
         assertTrue(ringingServiceWasStopped())
+        assertTrue(fullScreenActivityWasToldToClose())
         assertEquals(IncomingCallConstants.ACTION_CALL_TIMEOUT, eventNames().last())
         assertEquals(emptyList<Any?>(), activeCalls())
         verify { telecom.disconnect(CALL_ID, DisconnectCause.MISSED) }
+    }
+
+    @Test
+    fun `a ring the caller cancels is cleared by its cid, closing the full-screen screen`() {
+        incoming()
+        runRingingService()
+
+        dart.invoke("dismissRingingCall", mapOf("id" to CALL_CID, "reason" to "remoteCancelled"))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(emptyList<Int>(), shownNotificationIds())
+        assertTrue(ringingServiceWasStopped())
+        assertTrue(fullScreenActivityWasToldToClose())
+        assertEquals(IncomingCallConstants.ACTION_CALL_DISMISSED, eventNames().last())
+        assertEquals("remoteCancelled", lastEventBody()["reason"])
+        assertEquals(emptyList<Any?>(), activeCalls())
+        verify { telecom.disconnect(CALL_ID, DisconnectCause.REMOTE) }
     }
 
     @Test
@@ -374,6 +393,7 @@ class IncomingCallBroadcastReceiverTest {
 
     private companion object {
         const val CALL_ID = "call-uuid"
+        const val CALL_CID = "default:ada"
         const val OTHER_CALL_ID = "other-call-uuid"
         const val MISSED_ID = 7
 
