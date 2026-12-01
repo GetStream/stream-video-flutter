@@ -27,22 +27,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
-import org.webrtc.AudioTrack;
-import org.webrtc.CandidatePairChangeEvent;
-import org.webrtc.DataChannel;
-import org.webrtc.DtmfSender;
-import org.webrtc.IceCandidate;
-import org.webrtc.MediaStream;
-import org.webrtc.MediaStreamTrack;
-import org.webrtc.PeerConnection;
-import org.webrtc.RTCStats;
-import org.webrtc.RTCStatsReport;
-import org.webrtc.RtpCapabilities;
-import org.webrtc.RtpParameters;
-import org.webrtc.RtpReceiver;
-import org.webrtc.RtpSender;
-import org.webrtc.RtpTransceiver;
-import org.webrtc.VideoTrack;
+import io.getstream.webrtc.AudioTrack;
+import io.getstream.webrtc.CandidatePairChangeEvent;
+import io.getstream.webrtc.DataChannel;
+import io.getstream.webrtc.DtmfSender;
+import io.getstream.webrtc.IceCandidate;
+import io.getstream.webrtc.MediaStream;
+import io.getstream.webrtc.MediaStreamTrack;
+import io.getstream.webrtc.PeerConnection;
+import io.getstream.webrtc.RTCStats;
+import io.getstream.webrtc.RTCStatsReport;
+import io.getstream.webrtc.RtpCapabilities;
+import io.getstream.webrtc.RtpParameters;
+import io.getstream.webrtc.RtpReceiver;
+import io.getstream.webrtc.RtpSender;
+import io.getstream.webrtc.RtpTransceiver;
+import io.getstream.webrtc.VideoTrack;
 
 class PeerConnectionObserver implements PeerConnection.Observer, EventChannel.StreamHandler {
   private final static String TAG = FlutterWebRTCPlugin.TAG;

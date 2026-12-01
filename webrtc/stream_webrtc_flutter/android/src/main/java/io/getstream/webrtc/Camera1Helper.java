@@ -14,10 +14,7 @@
  * limitations under the License.
  */
 
-package org.webrtc;
-
-import android.hardware.camera2.CameraCharacteristics;
-import android.hardware.camera2.CameraManager;
+package io.getstream.webrtc;
 
 import androidx.annotation.Nullable;
 
@@ -26,31 +23,37 @@ import java.util.List;
 /**
  * A helper to access package-protected methods used in [Camera2Session]
  * <p>
- * Note: cameraId as used in the Camera2XXX classes refers to the id returned
- * by [CameraManager.getCameraIdList].
+ * Note: cameraId as used in the Camera1XXX classes refers to the index within the list of cameras.
+ *
+ * @suppress
  */
-public class Camera2Helper {
+
+public class Camera1Helper {
+
+    public static int getCameraId(String deviceName) {
+        return Camera1Enumerator.getCameraIndex(deviceName);
+    }
 
     @Nullable
-    public static List<CameraEnumerationAndroid.CaptureFormat> getSupportedFormats(CameraManager cameraManager, @Nullable String cameraId) {
-        return Camera2Enumerator.getSupportedFormats(cameraManager, cameraId);
+    public static List<CameraEnumerationAndroid.CaptureFormat> getSupportedFormats(int cameraId) {
+        return Camera1Enumerator.getSupportedFormats(cameraId);
     }
 
     /** The distinct capture sizes of the camera, in sensor space, or an empty list. */
-    public static List<Size> getSupportedSizes(CameraManager cameraManager, @Nullable String cameraId) {
-        return CaptureSizeSelector.distinctSizes(getSupportedFormats(cameraManager, cameraId));
+    public static List<Size> getSupportedSizes(int cameraId) {
+        return CaptureSizeSelector.distinctSizes(getSupportedFormats(cameraId));
     }
 
     /**
      * Returns the camera's sensor orientation in degrees (0/90/180/270), or -1 when unknown.
      */
-    public static int getSensorOrientation(CameraManager cameraManager, @Nullable String cameraId) {
-        if (cameraId == null) return -1;
+    @SuppressWarnings("deprecation")
+    public static int getSensorOrientation(int cameraId) {
+        if (cameraId < 0) return -1;
         try {
-            Integer orientation = cameraManager
-                    .getCameraCharacteristics(cameraId)
-                    .get(CameraCharacteristics.SENSOR_ORIENTATION);
-            return orientation == null ? -1 : orientation;
+            android.hardware.Camera.CameraInfo info = new android.hardware.Camera.CameraInfo();
+            android.hardware.Camera.getCameraInfo(cameraId, info);
+            return info.orientation;
         } catch (Exception e) {
             return -1;
         }
