@@ -208,6 +208,13 @@ class Call {
       // The call is not fetched before the incoming screen shows, so seed the
       // camera and microphone the join will turn on from the ring's settings.
       it._media.applyRingingSettings(data.metadata.settings);
+      // Follows its own events and state from the start: an answer on another
+      // device, or the backend ending the call, ends the ring here through
+      // them. Nothing else would subscribe a ring the app shows no screen for,
+      // such as one a background isolate handles. The rest of _init waits for
+      // a join.
+      it._observeEvents();
+      it._connection._observeState();
     });
   }
 
