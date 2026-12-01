@@ -42,6 +42,23 @@ void main() {
     expect(picker(tester).bottom, lessThan(button.top));
   });
 
+  testWidgets('is selected while the picker is open', (tester) async {
+    bool isSelected() => tester
+        .widget<CallControlButton>(find.byType(CallControlButton))
+        .isSelected;
+
+    await tester.pumpWidget(buttonAt(Alignment.bottomCenter));
+    expect(isSelected(), isFalse);
+
+    await tester.tap(find.byType(StreamAddReactionButton));
+    await tester.pumpAndSettle();
+    expect(isSelected(), isTrue);
+
+    await tester.tap(find.byType(CallControlButton));
+    await tester.pumpAndSettle();
+    expect(isSelected(), isFalse);
+  });
+
   testWidgets('shows raising a hand as a button below the emoji', (
     tester,
   ) async {

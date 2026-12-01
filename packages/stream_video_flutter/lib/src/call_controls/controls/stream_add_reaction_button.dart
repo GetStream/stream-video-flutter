@@ -56,6 +56,7 @@ class StreamAddReactionButton extends StatelessWidget {
       builder: (context, handle) => CallControlButton(
         icon: Icon(reactionIcon ?? context.streamIcons.emojiAddFill),
         tooltip: translations.callControlsReaction,
+        isSelected: handle.isOpen,
         onPressed: handle.toggle,
       ),
     );

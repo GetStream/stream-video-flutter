@@ -10,6 +10,7 @@
 - Added `participantsWaitingForOthers` to the localizations, in English and Dutch.
 - Added `StreamCallReactionPicker`, the row of reactions and the raise-hand button `StreamAddReactionButton` opens, for use in other menus.
 - Added `callControlsRaiseHand` to the localizations, in English and Dutch.
+- Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
 - Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.

@@ -46,6 +46,7 @@ class CallControlButton extends StatelessWidget {
     this.badge,
     this.onPressed,
     this.tooltip,
+    this.isSelected = false,
     this.themeStyle,
   });
 
@@ -73,6 +74,12 @@ class CallControlButton extends StatelessWidget {
   /// The message shown when the button is long-pressed or hovered.
   final String? tooltip;
 
+  /// Whether the button draws its selected state, such as while a menu it
+  /// opened is showing.
+  ///
+  /// Not for a feature that is on: [CallFeatureButton] draws that.
+  final bool isSelected;
+
   /// Overrides handed to this button alone.
   ///
   /// Resolved after the ambient [StreamButtonTheme], so it reaches this button
@@ -89,6 +96,7 @@ class CallControlButton extends StatelessWidget {
         icon: icon,
         onPressed: onPressed,
         tooltip: tooltip,
+        isSelected: isSelected,
         themeStyle: themeStyle,
         style: switch (tone) {
           .positive => .primary,
