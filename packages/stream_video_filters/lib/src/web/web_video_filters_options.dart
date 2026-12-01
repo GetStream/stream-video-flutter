@@ -5,12 +5,10 @@
 /// package ships both as web-only Flutter assets, which the app serves at
 /// [defaultBaseUrl]. Nothing is loaded from a CDN.
 ///
-/// Where the filters run in a worker (Safari), the page's
-/// Content-Security-Policy has to allow `worker-src blob:`.
+/// The background filters do not run on Safari.
 final class WebVideoFiltersOptions {
   const WebVideoFiltersOptions({
     this.baseUrl = defaultBaseUrl,
-    this.forceSafariSupport = false,
     this.forceMobileSupport = false,
   });
 
@@ -23,11 +21,6 @@ final class WebVideoFiltersOptions {
   /// as in `web_files` of this package. A relative URL is resolved against
   /// the page's base URL.
   final String baseUrl;
-
-  /// Whether the background filters run on Safari. On Safari 18 and later
-  /// they run in a worker; earlier versions lose frames while the tab is in
-  /// the background.
-  final bool forceSafariSupport;
 
   /// Whether the background filters run on mobile browsers, where they are
   /// slow.

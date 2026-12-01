@@ -21,23 +21,19 @@ import 'web_video_filters_options.dart';
 Future<bool> isBrowserEffectSupported(WebVideoFiltersOptions options) {
   final key = (
     options.baseUrl,
-    options.forceSafariSupport,
     options.forceMobileSupport,
   );
   return _supported[key] ??= _checkSupported(options);
 }
 
-final _supported = <(String, bool, bool), Future<bool>>{};
+final _supported = <(String, bool), Future<bool>>{};
 
 Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
   try {
     final module = await _load(options);
     final supported = await module
         .isMediaPipePlatformSupported(
-          _SupportFlags(
-            forceSafariSupport: options.forceSafariSupport,
-            forceMobileSupport: options.forceMobileSupport,
-          ),
+          _SupportFlags(forceMobileSupport: options.forceMobileSupport),
         )
         .toDart;
     return supported.toDart;
@@ -47,7 +43,6 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
     unawaited(
       _supported.remove((
         options.baseUrl,
-        options.forceSafariSupport,
         options.forceMobileSupport,
       )),
     );
@@ -61,13 +56,12 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
 Future<void> preloadBrowserEffects(WebVideoFiltersOptions options) {
   final key = (
     options.baseUrl,
-    options.forceSafariSupport,
     options.forceMobileSupport,
   );
   return _preloads[key] ??= _preload(options);
 }
 
-final _preloads = <(String, bool, bool), Future<void>>{};
+final _preloads = <(String, bool), Future<void>>{};
 
 Future<void> _preload(WebVideoFiltersOptions options) async {
   try {
@@ -411,10 +405,7 @@ extension type _FiltersModule(JSObject _) implements JSObject {
 }
 
 extension type _SupportFlags._(JSObject _) implements JSObject {
-  external factory _SupportFlags({
-    bool forceSafariSupport,
-    bool forceMobileSupport,
-  });
+  external factory _SupportFlags({bool forceMobileSupport});
 }
 
 extension type _BackgroundOptions._(JSObject _) implements JSObject {
