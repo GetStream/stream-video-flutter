@@ -2,6 +2,8 @@
 
 * Updated WebRTC to 156.0.7 on Android, iOS and macOS, and to m150.7871.09 on Windows and Linux.
 * **Breaking:** [Android] uses the repackaged WebRTC build, `stream-video-webrtc-android-repackaged`. Its classes are in `io.getstream.webrtc` instead of `org.webrtc`.
+* [Android/iOS/macOS] WebRTC ignores loopback network adapters by default, as native WebRTC does.
+* [Android] fix: `networkIgnoreMask` is built correctly when an adapter is listed twice or together with `adapterTypeAny`.
 * **Breaking:** [iOS/macOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 * Added `NativeWebRtcEngine`, the `WebRtcEngine` of the native platforms.
 * The end-to-end encryption types moved to `stream_webrtc_interface`; this package still exports them.
