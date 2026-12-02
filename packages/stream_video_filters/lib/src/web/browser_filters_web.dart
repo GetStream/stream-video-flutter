@@ -28,6 +28,10 @@ Future<bool> isBrowserEffectSupported(WebVideoFiltersOptions options) {
 
 final _supported = <(String, bool), Future<bool>>{};
 
+/// Why the last check for the module in [WebVideoFiltersOptions.baseUrl]
+/// failed, absent while it succeeds.
+final _loadErrors = <String, Object>{};
+
 Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
   try {
     final module = await _load(options);
@@ -36,10 +40,15 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
           _SupportFlags(forceMobileSupport: options.forceMobileSupport),
         )
         .toDart;
+    _loadErrors.remove(options.baseUrl);
+    if (!supported.toDart) {
+      _log('The background effects do not run in this browser');
+    }
     return supported.toDart;
-  } catch (e) {
-    _log('Video effects are not available: $e');
-    // A module that failed to load is tried again on the next check.
+  } catch (e, stackTrace) {
+    _log('Video effects are not available: $e', stackTrace);
+    _loadErrors[options.baseUrl] = e;
+    // A failed check runs again on the next one.
     unawaited(
       _supported.remove((
         options.baseUrl,
@@ -173,6 +182,9 @@ Future<rtc.MediaStreamFilterResult> _applyBackground(
   final _SharedBackground background;
   try {
     if (!await isBrowserEffectSupported(options)) {
+      if (_loadErrors[options.baseUrl] case final error?) {
+        throw StateError('Could not load the video effects: $error');
+      }
       throw UnsupportedError(
         'Video effects are not supported in this browser',
       );
@@ -180,7 +192,13 @@ Future<rtc.MediaStreamFilterResult> _applyBackground(
     final running = await _backgrounds[track.id];
     if (running != null && !running.stopped) {
       background = running..cancelStop();
-      await background.processor.updateOptions(effect.options).toDart;
+      try {
+        await background.processor.updateOptions(effect.options).toDart;
+      } catch (_) {
+        // The stop was cancelled for this effect, which is not applied.
+        background.stopIfUnused();
+        rethrow;
+      }
     } else {
       final starting = _SharedBackground.start(track, options, effect);
       _backgrounds[track.id] = starting;
@@ -255,6 +273,13 @@ class _SharedBackground {
     _stopTimer = null;
   }
 
+  /// Stops the processor after [_stopDelay] when no effect is applied.
+  void stopIfUnused() {
+    if (effects.isNotEmpty) return;
+    cancelStop();
+    _stopTimer = Timer(_stopDelay, () => unawaited(_stopNow()));
+  }
+
   /// Removes [effect]. Runs the latest effect left, or stops the processor
   /// after [_stopDelay] when none is.
   Future<void> remove(_BackgroundEffect effect) async {
@@ -262,8 +287,7 @@ class _SharedBackground {
     if (!effects.remove(effect)) return;
 
     if (effects.isEmpty) {
-      cancelStop();
-      _stopTimer = Timer(_stopDelay, () => unawaited(_stopNow()));
+      stopIfUnused();
     } else if (wasRunning) {
       try {
         await processor.updateOptions(effects.last.options).toDart;
@@ -350,7 +374,8 @@ Future<String?> _objectUrlOfAsset(String key) async {
   final ByteData data;
   try {
     data = await rootBundle.load(key);
-  } catch (_) {
+  } catch (e) {
+    _log('No asset $key, loading it as a URL: $e');
     return null;
   }
   final blob = web.Blob([data.buffer.asUint8List().toJS].toJS);
@@ -384,8 +409,8 @@ Future<_FiltersModule> _import(String url) async {
   }
 }
 
-void _log(String message) {
-  developer.log(message, name: 'stream_video_filters');
+void _log(String message, [StackTrace? stackTrace]) {
+  developer.log(message, name: 'stream_video_filters', stackTrace: stackTrace);
 }
 
 /// The exports of `@stream-io/video-filters-web` used here.

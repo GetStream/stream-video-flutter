@@ -25,10 +25,11 @@ abstract final class StreamVideoFilters {
 
   /// Whether this device can run the filters of this package.
   ///
-  /// On web, whether the browser can run [BackgroundBlurFilter],
-  /// [VirtualBackgroundFilter] and [FullFrameBlurFilter]; a
-  /// [CustomVideoFilter] runs on Android and iOS only. Loads the browser
-  /// implementation, and is false when it cannot be loaded.
+  /// On web, whether the browser can run [BackgroundBlurFilter] and
+  /// [VirtualBackgroundFilter]; [FullFrameBlurFilter] runs in every browser
+  /// the implementation loads in, and a [CustomVideoFilter] runs on Android
+  /// and iOS only. Loads the browser implementation, and is false when it
+  /// cannot be loaded.
   static Future<bool> isSupported() async {
     if (kIsWeb) return isBrowserEffectSupported(webOptions);
     if (!rtc.webRtcCapabilities.supportsVideoEffects) return false;
