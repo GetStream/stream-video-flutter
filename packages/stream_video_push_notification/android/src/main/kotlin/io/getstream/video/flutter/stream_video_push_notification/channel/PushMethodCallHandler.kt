@@ -5,6 +5,7 @@ import android.content.Context
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallBroadcastReceiver
+import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationManager
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
 import io.getstream.video.flutter.stream_video_push_notification.core.CallPayloadMapper
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
@@ -75,10 +76,11 @@ internal class PushMethodCallHandler(
                 result.success(true)
             }
 
-            "muteCall" -> {
-                events.send(IncomingCallConstants.ACTION_CALL_TOGGLE_MUTE, mapArgument(call))
-                result.success(true)
-            }
+            // Telecom takes no mute request, so there is nothing to change: the mute event comes
+            // only from Telecom, when the system UI mutes a call the Telecom integration holds.
+            // The reply only acknowledges the call, as iOS replies before CallKit has muted; an
+            // error would make a documented no-op throw for every app that calls it on Android.
+            "muteCall" -> result.success(true)
 
             // The hold event follows once Telecom has held or resumed the call.
             "holdCall" -> {
