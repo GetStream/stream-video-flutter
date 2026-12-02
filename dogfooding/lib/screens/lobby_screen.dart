@@ -72,8 +72,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   /// Whether this platform can encrypt and decrypt at all.
   ///
-  /// Only Android, iOS and macOS ship the encryption manager, so everywhere
-  /// else the switch is gone and an encrypted call cannot be joined.
+  /// Only Android, iOS, macOS and the web ship the encryption manager, so
+  /// everywhere else the switch is gone and an encrypted call cannot be
+  /// joined.
   final bool _encryptionSupported = EncryptionManager.isSupported;
 
   /// Whether to create the call encrypted. Only meaningful until the call
@@ -82,6 +83,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   /// The shared passphrase, empty when encryption is off.
   String _encryptionKey = '';
+
+  /// Whether the invite brought the key. For a call that already exists,
+  /// that key is the one it was encrypted with, so it is not edited.
+  bool _keyFromInvite = false;
   final _encryptionKeyController = TextEditingController();
 
   /// Whether the call is being created; both the switch and the join button
@@ -128,6 +133,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final invitedKey = widget.initialEncryptionKey;
     if (_encryptionSupported && invitedKey != null && invitedKey.isNotEmpty) {
       _encryptionEnabled = true;
+      _keyFromInvite = true;
       _setEncryptionKey(invitedKey);
     }
   }
@@ -395,6 +401,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 supported: _encryptionSupported,
                 encryptionEnabled: _encryptionEnabled,
                 encryptionKey: _encryptionKey,
+                keyReadOnly: _keyFromInvite && _callExists,
                 busy: _creatingCall,
                 keyController: _encryptionKeyController,
                 onEncryptionToggled: _toggleEncryption,

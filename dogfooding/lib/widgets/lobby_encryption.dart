@@ -27,6 +27,7 @@ class LobbyEncryption extends StatelessWidget {
     required this.supported,
     required this.encryptionEnabled,
     required this.encryptionKey,
+    this.keyReadOnly = false,
     required this.busy,
     required this.onEncryptionToggled,
     required this.onEncryptionKeyChanged,
@@ -41,7 +42,7 @@ class LobbyEncryption extends StatelessWidget {
 
   /// Whether this platform can encrypt and decrypt at all.
   ///
-  /// False on web, Windows and Linux. There is then nothing to switch and no
+  /// False on Windows and Linux. There is then nothing to switch and no
   /// key worth collecting, so the card drops both.
   final bool supported;
 
@@ -50,6 +51,10 @@ class LobbyEncryption extends StatelessWidget {
 
   /// The shared passphrase, empty when encryption is off.
   final String encryptionKey;
+
+  /// Whether the key can only be copied, not edited: the invite to a call
+  /// that already exists brought it.
+  final bool keyReadOnly;
 
   /// Whether the call is being created; the switch is inert meanwhile.
   final bool busy;
@@ -156,6 +161,7 @@ class LobbyEncryption extends StatelessWidget {
                             children: [
                               StreamTextInput(
                                 controller: keyController,
+                                readOnly: keyReadOnly,
                                 onChanged: onEncryptionKeyChanged,
                                 hintText: 'Shared room key',
                                 // Small buttons keep the field at its 40px
