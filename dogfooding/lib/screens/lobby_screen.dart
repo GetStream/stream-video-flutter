@@ -131,14 +131,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (AppFeature.backgroundBlur.isSupported) {
       unawaited(
         StreamVideoFilters.isSupported().then((supported) {
-          if (mounted && supported) setState(() => _blurSupported = true);
+          if (!supported) return;
+          // Downloads the video effects while the user sets up the call, so
+          // the first one applies quickly. Only does work on web.
+          unawaited(StreamVideoFilters.preload());
+          if (mounted) setState(() => _blurSupported = true);
         }),
       );
     }
-
-    // Downloads the video effects while the user sets up the call, so the
-    // first one applies quickly. Only does work on web.
-    unawaited(StreamVideoFilters.preload());
 
     // An invite that carries a key is an invite to an encrypted call, so the
     // user has nothing to fill in. For a call that does not exist yet, it also

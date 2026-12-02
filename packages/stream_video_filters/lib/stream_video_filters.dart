@@ -46,6 +46,10 @@ abstract final class StreamVideoFilters {
   /// On web, loads the browser implementation, MediaPipe and the
   /// segmentation model where [isSupported] is true; it runs once for the
   /// [webOptions] in use, and a failure is logged. Elsewhere it does nothing.
+  ///
+  /// On web that is about 10 MB of downloads, and a filter that runs briefly
+  /// on a blank track. Call it only where the user can turn on a filter, such
+  /// as once [isSupported] is true on a screen that offers them.
   static Future<void> preload() async {
     if (kIsWeb) await preloadBrowserEffects(webOptions);
   }
