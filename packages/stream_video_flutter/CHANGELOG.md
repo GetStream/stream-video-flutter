@@ -13,7 +13,7 @@
 - Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
 - Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
 - Added picture-in-picture on the web: `StreamCallContent` opens a window with the participants and the microphone and camera buttons when the user switches tabs, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
-- Added `StreamPictureInPictureWebView` and `StreamWebPictureInPictureController`, to open and close the web picture-in-picture window from a button.
+- Added `StreamPictureInPictureWebView` and `StreamWebPictureInPictureController`, to open and close the web picture-in-picture window from a button, or open it for one participant with `openFor`.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
 - Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.

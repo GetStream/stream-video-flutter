@@ -82,6 +82,18 @@ class StreamWebPictureInPictureController extends ChangeNotifier {
   /// click, or when it asks for the window itself.
   Future<void> open() => _state._open();
 
+  /// Opens a window showing only [participant]'s video, or their initials
+  /// while their video is off, instead of following who is speaking.
+  ///
+  /// Replaces a window that is already open. Like [open], the browser only
+  /// allows this from a user's tap or click.
+  Future<void> openFor(CallParticipantState participant) =>
+      _state._openFor(participant);
+
+  /// Whether the window is open for [participant], through [openFor].
+  bool isOpenFor(CallParticipantState participant) =>
+      isOpen && _state._participantKey == participant.uniqueParticipantKey;
+
   /// Closes the window.
   void close() => _state._close();
 
@@ -113,6 +125,10 @@ class _StreamPictureInPictureWebViewState
   bool _opening = false;
   bool _callEnded = false;
   bool _disposing = false;
+
+  // The participant the window was opened for, or null when it follows who
+  // is speaking.
+  String? _participantKey;
 
   WebPictureInPictureConfiguration get _webConfiguration =>
       widget.configuration.webPiPConfiguration;
@@ -202,6 +218,14 @@ class _StreamPictureInPictureWebViewState
         cameraOn: local.isVideoEnabled,
       );
     }
+    if (_participantKey case final key?
+        when !state.callParticipants.any(
+          (p) => p.uniqueParticipantKey == key,
+        )) {
+      _close();
+      return;
+    }
+
     if (_mode == _WindowMode.video || _browser.preparesVideoWindow) {
       final source = _videoWindowSource();
       _browser.prepareVideoWindow(source.track, source.placeholder);
@@ -228,6 +252,33 @@ class _StreamPictureInPictureWebViewState
     } finally {
       _opening = false;
     }
+  }
+
+  Future<void> _openFor(CallParticipantState participant) async {
+    if (_opening || _callEnded || !_browser.isVideoWindowSupported) return;
+    final previous = _participantKey;
+    _participantKey = participant.uniqueParticipantKey;
+
+    // A video window already open only changes what it shows.
+    if (_mode == _WindowMode.video) {
+      final source = _videoWindowSource();
+      _browser.prepareVideoWindow(source.track, source.placeholder);
+      _controller._changed();
+      return;
+    }
+
+    // One window at a time: a Document Picture-in-Picture window gives way.
+    if (_mode == _WindowMode.document) _close();
+
+    _opening = true;
+    try {
+      await _openVideoWindow();
+    } catch (e) {
+      _logger.w(() => '[openFor] failed: $e');
+    } finally {
+      _opening = false;
+    }
+    if (_mode != _WindowMode.video) _participantKey = previous;
   }
 
   Future<void> _openDocumentWindow() async {
@@ -267,13 +318,25 @@ class _StreamPictureInPictureWebViewState
     _controller._changed();
   }
 
-  // The track of the first participant by the configured sort with video on,
-  // its screen share or its camera by
-  // [PictureInPictureConfiguration.pipTrackPriority]. With nobody's video on,
-  // a placeholder for the first participant instead.
+  // For a window opened for one participant, their video, or their
+  // placeholder while it is off. Otherwise the track of the first participant
+  // by the configured sort with video on, and with nobody's video on, a
+  // placeholder for the first participant.
   ({rtc.MediaStreamTrack? track, VideoWindowPlaceholder? placeholder})
   _videoWindowSource() {
     final participants = [...widget.call.state.value.callParticipants];
+
+    if (_participantKey case final key?) {
+      final participant = participants.firstWhereOrNull(
+        (p) => p.uniqueParticipantKey == key,
+      );
+      if (participant == null) return (track: null, placeholder: null);
+      return (
+        track: _videoTrackOf(participant),
+        placeholder: _placeholderFor(participant),
+      );
+    }
+
     if (participants.isEmpty) return (track: null, placeholder: null);
     mergeSort(
       participants,
@@ -283,35 +346,41 @@ class _StreamPictureInPictureWebViewState
     );
 
     for (final participant in participants) {
-      final hasScreenShare =
-          participant.isScreenShareEnabled &&
-          participant.screenShareTrack != null;
-      final showScreenShare =
-          hasScreenShare &&
-          (widget.configuration.pipTrackPriority != PipTrackPriority.camera ||
-              !participant.isVideoEnabled);
-      // A camera that is off has a track that never draws a frame.
-      if (!showScreenShare && !participant.isVideoEnabled) continue;
-      final track = widget.call.getTrack(
-        participant.trackIdPrefix,
-        showScreenShare ? SfuTrackType.screenShare : SfuTrackType.video,
-      );
-      if (track?.mediaTrack case final mediaTrack?) {
-        return (track: mediaTrack, placeholder: null);
+      if (_videoTrackOf(participant) case final track?) {
+        return (track: track, placeholder: null);
       }
     }
+    return (track: null, placeholder: _placeholderFor(participants.first));
+  }
 
-    final first = participants.first;
+  // [participant]'s screen share or camera, by
+  // [PictureInPictureConfiguration.pipTrackPriority], when it is on.
+  rtc.MediaStreamTrack? _videoTrackOf(CallParticipantState participant) {
+    final hasScreenShare =
+        participant.isScreenShareEnabled &&
+        participant.screenShareTrack != null;
+    final showScreenShare =
+        hasScreenShare &&
+        (widget.configuration.pipTrackPriority != PipTrackPriority.camera ||
+            !participant.isVideoEnabled);
+    // A camera that is off has a track that never draws a frame.
+    if (!showScreenShare && !participant.isVideoEnabled) return null;
+    return widget.call
+        .getTrack(
+          participant.trackIdPrefix,
+          showScreenShare ? SfuTrackType.screenShare : SfuTrackType.video,
+        )
+        ?.mediaTrack;
+  }
+
+  VideoWindowPlaceholder _placeholderFor(CallParticipantState participant) {
     final colors = context.streamColorScheme;
-    return (
-      track: null,
-      placeholder: VideoWindowPlaceholder(
-        name: first.name.isNotEmpty ? first.name : first.userId,
-        background: colors.backgroundElevation1,
-        avatarBackground: colors.accentPrimarySubtle,
-        avatarForeground: colors.accentPrimary,
-        textColor: colors.textPrimary,
-      ),
+    return VideoWindowPlaceholder(
+      name: participant.name.isNotEmpty ? participant.name : participant.userId,
+      background: colors.backgroundElevation1,
+      avatarBackground: colors.accentPrimarySubtle,
+      avatarForeground: colors.accentPrimary,
+      textColor: colors.textPrimary,
     );
   }
 
@@ -322,6 +391,7 @@ class _StreamPictureInPictureWebViewState
     if (_browser.lastWindowSize case final size?) _lastWindowSize = size;
     _windowView = null;
     _mode = _WindowMode.none;
+    _participantKey = null;
 
     if (view != null) {
       // The view is taken out of the app once the frame that stops drawing

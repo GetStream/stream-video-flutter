@@ -55,6 +55,12 @@ void main() {
       await controller!.open();
       await tester.pump();
       expect(controller!.isOpen, isFalse);
+
+      final participant = MockCallParticipantState();
+      when(() => participant.uniqueParticipantKey).thenReturn('rene-session');
+      await controller!.openFor(participant);
+      await tester.pump();
+      expect(controller!.isOpenFor(participant), isFalse);
     });
 
     testWidgets('is not above widgets outside it', (tester) async {
