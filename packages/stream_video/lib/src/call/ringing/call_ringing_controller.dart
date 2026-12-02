@@ -94,7 +94,31 @@ class CallRingingController {
 
     // Optimistically mark the call as accepted
     _stateManager.lifecycleCallAccepted();
+
+    // Before the accept goes out. Another client in this process, such as one
+    // the push plugin's background engine built for an earlier push, follows
+    // the same ring and takes the server's echo of this accept for an answer
+    // from another device. The native side is all the clients share: once it
+    // holds the ring as accepted, the ring end that client asks for leaves it
+    // alone, instead of declining it under the call being joined here.
+    await _dismissNativeRing();
+
+    // Only once the native side holds the ring as accepted: a decline the
+    // user taps on the native ring until then still rejects the call.
     _clientState.markCallAcceptedOnThisDevice(_callCid, _call);
+
+    // The call can be rejected or left while the native side answers, as by
+    // a decline tapped on the native ring. Sending the accept then would
+    // record it after the reject. A join that waited for the answer goes on
+    // meanwhile and moves the call on to connecting, which still needs the
+    // accept.
+    final current = _stateManager.callState.status;
+    if (current.isDisconnected || _rejecting) {
+      _logger.w(() => '[accept] rejected (call was left): $current');
+      _clientState.clearCallAcceptedOnThisDevice(_callCid, _call);
+      await _undoNativeAccept();
+      return failureWithError('call was left while accepting: $current');
+    }
 
     _accepting = true;
     _acceptReachedServer = false;
@@ -109,6 +133,9 @@ class CallRingingController {
       // Revert the optimistic acceptance so the user can retry or reject.
       _stateManager.lifecycleCallAccepted(accepted: false);
       _clientState.clearCallAcceptedOnThisDevice(_callCid, _call);
+      // The native side holds the ring as accepted now, which a later ring
+      // end leaves alone.
+      await _undoNativeAccept();
       return result;
     }
 
@@ -120,7 +147,6 @@ class CallRingingController {
       _logger.w(() => '[accept] response failed, but accepted: $result');
     }
 
-    await _dismissNativeRing();
     return const Result.success(none);
   }
 
@@ -131,6 +157,15 @@ class CallRingingController {
       await _pushNotificationManager()?.onCallAccepted(_callCid.value);
     } catch (e, stk) {
       _logger.e(() => '[accept] dismissing the native ring failed: $e\n$stk');
+    }
+  }
+
+  // Tells the native call UI that the accept it was told about failed.
+  Future<void> _undoNativeAccept() async {
+    try {
+      await _pushNotificationManager()?.onCallAcceptFailed(_callCid.value);
+    } catch (e, stk) {
+      _logger.e(() => '[accept] ending the native call failed: $e\n$stk');
     }
   }
 

@@ -278,6 +278,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   Future<void> onCallAccepted(String cid) => _controller.callAccepted(cid);
 
   @override
+  Future<void> onCallAcceptFailed(String cid) =>
+      _controller.callAcceptFailed(cid);
+
+  @override
   Future<void> setCallMutedByCid(String cid, bool isMuted) =>
       _controller.setCallMutedByCid(cid, isMuted);
 

@@ -175,6 +175,7 @@ void main() {
     when(() => push.onRingEnded(any())).thenAnswer((_) async {});
     when(() => push.onCallLeft(any())).thenAnswer((_) async {});
     when(() => push.onCallAccepted(any())).thenAnswer((_) async {});
+    when(() => push.onCallAcceptFailed(any())).thenAnswer((_) async {});
     when(
       () => push.showIncomingCall(
         uuid: any(named: 'uuid'),
@@ -263,6 +264,34 @@ void main() {
       },
     );
 
+    // Another client in the process, such as one the push plugin's
+    // background engine built, takes the server's echo of the accept for an
+    // answer from another device and ends its ring, which the native side
+    // reports as a decline.
+    test('a decline of a ring accepted in the app leaves it alone', () async {
+      acceptSucceeds();
+      final call = ring();
+      ringing().observeCallDeclinedRingingEvent();
+      await call.accept();
+
+      nativeEvents.add(
+        const ActionCallDecline(
+          data: CallData(uuid: uuid, callCid: cid),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyNeverRejected(CallRejectReason.decline());
+      expect(
+        call.state.value.status,
+        isA<CallStatusIncoming>().having(
+          (status) => status.acceptedByMe,
+          'acceptedByMe',
+          isTrue,
+        ),
+      );
+    });
+
     test('an end on iOS rejects the incoming call', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
       final call = ring();
@@ -312,8 +341,43 @@ void main() {
 
     setUp(() => getCallReturns(metadata(autoRejectTimeout: timeout)));
 
-    // A rejected call leaves on timers of its own, so the two tests that
+    // A rejected call leaves on timers of its own, so the three tests that
     // reject run on real time.
+    test('keeps running past a decline skipped for an accept', () async {
+      // Long enough to fire only once the accept has failed.
+      getCallReturns(
+        metadata(autoRejectTimeout: const Duration(milliseconds: 300)),
+      );
+      final accepting = Completer<Result<None>>();
+      when(
+        () => fixture.client.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) => accepting.future);
+      ringing()
+        ..observeCallIncomingRingingEvent()
+        ..observeCallDeclinedRingingEvent();
+      incoming();
+      await pumpEventQueue();
+      final call = (await ringing().consumeIncomingCall(
+        uuid: uuid,
+        cid: cid,
+      )).getDataOrNull()!;
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      nativeEvents.add(
+        const ActionCallDecline(
+          data: CallData(uuid: uuid, callCid: cid),
+        ),
+      );
+      await pumpEventQueue();
+      accepting.complete(failureWithError('accept refused'));
+      await accepted;
+
+      await Future<void>.delayed(const Duration(seconds: 1));
+      verifyNeverRejected(CallRejectReason.decline());
+      verifyRejected(CallRejectReason.timeout()).called(1);
+    });
+
     test('rejects a ring nobody answers', () async {
       getCallReturns(
         metadata(autoRejectTimeout: const Duration(milliseconds: 50)),
@@ -841,6 +905,29 @@ void main() {
         ]);
       },
     );
+
+    test('an accept event while the app tells the native side of its own '
+        'accept keeps the native call', () async {
+      acceptSucceeds();
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+      telling.complete();
+
+      expect((await accepted).isSuccess, isTrue);
+      expect(handed, same(call));
+      verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+      verifyNever(() => push.onCallLeft(cid));
+    });
 
     test('an accept event accepts without connecting first', () async {
       ring();

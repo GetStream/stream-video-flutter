@@ -60,6 +60,11 @@ class NativeCallController {
   /// Android only.
   final _audioOutputs = <String, RtcMediaDevice>{};
 
+  /// The cids whose ring [callAccepted] dismissed, which [callAcceptFailed]
+  /// ends should that accept fail. A call the user answered on the native
+  /// call screen is not among them.
+  final _ringsDismissedOnAccept = <String>{};
+
   StreamVideoPushNotificationPlatform get _resolvedPlatform =>
       _platform ?? StreamVideoPushNotificationPlatform.instance;
 
@@ -159,6 +164,7 @@ class NativeCallController {
 
   Future<void> endAllCalls() {
     _audioOutputs.clear();
+    _ringsDismissedOnAccept.clear();
     return _resolvedPlatform.endAllCalls();
   }
 
@@ -206,6 +212,7 @@ class NativeCallController {
   Future<void> callLeft(String cid) async {
     if (!CurrentPlatform.isMobile) return;
 
+    _ringsDismissedOnAccept.remove(cid);
     final active = await activeCalls();
     if (!active.any((call) => call.callCid == cid)) return;
 
@@ -221,9 +228,24 @@ class NativeCallController {
     final active = await activeCalls();
     if (!_showsUnansweredRing(active, cid)) return;
 
+    _ringsDismissedOnAccept.add(cid);
     // As [dismissRingingCallByCid] does, with the calls already read.
     if (CurrentPlatform.isIos) return _end(active, cid, silent: true);
     await _resolvedPlatform.dismissRingingCall(cid);
+  }
+
+  /// Ends, silently, the call of [cid] whose ring [callAccepted] dismissed,
+  /// now that the accept failed: on Android it is held as accepted, which
+  /// [ringEnded] leaves alone, and on iOS its CallKit call is ended already.
+  /// The call rings on in the app, without its native ring, which does not
+  /// come back. A call the user
+  /// answered on the native call screen is left to whoever ends it, as
+  /// before the accept. Mobile only.
+  Future<void> callAcceptFailed(String cid) async {
+    if (!CurrentPlatform.isMobile) return;
+    if (!_ringsDismissedOnAccept.remove(cid)) return;
+
+    await endCallByCid(cid, silent: true);
   }
 
   // Whether [active] has a call of [cid] and none of them is answered.

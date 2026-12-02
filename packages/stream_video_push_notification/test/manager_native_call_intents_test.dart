@@ -8,7 +8,8 @@ import 'package:stream_video_push_notification/stream_video_push_notification.da
 import 'package:stream_video_push_notification/stream_video_push_notification_platform_interface.dart';
 
 // Pins that the manager carries out what core tells it about a call's native
-// UI: a ring that is over, a call left, a call accepted in the app.
+// UI: a ring that is over, a call left, a call accepted in the app, and an
+// accept that failed.
 
 class _RecordingPlatform extends StreamVideoPushNotificationPlatform {
   List<CallData> active = const [];
@@ -113,5 +114,33 @@ void main() {
     await manager.onCallAccepted(cid);
 
     expect(platform.calls, ['dismissRingingCall:$cid:accepted']);
+  });
+
+  test('a failed accept ends the call it dismissed the ring of', () async {
+    platform.active = const [CallData(uuid: 'u1', callCid: cid)];
+    await manager.onCallAccepted(cid);
+    platform.active = const [
+      CallData(uuid: 'u1', callCid: cid, isAccepted: true),
+    ];
+
+    await manager.onCallAcceptFailed(cid);
+    // Once: the next failure has no dismissed ring to end.
+    await manager.onCallAcceptFailed(cid);
+
+    expect(platform.calls, [
+      'dismissRingingCall:$cid:accepted',
+      'endAllCalls',
+    ]);
+  });
+
+  test('a failed accept leaves a call answered natively alone', () async {
+    platform.active = const [
+      CallData(uuid: 'u1', callCid: cid, isAccepted: true),
+    ];
+    await manager.onCallAccepted(cid);
+
+    await manager.onCallAcceptFailed(cid);
+
+    expect(platform.calls, isEmpty);
   });
 }

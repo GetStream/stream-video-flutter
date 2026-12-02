@@ -457,6 +457,15 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         return false;
       }
 
+      // Accepted in the app while the native side is told of it: that accept
+      // goes on, and the native call stays.
+      final status = call.state.value.status;
+      if (status is CallStatusIncoming && status.acceptedByMe) {
+        _logger.v(() => '[$tag] being accepted in the app: $cid');
+        onCallAccepted?.call(call);
+        return true;
+      }
+
       final acceptResult = await call.accept();
       if (acceptResult.isFailure) {
         _logger.w(
@@ -727,6 +736,17 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     final uuid = event.data.uuid;
     final cid = event.data.callCid;
     if (uuid == null || cid == null) return;
+
+    // A call accepted on this device has no ring left for the user to
+    // decline. The decline comes from a ring end another client in this
+    // process asked for, such as one the push plugin's background engine
+    // built, which takes this device's accept for an answer from elsewhere.
+    // Rejecting would end the call being joined here. The auto-reject timer
+    // is kept, for an accept that then fails.
+    if (isCallAcceptedOnThisDevice(cid)) {
+      _logger.d(() => '[onCallDecline] skipped, accepted on this device');
+      return;
+    }
 
     _cancelIncomingAutoRejectTimerByCid(cid);
 

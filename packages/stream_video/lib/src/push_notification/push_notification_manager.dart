@@ -137,7 +137,21 @@ abstract class PushNotificationManager {
   /// Tells the native call UI that the user accepted [cid] in the app on
   /// this device. A ring the native side still shows unanswered goes away
   /// while the call goes on. Does nothing by default.
+  ///
+  /// Called before the accept is sent, so the native side holds the call as
+  /// accepted by the time the server reports the accept. Another client in
+  /// the same process takes that report for an answer from another device,
+  /// and its [onRingEnded] has to leave the call alone.
   Future<void> onCallAccepted(String cid) async {}
+
+  /// Tells the native call UI that the accept [onCallAccepted] announced for
+  /// [cid] failed. The call rings on in the app, where the user can accept or
+  /// reject it again. A ring [onCallAccepted] dismissed is held as accepted,
+  /// which [onRingEnded] leaves alone, so it is ended here without being
+  /// reported. A call the user answered on the native call screen is left as
+  /// it is: the failed accept ends it through [onCallLeft]. Does nothing by
+  /// default, as [onCallAccepted] does.
+  Future<void> onCallAcceptFailed(String cid) async {}
 
   /// Ends all ongoing calls.
   Future<void> endAllCalls();
