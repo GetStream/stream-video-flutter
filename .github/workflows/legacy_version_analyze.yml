@@ -26,7 +26,7 @@ jobs:
   # workflow leaves its required check pending.
   gate:
     name: Check Package Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@61739038aec032b4c9be72c50279330172a79b3d # main
     with:
       paths: |
         packages/**
