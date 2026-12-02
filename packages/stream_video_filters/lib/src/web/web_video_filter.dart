@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 import 'dart:js_interop';
 
 import 'package:stream_dart_webrtc/stream_dart_webrtc.dart'
@@ -12,9 +13,10 @@ import 'effect_stop_delay.dart';
 /// of `CustomVideoFilter`.
 ///
 /// [process] receives the browser's camera track and returns the track to
-/// send in its place. Once the filter stops and whatever showed the output
-/// has moved on, [WebVideoProcessing.stop] runs and the output track is
-/// stopped. Filters with the same [name] are equal.
+/// send in its place; it must not stop the camera track. One second after the
+/// filter stops, [WebVideoProcessing.stop] runs and the output track is
+/// stopped, unless it is the camera track itself. Filters with the same
+/// [name] are equal.
 ///
 /// Web only: import `package:stream_video_filters/web.dart` from code that
 /// is compiled for web, such as through a conditional import.
@@ -34,16 +36,32 @@ final class CustomWebVideoFilter extends rtc.VideoFilter {
     final videoTrack = input.stream.getVideoTracks().firstOrNull;
     if (videoTrack == null) return rtc.MediaStreamFilterResult(input.stream);
 
-    final processing = await process(
-      (videoTrack as MediaStreamTrackWeb).jsTrack,
-    );
+    final camera = (videoTrack as MediaStreamTrackWeb).jsTrack;
+    final processing = await process(camera);
     return rtc.MediaStreamFilterResult(
       MediaStreamWeb(web.MediaStream([processing.output].toJS), 'local'),
-      stop: (_) => Timer(effectStopDelay, () {
-        processing.stop?.call();
-        processing.output.stop();
-      }),
+      stop: (_) => Timer(
+        effectStopDelay,
+        () => unawaited(_stop(processing, camera)),
+      ),
     );
+  }
+
+  Future<void> _stop(
+    WebVideoProcessing processing,
+    web.MediaStreamTrack camera,
+  ) async {
+    try {
+      await processing.stop?.call();
+    } catch (e, stackTrace) {
+      developer.log(
+        'Could not stop the video effect $name: $e',
+        name: 'stream_video_filters',
+        stackTrace: stackTrace,
+      );
+    } finally {
+      if (processing.output.id != camera.id) processing.output.stop();
+    }
   }
 
   @override
@@ -64,6 +82,7 @@ final class WebVideoProcessing {
   /// The processed track, sent in place of the camera track.
   final web.MediaStreamTrack output;
 
-  /// Releases what the processing holds. [output] is stopped after it.
-  final void Function()? stop;
+  /// Releases what the processing holds. [output] is stopped after it, also
+  /// when it throws.
+  final FutureOr<void> Function()? stop;
 }
