@@ -3,8 +3,9 @@ import 'dart:ui';
 import 'package:characters/characters.dart';
 import 'package:flutter/foundation.dart';
 
-/// What the web video picture-in-picture window shows while no participant
-/// has video: a participant's initials in a circle, with their name below.
+/// What the web video picture-in-picture window shows while the participant
+/// it is for has no video on: their initials in a circle, with their name
+/// below.
 @internal
 @immutable
 class VideoWindowPlaceholder {

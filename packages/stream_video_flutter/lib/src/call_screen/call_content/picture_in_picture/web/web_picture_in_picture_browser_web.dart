@@ -12,6 +12,7 @@ import 'package:stream_video/stream_video.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 import 'package:web/web.dart' as web;
 
+import 'picture_in_picture_browser.dart';
 import 'video_window_placeholder.dart';
 
 final _logger = taggedLogger(tag: 'SV:PictureInPictureWeb');
@@ -24,15 +25,14 @@ const _viewMarker = 'streamVideoPictureInPicture';
 /// holds a Flutter view, and `<video>` picture-in-picture, which shows one
 /// track.
 @internal
-class WebPictureInPictureBrowser {
+class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   WebPictureInPictureBrowser({required this.flutterAppProperty});
 
-  /// The global the app's `flutter_bootstrap.js` keeps its `FlutterApp` in.
-  ///
   /// Only an app running in multi-view mode has one that can add views.
-  final String? flutterAppProperty;
+  @override
+  String? flutterAppProperty;
 
-  /// Called when the window closes, whoever closed it.
+  @override
   VoidCallback? onWindowClosed;
 
   JSObject? _documentWindow;
@@ -44,25 +44,44 @@ class WebPictureInPictureBrowser {
   JSObject? get _documentPictureInPicture =>
       web.window.getProperty<JSObject?>('documentPictureInPicture'.toJS);
 
+  // The property a missing app was last reported for, so it is said once.
+  String? _reportedMissingApp;
+
   JSObject? get _flutterApp {
     final property = flutterAppProperty;
     if (property == null) return null;
     final app = web.window.getProperty<JSAny?>(property.toJS);
-    if (app == null || !app.isA<JSObject>()) return null;
-    final object = app as JSObject;
-    return object.has('addView') ? object : null;
+    if (app != null && app.isA<JSObject>()) {
+      final object = app as JSObject;
+      if (object.has('addView')) return object;
+    }
+    if (_reportedMissingApp != property) {
+      _reportedMissingApp = property;
+      _logger.w(
+        () =>
+            'window.$property is not a multi-view FlutterApp, so the '
+            'picture-in-picture window shows one video. See '
+            'WebPictureInPictureConfiguration.flutterAppProperty.',
+      );
+    }
+    return null;
   }
 
+  @override
   bool get isDocumentWindowSupported =>
       _documentPictureInPicture != null && _flutterApp != null;
 
+  @override
   bool get isVideoWindowSupported => web.document.pictureInPictureEnabled;
 
+  @override
   bool get isOpen =>
       _documentWindow != null || web.document.pictureInPictureElement != null;
 
+  @override
   Size? get lastWindowSize => _lastWindowSize;
 
+  @override
   bool setActionHandler(String action, VoidCallback? handler) {
     try {
       web.window.navigator.mediaSession.setActionHandler(
@@ -70,15 +89,27 @@ class WebPictureInPictureBrowser {
         handler == null ? null : ((JSAny? _) => handler()).toJS,
       );
       return true;
-    } catch (_) {
+    } catch (e) {
       // Browsers throw for an action they do not know.
+      _logger.v(() => '[setActionHandler] $action: $e');
       return false;
     }
+  }
+
+  // Logs a promise's rejection instead of leaving it uncaught.
+  void _logRejection(JSPromise<JSAny?> promise, String what) {
+    unawaited(
+      promise.toDart.then(
+        (_) {},
+        onError: (Object e) => _logger.v(() => '[$what] $e'),
+      ),
+    );
   }
 
   bool? _microphoneOn;
   bool? _cameraOn;
 
+  @override
   void setCallState({required bool microphoneOn, required bool cameraOn}) {
     // In Safari these calls mute and unmute capture themselves, rather than
     // reporting what the page did. Only Chromium's windows, which have
@@ -102,18 +133,14 @@ class WebPictureInPictureBrowser {
     try {
       final result = session.callMethod<JSAny?>(method.toJS, active.toJS);
       if (result != null && result.isA<JSPromise>()) {
-        unawaited(
-          (result as JSPromise).toDart.then(
-            (_) {},
-            onError: (Object e) => _logger.v(() => '[$method] $e'),
-          ),
-        );
+        _logRejection(result as JSPromise, method);
       }
     } catch (e) {
       _logger.v(() => '[$method] $e');
     }
   }
 
+  @override
   Future<int?> openDocumentWindow({
     required Size size,
     required Color background,
@@ -125,36 +152,42 @@ class WebPictureInPictureBrowser {
     final options = JSObject()
       ..setProperty('width'.toJS, size.width.round().toJS)
       ..setProperty('height'.toJS, size.height.round().toJS);
-    final pipWindow = await api
-        .callMethod<JSPromise<JSObject>>('requestWindow'.toJS, options)
-        .toDart;
-    final pipDocument = pipWindow.getProperty<web.Document>('document'.toJS);
+    final JSObject pipWindow;
+    try {
+      pipWindow = await api
+          .callMethod<JSPromise<JSObject>>('requestWindow'.toJS, options)
+          .toDart;
+    } catch (e) {
+      _logger.w(() => '[openDocumentWindow] requestWindow failed: $e');
+      return null;
+    }
 
-    final cssBackground =
-        'rgb(${(background.r * 255).round()}, '
-        '${(background.g * 255).round()}, '
-        '${(background.b * 255).round()})';
-    pipDocument.body!.style
-      ..margin = '0'
-      ..overflow = 'hidden'
-      ..background = cssBackground;
-    final host = pipDocument.createElement('div') as web.HTMLElement;
-    host.style
-      ..width = '100vw'
-      ..height = '100vh';
-    pipDocument.body!.append(host);
-
-    final viewOptions = JSObject()
-      ..setProperty('hostElement'.toJS, host)
-      ..setProperty(
-        'initialData'.toJS,
-        JSObject()..setProperty(_viewMarker.toJS, true.toJS),
-      );
     final int viewId;
     try {
+      final pipDocument = pipWindow.getProperty<web.Document>('document'.toJS);
+      final cssBackground =
+          'rgb(${(background.r * 255).round()}, '
+          '${(background.g * 255).round()}, '
+          '${(background.b * 255).round()})';
+      pipDocument.body!.style
+        ..margin = '0'
+        ..overflow = 'hidden'
+        ..background = cssBackground;
+      final host = pipDocument.createElement('div') as web.HTMLElement;
+      host.style
+        ..width = '100vw'
+        ..height = '100vh';
+      pipDocument.body!.append(host);
+
+      final viewOptions = JSObject()
+        ..setProperty('hostElement'.toJS, host)
+        ..setProperty(
+          'initialData'.toJS,
+          JSObject()..setProperty(_viewMarker.toJS, true.toJS),
+        );
       viewId = app.callMethod<JSNumber>('addView'.toJS, viewOptions).toDartInt;
-    } catch (e) {
-      _logger.e(() => '[openDocumentWindow] addView failed: $e');
+    } catch (e, stackTrace) {
+      _logger.e(() => '[openDocumentWindow] failed: $e\n$stackTrace');
       pipWindow.callMethod('close'.toJS);
       return null;
     }
@@ -192,15 +225,18 @@ class WebPictureInPictureBrowser {
     onWindowClosed?.call();
   }
 
+  @override
   void removeView(int viewId) {
     final app = _flutterApp;
-    if (app == null) return;
-    try {
-      app.callMethod('removeView'.toJS, viewId.toJS);
-    } catch (e) {
-      _logger.w(() => '[removeView] failed: $e');
+    if (app != null) {
+      try {
+        app.callMethod('removeView'.toJS, viewId.toJS);
+      } catch (e) {
+        _logger.w(() => '[removeView] failed: $e');
+      }
     }
     if (_documentViewId == viewId) _documentViewId = null;
+    _replayVisibility();
   }
 
   // Flutter turns a hidden tab into `AppLifecycleState.hidden` and stops
@@ -217,28 +253,36 @@ class WebPictureInPictureBrowser {
     web.window.addEventListener('visibilitychange', guard, true.toJS);
   }
 
+  // Whether the engine missed the tab being hidden while the guard was up.
+  bool _visibilityToReplay = false;
+
   void _stopKeepingVisible() {
     final guard = _visibilityGuard;
     if (guard == null) return;
     _visibilityGuard = null;
     web.window.removeEventListener('visibilitychange', guard, true.toJS);
-    // The engine missed the tab being hidden; tell it now.
+    _visibilityToReplay = true;
+  }
+
+  // Tells the engine the tab is hidden, once the window's view is removed:
+  // removing a view makes the engine report the app resumed.
+  void _replayVisibility() {
+    if (!_visibilityToReplay) return;
+    _visibilityToReplay = false;
     if (web.document.visibilityState == 'hidden') {
       web.document.dispatchEvent(web.Event('visibilitychange'));
     }
   }
 
-  /// Whether the video window has to be kept loaded before it is asked for.
-  ///
   /// Safari allows the window only while the user's tap is being handled,
   /// so it has to be asked for before anything is waited on, from a
   /// `<video>` that has already loaded. Browsers with Document
   /// Picture-in-Picture keep the tap for long enough.
+  @override
   bool get preparesVideoWindow =>
       _documentPictureInPicture == null && isVideoWindowSupported;
 
-  /// Loads [track] into the video the window would show, or draws
-  /// [placeholder] when there is no track.
+  @override
   void prepareVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
@@ -247,6 +291,7 @@ class WebPictureInPictureBrowser {
     _setVideoSource(track, placeholder);
   }
 
+  @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
@@ -259,12 +304,13 @@ class WebPictureInPictureBrowser {
         // Safari: asked for before anything is awaited, so still in the
         // user's tap, from what the video already shows. A new source would
         // have to load first, so it is swapped in once the window is open.
-        // Other browsers keep the tap long enough to load it first.
         final request = video.requestPictureInPicture();
-        unawaited(video.play().toDart);
+        _logRejection(video.play(), 'play');
         await request.toDart;
         _setVideoSource(track, placeholder);
       } else {
+        // Other browsers keep the tap long enough to load the source first,
+        // as does Safari's when nothing was loaded yet.
         _setVideoSource(track, placeholder);
         if (video.readyState < web.HTMLMediaElement.HAVE_METADATA) {
           await video.onLoadedMetadata.first.timeout(
@@ -276,12 +322,12 @@ class WebPictureInPictureBrowser {
       }
       _videoWindowOpen = true;
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
       _logger.w(
         () =>
             '[openVideoWindow] failed: $e (readyState: ${video.readyState}, '
             'paused: ${video.paused}, '
-            'hasSource: ${video.srcObject != null})',
+            'hasSource: ${video.srcObject != null})\n$stackTrace',
       );
       return false;
     }
@@ -290,6 +336,7 @@ class WebPictureInPictureBrowser {
   bool _videoWindowOpen = false;
 
   void _onVideoWindowClosed() {
+    _exitingVideoWindow = false;
     if (!_videoWindowOpen) return;
     _videoWindowOpen = false;
     onWindowClosed?.call();
@@ -414,6 +461,10 @@ class WebPictureInPictureBrowser {
       'rgba(${(color.r * 255).round()}, ${(color.g * 255).round()}, '
       '${(color.b * 255).round()}, ${color.a})';
 
+  // Whether the video window was asked to close and has not yet.
+  bool _exitingVideoWindow = false;
+
+  @override
   void close() {
     final pipWindow = _documentWindow;
     if (pipWindow != null) {
@@ -424,13 +475,19 @@ class WebPictureInPictureBrowser {
     }
     final video = _video;
     if (video != null && web.document.pictureInPictureElement == video) {
-      unawaited(web.document.exitPictureInPicture().toDart);
+      if (_exitingVideoWindow) return;
+      _exitingVideoWindow = true;
+      _logRejection(
+        web.document.exitPictureInPicture(),
+        'exitPictureInPicture',
+      );
     } else {
       // Already gone without the browser saying so.
       _onVideoWindowClosed();
     }
   }
 
+  @override
   void dispose() {
     close();
     _stopPlaceholder();
@@ -453,7 +510,8 @@ class WebPictureInPictureBrowser {
       if (data == null || !data.isA<JSObject>()) return false;
       final marker = (data as JSObject).getProperty<JSAny?>(_viewMarker.toJS);
       return marker.dartify() == true;
-    } catch (_) {
+    } catch (e) {
+      _logger.v(() => '[isPictureInPictureView] $viewId: $e');
       return false;
     }
   }

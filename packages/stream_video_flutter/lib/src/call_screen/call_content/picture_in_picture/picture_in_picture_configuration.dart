@@ -68,11 +68,15 @@ class PictureInPictureConfiguration {
 /// `FlutterApp` in the global named by [flutterAppProperty]. This needs
 /// Flutter 3.50 or later, and the app has to leave the picture-in-picture
 /// view out of its own views (see
-/// [StreamPictureInPictureWebView.isPictureInPictureView]). Otherwise, and in
-/// browsers without Document Picture-in-Picture such as Safari, the window
-/// shows the video of the first participant by
+/// [StreamPictureInPictureWebView.isPictureInPictureView]).
+///
+/// Otherwise, and in browsers without Document Picture-in-Picture such as
+/// Safari, the window shows the video of the first participant by
 /// [PictureInPictureConfiguration.sort] whose camera or screen share is on,
-/// with the browser's own microphone, camera and hang-up buttons.
+/// or that participant's initials and name while nobody's is. Chromium draws
+/// its own microphone, camera and hang-up buttons on that window; Safari does
+/// not, and opens it only from a tap.
+@immutable
 class WebPictureInPictureConfiguration {
   const WebPictureInPictureConfiguration({
     this.enableAutomaticPictureInPicture = true,
@@ -84,7 +88,8 @@ class WebPictureInPictureConfiguration {
   /// Whether the browser may open the window when the user switches tabs.
   ///
   /// When false, the window only opens through
-  /// [StreamWebPictureInPictureController.open].
+  /// [StreamPictureInPictureWebController.open] or
+  /// [StreamPictureInPictureWebController.openFor].
   final bool enableAutomaticPictureInPicture;
 
   /// The global the app's `flutter_bootstrap.js` keeps the `FlutterApp` that
@@ -94,12 +99,14 @@ class WebPictureInPictureConfiguration {
   /// Null shows the video window even when the app runs in multi-view mode.
   final String? flutterAppProperty;
 
-  /// The size the window first opens at. Later windows open at the size the
-  /// user left the last one at.
+  /// The size the participants window first opens at. Later ones open at the
+  /// size the user left the last one at. The video window takes the video's
+  /// shape instead.
   final Size windowSize;
 
-  /// Builds what the window shows instead of the participants and the
-  /// microphone and camera buttons.
+  /// Builds what the participants window shows instead of the participants
+  /// and the microphone and camera buttons. The video window is not built
+  /// with Flutter, so this does not apply to it.
   final CallWidgetBuilder? windowBuilder;
 }
 
