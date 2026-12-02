@@ -61,20 +61,28 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
 
 /// Downloads and compiles what the background effects need, by running one
 /// on a blank track, so the first filter applies faster. Once per module and
-/// flags; failures are logged.
+/// flags; failures are logged, and a failed preload runs again on the next
+/// call.
 Future<void> preloadBrowserEffects(WebVideoFiltersOptions options) {
   final key = (
     options.baseUrl,
     options.forceMobileSupport,
   );
-  return _preloads[key] ??= _preload(options);
+  return _preloads[key] ??= _preload(options).then((preloaded) {
+    if (!preloaded) unawaited(_preloads.remove(key));
+  });
 }
 
 final _preloads = <(String, bool), Future<void>>{};
 
-Future<void> _preload(WebVideoFiltersOptions options) async {
+/// Whether the preload is done: it ran, or the browser cannot run the
+/// effects. False when it failed.
+Future<bool> _preload(WebVideoFiltersOptions options) async {
   try {
-    if (!await isBrowserEffectSupported(options)) return;
+    if (!await isBrowserEffectSupported(options)) {
+      // Unsupported is final, but a module that failed to load is retried.
+      return !_loadErrors.containsKey(options.baseUrl);
+    }
     final module = await _load(options);
 
     final canvas = web.HTMLCanvasElement()
@@ -100,8 +108,10 @@ Future<void> _preload(WebVideoFiltersOptions options) async {
       _stop(processor);
       blank.stop();
     }
+    return true;
   } catch (e) {
     _log('Could not preload the video effects: $e');
+    return false;
   }
 }
 
@@ -356,7 +366,8 @@ class _BackgroundEffect {
   }
 }
 
-/// Stops [processor] and releases the WebGL context it drew on.
+/// Stops [processor] and releases the WebGL context it drew on: WebGL 2, or
+/// WebGL 1 where MediaPipe falls back to it.
 ///
 /// The browser keeps a stopped processor's context until it is garbage
 /// collected, and drops its oldest contexts when too many are alive, such as
@@ -364,7 +375,7 @@ class _BackgroundEffect {
 void _stop(_Processor processor) {
   final canvas = processor.canvas;
   processor.stop();
-  final gl = canvas?.getContext('webgl2');
+  final gl = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl');
   if (gl == null) return;
   gl
       .callMethod<JSObject?>('getExtension'.toJS, 'WEBGL_lose_context'.toJS)
