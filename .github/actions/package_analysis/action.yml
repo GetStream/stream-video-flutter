@@ -1,14 +1,15 @@
 name: Package Analysis
+description: Bootstraps the stream packages, then analyzes each package's lib/ and runs its non-golden tests. Run setup-flutter first.
 
 runs:
   using: "composite"
   steps:
-    - name: "Install Melos"
+    - name: 🧩 Setup Melos
       uses: ./.github/actions/setup-melos
       with:
-        bootstrap: false # Custom bootstrap below (excludes dogfooding).
+        bootstrap: "false" # Custom bootstrap below (excludes dogfooding).
 
-    - name: "Bootstrap Workspace"
+    - name: 🧩 Bootstrap Workspace
       shell: bash
       run: |
         # Remove dogfooding from pubspec.yaml to avoid resolving it.
@@ -20,20 +21,20 @@ runs:
     # Only analyze lib/; non-client code doesn't need to work on
     # all supported legacy version.
     # TODO: Treat info and warning as error once all packages solve their issues.
-    - name: "Stream Video Analyze"
+    - name: 🔍 Analyze stream_video
       shell: bash
       run: cd packages/stream_video/lib && dart analyze --no-fatal-warnings . && cd .. && flutter test --exclude-tags golden
 
-    - name: "Stream Video Flutter Analyze"
+    - name: 🔍 Analyze stream_video_flutter
       shell: bash
       run: cd packages/stream_video_flutter/lib && dart analyze --no-fatal-warnings . && cd .. && flutter test --exclude-tags golden
 
     # No tests yet in this package.
-    - name: "Stream Video Push Notification Analyze"
+    - name: 🔍 Analyze stream_video_push_notification
       shell: bash
       run: cd packages/stream_video_push_notification/lib && dart analyze --no-fatal-warnings . # && cd .. && flutter test --exclude-tags golden
 
     # No tests yet in this package.
-    - name: "Stream Video Flutter Screen Sharing Analyze"
+    - name: 🔍 Analyze stream_video_screen_sharing
       shell: bash
       run: cd packages/stream_video_screen_sharing/lib && dart analyze --no-fatal-warnings . # && cd .. && flutter test --exclude-tags golden

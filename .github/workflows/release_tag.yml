@@ -10,38 +10,42 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+# Tags are pushed with the CI bot's app token.
+permissions: {}
+
 jobs:
   release:
-    # Manual dispatch, or a commit whose message starts `chore(repo): release`.
-    # The tags come from the unpublished package versions, not from the message.
+    name: Tag Unpublished Packages
+    # A release commit, or a manual run; the tags come from the unpublished
+    # package versions, not from the message.
     if: "${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(repo): release') }}"
     runs-on:
       group: github-public-amd64
-    permissions:
-      contents: write # push tags
-
+    timeout-minutes: 10
     steps:
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          # Only what pushing tags needs; this token stays in git config.
+          permission-contents: write
 
-      - name: 📚 Checkout branch
+      - name: 📚 Checkout
         # CI bot app token: GITHUB_TOKEN tag pushes don't trigger the publish workflow.
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ steps.ci-bot-token.outputs.token }}
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: 📦 Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: 🏷️ Tag unpublished packages
+      - name: 🏷️ Tag Unpublished Packages
         # The packages under packages/ share one version and one tag,
         # stream-video-vX.Y.Z. Every other package gets its own tag: its name
         # without the stream_ prefix, in kebab case, e.g. webrtc-flutter-vX.Y.Z

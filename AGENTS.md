@@ -308,3 +308,16 @@ findings as inline comments.
   `NoAdmMicrophoneMute`) and `AudioInputSwitcher`. A single, simple check may
   read the capability directly, and so may a yes/no question such as
   `supportsAudioOutputSelection`, to show a control or refuse a request.
+
+## CI Runners
+
+The `GetStream` organization's IP allow list refuses every GitHub API call made with a token from GitHub's standard
+runners, reads included, and pushes with git. Checking out and OIDC (Codecov, pub.dev, the web deploys) work there. So
+jobs that only check out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP
+group (`github-public-amd64`), billed per minute, and stay small — do the heavy work in a free job and hand the result
+over. `legacy_version_analyze` gates on stream-core-flutter's reusable `detect_changes.yml`; the main and `webrtc` gates
+keep `dorny/paths-filter`, with `token: ''` so it diffs with git, because they emit per-package and per-platform lists.
+When a gate fails, the main and `webrtc` workflows' final checks (`sdk-verified`, `webrtc-verified`) fail too, while
+`legacy_version_analyze`'s job still runs, since a skipped required check passes. `update_goldens` commits through
+stream-core-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which
+Dependabot keeps current on `main` and `v2`.
