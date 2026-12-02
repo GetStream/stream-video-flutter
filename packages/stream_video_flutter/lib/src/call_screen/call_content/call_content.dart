@@ -259,7 +259,7 @@ class _StreamCallContentState extends State<StreamCallContent> {
     );
 
     // Around the whole screen, so the call controls can open the window
-    // through StreamWebPictureInPictureController.
+    // through StreamPictureInPictureWebController.
     if (CurrentPlatform.isWeb &&
         widget.pictureInPictureConfiguration.enablePictureInPicture) {
       return StreamPictureInPictureWebView(

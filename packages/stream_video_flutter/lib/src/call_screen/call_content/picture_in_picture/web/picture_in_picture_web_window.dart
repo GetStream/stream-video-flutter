@@ -200,7 +200,9 @@ class _ParticipantGrid extends StatelessWidget {
 ///
 /// Picks the grid whose tiles hold the largest picture of [tileAspectRatio],
 /// among those whose tiles are at least [minTileSize]. When not all of
-/// [count] fit at that size, the grid holds as many as do.
+/// [count] fit at that size, the grid holds as many as do, and a window
+/// smaller than [minTileSize] still gets one tile.
+@internal
 @visibleForTesting
 ({int columns, int rows}) pictureInPictureGrid({
   required Size size,

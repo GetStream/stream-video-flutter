@@ -918,7 +918,7 @@ class _PictureInPictureButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = StreamWebPictureInPictureController.maybeOf(context);
+    final controller = StreamPictureInPictureWebController.maybeOf(context);
     if (controller == null || !controller.isSupported) {
       return const SizedBox.shrink();
     }
