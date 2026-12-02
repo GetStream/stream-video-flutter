@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
 
 /// The participant tile this app registers on the component factory.
 ///
@@ -57,6 +58,7 @@ class DogfoodingParticipantTile extends StatelessWidget {
     final pictureInPicture = StreamWebPictureInPictureController.maybeOf(
       context,
     );
+    final strings = context.streamVideoTranslations;
 
     return [
       StreamParticipantTileAction(
@@ -86,13 +88,13 @@ class DogfoodingParticipantTile extends StatelessWidget {
         if (pictureInPicture.isOpenFor(participant))
           StreamParticipantTileAction(
             icon: icons.pipFill,
-            label: 'Close picture-in-picture',
+            label: strings.pictureInPictureClose,
             onPressed: pictureInPicture.close,
           )
         else
           StreamParticipantTileAction(
             icon: icons.pipFill,
-            label: 'Picture-in-picture',
+            label: strings.pictureInPictureOpen,
             onPressed: () => unawaited(pictureInPicture.openFor(participant)),
           ),
     ];

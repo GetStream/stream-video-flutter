@@ -159,5 +159,7 @@
   "recordingsErrorTitle": "Opnames laden mislukt",
   "recordingsErrorDescription": "Controleer je verbinding en probeer het opnieuw.",
   "recordingsRetry": "Opnieuw proberen",
-  "livestreamViewerCount": "{count, plural, one{1 kijker} other{{count} kijkers}}"
+  "livestreamViewerCount": "{count, plural, one{1 kijker} other{{count} kijkers}}",
+  "pictureInPictureOpen": "Beeld-in-beeld",
+  "pictureInPictureClose": "Beeld-in-beeld sluiten"
 }
