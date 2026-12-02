@@ -25,9 +25,11 @@ permissions:
 
 jobs:
   version_label:
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_version_labels.yml@7ade021e2d4f6cb92b07255db47d3c3142ce8d5b # main
+    name: Version Label
+    uses: GetStream/stream-core-flutter/.github/workflows/pr_version_labels.yml@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
     with:
       version-file: packages/stream_video/pubspec.yaml
 
   review_labels:
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_review_labels.yml@7ade021e2d4f6cb92b07255db47d3c3142ce8d5b # main
+    name: Review Labels
+    uses: GetStream/stream-core-flutter/.github/workflows/pr_review_labels.yml@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main

@@ -866,6 +866,9 @@ class CallConnectionCoordinator {
         clientPublishOptions:
             _call._stateManager.callState.preferences.clientPublishOptions,
       );
+      session
+        ..onLocalCapture = _call._media.filters.apply
+        ..onLocalCaptureReleased = _call._media.filters.release;
       // The teardown has already released the sessions it knows about.
       if (_isLeftOrLeaving) {
         _call._logger.w(
@@ -1603,48 +1606,65 @@ class CallConnectionCoordinator {
     }
     // error event
     else if (sfuEvent is SfuErrorEvent) {
-      _session?.trace(TraceTag.sfuSocketError, {
-        'code': sfuEvent.error.code.name,
-        'error': sfuEvent.error.message,
-        'strategy': sfuEvent.error.reconnectStrategy.name,
-      });
+      await _onSfuError(sfuEvent, session: session);
+    }
+  }
 
-      // SFU_FULL, SFU_SHUTTING_DOWN, CALL_PARTICIPANT_LIMIT_REACHED are join
-      // errors. Although they may specify a `migrate` strategy, they should be
-      // handled by the join retry logic in the join flow with a REJOIN to a new SFU instead.
-      if (sfuEvent.error.code.isJoinErrorCode) {
+  /// Handles an error the SFU reports on [session]: a reconnect, a leave or
+  /// nothing, as the error asks.
+  Future<void> _onSfuError(
+    SfuErrorEvent event, {
+    required CallSession session,
+  }) async {
+    _session?.trace(TraceTag.sfuSocketError, {
+      'code': event.error.code.name,
+      'error': event.error.message,
+      'strategy': event.error.reconnectStrategy.name,
+    });
+
+    // The livestream went back to backstage. Anyone who may not stay there
+    // is disconnected as if the call ended; a user who stays follows the
+    // strategy the error names.
+    if (event.error.code == SfuErrorCode.liveEnded) {
+      _call._stateManager.sfuLiveEnded();
+      if (_call.state.value.status.isDisconnected) return;
+    }
+
+    // SFU_FULL, SFU_SHUTTING_DOWN, CALL_PARTICIPANT_LIMIT_REACHED are join
+    // errors. Although they may specify a `migrate` strategy, they should be
+    // handled by the join retry logic in the join flow with a REJOIN to a new SFU instead.
+    if (event.error.code.isJoinErrorCode) {
+      _call._logger.w(
+        () => '[onSfuEvent] skipping join error code: ${event.error.code}',
+      );
+      return;
+    }
+
+    switch (event.error.reconnectStrategy) {
+      case SfuReconnectionStrategy.rejoin:
+      case SfuReconnectionStrategy.fast:
+      case SfuReconnectionStrategy.migrate:
         _call._logger.w(
-          () => '[onSfuEvent] skipping join error code: ${sfuEvent.error.code}',
+          () =>
+              '[onSfuEvent] SFU error: ${event.error}, reconnect strategy: ${event.error.reconnectStrategy}',
         );
-        return;
-      }
 
-      switch (sfuEvent.error.reconnectStrategy) {
-        case SfuReconnectionStrategy.rejoin:
-        case SfuReconnectionStrategy.fast:
-        case SfuReconnectionStrategy.migrate:
-          _call._logger.w(
-            () =>
-                '[onSfuEvent] SFU error: ${sfuEvent.error}, reconnect strategy: ${sfuEvent.error.reconnectStrategy}',
-          );
-
-          await _reconnect(
-            sfuEvent.error.reconnectStrategy,
-            reconnectReason: 'sfu error: ${sfuEvent.error.message}',
-            trigger: _sfuErrorTrigger(sfuEvent.error, session: session),
-            source: session,
-          );
-          break;
-        case SfuReconnectionStrategy.disconnect:
-          _call._logger.w(
-            () => '[onSfuEvent] SFU error: ${sfuEvent.error}, leaving call',
-          );
-          await leave(reason: DisconnectReason.sfuError(sfuEvent.error));
-          break;
-        case SfuReconnectionStrategy.unspecified:
-          _call._logger.w(() => '[onSfuEvent] SFU error: ${sfuEvent.error}');
-          break;
-      }
+        await _reconnect(
+          event.error.reconnectStrategy,
+          reconnectReason: 'sfu error: ${event.error.message}',
+          trigger: _sfuErrorTrigger(event.error, session: session),
+          source: session,
+        );
+        break;
+      case SfuReconnectionStrategy.disconnect:
+        _call._logger.w(
+          () => '[onSfuEvent] SFU error: ${event.error}, leaving call',
+        );
+        await leave(reason: DisconnectReason.sfuError(event.error));
+        break;
+      case SfuReconnectionStrategy.unspecified:
+        _call._logger.w(() => '[onSfuEvent] SFU error: ${event.error}');
+        break;
     }
   }
 
@@ -2759,38 +2779,27 @@ class CallConnectionCoordinator {
 
       await _call._media.cancelSfuStatsTimers();
       _call._media.releaseBroadcastRequest();
+      // Before the session stops the captures the filters run on.
+      await _call._media.releaseFilters();
 
       await _flushAndStopSfuStatsReporter();
       _cancelables.cancelAll();
 
       // The audio processor is owned by StreamVideo, not by an individual
       // Call, so stopping it on this call's teardown would silently drop noise
-      // cancellation on any other still-active call that also wants it. Only
-      // stop the global processor when no other active call is configured for
+      // cancellation on any other still-active call that also uses it. The
+      // stop is skipped when another active call is processing audio or is
+      // set to start it automatically.
       if (_call._host.isAudioProcessorConfigured() &&
-          _call.state.value.settings.audio.noiseCancellation?.mode ==
-              FeatureActivationMode.autoOn) {
-        final anotherCallWantsAutoOn = _call._host.state.activeCalls.value.any(
-          (other) =>
-              other.callCid != _call.callCid &&
-              other.state.value.status is! CallStatusDisconnected &&
-              other.state.value.settings.audio.noiseCancellation?.mode ==
-                  FeatureActivationMode.autoOn,
+          (_call.state.value.isAudioProcessing ||
+              _call.state.value.settings.audio.noiseCancellation?.mode ==
+                  FeatureActivationMode.autoOn)) {
+        unawaited(
+          _call._stopAudioProcessingOnLeave().catchError((Object e) {
+            _call._logger.w(() => '[clear] stopAudioProcessing failed: $e');
+            return const Result.success(none);
+          }),
         );
-        if (!anotherCallWantsAutoOn) {
-          unawaited(
-            _call.stopAudioProcessing().catchError((Object e) {
-              _call._logger.w(() => '[clear] stopAudioProcessing failed: $e');
-              return const Result.success(none);
-            }),
-          );
-        } else {
-          _call._logger.d(
-            () =>
-                '[clear] keeping audio processor running '
-                '(another active call has autoOn)',
-          );
-        }
       }
 
       _call._resetStereoPlayoutPreference();
