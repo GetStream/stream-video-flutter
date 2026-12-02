@@ -70,7 +70,8 @@ class PictureInPictureConfiguration {
 /// view out of its own views (see
 /// [StreamPictureInPictureWebView.isPictureInPictureView]). Otherwise, and in
 /// browsers without Document Picture-in-Picture such as Safari, the window
-/// shows the video of the first participant by [PictureInPictureConfiguration.sort],
+/// shows the video of the first participant by
+/// [PictureInPictureConfiguration.sort] whose camera or screen share is on,
 /// with the browser's own microphone, camera and hang-up buttons.
 class WebPictureInPictureConfiguration {
   const WebPictureInPictureConfiguration({

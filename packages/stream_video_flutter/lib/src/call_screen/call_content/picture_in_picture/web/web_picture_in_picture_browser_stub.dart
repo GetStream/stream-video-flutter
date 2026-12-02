@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
+import 'video_window_placeholder.dart';
+
 /// The browser's picture-in-picture APIs. Off the web there are none, so
 /// nothing is supported and every call does nothing.
 @internal
@@ -38,14 +40,27 @@ class WebPictureInPictureBrowser {
     required Color background,
   }) async => null;
 
-  /// Opens a window showing [track].
-  Future<bool> openVideoWindow(rtc.MediaStreamTrack track) async => false;
+  /// Whether the video window has to be kept loaded before it is asked for.
+  bool get preparesVideoWindow => false;
 
-  /// Swaps the track the video window shows.
-  void setVideoTrack(rtc.MediaStreamTrack? track) {}
+  /// Loads [track] into the video the window would show, or draws
+  /// [placeholder] when there is no track.
+  void prepareVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) {}
+
+  /// Opens a window showing [track], or [placeholder] when there is none.
+  Future<bool> openVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) async => false;
 
   /// Closes the open window.
   void close() {}
+
+  /// Closes the open window and lets go of the video it shows.
+  void dispose() {}
 
   /// Takes the view [viewId] out of the app, once nothing draws it.
   void removeView(int viewId) {}
