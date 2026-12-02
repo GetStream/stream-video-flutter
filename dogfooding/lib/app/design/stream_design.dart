@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../app_accent_color.dart';
 import 'app_design_spec.dart';
 
-/// The SDK's own design system, in the Inter font.
+/// The SDK's own design system.
 class StreamDesign extends AppDesignSpec {
   const StreamDesign();
 
@@ -38,10 +37,5 @@ class StreamDesign extends AppDesignSpec {
     materialColorScheme: ColorScheme.fromSwatch().copyWith(
       primary: streamTheme.colorScheme.brand,
     ),
-    textTheme: designGoogleFontsEnabled
-        ? GoogleFonts.interTextTheme(
-            ThemeData(brightness: brightness).textTheme,
-          )
-        : null,
   );
 }
