@@ -17,7 +17,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   analyze:
@@ -25,86 +24,72 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
       # Codecov authenticates the coverage upload with a GitHub OIDC token.
       id-token: write
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Install Tools
-        run: flutter pub global activate remove_from_coverage
+      - name: 📦 Install Tools
+        run: flutter pub global activate remove_from_coverage 2.0.0
 
-      - name: Prepare environment
-        run: |
-          melos run generate:all
+      - name: ⚙️ Generate Code
+        run: melos run generate:all
 
-        # TODO: Treat info and warning as error once all packages solve their issues.
-      - name: Dart Analyze
-        run: |
-          melos run analyze:error
+      # TODO: Treat info and warning as error once all packages solve their issues.
+      - name: 🔍 Analyze
+        run: melos run analyze:error
 
-      - name: Check formatting
-        run: |
-          melos run format:verify
+      - name: 🎨 Check Formatting
+        run: melos run format:verify
 
-      ## Test and coverage reporting
-      - name: "Flutter Test"
+      # Includes the golden tests; update_goldens renders them on the same runner.
+      - name: 🧪 Test
         run: melos run test:all
-      - name: "Collect Coverage"
+
+      - name: 📊 Collect Coverage
         run: melos run coverage:ignore-file --no-select
-      - name: "Upload Coverage"
-        uses: codecov/codecov-action@v7
+
+      - name: 📤 Upload Coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           files: packages/*/coverage/lcov.info
-      - name: "Test dart fixes"
+          disable_search: true
+
+      - name: 🧪 Test Dart Fixes
         run: melos run test:fixes
 
   build:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           java-version: "17"
 
-      - name: Install Melos
+      - name: 🧩 Setup Melos
         uses: ./.github/actions/setup-melos
 
-      - name: Prepare environment
-        run: |
-          melos run generate:all
+      - name: ⚙️ Generate Code
+        run: melos run generate:all
 
-      - name: Build Example
-        run: |
-          melos run build:example:android
+      - name: 🏗️ Build
+        run: melos run build:example:android
 
   # The one check to mark as required: it passes when every check above
   # passed.
@@ -112,10 +97,9 @@ jobs:
     if: always()
     needs: [analyze, build]
     timeout-minutes: 5
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     steps:
-      - name: Check results
+      - name: ✅ Check Results
         env:
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |

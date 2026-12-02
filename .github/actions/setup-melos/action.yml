@@ -16,9 +16,11 @@ runs:
   steps:
     - name: 📦 Install Melos
       shell: bash
-      run: flutter pub global activate melos ${{ inputs.melos-version }}
+      env:
+        MELOS_VERSION: ${{ inputs.melos-version }}
+      run: flutter pub global activate melos $MELOS_VERSION
 
-    - name: 🔧 Bootstrap Workspace
+    - name: 🧩 Bootstrap Workspace
       if: ${{ inputs.bootstrap == 'true' }}
       shell: bash
       run: melos bootstrap --verbose
