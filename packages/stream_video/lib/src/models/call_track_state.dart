@@ -79,6 +79,10 @@ class LocalTrackState extends TrackState {
 
   /// The id of the media track sent, set when a filter change sends another
   /// one.
+  ///
+  /// Not a value to read: it only changes [props], so the local video rebuilds
+  /// with the track sent.
+  @internal
   final String? mediaTrackId;
 
   @override
@@ -95,6 +99,7 @@ class LocalTrackState extends TrackState {
       if (muted) 'muted',
       if (sourceDevice != null) 'deviceId($sourceDevice)',
       if (cameraPosition != null) 'camera($cameraPosition)',
+      if (mediaTrackId != null) 'mediaTrack($mediaTrackId)',
     ];
     if (fields.isEmpty) {
       return 'published';
@@ -109,7 +114,7 @@ class LocalTrackState extends TrackState {
     bool? muted,
     RtcMediaDevice? sourceDevice,
     CameraPosition? cameraPosition,
-    String? mediaTrackId,
+    @internal String? mediaTrackId,
   }) {
     return LocalTrackState._(
       muted: muted ?? this.muted,
