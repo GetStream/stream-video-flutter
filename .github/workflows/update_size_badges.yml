@@ -18,25 +18,29 @@ permissions:
 
 jobs:
   update_size_badges:
+    name: Update Size Badges
+    # Static IPs: mints app tokens and commits through the API.
     runs-on:
       group: github-public-amd64
     timeout-minutes: 15
     steps:
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          # Only what bot-commit needs.
+          permission-contents: write
 
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: 🔑 Mint Metrics Token
         id: metrics-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -45,8 +49,8 @@ jobs:
           repositories: stream-internal-metrics
           permission-contents: read
 
-      - name: 💎 Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "3.3"
           bundler-cache: true
@@ -64,7 +68,7 @@ jobs:
         run: bundle exec fastlane update_readme_badges
 
       - name: 📤 Commit Changes
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@68fdf0bf3c779f640dbb10a1ecf7945d872408f7
+        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
         with:
           files: README.md
           message: "chore(repo): update the SDK size badges"

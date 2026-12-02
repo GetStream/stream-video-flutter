@@ -7,6 +7,7 @@
 - [Android] `dismissRingingCall` reports its end of the ring as an `ActionCallDismissed` with the reason, where it used to report an `ActionCallEnded`. It no longer dismisses every call when no stored call has the cid. An unknown reason fails and dismisses nothing. `StreamVideoPushNotificationPlatform.dismissRingingCall` takes a `reason`, so a custom platform implementation has to add it. `IncomingCallBroadcastReceiver.getIntentEnded` no longer takes `keepSystemCall`, and `IncomingCallConstants.EXTRA_KEEP_SYSTEM_CALL` is removed. A timeout broadcast, such as one built with `getIntentTimeout`, ends only a call that is still stored and not accepted.
 - [Android] `holdCall` no longer reports `ActionCallToggleHold` itself. The event comes once Telecom has held or resumed the call, the same as for a hold from the system, so a hold Telecom refuses is not reported. A hold Telecom does then ends the call, as below. While the Telecom integration is off, the default below Android 17, `holdCall` does nothing and nothing is reported.
 - [Android] The plugin's consumer ProGuard rules keep only its own classes and the names of the Jackson classes it reaches. They used to keep all of Jackson and, across the whole app, every class's public no-argument constructor, Jackson-annotated members and runtime annotations (`-keepattributes *Annotation*`). An app that relied on that, such as for its own Jackson models or annotations read by reflection, has to add those rules itself.
+- [Android] `muteCall` does nothing and no longer reports `ActionCallToggleMute`, which Telecom never produced and the SDK applied to the call's microphone. Telecom takes no mute request; `ActionCallToggleMute` comes only from Telecom, when the system UI mutes or unmutes a call the Telecom integration holds.
 - `StreamVideoPushNotificationPlatform.activeCalls()` returns `Future<List<CallData>>`.
 - `StreamVideoPushNotificationManager.removedStoredTokens` is removed.
 - `StreamVideoPushNotificationManager.currentActiveCalls` is removed; read `StreamVideo.state.activeCalls`.
@@ -29,6 +30,8 @@
 - [iOS] `VoIPPushRegistryHandler` no longer conforms to `UNUserNotificationCenterDelegate`, whose methods it never implemented. An app that set `UNUserNotificationCenter.current().delegate = VoIPPushRegistryHandler.shared` no longer compiles; remove that line, or set a delegate of its own.
 - [Android] `IncomingCallBroadcastReceiver.silenceEvents` is removed. Silence ringing events from Dart with `StreamVideoPushNotificationPlatform.silenceEvents()` and `unsilenceEvents()`, as before.
 - [iOS] A `CXStartCallAction` an app requests through its own `CXCallController` is failed. Start outgoing calls with `StreamVideoPushNotificationPlugin.startOutgoingCall(data:)`, which registers them with the plugin first.
+- [Android] `StreamVideoPushNotificationPlatform.hideIncomingCall` is removed, along with the method channel's `hideIncomingCall`. End a ring with `StreamVideoPushNotificationPlatform.endCall`, or `StreamVideoPushNotificationManager.endCallByCid` or `dismissRingingCallByCid`.
+- [Android] `IncomingCallActivity`, `IncomingCallBroadcastReceiver` and `IncomingCallNotificationService` are no longer exported, so only the app itself can start or broadcast to them; the app's own intents reach them as before. `IncomingCallActivity.getIntentEnded` is internal.
 
 ### ⚠️ Deprecated
 
@@ -83,6 +86,7 @@
 
 ### 🐞 Fixed
 
+- [iOS] A new or rotated PushKit VoIP token is registered with Stream as soon as PushKit issues it, rather than on the next launch, and a token PushKit issues before the plugin registers, as when the app delegate registers PushKit in `didFinishLaunching`, is no longer dropped.
 - [iOS] A VoIP push now calls PushKit's completion only once CallKit has accepted or refused the incoming call. It used to run right away, and iOS could suspend an app woken in the background before the call reached Dart or its ring timeout was scheduled.
 - [iOS] When CallKit activates the audio session again, such as when a call comes off hold after a phone call, the ended interruption the plugin posts now reaches the WebRTC plugin, so the call learns its interruption ended. It was posted from the plugin's CallKit manager, which the WebRTC plugin does not listen to. It is now posted from the shared `AVAudioSession`, so other code that listens to that session's interruptions also gets it on each CallKit activation.
 - [Android] WebRTC no longer requests audio focus for a call the Telecom integration holds; Telecom manages the call's focus.
@@ -118,6 +122,9 @@
 - `unregisterDevice` always stops registering refreshed tokens.
 - `unregisterDevice` deletes the registered push token from the backend even when the current token cannot be read.
 - A registration still in flight when `unregisterDevice` runs no longer stores its token.
+- [Android] The full-screen incoming call screen shows one call and closes only when that call's ring ends. A ring arriving while it is up now replaces the call it shows, so accept and decline act on the new call; they used to act on the first one. Once that call's ring ends the screen closes, and a call still ringing from before keeps only its notification. Ending, declining or timing out another call, such as the user's own outgoing call, no longer closes it, and no other app can close it.
+- [Android] The full-screen incoming call screen no longer times the ring out on its own; the ring's timeout closes it along with the notification, the ringtone and the Telecom call. A screen whose call's ring is already over when it comes up or comes back to the front closes, so it no longer stays up when the ring ended just before it opened. Recreating the screen, such as on a rotation, keeps the call it shows.
+- [Android 17+] Removing the app from the recent apps while a call rings no longer stops the ringtone and removes the notification. The ring goes on until it is answered, declined, ends or times out.
 
 ## 1.8.0
 

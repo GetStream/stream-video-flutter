@@ -9,6 +9,10 @@
 - The unused `InterruptionEvent`, `InterruptionBeginEvent` and `InterruptionEndEvent` are removed, and `NativeWebRtcEvent` is sealed.
 - `Call.ensureNativeFactory`, `RtcLocalTrack` and `MediaDevices.getMedia` take and return the `PeerConnectionFactory` contract instead of `NativePeerConnectionFactory`.
 - `EncryptionManager.create` throws `UnsupportedError` on web instead of returning a manager whose operations throw.
+- `AudioProcessor` moved to `stream_webrtc_interface`, still exported here, and its methods throw instead of returning a `Result`.
+- `AudioProcessor` is an `abstract base class`; extend it instead of implementing it.
+- `VideoModerationConfig.applyBlur` and `Call.setModerationBlurEffectHandlers` are removed; pass the blur to `VideoModerationConfig.blur(filter:)`, such as `FullFrameBlurFilter` from `stream_video_filters`.
+- `VideoModerationConfig` is a `final class`.
 - The app-wide audio members of `RtcMediaDeviceNotifier` moved to `PlatformAudioController.instance`: `nativeWebRtcEventsStream`, `speechActivityStream`, `triggeriOSAudioRouteSelectionUI`, `isAudioPlayoutPauseSupported`, `isAudioPlayoutPaused`, `audioPlayoutPausedChanges`, `pauseAudioPlayout`, `resumeAudioPlayout`, `resumeWebAudioPlayback`, `regainAndroidAudioFocus` and `reinitializeAudioConfiguration`.
 - `PlatformAudioController` is `@sealed`, so a test mock that implements it gets a `subtype_of_sealed_class` warning; add `// ignore: subtype_of_sealed_class` to it.
 - `PlatformAudioController.nativePauseAudioPlayout` and `nativeResumeAudioPlayout` are removed; use `pauseAudioPlayout` and `resumeAudioPlayout`.
@@ -89,6 +93,7 @@
 - `Call.leave` callers in the SDK now pass a reason, and `Call.reject` and `Call.end` take a new optional `initiator`. A class that implements `Call` has to add the parameter, and a test that verifies `call.leave()` with no arguments against the SDK's widgets has to match `reason` too.
 - Enabling the microphone fails, and releases it, when the call has no audio publish option.
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
+- `CallState.startedAt` no longer falls back to `liveStartedAt`.
 
 ### ⚠️ Deprecated
 
@@ -106,6 +111,10 @@
 ### ✅ Added
 
 - `CallMetrics.subscriber.latency` holds the round-trip time of the connection this client subscribes on.
+- Added `AudioProcessor.toFilter`, a microphone filter the call runs after the app's own.
+- Added `Call.setVideoFilter` and `Call.setAudioFilter`, which filter the camera and microphone before they are sent, and keep the previous filter when a new one fails.
+- Added `VideoModerationConfig.copyWith`, whose nullable fields take a function so they can be cleared.
+- A moderation blur that cannot be applied turns the camera off.
 - `AudioConfigurationPolicy.toFactoryOptions` returns the settings a peer connection factory is built with under the policy.
 - Added `PushNotificationManager.systemManagedCallCids`, the calls whose audio focus the system manages, such as Android's Telecom; WebRTC leaves the focus of those calls alone.
 - `StreamVideoOptions.ringingAudioConfigurationPolicy`, the audio configuration policy of ringing calls, incoming and outgoing. It falls back to `audioConfigurationPolicy` when null, the default. A call's own policy, from `CallPreferences.audioConfigurationPolicy` or `Call.setAudioConfigurationPolicy`, still wins. With the push notification package on iOS, a call answered from the CallKit screen gets its audio settings from the start.
@@ -150,6 +159,7 @@
 - Added `CallState.isAudioInterrupted`, whether the platform is interrupting the call's audio, such as for a phone call, an alarm or another app playing audio.
 - Added `CallPreferences.audioInterruptionReaction` and `AudioInterruptionReaction`, what a call does while its audio is interrupted: nothing (the default), or turn the microphone off and back on when the interruption ends, unless the app changed it meanwhile.
 - Added `StreamCallScreenShareFailedEvent` with a `ScreenShareFailureReason`, delivered on `Call.callEvents` when an iOS broadcast that started could not be shared.
+- Added `Call.liveDurationStream`, how long the call has been live.
 
 ### 🔄 Changed
 
@@ -176,14 +186,17 @@
   - A caller whose callee accepted keeps the call, even if that callee also shows up as having rejected.
 - An incoming ring is now dismissed when the caller cancels, even if another callee has already accepted. `CallMetadata.ringingStateFor` and `StreamVideo.ringing.getCallRingingState` report it as rejected rather than ringing.
 - `ClientState.removeActiveCall` removes only the `Call` it is given. Another `Call` instance for the same call stays active and watched. `ClientState.watchedCalls` likewise tracks each instance, so two `Call`s for the same call can both be in it. A `Call` watched through `get` or `getOrCreate` and then dropped without `leave()` or `dispose()` stays in it until the client is disposed; before, a screen that got the same call again each time it opened kept a single entry.
+- On a call with backstage enabled, a user with the `join-backstage` capability stays in the call in backstage when the livestream ends; everyone else leaves.
 
 ### 🐞 Fixed
 
 - [iOS] A screen share broadcast started outside the app, such as from Control Center, is now shared in the active call.
 - [iOS] A screen share broadcast that the call cannot share now ends with an error instead of running on.
 - [iOS] A rejoin shares a running screen share broadcast again instead of showing the broadcast picker.
+- Clearing a moderation blur restores the camera filter the app had set.
 - [iOS] When the user chose the speaker or the receiver and the system moves audio between the two on its own, such as after a CallKit hold, the chosen output is put back instead of being replaced by the system's choice. A route to any other device, such as Bluetooth or AirPlay, is followed, and so is the system's route when the chosen output cannot be put back.
 - A muted microphone or camera is announced to the SFU as muted.
+- A microphone or camera that is being captured again, such as when switching the microphone on web, is no longer announced to the SFU as muted while the new capture is acquired. On web, joining with the microphone on could leave it muted at the SFU for the whole call, so nobody heard the user while their own controls showed the microphone on.
 - Joining a call retries sooner when the SFU connection closes before the join response.
 - On iOS, a call that defaults to the loudspeaker now starts on it, instead of switching to it after the microphone is already recording.
 - A fast reconnect no longer hangs when the network drops while it is reopening the SFU connection. The attempt fails after five seconds and the call rejoins, where before it stayed reconnecting until the operating system gave up on the connection.
@@ -254,6 +267,7 @@
 - An incoming ring is marked active only once accepted, so joining it while it rings, as `StreamCallContainer` does when it opens, no longer replaces the active call or cancels your outgoing ring. Until then it is not in `StreamVideo.activeCalls`, so anything keyed off them, such as the Android ongoing-call service, starts on accept.
 - Declining a ring in the app no longer rejects it a second time when the native call screen reports its end as a decline.
 - An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
+- `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
 
 ## 1.8.0
 
