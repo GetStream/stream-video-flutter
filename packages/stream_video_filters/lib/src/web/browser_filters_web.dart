@@ -159,8 +159,13 @@ Future<rtc.MediaStreamFilterResult> _applyFullFrameBlur(
   return rtc.MediaStreamFilterResult(
     MediaStreamWeb(web.MediaStream([output].toJS), 'local'),
     stop: (_) => Timer(_stopDelay, () {
-      _stop(processor);
-      output.stop();
+      try {
+        _stop(processor);
+      } catch (e, stackTrace) {
+        _log('Could not stop the video effect: $e', stackTrace);
+      } finally {
+        output.stop();
+      }
     }),
   );
 }
@@ -301,8 +306,13 @@ class _SharedBackground {
   Future<void> _stopNow() async {
     stopped = true;
     _stopTimer = null;
-    _stop(processor);
-    output.stop();
+    try {
+      _stop(processor);
+    } catch (e, stackTrace) {
+      _log('Could not stop the video effect: $e', stackTrace);
+    } finally {
+      output.stop();
+    }
     final current = await _backgrounds[trackId]?.then<_SharedBackground?>(
       (background) => background,
       onError: (Object _) => null,
