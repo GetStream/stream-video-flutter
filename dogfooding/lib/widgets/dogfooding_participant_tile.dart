@@ -53,6 +53,10 @@ class DogfoodingParticipantTile extends StatelessWidget {
 
     final call = props.call;
     final icons = context.streamIcons;
+    // Only on the web, inside a call screen with picture-in-picture.
+    final pictureInPicture = StreamWebPictureInPictureController.maybeOf(
+      context,
+    );
 
     return [
       StreamParticipantTileAction(
@@ -77,6 +81,20 @@ class DogfoodingParticipantTile extends StatelessWidget {
           onPressed: () =>
               report(call.muteUsers(userIds: [participant.userId])),
         ),
+      // Last: pinning and muting are what the menu is mostly for.
+      if (pictureInPicture != null && pictureInPicture.isSupported)
+        if (pictureInPicture.isOpenFor(participant))
+          StreamParticipantTileAction(
+            icon: icons.pipFill,
+            label: 'Close picture-in-picture',
+            onPressed: pictureInPicture.close,
+          )
+        else
+          StreamParticipantTileAction(
+            icon: icons.pipFill,
+            label: 'Picture-in-picture',
+            onPressed: () => unawaited(pictureInPicture.openFor(participant)),
+          ),
     ];
   }
 }

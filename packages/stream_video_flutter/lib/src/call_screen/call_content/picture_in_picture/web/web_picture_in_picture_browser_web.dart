@@ -251,17 +251,26 @@ class WebPictureInPictureBrowser {
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
   ) async {
+    if (track == null && placeholder == null) return false;
     final video = _video ??= _createVideo();
-    _setVideoSource(track, placeholder);
-    if (video.srcObject == null) return false;
     try {
-      if (video.readyState >= web.HTMLMediaElement.HAVE_METADATA) {
-        // Asked for before anything is awaited, so still in the user's tap.
+      if (preparesVideoWindow &&
+          video.readyState >= web.HTMLMediaElement.HAVE_METADATA) {
+        // Safari: asked for before anything is awaited, so still in the
+        // user's tap, from what the video already shows. A new source would
+        // have to load first, so it is swapped in once the window is open.
+        // Other browsers keep the tap long enough to load it first.
         final request = video.requestPictureInPicture();
         unawaited(video.play().toDart);
         await request.toDart;
+        _setVideoSource(track, placeholder);
       } else {
-        await video.onLoadedMetadata.first.timeout(const Duration(seconds: 3));
+        _setVideoSource(track, placeholder);
+        if (video.readyState < web.HTMLMediaElement.HAVE_METADATA) {
+          await video.onLoadedMetadata.first.timeout(
+            const Duration(seconds: 3),
+          );
+        }
         await video.play().toDart;
         await video.requestPictureInPicture().toDart;
       }
