@@ -7,7 +7,6 @@
 - The package no longer depends on `stream_video`.
 - `BlurIntensity` is a class with `light`, `medium` and `heavy` presets instead of an enum.
 - `StreamVideoFilters` methods are static: call `StreamVideoFilters.isSupported()` instead of `StreamVideoFilters().isSupported()`.
-- `CustomVideoFilter.onRegister` takes no argument, and `CustomVideoFilterRegistration` is removed.
 
 ### ✅ Added
 
