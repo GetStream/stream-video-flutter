@@ -197,10 +197,6 @@ jobs:
       - name: 🧪 Browser Test
         run: melos run test:web --no-select
 
-  # Gates cognitive complexity on the declarations a PR touches.
-  #
-  # PR-only: on a push there is no base ref, and the scanner would then check
-  # whole files and fail on existing hotspots this gate is not meant to block.
   # The browser files of stream_video_filters are built from the versions
   # pinned in tool/web_bundle, and committed minified. Rebuilding them has to
   # give the committed files back.
@@ -234,6 +230,10 @@ jobs:
             exit 1
           fi
 
+  # Gates cognitive complexity on the declarations a PR touches.
+  #
+  # PR-only: on a push there is no base ref, and the scanner would then check
+  # whole files and fail on existing hotspots this gate is not meant to block.
   complexity:
     name: Cognitive Complexity
     needs: gate
@@ -495,7 +495,7 @@ jobs:
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
