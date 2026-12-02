@@ -9,6 +9,7 @@ import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../../globals.dart';
@@ -291,6 +292,10 @@ class Call {
   late final _subscriptions = Subscriptions();
   late final _callInitLock = Lock();
 
+  /// Runs the starts and stops of audio processing one at a time, across
+  /// every call, since they share the client's audio processor.
+  static final _audioProcessingLock = Lock();
+
   final CoordinatorClient _coordinatorClient;
   final CallHost _host;
   final RetryPolicy _retryPolicy;
@@ -336,6 +341,7 @@ class Call {
       if (!_callEvents.isClosed) _callEvents.emit(event);
     },
     logger: _logger,
+    audioProcessorFilter: () => _host.options.audioProcessor?.toFilter(),
   );
 
   /// Accepts and rejects this call's ring, and waits for it to be answered.
@@ -602,6 +608,15 @@ class Call {
 
   StateEmitter<CallState> get state => _stateManager.callStateStream;
   Stream<Duration> get callDurationStream => _stateManager.durationStream;
+
+  /// How long the call has been live: from [CallState.liveStartedAt] to
+  /// [CallState.liveEndedAt], or to now while it is live.
+  ///
+  /// Emits the current value on listen, then once a second while live. When
+  /// the live ends it emits the final length and stops, and it starts again
+  /// from zero when the call goes live again.
+  Stream<Duration> get liveDurationStream =>
+      _stateManager.liveDurationStream.distinct();
   StatsReporter? get statsReporter => _session?.statsReporter;
 
   /// Emits the value [selector] returns from the call state: the current value
@@ -762,6 +777,7 @@ class Call {
   /// Applies and clears video moderation.
   late final _moderation = CallVideoModeration(
     stateManager: _stateManager,
+    setModerationFilter: _media.filters.setModerationFilter,
     currentUserId: () => _host.currentUser.id,
     setMicrophoneEnabled: setMicrophoneEnabled,
     setCameraEnabled: setCameraEnabled,
@@ -957,15 +973,45 @@ class Call {
   /// until the user manually re-enables them.
   void clearModerationBlur() => _moderation.clear();
 
-  /// Registers handlers for the native blur effect pipeline.
+  /// The filter applied to the camera, set through [setVideoFilter].
+  VideoFilter? get videoFilter => _media.videoFilter;
+
+  /// Applies [filter] to the camera, to the capture in use and to every later
+  /// one, before it is sent. Null removes it.
   ///
-  /// Called automatically by `StreamVideoEffectsManager` from
-  /// `stream_video_filters` when [VideoModerationConfig.applyBlur] is true.
+  /// With the camera off, the filter is applied when it is next turned on.
+  /// Fails when a filter on the camera fails to apply, and the previous
+  /// filter stays in place.
+  ///
+  /// A moderation blur set through [VideoModerationConfig.blur] runs after
+  /// it while active.
+  Future<Result<None>> setVideoFilter(VideoFilter? filter) =>
+      _media.setVideoFilter(filter);
+
+  /// The filter applied to the microphone, set through [setAudioFilter].
+  AudioFilter? get audioFilter => _media.audioFilter;
+
+  /// Applies [filter] to the microphone, to the capture in use and to every
+  /// later one, before it is sent. Null removes it.
+  ///
+  /// With the microphone off, the filter is applied when it is next turned
+  /// on. Fails when a filter on the microphone fails to apply, and the
+  /// previous filter stays in place.
+  Future<Result<None>> setAudioFilter(AudioFilter? filter) =>
+      _media.setAudioFilter(filter);
+
+  /// Runs this call's filters on [track], a capture made outside the call,
+  /// such as a lobby preview, returning the track to show and send. Publishing
+  /// that track later does not filter it again.
   @internal
-  void setModerationBlurEffectHandlers({
-    required void Function() onApply,
-    required void Function() onClear,
-  }) => _moderation.setBlurEffectHandlers(onApply: onApply, onClear: onClear);
+  Future<RtcLocalTrack> applyLocalFilters(RtcLocalTrack track) =>
+      _media.filters.apply(track);
+
+  /// Stops the filters run on [track] by [applyLocalFilters], once its
+  /// capture is stopped.
+  @internal
+  Future<void> releaseLocalFilters(RtcLocalTrack track) =>
+      _media.filters.release(track);
 
   @internal
   void traceSessionLog(String tag, dynamic data) {
@@ -1211,8 +1257,8 @@ class Call {
   /// Leaves the call if it joined and has not been left, then closes its
   /// streams:
   /// [state], [partialState], [participantsStream], [callEvents], [stats],
-  /// [closedCaptions] and [callDurationStream] complete, and later state
-  /// changes are dropped. [state] keeps its last value.
+  /// [closedCaptions], [callDurationStream] and [liveDurationStream] complete,
+  /// and later state changes are dropped. [state] keeps its last value.
   ///
   /// A call that is still ringing is reported disconnected and its native
   /// call ends. An outgoing ring is cancelled as by [leave]; an incoming ring
@@ -1601,9 +1647,21 @@ class Call {
   /// [startAudioProcessing] fails.
   bool get isAudioProcessorConfigured => _host.isAudioProcessorConfigured();
 
-  /// Starts audio processing for the call.
+  /// Starts audio processing for the call, after the start or stop that is
+  /// running.
   Future<Result<None>> startAudioProcessing({
     bool requireAdvancedAudioProcessingSupport = false,
+  }) {
+    return _audioProcessingLock.synchronized(
+      () => _startAudioProcessing(
+        requireAdvancedAudioProcessingSupport:
+            requireAdvancedAudioProcessingSupport,
+      ),
+    );
+  }
+
+  Future<Result<None>> _startAudioProcessing({
+    required bool requireAdvancedAudioProcessingSupport,
   }) async {
     if (!_host.isAudioProcessorConfigured()) {
       _logger.w(() => '[startAudioProcessing] rejected (not configured)');
@@ -1647,8 +1705,37 @@ class Call {
     return result;
   }
 
-  /// Stops audio processing for the call.
-  Future<Result<None>> stopAudioProcessing() async {
+  /// Stops audio processing for the call, after the start or stop that is
+  /// running. The SFU is told only when the call was processing audio.
+  Future<Result<None>> stopAudioProcessing() {
+    return _audioProcessingLock.synchronized(_stopAudioProcessing);
+  }
+
+  /// Stops audio processing as this call leaves, unless another active call
+  /// is processing audio or is set to start it automatically.
+  Future<Result<None>> _stopAudioProcessingOnLeave() {
+    return _audioProcessingLock.synchronized(() {
+      final shared = _host.state.activeCalls.value.any(
+        (other) =>
+            other.callCid != callCid &&
+            other.state.value.status is! CallStatusDisconnected &&
+            (other.state.value.isAudioProcessing ||
+                other.state.value.settings.audio.noiseCancellation?.mode ==
+                    FeatureActivationMode.autoOn),
+      );
+      if (shared) {
+        _logger.d(
+          () =>
+              '[clear] keeping audio processing on '
+              '(another active call uses it)',
+        );
+        return Future.value(const Result.success(none));
+      }
+      return _stopAudioProcessing();
+    });
+  }
+
+  Future<Result<None>> _stopAudioProcessing() async {
     if (!_host.isAudioProcessorConfigured()) {
       _logger.w(() => '[stopAudioProcessing] rejected (not configured)');
       return failureWithError(
@@ -1656,10 +1743,11 @@ class Call {
       );
     }
 
+    final wasProcessing = _stateManager.callState.isAudioProcessing;
     final result = await _host.setAudioProcessingEnabled(false);
 
     if (result.isSuccess) {
-      await _session?.notifyNoiseCancellationStopped();
+      if (wasProcessing) await _session?.notifyNoiseCancellationStopped();
       _stateManager.setCallAudioProcessing(isAudioProcessing: false);
     }
 

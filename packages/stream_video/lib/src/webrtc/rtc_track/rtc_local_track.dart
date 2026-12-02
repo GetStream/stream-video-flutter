@@ -26,8 +26,27 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
     this.stopTrackOnMute = true,
     this.clonedTracks = const [],
     this.nativeFactory,
+    this.capturedStream,
     super.videoDimension,
   });
+
+  /// The stream captured from the device when [mediaStream] is what the
+  /// local media filters made of it. Null when [mediaStream] is the capture
+  /// itself.
+  ///
+  /// [stop] stops it along with [mediaStream].
+  final rtc.MediaStream? capturedStream;
+
+  /// The captured track: the first of [capturedStream], or [mediaTrack] when
+  /// the track is not filtered into a stream of its own.
+  rtc.MediaStreamTrack get capturedTrack {
+    final captured = capturedStream;
+    if (captured == null) return mediaTrack;
+    final tracks = trackType == SfuTrackType.audio
+        ? captured.getAudioTracks()
+        : captured.getVideoTracks();
+    return tracks.firstOrNull ?? mediaTrack;
+  }
 
   /// Per-call native factory the track is pinned to. Carried on the track so
   /// [recreate] can target the same factory. Null on web, which has no
@@ -156,8 +175,12 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
   Future<void> stop() async {
     // Disable the track.
     disable();
+    await _release();
+  }
 
-    // Stop the track.
+  /// Stops [mediaTrack], its clones and [mediaStream], leaving `enabled` as
+  /// it is.
+  Future<void> _release() async {
     streamLog.i(_tag, () => 'Stopping track: $trackId');
     try {
       await mediaTrack.stop();
@@ -170,6 +193,17 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
       await mediaStream.dispose();
     } catch (e) {
       streamLog.w(_tag, () => 'Error disposing mediaStream: $e');
+    }
+
+    if (capturedStream case final captured?) {
+      try {
+        for (final track in captured.getTracks()) {
+          await track.stop();
+        }
+        await captured.dispose();
+      } catch (e) {
+        streamLog.w(_tag, () => 'Error stopping the captured stream: $e');
+      }
     }
   }
 
@@ -246,6 +280,29 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
       videoDimension: videoDimension ?? this.videoDimension,
       clonedTracks: clonedTracks ?? this.clonedTracks,
       nativeFactory: nativeFactory ?? this.nativeFactory,
+      capturedStream: capturedStream,
+    );
+  }
+
+  /// This track sending [stream] and its [track], made of [capturedStream]
+  /// by the local media filters. A null [capturedStream] means [stream] is
+  /// the capture itself.
+  RtcLocalTrack<T> withMedia({
+    required rtc.MediaStream stream,
+    required rtc.MediaStreamTrack track,
+    required rtc.MediaStream? capturedStream,
+  }) {
+    return RtcLocalTrack(
+      trackIdPrefix: trackIdPrefix,
+      trackType: trackType,
+      mediaStream: stream,
+      mediaTrack: track,
+      mediaConstraints: mediaConstraints,
+      stopTrackOnMute: stopTrackOnMute,
+      videoDimension: videoDimension,
+      clonedTracks: clonedTracks,
+      nativeFactory: nativeFactory,
+      capturedStream: capturedStream,
     );
   }
 
@@ -260,6 +317,8 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
       return await captured.sendOn(transceivers);
     } catch (_) {
       await captured.stop();
+      // This capture is released too, so it reads as muted.
+      disable();
       rethrow;
     }
   }
@@ -267,23 +326,40 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
   /// Stops this track and captures it again with [mediaConstraints], or its
   /// own when null, on the same per-call factory. The new capture has no
   /// clones and is on no sender yet.
+  ///
+  /// The track is replaced, not muted, so it stays enabled while the new
+  /// capture is acquired: an announce made meanwhile reads it as enabled and
+  /// tells the SFU it is unmuted. If the capture fails nothing replaces it,
+  /// and it is disabled like any stopped track. A caller that fails after
+  /// the capture succeeded disables it the same way.
   Future<RtcLocalTrack<T>> recapture({T? mediaConstraints}) async {
     streamLog.i(_tag, () => 'Recapturing track: $trackId');
 
-    await stop();
+    await _release();
 
     final constraints = mediaConstraints ?? this.mediaConstraints;
-    final newStream = await webRtcEngine.mediaDevices.getMedia(
-      constraints,
-      nativeFactory: nativeFactory,
-    );
+    final newStream = await _captureOrDisable(constraints);
 
-    return copyWith(
-      mediaTrack: newStream.getTracks().first,
-      mediaStream: newStream,
-      mediaConstraints: constraints,
-      clonedTracks: const [],
-    );
+    return withMedia(
+      stream: newStream,
+      track: newStream.getTracks().first,
+      capturedStream: null,
+    ).copyWith(mediaConstraints: constraints, clonedTracks: const []);
+  }
+
+  /// Captures a stream with [constraints] on the same per-call factory.
+  /// When that fails nothing replaces the released capture, so this track
+  /// is disabled like any stopped track.
+  Future<rtc.MediaStream> _captureOrDisable(T constraints) async {
+    try {
+      return await webRtcEngine.mediaDevices.getMedia(
+        constraints,
+        nativeFactory: nativeFactory,
+      );
+    } catch (_) {
+      disable();
+      rethrow;
+    }
   }
 
   /// Sends a clone of this track on every one of [transceivers] that is
@@ -376,7 +452,9 @@ extension RtcLocalCameraTrackHardwareExt on RtcLocalCameraTrack {
       );
     }
 
-    final isFrontCamera = await webRtcEngine.camera.switchCamera(mediaTrack);
+    final isFrontCamera = await webRtcEngine.camera.switchCamera(
+      capturedTrack,
+    );
 
     final mediaDevicesResult = await RtcMediaDeviceNotifier.instance
         .enumerateDevicesFor(
@@ -439,7 +517,7 @@ extension RtcLocalCameraTrackHardwareExt on RtcLocalCameraTrack {
     required FacingMode fallback,
   }) {
     final facingMode = _detectFacingModeFromTrack(
-      mediaTrack,
+      capturedTrack,
       fallbackFacingMode: fallback,
       deviceLabel: device.label,
     );
