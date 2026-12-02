@@ -8,6 +8,7 @@ import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import '../../../../../stream_video_flutter.dart';
 import 'picture_in_picture_web_window.dart';
+import 'video_window_placeholder.dart';
 import 'web_picture_in_picture_browser.dart';
 
 final _logger = taggedLogger(tag: 'SV:PictureInPictureWebView');
@@ -128,7 +129,7 @@ class _StreamPictureInPictureWebViewState
   void didUpdateWidget(covariant StreamPictureInPictureWebView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.call != oldWidget.call) {
-      _close();
+      _browser.dispose();
       unawaited(_callStateSubscription?.cancel());
       _callEnded = false;
       _callStateSubscription = widget.call.state.listen(_onCallState);
@@ -141,7 +142,7 @@ class _StreamPictureInPictureWebViewState
     _disposing = true;
     unawaited(_callStateSubscription?.cancel());
     _clearActionHandlers();
-    _close();
+    _browser.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -190,7 +191,7 @@ class _StreamPictureInPictureWebViewState
       if (_callEnded) return;
       _callEnded = true;
       _clearActionHandlers();
-      _close();
+      _browser.dispose();
       return;
     }
 
@@ -201,7 +202,10 @@ class _StreamPictureInPictureWebViewState
         cameraOn: local.isVideoEnabled,
       );
     }
-    if (_mode == _WindowMode.video) _browser.setVideoTrack(_videoWindowTrack());
+    if (_mode == _WindowMode.video || _browser.preparesVideoWindow) {
+      final source = _videoWindowSource();
+      _browser.prepareVideoWindow(source.track, source.placeholder);
+    }
   }
 
   Future<void> _open() async {
@@ -253,19 +257,24 @@ class _StreamPictureInPictureWebViewState
   }
 
   Future<void> _openVideoWindow() async {
-    final track = _videoWindowTrack();
-    if (track == null) return;
-    final opened = await _browser.openVideoWindow(track);
+    final source = _videoWindowSource();
+    final opened = await _browser.openVideoWindow(
+      source.track,
+      source.placeholder,
+    );
     if (!opened || !mounted) return;
     setState(() => _mode = _WindowMode.video);
     _controller._changed();
   }
 
-  // The track of the first participant by the configured sort, its screen
-  // share or its camera by [PictureInPictureConfiguration.pipTrackPriority].
-  rtc.MediaStreamTrack? _videoWindowTrack() {
+  // The track of the first participant by the configured sort with video on,
+  // its screen share or its camera by
+  // [PictureInPictureConfiguration.pipTrackPriority]. With nobody's video on,
+  // a placeholder for the first participant instead.
+  ({rtc.MediaStreamTrack? track, VideoWindowPlaceholder? placeholder})
+  _videoWindowSource() {
     final participants = [...widget.call.state.value.callParticipants];
-    if (participants.isEmpty) return null;
+    if (participants.isEmpty) return (track: null, placeholder: null);
     mergeSort(
       participants,
       compare:
@@ -281,17 +290,31 @@ class _StreamPictureInPictureWebViewState
           hasScreenShare &&
           (widget.configuration.pipTrackPriority != PipTrackPriority.camera ||
               !participant.isVideoEnabled);
+      // A camera that is off has a track that never draws a frame.
+      if (!showScreenShare && !participant.isVideoEnabled) continue;
       final track = widget.call.getTrack(
         participant.trackIdPrefix,
         showScreenShare ? SfuTrackType.screenShare : SfuTrackType.video,
       );
-      if (track?.mediaTrack case final mediaTrack?) return mediaTrack;
+      if (track?.mediaTrack case final mediaTrack?) {
+        return (track: mediaTrack, placeholder: null);
+      }
     }
-    return null;
+
+    final first = participants.first;
+    final colors = context.streamColorScheme;
+    return (
+      track: null,
+      placeholder: VideoWindowPlaceholder(
+        name: first.name.isNotEmpty ? first.name : first.userId,
+        background: colors.backgroundElevation1,
+        avatarBackground: colors.accentPrimarySubtle,
+        avatarForeground: colors.accentPrimary,
+        textColor: colors.textPrimary,
+      ),
+    );
   }
 
-  // Also takes the video element out of the page when the user already
-  // closed its window.
   void _close() => _browser.close();
 
   void _onWindowClosed() {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'dart:ui_web' as ui_web;
 
@@ -10,6 +11,8 @@ import 'package:stream_dart_webrtc/stream_dart_webrtc.dart'
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 import 'package:web/web.dart' as web;
+
+import 'video_window_placeholder.dart';
 
 final _logger = taggedLogger(tag: 'SV:PictureInPictureWeb');
 
@@ -73,17 +76,41 @@ class WebPictureInPictureBrowser {
     }
   }
 
+  bool? _microphoneOn;
+  bool? _cameraOn;
+
   void setCallState({required bool microphoneOn, required bool cameraOn}) {
+    // In Safari these calls mute and unmute capture themselves, rather than
+    // reporting what the page did. Only Chromium's windows, which have
+    // Document Picture-in-Picture, show the buttons they are for.
+    if (_documentPictureInPicture == null) return;
+    if (microphoneOn != _microphoneOn) {
+      _microphoneOn = microphoneOn;
+      _setActive('setMicrophoneActive', microphoneOn);
+    }
+    if (cameraOn != _cameraOn) {
+      _cameraOn = cameraOn;
+      _setActive('setCameraActive', cameraOn);
+    }
+  }
+
+  // A browser may return a promise and refuse; the call only tells it what
+  // the page already did, so a refusal changes nothing.
+  void _setActive(String method, bool active) {
     final session = web.window.navigator.mediaSession as JSObject;
+    if (!session.has(method)) return;
     try {
-      if (session.has('setMicrophoneActive')) {
-        session.callMethod('setMicrophoneActive'.toJS, microphoneOn.toJS);
-      }
-      if (session.has('setCameraActive')) {
-        session.callMethod('setCameraActive'.toJS, cameraOn.toJS);
+      final result = session.callMethod<JSAny?>(method.toJS, active.toJS);
+      if (result != null && result.isA<JSPromise>()) {
+        unawaited(
+          (result as JSPromise).toDart.then(
+            (_) {},
+            onError: (Object e) => _logger.v(() => '[$method] $e'),
+          ),
+        );
       }
     } catch (e) {
-      _logger.w(() => '[setCallState] failed: $e');
+      _logger.v(() => '[$method] $e');
     }
   }
 
@@ -201,20 +228,62 @@ class WebPictureInPictureBrowser {
     }
   }
 
-  Future<bool> openVideoWindow(rtc.MediaStreamTrack track) async {
+  /// Whether the video window has to be kept loaded before it is asked for.
+  ///
+  /// Safari allows the window only while the user's tap is being handled,
+  /// so it has to be asked for before anything is waited on, from a
+  /// `<video>` that has already loaded. Browsers with Document
+  /// Picture-in-Picture keep the tap for long enough.
+  bool get preparesVideoWindow =>
+      _documentPictureInPicture == null && isVideoWindowSupported;
+
+  /// Loads [track] into the video the window would show, or draws
+  /// [placeholder] when there is no track.
+  void prepareVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) {
+    _video ??= _createVideo();
+    _setVideoSource(track, placeholder);
+  }
+
+  Future<bool> openVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) async {
     final video = _video ??= _createVideo();
-    setVideoTrack(track);
+    _setVideoSource(track, placeholder);
+    if (video.srcObject == null) return false;
     try {
-      if (video.readyState < web.HTMLMediaElement.HAVE_METADATA) {
+      if (video.readyState >= web.HTMLMediaElement.HAVE_METADATA) {
+        // Asked for before anything is awaited, so still in the user's tap.
+        final request = video.requestPictureInPicture();
+        unawaited(video.play().toDart);
+        await request.toDart;
+      } else {
         await video.onLoadedMetadata.first.timeout(const Duration(seconds: 3));
+        await video.play().toDart;
+        await video.requestPictureInPicture().toDart;
       }
-      await video.play().toDart;
-      await video.requestPictureInPicture().toDart;
+      _videoWindowOpen = true;
       return true;
     } catch (e) {
-      _logger.w(() => '[openVideoWindow] failed: $e');
+      _logger.w(
+        () =>
+            '[openVideoWindow] failed: $e (readyState: ${video.readyState}, '
+            'paused: ${video.paused}, '
+            'hasSource: ${video.srcObject != null})',
+      );
       return false;
     }
+  }
+
+  bool _videoWindowOpen = false;
+
+  void _onVideoWindowClosed() {
+    if (!_videoWindowOpen) return;
+    _videoWindowOpen = false;
+    onWindowClosed?.call();
   }
 
   // Kept in the page, out of sight: a `<video>` the page does not show can
@@ -235,22 +304,106 @@ class WebPictureInPictureBrowser {
       ..pointerEvents = 'none';
     video.addEventListener(
       'leavepictureinpicture',
-      ((web.Event _) => onWindowClosed?.call()).toJS,
+      ((web.Event _) => _onVideoWindowClosed()).toJS,
+    );
+    // Safari also reports the window closing through its own event.
+    video.addEventListener(
+      'webkitpresentationmodechanged',
+      ((web.Event _) {
+        final mode = (video as JSObject).getProperty<JSAny?>(
+          'webkitPresentationMode'.toJS,
+        );
+        if (mode.dartify() == 'inline') _onVideoWindowClosed();
+      }).toJS,
     );
     web.document.body!.append(video);
     return video;
   }
 
-  String? _videoTrackId;
+  // What the video shows: a track's id, or the placeholder it draws.
+  Object? _videoSource;
+  web.HTMLCanvasElement? _placeholderCanvas;
+  web.MediaStream? _placeholderStream;
+  Timer? _placeholderRedraw;
 
-  void setVideoTrack(rtc.MediaStreamTrack? track) {
+  void _setVideoSource(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) {
     final video = _video;
     if (video == null) return;
     final jsTrack = track is MediaStreamTrackWeb ? track.jsTrack : null;
-    if (jsTrack?.id == _videoTrackId) return;
-    _videoTrackId = jsTrack?.id;
-    video.srcObject = jsTrack == null ? null : web.MediaStream([jsTrack].toJS);
+
+    if (jsTrack != null) {
+      _stopPlaceholder();
+      if (_videoSource == jsTrack.id) return;
+      _videoSource = jsTrack.id;
+      video.srcObject = web.MediaStream([jsTrack].toJS);
+      return;
+    }
+
+    if (placeholder != null) {
+      if (_videoSource == placeholder) return;
+      final switching = _videoSource is! VideoWindowPlaceholder;
+      _videoSource = placeholder;
+      _drawPlaceholder(placeholder);
+      if (switching) video.srcObject = _placeholderStream;
+      return;
+    }
+
+    _stopPlaceholder();
+    _videoSource = null;
+    video.srcObject = null;
   }
+
+  static const _placeholderWidth = 640;
+  static const _placeholderHeight = 360;
+
+  void _drawPlaceholder(VideoWindowPlaceholder placeholder) {
+    final canvas = _placeholderCanvas ??= web.HTMLCanvasElement()
+      ..width = _placeholderWidth
+      ..height = _placeholderHeight;
+    _placeholderStream ??= canvas.captureStream();
+
+    void draw() {
+      final context = canvas.getContext('2d')! as web.CanvasRenderingContext2D;
+      const width = _placeholderWidth;
+      const height = _placeholderHeight;
+      context
+        ..fillStyle = _css(placeholder.background).toJS
+        ..fillRect(0, 0, width, height)
+        ..fillStyle = _css(placeholder.avatarBackground).toJS
+        ..beginPath()
+        ..arc(width / 2, height / 2 - 24, 72, 0, 2 * math.pi)
+        ..fill()
+        ..textAlign = 'center'
+        ..textBaseline = 'middle'
+        ..fillStyle = _css(placeholder.avatarForeground).toJS
+        ..font = '600 52px system-ui, sans-serif'
+        ..fillText(placeholder.initials, width / 2, height / 2 - 24)
+        ..fillStyle = _css(placeholder.textColor).toJS
+        ..font = '500 28px system-ui, sans-serif'
+        ..fillText(placeholder.name, width / 2, height / 2 + 84, width - 48);
+    }
+
+    draw();
+    // A canvas stream only has a frame when the canvas is drawn on, and the
+    // window needs a steady supply to keep showing it.
+    _placeholderRedraw?.cancel();
+    _placeholderRedraw = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => draw(),
+    );
+  }
+
+  void _stopPlaceholder() {
+    _placeholderRedraw?.cancel();
+    _placeholderRedraw = null;
+  }
+
+  static String _css(Color color) =>
+      'rgba(${(color.r * 255).round()}, ${(color.g * 255).round()}, '
+      '${(color.b * 255).round()}, ${color.a})';
 
   void close() {
     final pipWindow = _documentWindow;
@@ -261,15 +414,27 @@ class WebPictureInPictureBrowser {
       _onDocumentWindowClosed();
     }
     final video = _video;
+    if (video != null && web.document.pictureInPictureElement == video) {
+      unawaited(web.document.exitPictureInPicture().toDart);
+    } else {
+      // Already gone without the browser saying so.
+      _onVideoWindowClosed();
+    }
+  }
+
+  void dispose() {
+    close();
+    _stopPlaceholder();
+    _placeholderStream?.getTracks().toDart.forEach((track) => track.stop());
+    _placeholderStream = null;
+    _placeholderCanvas = null;
+    final video = _video;
     if (video != null) {
-      if (web.document.pictureInPictureElement == video) {
-        unawaited(web.document.exitPictureInPicture().toDart);
-      }
       video
         ..srcObject = null
         ..remove();
       _video = null;
-      _videoTrackId = null;
+      _videoSource = null;
     }
   }
 
