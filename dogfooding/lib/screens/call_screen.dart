@@ -15,6 +15,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform, StreamUserAvatar;
 import 'package:stream_video_filters/stream_video_filters.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide User;
+import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
 
 // 🌎 Project imports:
 import '../app/user_auth_controller.dart';
@@ -980,9 +981,12 @@ class _PictureInPictureButton extends StatelessWidget {
     }
 
     final isOpen = controller.isOpen;
+    final strings = context.streamVideoTranslations;
     return CallFeatureButton(
       icon: Icon(context.streamIcons.pipFill),
-      tooltip: isOpen ? 'Close picture-in-picture' : 'Picture-in-picture',
+      tooltip: isOpen
+          ? strings.pictureInPictureClose
+          : strings.pictureInPictureOpen,
       selected: isOpen,
       onPressed: isOpen ? controller.close : () => unawaited(controller.open()),
     );

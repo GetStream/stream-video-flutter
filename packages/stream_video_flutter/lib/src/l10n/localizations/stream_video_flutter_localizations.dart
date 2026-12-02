@@ -1078,6 +1078,18 @@ abstract class StreamVideoFlutterLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 viewer} other{{count} viewers}}'**
   String livestreamViewerCount(int count);
+
+  /// Opens the call's picture-in-picture window, from a call control or a participant's menu
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-in-picture'**
+  String get pictureInPictureOpen;
+
+  /// Closes the call's picture-in-picture window
+  ///
+  /// In en, this message translates to:
+  /// **'Close picture-in-picture'**
+  String get pictureInPictureClose;
 }
 
 class _StreamVideoFlutterLocalizationsDelegate
