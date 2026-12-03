@@ -214,13 +214,21 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
 
     await _stopClones();
 
+    final List<rtc.MediaStreamTrack> streamTracks;
     try {
-      for (final track in mediaStream.getTracks()) {
-        if (track.id == mediaTrack.id) continue;
-        await track.stop();
-      }
+      streamTracks = mediaStream.getTracks();
     } catch (e) {
-      streamLog.w(_tag, () => 'Error stopping the mediaStream tracks: $e');
+      streamLog.w(_tag, () => 'Error reading the mediaStream tracks: $e');
+      return;
+    }
+
+    for (final track in streamTracks) {
+      if (track.id == mediaTrack.id) continue;
+      try {
+        await track.stop();
+      } catch (e) {
+        streamLog.w(_tag, () => 'Error stopping track ${track.id}: $e');
+      }
     }
   }
 

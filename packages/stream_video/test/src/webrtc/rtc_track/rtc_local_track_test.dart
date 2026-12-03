@@ -15,10 +15,12 @@ class _FakeMediaStreamTrack extends Fake implements rtc.MediaStreamTrack {
   bool enabled = true;
 
   int stopCallCount = 0;
+  bool throwOnStop = false;
 
   @override
   Future<void> stop() async {
     stopCallCount++;
+    if (throwOnStop) throw StateError('stop failed');
   }
 }
 
@@ -55,4 +57,27 @@ void main() {
     expect(video.stopCallCount, 1);
     expect(tabAudio.stopCallCount, 1);
   });
+
+  test(
+    'a track that fails to stop does not keep the others capturing',
+    () async {
+      final video = _FakeMediaStreamTrack(id: 'video', kind: 'video');
+      final failing = _FakeMediaStreamTrack(id: 'failing', kind: 'audio')
+        ..throwOnStop = true;
+      final tabAudio = _FakeMediaStreamTrack(id: 'audio', kind: 'audio');
+
+      final track = RtcLocalTrack(
+        trackIdPrefix: 'local',
+        trackType: SfuTrackType.screenShare,
+        mediaStream: _FakeMediaStream([video, failing, tabAudio]),
+        mediaTrack: video,
+        mediaConstraints: const ScreenShareConstraints(),
+      );
+
+      await track.stop();
+
+      expect(failing.stopCallCount, 1);
+      expect(tabAudio.stopCallCount, 1);
+    },
+  );
 }
