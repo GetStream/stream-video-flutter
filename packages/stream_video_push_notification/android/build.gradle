@@ -9,6 +9,17 @@ allprojects {
     }
 }
 
+// The Firebase BoM the app's FlutterFire plugins use, so this plugin does not raise it: the root
+// project's `ext.FlutterFire.FirebaseSDKVersion` when set, else firebase_core's own pin. Without
+// firebase_core in the app, a BoM of its own, and Gradle uses the newer of it and the app's.
+def firebaseSdkVersion() {
+    def flutterFire = rootProject.ext.has('FlutterFire') ? rootProject.ext.get('FlutterFire') : null
+    if (flutterFire && flutterFire['FirebaseSDKVersion']) return flutterFire['FirebaseSDKVersion']
+    def firebaseCoreVersion = findProject(':firebase_core')?.findProperty('FirebaseSDKVersion')
+    if (firebaseCoreVersion) return firebaseCoreVersion
+    return '34.19.0'
+}
+
 android {
     if (project.android.hasProperty("namespace")) {
         namespace = "io.getstream.video.flutter.stream_video_push_notification"
@@ -27,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 23
         consumerProguardFiles 'consumer-rules.pro'
     }
 
@@ -40,6 +51,10 @@ android {
         implementation "io.coil-kt:coil:1.4.0"
         implementation 'androidx.core:core-telecom:1.0.1'
         implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+
+        // The FCM token, read natively.
+        implementation platform("com.google.firebase:firebase-bom:${firebaseSdkVersion()}")
+        implementation 'com.google.firebase:firebase-messaging'
 
         // Unit tests run on the JUnit Platform: Vintage for the Robolectric tests, which need
         // JUnit 4's runner (every test so far), Jupiter for plain tests (none yet). The BOM
@@ -57,8 +72,7 @@ android {
 
     testOptions {
         // The notification code reads androidx resources (CallStyle's action colours), which
-        // Robolectric only has with this on. The test manifest overrides the minSdk check of the
-        // example app's Firebase plugins, which the merge would otherwise trip on.
+        // Robolectric only has with this on.
         unitTests.includeAndroidResources = true
         unitTests.all {
             useJUnitPlatform()

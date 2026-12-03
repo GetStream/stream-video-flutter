@@ -13,6 +13,7 @@ import io.getstream.video.flutter.stream_video_push_notification.core.DismissRea
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
+import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
 import io.getstream.video.flutter.stream_video_push_notification.permissions.NotificationPermissionFlow
 import io.getstream.video.flutter.stream_video_push_notification.telecom.AudioEndpointUtils
@@ -31,6 +32,7 @@ internal class PushMethodCallHandler(
     private val telecom: TelecomIntegration,
     private val notificationPermission: NotificationPermissionFlow,
     private val fullScreenIntentPermission: FullScreenIntentPermission,
+    private val firebaseTokens: FirebaseTokenProvider,
 ) : MethodChannel.MethodCallHandler {
 
     /** The activity this engine is attached to, for the permission requests. */
@@ -150,6 +152,28 @@ internal class PushMethodCallHandler(
 
             "getDevicePushTokenVoIP" -> result.success("")
 
+            // Answers the FCM token, the only kind Android has: empty when Firebase isn't set up
+            // or for any other kind, and an error when Firebase fails to issue one.
+            "getPushToken" -> {
+                if (mapArgument(call)["kind"] == FirebaseTokenProvider.KIND) {
+                    firebaseTokens.token { token ->
+                        token.fold(
+                            onSuccess = { result.success(it ?: "") },
+                            onFailure = {
+                                val reason = it.message ?: it.javaClass.simpleName
+                                result.error(
+                                    "TOKEN_UNAVAILABLE",
+                                    "Firebase did not issue an FCM token: $reason",
+                                    null,
+                                )
+                            },
+                        )
+                    }
+                } else {
+                    result.success("")
+                }
+            }
+
             "silenceEvents" -> {
                 RingingComponents.silenceEvents = call.arguments as? Boolean ?: false
                 result.success(true)
@@ -211,6 +235,7 @@ internal class PushMethodCallHandler(
             telecom = components.telecom,
             notificationPermission = components.notificationPermission,
             fullScreenIntentPermission = components.fullScreenIntentPermission,
+            firebaseTokens = FirebaseTokenProvider(context),
         )
     }
 }

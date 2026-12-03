@@ -14,6 +14,7 @@ import io.getstream.video.flutter.stream_video_push_notification.core.DismissRea
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
+import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
 import io.getstream.video.flutter.stream_video_push_notification.permissions.NotificationPermissionFlow
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomIntegration
@@ -43,6 +44,7 @@ class PushMethodCallHandlerTest {
     private val telecom = mockk<TelecomIntegration>(relaxed = true)
     private val notificationPermission = mockk<NotificationPermissionFlow>(relaxed = true)
     private val fullScreenIntent = mockk<FullScreenIntentPermission>(relaxed = true)
+    private val firebaseTokens = mockk<FirebaseTokenProvider>(relaxed = true)
     private val result = mockk<MethodChannel.Result>(relaxed = true)
 
     private lateinit var handler: PushMethodCallHandler
@@ -57,6 +59,7 @@ class PushMethodCallHandlerTest {
             telecom,
             notificationPermission,
             fullScreenIntent,
+            firebaseTokens,
         )
     }
 
@@ -119,6 +122,93 @@ class PushMethodCallHandlerTest {
         verify { telecom.init(configuration) }
         verify { result.success(null) }
         verify { result.success("") }
+    }
+
+    @Test
+    fun `getPushToken answers the FCM token Firebase gives`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success("fcm-token"))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify { result.success("fcm-token") }
+        verify(exactly = 1) { result.success(any()) }
+        verify(exactly = 0) { result.error(any(), any(), any()) }
+    }
+
+    @Test
+    fun `getPushToken answers an empty token when Firebase has none`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success(null))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify { result.success("") }
+        verify(exactly = 1) { result.success(any()) }
+        verify(exactly = 0) { result.error(any(), any(), any()) }
+    }
+
+    @Test
+    fun `getPushToken answers nothing until Firebase does, then once`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } returns Unit
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+        verify(exactly = 0) { result.success(any()) }
+
+        onResult.captured(Result.success("fcm-token"))
+        verify(exactly = 1) { result.success("fcm-token") }
+    }
+
+    @Test
+    fun `getPushToken answers an error when Firebase failed to issue a token`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(java.io.IOException("SERVICE_NOT_AVAILABLE")))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: SERVICE_NOT_AVAILABLE",
+                null,
+            )
+        }
+        verify(exactly = 0) { result.success(any()) }
+    }
+
+    @Test
+    fun `getPushToken names the failure when it has no message`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(IllegalStateException()))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: IllegalStateException",
+                null,
+            )
+        }
+    }
+
+    @Test
+    fun `getPushToken answers an empty token for a kind Android has none of`() {
+        call("getPushToken", mapOf("kind" to "apns"))
+        call("getPushToken", mapOf("kind" to "voip"))
+        call("getPushToken")
+
+        verify(exactly = 3) { result.success("") }
+        verify(exactly = 0) { firebaseTokens.token(any()) }
     }
 
     @Test

@@ -92,9 +92,11 @@ const _iosExtraHandledMethods = {
 
 /// Cases the Android switch has beyond what Dart invokes there.
 /// `getDevicePushTokenVoIP` answers an empty string and Dart short-circuits
-/// before asking.
+/// before asking. `getPushToken` answers the FCM token; Dart still reads it
+/// from Firebase Messaging.
 const _androidExtraHandledMethods = {
   'getDevicePushTokenVoIP',
+  'getPushToken',
 };
 
 /// Events only the iOS plugin declares.
