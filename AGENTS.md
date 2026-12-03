@@ -22,6 +22,9 @@ melos run test:native:macos     # RunnerTests of the macOS example apps
 melos run webrtc:analyze     # and webrtc:test, webrtc:format:verify: webrtc/ only
 ```
 
+Reviewing a PR? See [`REVIEW.md`](REVIEW.md). New public API follows
+[`style_guides/API_DESIGN.md`](style_guides/API_DESIGN.md).
+
 The `test:native:*` scripts ask which package to run; pass `--no-select` for
 all of them. Each runs `.github/workflows/scripts/native-tests.sh`, which CI
 calls directly, and skips a package without tests for that platform. Native
