@@ -74,11 +74,11 @@ class StreamVideoPushHandler {
   /// Whether this handler owns the client's lifecycle where it is running.
   ///
   /// It does on Android, where pushes arrive in an isolate that never ran
-  /// `main()`, Firebase's or the plugin's own background engine: nothing else
-  /// is there to build a client or take it down again. Everywhere else the handler is called on the app's
-  /// own isolate, where that belongs to the running app. A function rather
-  /// than a constant so a test can stand somewhere other than the host it
-  /// happens to run on.
+  /// `main()`, either Firebase's or the plugin's own background engine's:
+  /// nothing else is there to build a client or take it down again.
+  /// Everywhere else the handler is called on the app's own isolate, where
+  /// that belongs to the running app. A function rather than a constant so a
+  /// test can stand somewhere other than the host it happens to run on.
   @visibleForTesting
   static bool Function() get ownsClientLifecycle => _router.ownsClientLifecycle;
 
