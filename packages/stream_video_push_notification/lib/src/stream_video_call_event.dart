@@ -11,6 +11,13 @@ class CallEvent {
 
 enum Event {
   actionDidUpdateDevicePushTokenVoip,
+
+  /// A push token other than the VoIP one, with its `kind` and `token` in the
+  /// body, sent once each time the plugin is configured and again when it
+  /// changes; or, with an `error` in place of the token, why the platform
+  /// refused to issue one.
+  /// Not a ringing event.
+  actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,
   actionCallStart,
@@ -47,6 +54,8 @@ extension EventX on Event {
     switch (this) {
       case Event.actionDidUpdateDevicePushTokenVoip:
         return 'io.getstream.video.DID_UPDATE_DEVICE_PUSH_TOKEN_VOIP';
+      case Event.actionDidUpdatePushToken:
+        return 'io.getstream.video.DID_UPDATE_PUSH_TOKEN';
       case Event.actionCallIncoming:
         return 'io.getstream.video.ACTION_CALL_INCOMING';
       case Event.actionCallIncomingFailed:

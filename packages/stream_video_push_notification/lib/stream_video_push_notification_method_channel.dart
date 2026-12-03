@@ -266,6 +266,8 @@ class MethodChannelStreamVideoPushNotification
         ),
         Event.actionCallCallback => ActionCallCallback(data: callData),
         Event.actionCallConnected => ActionCallConnected(data: callData),
+        // Not a ringing event.
+        Event.actionDidUpdatePushToken => null,
         Event.actionDidUpdateDevicePushTokenVoip =>
           ActionDidUpdateDevicePushTokenVoip(
             token: body['deviceTokenVoIP'] as String,
