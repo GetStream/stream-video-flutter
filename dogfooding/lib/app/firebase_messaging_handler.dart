@@ -21,7 +21,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await StreamVideoPushHandler.handleBackgroundMessage(
-    message,
+    message.data,
     createStreamVideo: _createStreamVideo,
     onDispose: AppInjector.reset,
   );

@@ -36,9 +36,22 @@ class MethodChannelStreamVideoPushNotification
     await methodChannel.invokeMethod<void>('ensureFullScreenIntentPermission');
   }
 
+  /// Everything the native sides send on [eventChannel]. One stream, shared
+  /// by [onEvent] and [onPushTokenUpdated]: the native side keeps one listener
+  /// per channel, so a second subscription to the channel would end the first.
+  /// The native sides never end it; a stream that ended would stay ended.
+  late final Stream<dynamic> _nativeEvents = eventChannel
+      .receiveBroadcastStream();
+
   @override
-  Stream<RingingEvent?> get onEvent =>
-      eventChannel.receiveBroadcastStream().map(_receiveRingingEvent);
+  Stream<RingingEvent?> get onEvent => _nativeEvents.map(_receiveRingingEvent);
+
+  @override
+  Stream<PushTokenUpdate> get onPushTokenUpdated => _nativeEvents
+      // An error on the channel is about the ringing events, which [onEvent]
+      // reports; it says nothing about the tokens.
+      .handleError((Object _) {})
+      .expand((data) => [?_receivePushToken(data)]);
 
   /// Show Incoming ringing call.
   /// On iOS, using Callkit. On Android, using a custom UI.
@@ -168,14 +181,14 @@ class MethodChannelStreamVideoPushNotification
     return calls;
   }
 
-  /// Get device push token VoIP.
-  /// On iOS: return deviceToken for VoIP.
-  /// On Android: return Empty
   @override
-  Future<String> getDevicePushTokenVoIP() async {
-    if (!CurrentPlatform.isIos) return '';
-    final token = await methodChannel.invokeMethod('getDevicePushTokenVoIP');
-    return token ?? '';
+  Future<String?> getPushToken(PushTokenKind kind) async {
+    if (!CurrentPlatform.isMobile) return null;
+    final token = await methodChannel.invokeMethod<String>('getPushToken', {
+      'kind': kind.name,
+    });
+    // The native sides answer an empty string for no token.
+    return token == null || token.isEmpty ? null : token;
   }
 
   /// Silence Ringing events
@@ -266,7 +279,7 @@ class MethodChannelStreamVideoPushNotification
         ),
         Event.actionCallCallback => ActionCallCallback(data: callData),
         Event.actionCallConnected => ActionCallConnected(data: callData),
-        // Not a ringing event.
+        // Not a ringing event: read by [onPushTokenUpdated].
         Event.actionDidUpdatePushToken => null,
         Event.actionDidUpdateDevicePushTokenVoip =>
           ActionDidUpdateDevicePushTokenVoip(
@@ -293,5 +306,45 @@ class MethodChannelStreamVideoPushNotification
     }
 
     return null;
+  }
+
+  /// The token a `DID_UPDATE_PUSH_TOKEN` or `DID_UPDATE_DEVICE_PUSH_TOKEN_VOIP`
+  /// event carries, or null for any other message and for a token of a kind
+  /// this version does not know. An event that carries why the platform
+  /// refused a token is logged as an error.
+  PushTokenUpdate? _receivePushToken(dynamic data) {
+    if (data is! Map) return null;
+    final body = data['body'];
+
+    if (data['event'] == Event.actionDidUpdateDevicePushTokenVoip.wireName) {
+      final token = body is Map ? body['deviceTokenVoIP'] : null;
+      if (token is! String) {
+        _logger.w(() => 'Ignoring unreadable VoIP push token');
+        return null;
+      }
+      return (kind: PushTokenKind.voip, token: token);
+    }
+
+    if (data['event'] != Event.actionDidUpdatePushToken.wireName) return null;
+    if (body is! Map) return null;
+    final error = body['error'];
+    if (error is String) {
+      _logger.e(
+        () => 'The platform refused a ${body['kind']} push token: $error',
+      );
+      return null;
+    }
+    final kind = PushTokenKind.fromName(body['kind']);
+    final token = body['token'];
+    if (kind == null) {
+      _logger.w(() => 'Ignoring a push token of unknown kind ${body['kind']}');
+      return null;
+    }
+    if (token is! String) {
+      _logger.w(() => 'Ignoring an unreadable ${kind.name} push token');
+      return null;
+    }
+
+    return (kind: kind, token: token);
   }
 }

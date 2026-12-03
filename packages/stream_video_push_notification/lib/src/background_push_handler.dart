@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:meta/meta.dart';
 
 import 'background/background_push_router.dart';
@@ -36,7 +35,7 @@ export 'background/background_push_router.dart'
 ///   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 ///
 ///   await StreamVideoPushHandler.handleBackgroundMessage(
-///     message,
+///     message.data,
 ///     createStreamVideo: () async {
 ///       // Read credentials, fetch a token, build the client. Return null if
 ///       // nobody is logged in.
@@ -83,7 +82,8 @@ class StreamVideoPushHandler {
   static set ownsClientLifecycle(bool Function() value) =>
       _router.ownsClientLifecycle = value;
 
-  /// Handles a Stream call notification in the background.
+  /// Handles a Stream call notification in the background, from the [data]
+  /// the push carried: Firebase Messaging's `RemoteMessage.data`.
   ///
   /// Returns `true` if the push was a Stream Video notification and was handled;
   /// otherwise returns `false`.
@@ -101,16 +101,16 @@ class StreamVideoPushHandler {
   ///
   /// Handles multiple concurrent calls; the client stays alive until all calls finish.
   static Future<bool> handleBackgroundMessage(
-    RemoteMessage message, {
+    Map<String, dynamic> data, {
     required CreateStreamVideo createStreamVideo,
     ResolveExistingClient? existingClient,
     FutureOr<void> Function()? onDispose,
   }) {
-    // Registers the Dart side of the plugins, such as stream_video_flutter's
-    // WebRTC engine, in case the isolate that runs this did not.
+    // Registers the Dart side of the app's plugins, such as the WebRTC
+    // engine, in case the isolate that runs this did not.
     DartPluginRegistrant.ensureInitialized();
     return _router.handle(
-      message.data,
+      data,
       createStreamVideo: createStreamVideo,
       existingClient: existingClient,
       onDispose: onDispose,

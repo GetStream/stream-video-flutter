@@ -113,15 +113,13 @@ class PushMethodCallHandlerTest {
     }
 
     @Test
-    fun `initData configures Telecom and getDevicePushTokenVoIP answers an empty token`() {
+    fun `initData configures Telecom`() {
         val configuration = mapOf("android" to mapOf("telecom" to mapOf("enabled" to true)))
 
         call("initData", configuration)
-        call("getDevicePushTokenVoIP")
 
         verify { telecom.init(configuration) }
         verify { result.success(null) }
-        verify { result.success("") }
     }
 
     @Test

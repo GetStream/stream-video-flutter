@@ -51,12 +51,6 @@ final class PushCommandTests: XCTestCase {
         XCTAssertNil(missing)
     }
 
-    func testGetDevicePushTokenVoIP() {
-        guard case .getDevicePushTokenVoIP = command("getDevicePushTokenVoIP") else {
-            return XCTFail("not getDevicePushTokenVoIP")
-        }
-    }
-
     func testGetPushToken() {
         guard case .getPushToken(let kind) = command("getPushToken", ["kind": "apns"]) else {
             return XCTFail("not getPushToken")
@@ -254,7 +248,7 @@ final class PushCommandTests: XCTestCase {
         XCTAssertTrue((reply as? NSObject) === FlutterMethodNotImplemented)
     }
 
-    func testThePluginAnswersInitDataAndTheVoIPTokenItself() throws {
+    func testThePluginAnswersInitDataAndThePushTokensItself() throws {
         let plugin = try XCTUnwrap(StreamVideoPushNotificationPlugin.sharedInstance)
 
         var initDataReply: Any?
@@ -262,7 +256,7 @@ final class PushCommandTests: XCTestCase {
             initDataReply = $0
         }
         var tokenReply: Any?
-        plugin.handle(FlutterMethodCall(methodName: "getDevicePushTokenVoIP", arguments: nil)) {
+        plugin.handle(FlutterMethodCall(methodName: "getPushToken", arguments: ["kind": "voip"])) {
             tokenReply = $0
         }
 

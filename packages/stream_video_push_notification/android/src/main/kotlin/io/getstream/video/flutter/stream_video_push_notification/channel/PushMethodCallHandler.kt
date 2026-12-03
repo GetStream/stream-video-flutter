@@ -150,8 +150,6 @@ internal class PushMethodCallHandler(
 
             "activeCalls" -> result.success(store.all().map(CallPayloadMapper::toStoredMap))
 
-            "getDevicePushTokenVoIP" -> result.success("")
-
             // Answers the FCM token, the only kind Android has: empty when Firebase isn't set up
             // or for any other kind, and an error when Firebase fails to issue one.
             "getPushToken" -> {

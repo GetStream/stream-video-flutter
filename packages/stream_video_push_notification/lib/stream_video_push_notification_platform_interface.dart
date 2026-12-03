@@ -159,14 +159,26 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('activeCalls() has not been implemented.');
   }
 
-  /// Get device push token VoIP.
-  /// On iOS: return deviceToken for VoIP.
-  /// On Android: return Empty
-  Future<String> getDevicePushTokenVoIP() {
-    throw UnimplementedError(
-      'getDevicePushTokenVoIP() has not been implemented.',
-    );
+  /// The PushKit VoIP token of this device, or an empty string when there is
+  /// none.
+  @Deprecated('Use getPushToken(PushTokenKind.voip) instead.')
+  Future<String> getDevicePushTokenVoIP() async =>
+      await getPushToken(PushTokenKind.voip) ?? '';
+
+  /// The push token of [kind] this device was issued, or null when there is
+  /// none yet, or the platform issues no token of [kind]. Throws when the
+  /// platform failed to issue one, as Firebase does for an FCM token while
+  /// the device is offline.
+  Future<String?> getPushToken(PushTokenKind kind) {
+    throw UnimplementedError('getPushToken() has not been implemented.');
   }
+
+  /// The push tokens as the platform issues them. iOS sends the VoIP token
+  /// whenever PushKit issues one, and an empty one when PushKit invalidates
+  /// it, and the APNs token once each time the plugin is configured and
+  /// again when it changes; Android sends none yet. A token the platform
+  /// refuses to issue is logged, not sent.
+  Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
 
   /// Silence CallKit events
   Future<void> silenceEvents() {
@@ -200,6 +212,30 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('reportCallEnded() has not been implemented.');
   }
 }
+
+/// A kind of device push token, by the name the native sides give it.
+enum PushTokenKind {
+  /// The PushKit VoIP token, for the VoIP pushes that ring a call. iOS only.
+  voip,
+
+  /// The APNs device token of the app's regular remote notifications, such
+  /// as the missed-call alert, which are not VoIP pushes. iOS only.
+  apns,
+
+  /// The Firebase Cloud Messaging token. Android only.
+  fcm;
+
+  /// The kind named [name], or null for one this version does not know.
+  static PushTokenKind? fromName(Object? name) {
+    for (final kind in values) {
+      if (kind.name == name) return kind;
+    }
+    return null;
+  }
+}
+
+/// A push token the platform issued.
+typedef PushTokenUpdate = ({PushTokenKind kind, String token});
 
 /// How a call ended, as reported to the system call history.
 ///

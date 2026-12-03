@@ -322,9 +322,11 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
   @override
   Future<void> dispose() async {
+    // First, so the token subscription does not keep the native event channel
+    // open after the ringing events stopped being read.
+    await _registrar.dispose();
     _observer?.dispose();
     await _telecomCallCids.close();
-    await _registrar.dispose();
     await _outgoingCallReporter?.dispose();
     _outgoingCallReporter = null;
   }

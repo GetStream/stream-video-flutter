@@ -5,7 +5,6 @@ import Foundation
 enum PushCommand {
     /// `nil` when the arguments are missing or not a map.
     case initData([String: Any]?)
-    case getDevicePushTokenVoIP
     /// The push token of `kind`: `voip` or `apns`.
     case getPushToken(kind: String)
     case showIncomingCall(CallData)
@@ -38,8 +37,6 @@ extension PushCommand {
         switch call.method {
         case "initData":
             return .initData(call.arguments as? [String: Any])
-        case "getDevicePushTokenVoIP":
-            return .getDevicePushTokenVoIP
         case "getPushToken":
             guard let args = call.arguments as? [String: Any],
                 let kind = args["kind"] as? String

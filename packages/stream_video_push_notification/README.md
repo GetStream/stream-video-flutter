@@ -1,6 +1,33 @@
 ## Stream Video Push Notifications
 Push notification support for Stream Video. Please see the official package `stream_video_flutter` for detailed information on how it can be used.
 
+### Firebase
+
+The package reads the device's push tokens natively and does not depend on the Firebase Flutter
+plugins. On Android, Stream's pushes still arrive through Firebase Cloud Messaging, so an app that
+rings there adds `firebase_core` and `firebase_messaging` itself, initialises Firebase and hands the
+push's data to the SDK from its background message handler:
+
+```dart
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await StreamVideoPushHandler.handleBackgroundMessage(
+    message.data,
+    createStreamVideo: () async {
+      // Read credentials, fetch a token, build the client. Return null if
+      // nobody is logged in.
+    },
+  );
+}
+```
+
+Register it when the app starts, with
+`FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler)`. The FCM token is read
+from the app's default `FirebaseApp`. On iOS, an app that rings over PushKit
+needs no Firebase at all.
+
 ### Android Telecom integration
 
 On Android the ringing flow can additionally register calls with the platform's

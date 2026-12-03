@@ -58,12 +58,12 @@ const _sharedMethods = {
   'activeCalls',
   'endAllCalls',
   'silenceEvents',
+  'getPushToken',
 };
 
 /// Methods the Dart channel invokes on iOS only, guarded by
 /// `CurrentPlatform.isIos` in the method channel.
 const _iosOnlyMethods = {
-  'getDevicePushTokenVoIP',
   'reportCallEnded',
 };
 
@@ -81,22 +81,6 @@ const _androidOnlyMethods = {
   'canUseFullScreenIntent',
   'requestAudioEndpoint',
   'telecomCallCids',
-};
-
-/// Cases the iOS switch has beyond what Dart invokes there. `getPushToken`
-/// answers the VoIP or APNs token; Dart still reads the VoIP one with
-/// `getDevicePushTokenVoIP` and the APNs one from Firebase Messaging.
-const _iosExtraHandledMethods = {
-  'getPushToken',
-};
-
-/// Cases the Android switch has beyond what Dart invokes there.
-/// `getDevicePushTokenVoIP` answers an empty string and Dart short-circuits
-/// before asking. `getPushToken` answers the FCM token; Dart still reads it
-/// from Firebase Messaging.
-const _androidExtraHandledMethods = {
-  'getDevicePushTokenVoIP',
-  'getPushToken',
 };
 
 /// Events only the iOS plugin declares.
@@ -249,7 +233,6 @@ void main() {
         equals({
           ..._sharedMethods,
           ..._iosOnlyMethods,
-          ..._iosExtraHandledMethods,
         }),
         reason:
             'the iOS method switch changed; update the contract sets at the '
@@ -270,7 +253,6 @@ void main() {
         equals({
           ..._sharedMethods,
           ..._androidOnlyMethods,
-          ..._androidExtraHandledMethods,
         }),
         reason:
             'the Android method switch changed; update the contract sets at '
