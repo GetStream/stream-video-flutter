@@ -8,7 +8,8 @@ import 'package:stream_video_flutter/stream_video_flutter.dart';
 /// `web/flutter_bootstrap.js`).
 ///
 /// Builds [child] into the page's view. A call's picture-in-picture window is
-/// a view of its own, which `StreamCallContent` builds, so it is left out.
+/// a view of its own, which `StreamPictureInPictureWebView` builds, so it is
+/// left out.
 class AppViews extends StatefulWidget {
   const AppViews({super.key, required this.child});
 

@@ -9,7 +9,7 @@ import 'video_window_placeholder.dart';
 /// The browser's picture-in-picture APIs. Off the web there are none, so
 /// nothing is supported and every call does nothing.
 @internal
-class WebPictureInPictureBrowser implements PictureInPictureBrowser {
+final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   WebPictureInPictureBrowser({required this.flutterAppProperty});
 
   @override

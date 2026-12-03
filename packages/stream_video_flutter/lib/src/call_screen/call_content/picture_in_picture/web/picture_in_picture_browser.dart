@@ -35,7 +35,7 @@ abstract interface class PictureInPictureBrowser {
   /// Whether the video window has to be kept loaded before it is asked for.
   bool get preparesVideoWindow;
 
-  /// The size the last window had when it closed.
+  /// The size the last participants window had when it closed.
   Size? get lastWindowSize;
 
   /// Sets the media session handler for [action], returning whether the
