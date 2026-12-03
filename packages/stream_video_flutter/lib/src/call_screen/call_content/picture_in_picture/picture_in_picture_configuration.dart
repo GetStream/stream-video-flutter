@@ -73,7 +73,8 @@ class PictureInPictureConfiguration {
 /// Otherwise, and in browsers without Document Picture-in-Picture such as
 /// Safari, the window shows the video of the first participant by
 /// [PictureInPictureConfiguration.sort] whose camera or screen share is on,
-/// or that participant's initials and name while nobody's is. Chromium draws
+/// or, while nobody's is, the initials and name of the first participant by
+/// the sort. Chromium draws
 /// its own microphone, camera and hang-up buttons on that window; Safari does
 /// not, and opens it only from a tap.
 @immutable

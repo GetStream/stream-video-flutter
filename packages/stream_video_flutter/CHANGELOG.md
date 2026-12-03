@@ -3,7 +3,7 @@
 ### ✅ Added
 
 - Added picture-in-picture on the web, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
-- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`.
+- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`, to open and close the window from the call screen.
 - Added `pictureInPictureOpen` and `pictureInPictureClose` to the localizations, in English and Dutch.
 - Added `context.streamVideoTranslations`, the SDK's strings with an English fallback.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.

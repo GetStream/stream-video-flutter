@@ -258,8 +258,9 @@ class _StreamCallContentState extends State<StreamCallContent> {
       bottomNavigationBar: _buildControls(context),
     );
 
-    // Around the whole screen, so the call controls can open the window
-    // through StreamPictureInPictureWebController.
+    // Around the whole screen, so widgets in it, such as call controls or a
+    // tile's menu, can open the window through
+    // StreamPictureInPictureWebController.
     if (CurrentPlatform.isWeb &&
         widget.pictureInPictureConfiguration.enablePictureInPicture) {
       return StreamPictureInPictureWebView(

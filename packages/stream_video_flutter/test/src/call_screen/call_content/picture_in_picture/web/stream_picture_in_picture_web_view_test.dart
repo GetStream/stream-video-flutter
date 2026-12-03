@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -34,6 +35,9 @@ class _FakeBrowser implements PictureInPictureBrowser {
 
   bool videoWindowOpen = false;
   _Source? opened;
+
+  // When set, [openVideoWindow] waits for it before the window opens.
+  Completer<void>? openGate;
   final prepared = <_Source>[];
   int disposeCount = 0;
 
@@ -79,6 +83,7 @@ class _FakeBrowser implements PictureInPictureBrowser {
     VideoWindowPlaceholder? placeholder,
   ) async {
     if (track == null && placeholder == null) return false;
+    await openGate?.future;
     opened = (track: track, placeholder: placeholder);
     videoWindowOpen = true;
     return true;
@@ -136,6 +141,7 @@ void main() {
     final participant = MockCallParticipantState();
     when(() => participant.uniqueParticipantKey).thenReturn(key);
     when(() => participant.userId).thenReturn(key);
+    when(() => participant.sessionId).thenReturn('session-$key');
     when(() => participant.name).thenReturn(name ?? key);
     when(() => participant.trackIdPrefix).thenReturn('prefix-$key');
     when(() => participant.isVideoEnabled).thenReturn(video);
@@ -166,6 +172,13 @@ void main() {
       return browser;
     };
     call = MockCall();
+    // No grace, so nothing is left pending when the window closes.
+    when(() => call.viewportVisibility).thenReturn(
+      ViewportVisibilityRegistry(
+        releaseGrace: Duration.zero,
+        onAggregate: (_) async => true,
+      ),
+    );
     emitter = MutableStateEmitter<CallState>(stateWith([]), sync: true);
     when(() => call.state).thenAnswer((_) => emitter);
   });
@@ -278,6 +291,89 @@ void main() {
       expect(browser().opened?.track, camera);
     });
 
+    testWidgets('keeps the participant it shows subscribed while open', (
+      tester,
+    ) async {
+      final aggregates = <ViewportAggregate>[];
+      when(() => call.viewportVisibility).thenReturn(
+        ViewportVisibilityRegistry(
+          releaseGrace: Duration.zero,
+          onAggregate: (aggregate) async {
+            aggregates.add(aggregate);
+            return true;
+          },
+        ),
+      );
+      trackOf('b', SfuTrackType.video);
+      emitter.value = stateWith([
+        participant('a'),
+        participant('b', video: true),
+      ]);
+      final controller = await pumpView(tester);
+
+      await controller.open();
+      expect(aggregates.last.track.trackIdPrefix, 'prefix-b');
+      expect(aggregates.last.track.trackType, SfuTrackType.video);
+      expect(aggregates.last.visibility, ViewportVisibility.visible);
+      expect(aggregates.last.persistWhenHidden, isTrue);
+
+      controller.close();
+      await tester.pump();
+      expect(aggregates.last.visibility, ViewportVisibility.hidden);
+    });
+
+    testWidgets('opens once when asked again while opening', (tester) async {
+      emitter.value = stateWith([participant('a')]);
+      final controller = await pumpView(tester);
+      final gate = browser().openGate = Completer<void>();
+
+      final first = controller.open();
+      expect(await controller.open(), isFalse);
+      gate.complete();
+
+      expect(await first, isTrue);
+      expect(controller.isOpen, isTrue);
+    });
+
+    testWidgets('closes a window the call ended while it opened', (
+      tester,
+    ) async {
+      emitter.value = stateWith([participant('a')]);
+      final controller = await pumpView(tester);
+      final gate = browser().openGate = Completer<void>();
+
+      final opening = controller.open();
+      emitter.value = stateWith(
+        [],
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+      );
+      gate.complete();
+
+      expect(await opening, isFalse);
+      expect(browser().videoWindowOpen, isFalse);
+      expect(controller.isOpen, isFalse);
+    });
+
+    testWidgets('closes when the call ends, and does not open again', (
+      tester,
+    ) async {
+      final a = participant('a');
+      emitter.value = stateWith([a]);
+      final controller = await pumpView(tester);
+      await controller.open();
+
+      emitter.value = stateWith(
+        [],
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+      );
+      await tester.pump();
+
+      expect(browser().videoWindowOpen, isFalse);
+      expect(controller.isOpen, isFalse);
+      expect(await controller.open(), isFalse);
+      expect(await controller.openFor(a), isFalse);
+    });
+
     testWidgets('does not open while sharing the screen', (tester) async {
       final local = participant('me', screenShare: true);
       emitter.value = stateWith([local], local: local);
@@ -378,6 +474,29 @@ void main() {
       // The first view is disposed after the second registered.
       expect(_FakeBrowser.instances, hasLength(2));
       expect(_FakeBrowser.handlers['hangup'], isNotNull);
+    });
+
+    testWidgets('stays cleared when the configuration changes after the end', (
+      tester,
+    ) async {
+      await pumpView(tester);
+      emitter.value = stateWith(
+        [],
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+      );
+      await tester.pump();
+
+      await pumpView(
+        tester,
+        configuration: PictureInPictureConfiguration(
+          enablePictureInPicture: true,
+          sort: keepOrder,
+          webPiPConfiguration: const WebPictureInPictureConfiguration(
+            enableAutomaticPictureInPicture: false,
+          ),
+        ),
+      );
+      expect(_FakeBrowser.handlers.values, everyElement(isNull));
     });
 
     testWidgets('drops the automatic trigger when it is turned off', (
