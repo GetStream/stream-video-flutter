@@ -46,7 +46,7 @@ class CallControlButton extends StatelessWidget {
     this.badge,
     this.onPressed,
     this.tooltip,
-    this.isSelected = false,
+    this.isSelected,
     this.themeStyle,
   });
 
@@ -77,8 +77,10 @@ class CallControlButton extends StatelessWidget {
   /// Whether the button draws its selected state, such as while a menu it
   /// opened is showing.
   ///
-  /// Not for a feature that is on: [CallFeatureButton] draws that.
-  final bool isSelected;
+  /// Null for a button without a selected state, which is then not announced
+  /// as selected or unselected. Not for a feature that is on:
+  /// [CallFeatureButton] draws that.
+  final bool? isSelected;
 
   /// Overrides handed to this button alone.
   ///

@@ -1,8 +1,12 @@
+import 'dart:ui' show Tristate;
+
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../../test_utils/goldens.dart';
+import '../../test_utils/test_wrapper.dart';
 
 void main() {
   const icons = StreamIcons();
@@ -65,4 +69,47 @@ void main() {
       ),
     );
   }
+
+  group('selected state', () {
+    Future<Tristate> selected(WidgetTester tester, Widget button) async {
+      await tester.pumpWidget(TestWrapper(child: button));
+      return tester
+          .getSemantics(find.byType(StreamButton))
+          .flagsCollection
+          .isSelected;
+    }
+
+    testWidgets('is not announced when not given', (tester) async {
+      final handle = tester.ensureSemantics();
+      expect(
+        await selected(
+          tester,
+          CallControlButton(icon: Icon(icons.voiceFill), onPressed: () {}),
+        ),
+        Tristate.none,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('is announced when given', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final (isSelected, expected) in [
+        (true, Tristate.isTrue),
+        (false, Tristate.isFalse),
+      ]) {
+        expect(
+          await selected(
+            tester,
+            CallControlButton(
+              icon: Icon(icons.voiceFill),
+              isSelected: isSelected,
+              onPressed: () {},
+            ),
+          ),
+          expected,
+        );
+      }
+      handle.dispose();
+    });
+  });
 }
