@@ -21,6 +21,8 @@
 ## Quick Links
 
 - [Register](https://getstream.io/video/) to get an API key for Stream Video
+- [AI Agent Skills](https://getstream.io/agent-skills/docs/skills/stream-flutter/) for Claude Code, Cursor, and Codex
+- [MCP Server](https://mcp.getstream.io/mcp)
 - [Sample apps](https://github.com/GetStream/flutter-video-samples)
 
 This repository contains code for our [Dart](https://dart.dev/) and [Flutter](https://flutter.dev/) video clients.
