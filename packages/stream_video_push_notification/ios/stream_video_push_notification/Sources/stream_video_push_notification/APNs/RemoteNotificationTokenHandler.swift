@@ -65,8 +65,9 @@ final class RemoteNotificationTokenHandler {
         return ios?["registerApnDeviceToken"] as? Bool == true
     }
 
-    /// Keeps `deviceToken`, as uppercase hex, and tells Dart, unless it was the last thing sent. Uppercase is how Firebase Messaging reports the token, so a device registered with
-    /// Firebase's token keeps the same id.
+    /// Keeps `deviceToken`, as uppercase hex, and tells Dart, unless it was the
+    /// last thing sent. Uppercase is how Firebase Messaging reports the token,
+    /// so a device registered with Firebase's token keeps the same id.
     func didRegister(deviceToken: Data) {
         token = deviceToken.map { String(format: "%02X", $0) }.joined()
         sentFailure = nil

@@ -84,7 +84,7 @@ const _androidOnlyMethods = {
 };
 
 /// Cases the iOS switch has beyond what Dart invokes there. `getPushToken`
-/// answers the stored VoIP or APNs token; Dart still reads the VoIP one with
+/// answers the VoIP or APNs token; Dart still reads the VoIP one with
 /// `getDevicePushTokenVoIP` and the APNs one from Firebase Messaging.
 const _iosExtraHandledMethods = {
   'getPushToken',
