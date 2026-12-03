@@ -73,9 +73,9 @@ class StreamVideoPushHandler {
 
   /// Whether this handler owns the client's lifecycle where it is running.
   ///
-  /// It does on Android, where Firebase delivers background messages to an
-  /// isolate that never ran `main()`: nothing else is there to build a client
-  /// or take it down again. Everywhere else the handler is called on the app's
+  /// It does on Android, where pushes arrive in an isolate that never ran
+  /// `main()`, Firebase's or the plugin's own background engine: nothing else
+  /// is there to build a client or take it down again. Everywhere else the handler is called on the app's
   /// own isolate, where that belongs to the running app. A function rather
   /// than a constant so a test can stand somewhere other than the host it
   /// happens to run on.
@@ -133,7 +133,11 @@ class StreamVideoPushHandler {
   /// Both functions run in an isolate that never ran `main()`, so they have
   /// to be top-level or static functions, annotated with
   /// `@pragma('vm:entry-point')` so a release build keeps them. Throws an
-  /// [ArgumentError] for a closure, which has no callback handle.
+  /// [ArgumentError] for a closure, which has no callback handle. A missing
+  /// pragma is not caught here: the function still has a handle in the app's
+  /// isolate, but is not found in the background one, so its pushes are left
+  /// to the app's own Firebase handler, if it has one, with a warning in the
+  /// Android log. That goes for [onDispose] too.
   ///
   /// The plugin does not run pushes through it yet.
   static Future<void> registerBackgroundHandler(

@@ -48,9 +48,9 @@ class BackgroundPushRouter {
 
   /// Whether this router owns the client's lifecycle where it is running.
   ///
-  /// It does on Android, where Firebase delivers background messages to an
-  /// isolate that never ran `main()`: nothing else is there to build a client
-  /// or take it down again. Everywhere else the handler is called on the app's
+  /// It does on Android, where pushes arrive in an isolate that never ran
+  /// `main()`, Firebase's or the plugin's own background engine: nothing else
+  /// is there to build a client or take it down again. Everywhere else the handler is called on the app's
   /// own isolate, where that belongs to the running app — a second client
   /// installed over the app's would be disposed again a second after the user
   /// answers, taking the app's own and its ringing observers with it.

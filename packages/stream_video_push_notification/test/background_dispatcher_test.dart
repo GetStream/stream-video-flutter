@@ -88,10 +88,41 @@ void main() {
     expect(runs.single['onDispose'], isNull);
   });
 
-  test('runs without onDispose when its handle no longer resolves', () async {
-    await dispatcher(lookup: {1: _createStreamVideo}).handleCall(push());
+  test('fails, without running, when the registered onDispose cannot be '
+      'found', () async {
+    await expectLater(
+      dispatcher(lookup: {1: _createStreamVideo}).handleCall(push()),
+      throwsA(
+        isA<PlatformException>().having((e) => e.code, 'code', 'no-on-dispose'),
+      ),
+    );
+    expect(runs, isEmpty);
+  });
 
-    expect(runs.single['onDispose'], isNull);
+  test('by default fails the call when the app cannot build a client, so '
+      'the plugin releases the push', () async {
+    CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+    addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
+    Future<StreamVideo?> failingFactory() async =>
+        throw StateError('no credentials');
+
+    final handled =
+        BackgroundDispatcher(
+          channel,
+          lookup: (handle) => {1: failingFactory, 2: _onDispose}[handle],
+        ).handleCall(
+          const MethodCall('handlePush', {
+            'data': {
+              'sender': 'stream.video',
+              'type': 'call.ring',
+              'call_cid': 'default:a',
+            },
+            'factory': 1,
+            'onDispose': 2,
+          }),
+        );
+
+    await expectLater(handled, throwsA(isA<StateError>()));
   });
 
   test('fails, without running, when the factory cannot be found', () async {

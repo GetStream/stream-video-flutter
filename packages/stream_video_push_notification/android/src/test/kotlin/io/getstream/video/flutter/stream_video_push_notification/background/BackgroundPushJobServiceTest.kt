@@ -105,13 +105,40 @@ class BackgroundPushJobServiceTest {
 
         service.onStartJob(params)
         idle()
-        assertEquals(false, service.onStopJob(params))
+        // Over binder, onStopJob gets its own copy of the parameters.
+        assertEquals(false, service.onStopJob(params()))
 
         runs.single().second(PushOutcome.Decided(true))
         idle()
 
         assertEquals(1, runs.size)
         verify(exactly = 0) { params.completeWork(any()) }
+    }
+
+    @Test
+    fun `a push of a stopped job decided after the next job started touches neither job`() {
+        val stopped = params(work("default:a"))
+        val next = params(work("default:b"), work("default:c"))
+        val service = service
+
+        service.onStartJob(stopped)
+        idle()
+        // Over binder, onStopJob gets its own copy of the parameters.
+        service.onStopJob(params())
+        service.onStartJob(next)
+        idle()
+        assertEquals(listOf("default:a", "default:b"), runs.map { it.first })
+
+        runs.first().second(PushOutcome.Decided(true))
+        idle()
+
+        verify(exactly = 0) { stopped.completeWork(any()) }
+        verify(exactly = 0) { next.completeWork(any()) }
+        assertEquals("the next job took no extra push", 2, runs.size)
+
+        runs[1].second(PushOutcome.Decided(true))
+        idle()
+        assertEquals(listOf("default:a", "default:b", "default:c"), runs.map { it.first })
     }
 
     @Test

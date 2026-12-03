@@ -184,6 +184,29 @@ class BackgroundEngineRunnerTest {
     }
 
     @Test
+    fun `a push handed over while the waiting pushes are released waits for the next engine`() {
+        // As the job does: a released push lets it hand the runner its next one at once.
+        val late = mutableListOf<PushOutcome>()
+        runner.run(mapOf("call_cid" to "default:a")) { outcome ->
+            outcomes += outcome
+            runner.run(mapOf("call_cid" to "default:c")) { late += it }
+        }
+        run(mapOf("call_cid" to "default:b"))
+        advance(1_000)
+
+        assertEquals(2, outcomes.size)
+        assertTrue("not released with the failed start's reason", late.isEmpty())
+        assertEquals(2, starter.engines.size)
+
+        starter.onInitialized()
+        idle()
+        assertEquals(
+            "default:c",
+            (starter.engines.last().pushes.single()["data"] as Map<*, *>)["call_cid"],
+        )
+    }
+
+    @Test
     fun `a handshake after the timeout changes nothing`() {
         run()
         val initialized = starter.onInitialized

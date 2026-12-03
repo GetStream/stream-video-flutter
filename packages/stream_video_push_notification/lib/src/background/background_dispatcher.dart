@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
-import 'package:stream_video/stream_video.dart';
 
 import 'background_push_router.dart';
 
@@ -16,9 +15,10 @@ const backgroundChannelName = 'stream_video_push_notification_background';
 ///
 /// The plugin starts it from its callback handle, which
 /// `StreamVideoPushHandler.registerBackgroundHandler` stores, in an isolate
-/// that never ran `main()`. It runs each push the plugin hands it through
-/// `StreamVideoPushHandler.handleBackgroundMessage`, with the factory the app
-/// registered.
+/// that never ran `main()`. It runs each push the plugin hands it through a
+/// `BackgroundPushRouter` of its own, with the factory the app registered,
+/// and fails the push when no client could be built, so the plugin hands it
+/// back to the app.
 @internal
 @pragma('vm:entry-point')
 Future<void> streamVideoPushBackgroundDispatcher() async {
@@ -30,9 +30,11 @@ Future<void> streamVideoPushBackgroundDispatcher() async {
 }
 
 /// Looks up the function a callback handle stands for.
+@internal
 typedef CallbackLookup = Function? Function(int handle);
 
 /// Runs one push with the app's functions.
+@internal
 typedef BackgroundPushRunner =
     Future<bool> Function(
       Map<String, dynamic> data, {
@@ -50,8 +52,6 @@ class BackgroundDispatcher {
   }) : _lookup = lookup ?? _lookupCallback,
        _runPush = runPush ?? _routerPush;
 
-  static const _tag = 'SV:BackgroundDispatcher';
-
   final MethodChannel _channel;
   final CallbackLookup _lookup;
   final BackgroundPushRunner _runPush;
@@ -63,8 +63,8 @@ class BackgroundDispatcher {
   }
 
   /// Answers one call on the background channel: runs a `handlePush` and
-  /// answers what the router answered, or fails when the app's factory cannot
-  /// be found.
+  /// answers what the router answered, or fails when the app's factory or
+  /// `onDispose` cannot be found.
   @visibleForTesting
   Future<Object?> handleCall(MethodCall call) async {
     if (call.method != 'handlePush') {
@@ -86,16 +86,23 @@ class BackgroundDispatcher {
       );
     }
 
-    final onDisposeHandle = arguments['onDispose'] as int?;
-    final onDispose = onDisposeHandle != null ? _lookup(onDisposeHandle) : null;
-    if (onDisposeHandle != null && onDispose is! FutureOr<void> Function()) {
-      streamLog.w(_tag, () => '[handlePush] registered onDispose not found');
+    FutureOr<void> Function()? onDispose;
+    if (arguments['onDispose'] case final int handle) {
+      final found = _lookup(handle);
+      if (found is! FutureOr<void> Function()) {
+        // Run without it, the app's teardown would silently never run.
+        throw PlatformException(
+          code: 'no-on-dispose',
+          message: 'The registered onDispose could not be found.',
+        );
+      }
+      onDispose = found;
     }
 
     return _runPush(
       data,
       createStreamVideo: createStreamVideo,
-      onDispose: onDispose is FutureOr<void> Function() ? onDispose : null,
+      onDispose: onDispose,
     );
   }
 

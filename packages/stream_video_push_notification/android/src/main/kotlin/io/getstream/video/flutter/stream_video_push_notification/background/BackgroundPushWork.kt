@@ -27,7 +27,7 @@ import androidx.annotation.RequiresApi
  */
 internal object BackgroundPushWork {
 
-    private const val TAG = "StreamBackgroundPush"
+    const val TAG = "StreamBackgroundPush"
     private const val EXTRA_DATA = "io.getstream.video.push.EXTRA_DATA"
 
     /**
@@ -81,7 +81,13 @@ internal object BackgroundPushWork {
         } catch (error: PackageManager.NameNotFoundException) {
             null
         }
-        return metaData?.getInt(JOB_ID_META_DATA, DEFAULT_JOB_ID) ?: DEFAULT_JOB_ID
+        val value = metaData?.get(JOB_ID_META_DATA) ?: return DEFAULT_JOB_ID
+        if (value is Int) return value
+        Log.w(
+            TAG,
+            "[jobId] $JOB_ID_META_DATA is not an integer, using $DEFAULT_JOB_ID: $value",
+        )
+        return DEFAULT_JOB_ID
     }
 
     /**
@@ -90,7 +96,10 @@ internal object BackgroundPushWork {
      */
     fun run(context: Context, data: Map<String, String>, onDone: () -> Unit) {
         BackgroundEngineRunner.get(context).run(data) { outcome ->
-            Log.i(TAG, "[run] $outcome")
+            when (outcome) {
+                is PushOutcome.Decided -> Log.i(TAG, "[run] $outcome")
+                is PushOutcome.Released -> Log.w(TAG, "[run] $outcome")
+            }
             onDone()
         }
     }
@@ -101,10 +110,17 @@ internal object BackgroundPushWork {
 internal class BackgroundPushJobService : JobService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private var stopped = false
+
+    /**
+     * The parameters `onStartJob` got for the job running now, or null once the system stopped
+     * it. A push of a stopped job that is decided later, even after the next job started, touches
+     * neither job. `onStopJob` gets its own copy of the parameters over binder, so it is not
+     * compared with this: only one run of the job is active at a time.
+     */
+    private var running: JobParameters? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
-        stopped = false
+        running = params
         handler.post { next(params) }
         return true
     }
@@ -114,19 +130,20 @@ internal class BackgroundPushJobService : JobService() {
      * so [jobFinished] is never called here.
      */
     private fun next(params: JobParameters) {
-        if (stopped) return
+        if (running !== params) return
         val work = try {
             params.dequeueWork()
         } catch (error: Exception) {
+            Log.w(BackgroundPushWork.TAG, "[dequeueWork] the job is gone", error)
             null
         } ?: return
 
         BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent)) {
-            if (stopped) return@run
+            if (running !== params) return@run
             try {
                 params.completeWork(work)
             } catch (error: Exception) {
-                Log.w("StreamBackgroundPush", "[completeWork] the job is gone", error)
+                Log.w(BackgroundPushWork.TAG, "[completeWork] the job is gone", error)
                 return@run
             }
             next(params)
@@ -136,9 +153,15 @@ internal class BackgroundPushJobService : JobService() {
     /**
      * The system stopped the job. Its waiting pushes are dropped rather than rescheduled: by the
      * time the job ran again, their calls would have stopped ringing.
+     *
+     * Answering false is what drops them. `JobSchedulerService.onJobCompletedLocked` builds no
+     * rescheduled job, so `JobStatus.stopTrackingJobLocked(null)` discards both the work this
+     * job dequeued without completing and the work still pending, rather than handing it to a
+     * later job. The work is redelivered only when the system reschedules the job anyway, as
+     * when the process dies while a push runs.
      */
     override fun onStopJob(params: JobParameters): Boolean {
-        stopped = true
+        running = null
         return false
     }
 }

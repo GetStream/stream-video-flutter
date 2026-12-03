@@ -176,7 +176,12 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
         state = State.IDLE
         engine?.destroy()
         engine = null
-        while (pending.isNotEmpty()) pending.removeFirst().onOutcome(PushOutcome.Released(reason))
+        // A released push lets the job hand over the next one, which may reach run() while this
+        // loop is still releasing, and start a new engine. Releasing only the pushes waiting now
+        // leaves that one to the new start.
+        val waiting = pending.toList()
+        pending.clear()
+        waiting.forEach { it.onOutcome(PushOutcome.Released(reason)) }
     }
 
     companion object {
