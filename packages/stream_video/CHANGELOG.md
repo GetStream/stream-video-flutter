@@ -178,7 +178,7 @@
 - Leaving or disposing an outgoing call you created while it still rings cancels the ring.
 - Leaving a call tells the native call UI, the CallKit call on iOS or the notification and Telecom call on Android, unless another `Call` for the same call is joined or accepted it on this device: `PushNotificationManager.onRingEnded` for a ring this `Call` neither joined nor accepted, `onCallLeft` otherwise.
 - A ring the current user has not answered is left once nobody is left in its call, such as when a caller who had joined hangs up.
-- Accepting a call calls `PushNotificationManager.onCallAccepted` before the accept is sent, so the native ring goes away while the call goes on, and `onCallAcceptFailed` if the accept fails; the native ring does not come back. Another client in the same process, such as one built for a push in the background, then leaves the native call alone when it takes the server's echo of the accept for an answer from another device.
+- Accepting a call calls `PushNotificationManager.onCallAccepted` before the accept is sent, and `onCallAcceptFailed` if the accept fails.
 - With `closedCaptionsVisibilityDurationMs` at 0 or less, closed captions are now shown and stay until newer ones replace them, instead of never being shown.
 - A `call.rejected` event now settles a ring by the same rules as the push and ring-state checks (`RingingSnapshot`), so the paths can no longer disagree. These cases change:
   - A callee hangs up once every other member has rejected, even if the caller isn't a member of the call.
@@ -192,7 +192,7 @@
 ### 🐞 Fixed
 
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
-- A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in a background isolate while the app is in the background or killed. The `Call` built for a ring did not follow its own events until it was watched or joined, so the native ring went on until it timed out.
+- A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.
 - [iOS] A screen share broadcast started outside the app, such as from Control Center, is now shared in the active call.
 - [iOS] A screen share broadcast that the call cannot share now ends with an error instead of running on.
 - [iOS] A rejoin shares a running screen share broadcast again instead of showing the broadcast picker.

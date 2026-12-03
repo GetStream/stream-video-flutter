@@ -1137,6 +1137,11 @@ class Call {
   /// several calls may be active, leaves the active call first.
   Future<Result<None>> accept() => _ringing.accept();
 
+  /// The result of the accept in progress on this call, or `null` when none
+  /// is.
+  @internal
+  Future<Result<None>>? get acceptInProgress => _ringing.acceptInProgress;
+
   /// Rejects the incoming call, then leaves it.
   ///
   /// - [reason]: optional reason for rejecting the call

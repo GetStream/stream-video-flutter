@@ -458,10 +458,20 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       }
 
       // Accepted in the app while the native side is told of it: that accept
-      // goes on, and the native call stays.
+      // goes on, and the native call stays once it succeeds.
       final status = call.state.value.status;
       if (status is CallStatusIncoming && status.acceptedByMe) {
         _logger.v(() => '[$tag] being accepted in the app: $cid');
+        final inAppResult = await call.acceptInProgress;
+        if (inAppResult != null && inAppResult.isFailure) {
+          _logger.w(
+            () =>
+                '[$tag] the accept in the app failed ($call): '
+                '${inAppResult.getErrorOrNull()}',
+          );
+          await _endUnjoinableNativeCall(cid);
+          return false;
+        }
         onCallAccepted?.call(call);
         return true;
       }

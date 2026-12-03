@@ -924,9 +924,57 @@ void main() {
       telling.complete();
 
       expect((await accepted).isSuccess, isTrue);
+      await pumpEventQueue();
       expect(handed, same(call));
       verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
       verifyNever(() => push.onCallLeft(cid));
+    });
+
+    test('an accept event while the app tells the native side of its own '
+        'accept waits for it', () async {
+      acceptSucceeds();
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      unawaited(call.accept());
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+
+      expect(handed, isNull);
+      telling.complete();
+      await pumpEventQueue();
+      expect(handed, same(call));
+    });
+
+    test('an accept event while the app accepts ends the native call when '
+        'that accept fails', () async {
+      when(
+        () => fixture.client.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) async => failureWithError('accept refused'));
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+      telling.complete();
+
+      expect((await accepted).isFailure, isTrue);
+      await pumpEventQueue();
+      expect(handed, isNull);
+      verify(() => push.onCallLeft(cid)).called(1);
     });
 
     test('an accept event accepts without connecting first', () async {

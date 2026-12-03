@@ -238,9 +238,8 @@ class NativeCallController {
   /// now that the accept failed: on Android it is held as accepted, which
   /// [ringEnded] leaves alone, and on iOS its CallKit call is ended already.
   /// The call rings on in the app, without its native ring, which does not
-  /// come back. A call the user
-  /// answered on the native call screen is left to whoever ends it, as
-  /// before the accept. Mobile only.
+  /// come back. A call the user answered on the native call screen is left
+  /// to whoever ends it, as before the accept. Mobile only.
   Future<void> callAcceptFailed(String cid) async {
     if (!CurrentPlatform.isMobile) return;
     if (!_ringsDismissedOnAccept.remove(cid)) return;
