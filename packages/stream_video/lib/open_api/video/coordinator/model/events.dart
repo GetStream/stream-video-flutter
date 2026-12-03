@@ -66,9 +66,6 @@ part 'ingress_error_event.dart';
 part 'ingress_started_event.dart';
 part 'ingress_stopped_event.dart';
 part 'kicked_user_event.dart';
-part 'moderation_custom_action_event.dart';
-part 'moderation_flagged_event.dart';
-part 'moderation_mark_reviewed_event.dart';
 part 'permission_request_event.dart';
 part 'unblocked_user_event.dart';
 part 'updated_call_permissions_event.dart';
@@ -132,9 +129,6 @@ sealed class WSClientEvent implements core.WsEvent {
 
     return switch (eventType) {
       'app.updated' => AppUpdatedEvent.fromJson(json),
-      'moderation.custom_action' => ModerationCustomActionEvent.fromJson(json),
-      'moderation.flagged' => ModerationFlaggedEvent.fromJson(json),
-      'moderation.mark_reviewed' => ModerationMarkReviewedEvent.fromJson(json),
       'user.banned' => UserBannedEvent.fromJson(json),
       'user.deactivated' => UserDeactivatedEvent.fromJson(json),
       'user.deleted' => UserDeletedEvent.fromJson(json),
@@ -267,9 +261,6 @@ sealed class WSEvent implements core.WsEvent {
       'ingress.error' => IngressErrorEvent.fromJson(json),
       'ingress.started' => IngressStartedEvent.fromJson(json),
       'ingress.stopped' => IngressStoppedEvent.fromJson(json),
-      'moderation.custom_action' => ModerationCustomActionEvent.fromJson(json),
-      'moderation.flagged' => ModerationFlaggedEvent.fromJson(json),
-      'moderation.mark_reviewed' => ModerationMarkReviewedEvent.fromJson(json),
       'user.banned' => UserBannedEvent.fromJson(json),
       'user.deactivated' => UserDeactivatedEvent.fromJson(json),
       'user.deleted' => UserDeletedEvent.fromJson(json),

@@ -23,7 +23,7 @@ PKG_DIR="${REPO_ROOT}/packages/stream_video"
 OUTPUT_DIR_VIDEO="${PKG_DIR}/lib/open_api/video/coordinator"
 RENAMED_MODELS="${PKG_DIR}/scripts/renamed-models.json"  # optional
 
-PRODUCTS="video,common,moderation"
+PRODUCTS="video,common"
 API_VERSION="v2"
 SPEC_DIR_REL="releases/${API_VERSION}"
 SPEC_BASENAME="video-clientside-api"
