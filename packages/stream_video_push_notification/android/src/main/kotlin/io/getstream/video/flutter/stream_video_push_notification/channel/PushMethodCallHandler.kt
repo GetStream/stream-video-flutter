@@ -156,7 +156,18 @@ internal class PushMethodCallHandler(
             // give or for any other kind.
             "getPushToken" -> {
                 if (mapArgument(call)["kind"] == FirebaseTokenProvider.KIND) {
-                    firebaseTokens.token { token -> result.success(token ?: "") }
+                    firebaseTokens.token { token ->
+                        token.fold(
+                            onSuccess = { result.success(it ?: "") },
+                            onFailure = {
+                                result.error(
+                                    "TOKEN_UNAVAILABLE",
+                                    "Firebase did not issue an FCM token: ${it.message}",
+                                    null,
+                                )
+                            },
+                        )
+                    }
                 } else {
                     result.success("")
                 }

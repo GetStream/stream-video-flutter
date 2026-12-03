@@ -17,7 +17,7 @@ def firebaseSdkVersion() {
     if (flutterFire && flutterFire['FirebaseSDKVersion']) return flutterFire['FirebaseSDKVersion']
     def firebaseCoreVersion = findProject(':firebase_core')?.findProperty('FirebaseSDKVersion')
     if (firebaseCoreVersion) return firebaseCoreVersion
-    return '34.15.0'
+    return '34.19.0'
 }
 
 android {
@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 23
         consumerProguardFiles 'consumer-rules.pro'
     }
 
@@ -72,8 +72,7 @@ android {
 
     testOptions {
         // The notification code reads androidx resources (CallStyle's action colours), which
-        // Robolectric only has with this on. The test manifest overrides the minSdk check of the
-        // example app's Firebase plugins, which the merge would otherwise trip on.
+        // Robolectric only has with this on.
         unitTests.includeAndroidResources = true
         unitTests.all {
             useJUnitPlatform()

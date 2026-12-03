@@ -11,7 +11,9 @@ import com.google.firebase.messaging.FirebaseMessaging
  * The app initialises Firebase, with `google-services.json` and the Google Services Gradle
  * plugin, or from Dart with `Firebase.initializeApp`. Until its default app exists there is no
  * token: the provider answers null, and logs why once per provider, where
- * `FirebaseMessaging.getInstance()` would throw.
+ * `FirebaseMessaging.getInstance()` would throw. Once it exists, a token Firebase fails to issue,
+ * as when the device is offline, is answered as that failure, the way FlutterFire's `getToken`
+ * throws.
  */
 internal class FirebaseTokenProvider(
     private val context: Context,
@@ -21,16 +23,17 @@ internal class FirebaseTokenProvider(
     private var loggedMissingApp = false
 
     /**
-     * Runs [onResult] once with the token, or with null when Firebase is not set up or did not
-     * issue one: on the main thread when Firebase answers, right away when it cannot.
+     * Runs [onResult] once with the token, with null when Firebase is not set up or issued an
+     * empty one, or with why Firebase failed to issue one: on the main thread when Firebase
+     * answers, right away when it cannot.
      */
-    fun token(onResult: (String?) -> Unit) {
+    fun token(onResult: (Result<String?>) -> Unit) {
         if (!hasDefaultApp()) {
             if (!loggedMissingApp) {
                 loggedMissingApp = true
                 Log.w(TAG, "[token] no default FirebaseApp; initialise Firebase for an FCM token")
             }
-            onResult(null)
+            onResult(Result.success(null))
             return
         }
 
@@ -38,15 +41,16 @@ internal class FirebaseTokenProvider(
             messaging().token
         } catch (error: Exception) {
             Log.w(TAG, "[token] Firebase Messaging could not be asked", error)
-            onResult(null)
+            onResult(Result.failure(error))
             return
         }
         request.addOnCompleteListener { task ->
             if (task.isSuccessful) {
-                onResult(task.result?.takeIf { it.isNotEmpty() })
+                onResult(Result.success(task.result?.takeIf { it.isNotEmpty() }))
             } else {
-                Log.w(TAG, "[token] Firebase did not issue a token", task.exception)
-                onResult(null)
+                val error = task.exception ?: IllegalStateException("the token request failed")
+                Log.w(TAG, "[token] Firebase did not issue a token", error)
+                onResult(Result.failure(error))
             }
         }
     }

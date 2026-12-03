@@ -3,6 +3,7 @@ package io.getstream.video.flutter.stream_video_push_notification.messaging
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -13,6 +14,8 @@ import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,13 +53,15 @@ class FirebaseTokenProviderTest {
      * The token the provider answers, once the main thread ran Firebase's listener. Fails unless
      * it answered exactly once: the method channel accepts one reply per call.
      */
-    private fun token(): String? {
-        val answers = mutableListOf<String?>()
+    private fun answer(): Result<String?> {
+        val answers = mutableListOf<Result<String?>>()
         provider.token { answers += it }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("answers", 1, answers.size)
         return answers.single()
     }
+
+    private fun token(): String? = answer().getOrThrow()
 
     private fun missingAppWarnings() = ShadowLog.getLogsForTag("StreamFirebaseToken").count {
         it.msg.contains("no default FirebaseApp")
@@ -97,20 +102,50 @@ class FirebaseTokenProviderTest {
     }
 
     @Test
-    fun `a token Firebase failed to issue counts as none`() {
+    fun `a token Firebase failed to issue is answered as the failure`() {
         FirebaseApp.initializeApp(context, options)
-        every { messaging.token } returns Tasks.forException(IOException("SERVICE_NOT_AVAILABLE"))
+        val offline = IOException("SERVICE_NOT_AVAILABLE")
+        every { messaging.token } returns Tasks.forException(offline)
 
-        assertNull(token())
+        assertSame(offline, answer().exceptionOrNull())
         assertEquals(0, missingAppWarnings())
     }
 
     @Test
-    fun `Firebase Messaging throwing counts as no token`() {
+    fun `Firebase Messaging throwing is answered as the failure`() {
         FirebaseApp.initializeApp(context, options)
-        every { messaging.token } throws IllegalStateException("not ready")
+        val notReady = IllegalStateException("not ready")
+        every { messaging.token } throws notReady
 
+        assertSame(notReady, answer().exceptionOrNull())
+    }
+
+    @Test
+    fun `a default FirebaseApp set up after the first request is found by the next`() {
+        // The usual start-up order: the plugin is asked before Dart's Firebase.initializeApp ran.
+        every { messaging.token } returns Tasks.forResult("fcm-token")
         assertNull(token())
+
+        FirebaseApp.initializeApp(context, options)
+
+        assertEquals("fcm-token", token())
+    }
+
+    @Test
+    fun `a token Firebase issues later is answered once, when it does`() {
+        FirebaseApp.initializeApp(context, options)
+        val pending = TaskCompletionSource<String>()
+        every { messaging.token } returns pending.task
+        val answers = mutableListOf<Result<String?>>()
+
+        provider.token { answers += it }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("answered before Firebase", answers.isEmpty())
+
+        pending.setResult("late-token")
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(Result.success<String?>("late-token")), answers)
     }
 
     @Test

@@ -126,8 +126,10 @@ class PushMethodCallHandlerTest {
 
     @Test
     fun `getPushToken answers the FCM token Firebase gives`() {
-        val onResult = slot<(String?) -> Unit>()
-        every { firebaseTokens.token(capture(onResult)) } answers { onResult.captured("fcm-token") }
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success("fcm-token"))
+        }
 
         call("getPushToken", mapOf("kind" to "fcm"))
 
@@ -138,8 +140,10 @@ class PushMethodCallHandlerTest {
 
     @Test
     fun `getPushToken answers an empty token when Firebase has none`() {
-        val onResult = slot<(String?) -> Unit>()
-        every { firebaseTokens.token(capture(onResult)) } answers { onResult.captured(null) }
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success(null))
+        }
 
         call("getPushToken", mapOf("kind" to "fcm"))
 
@@ -149,10 +153,33 @@ class PushMethodCallHandlerTest {
     }
 
     @Test
-    fun `getPushToken answers nothing until Firebase does`() {
+    fun `getPushToken answers nothing until Firebase does, then once`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } returns Unit
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+        verify(exactly = 0) { result.success(any()) }
+
+        onResult.captured(Result.success("fcm-token"))
+        verify(exactly = 1) { result.success("fcm-token") }
+    }
+
+    @Test
+    fun `getPushToken answers an error when Firebase failed to issue a token`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(java.io.IOException("SERVICE_NOT_AVAILABLE")))
+        }
+
         call("getPushToken", mapOf("kind" to "fcm"))
 
-        verify { firebaseTokens.token(any()) }
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: SERVICE_NOT_AVAILABLE",
+                null,
+            )
+        }
         verify(exactly = 0) { result.success(any()) }
     }
 
