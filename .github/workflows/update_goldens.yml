@@ -14,7 +14,7 @@ jobs:
   # Same runner as stream_video_flutter_workflow's analyze job, which compares them; change both together.
   render:
     name: Render Goldens
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: 📚 Checkout
@@ -46,7 +46,7 @@ jobs:
   commit:
     name: Commit Goldens
     needs: render
-    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
     with:
       artifact: goldens
       files: "**/test/**/goldens/**/*.png"

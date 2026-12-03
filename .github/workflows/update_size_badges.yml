@@ -66,7 +66,7 @@ jobs:
         run: bundle exec fastlane update_readme_badges
 
       - name: 📤 Commit Changes
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           files: README.md
           message: "chore(repo): update the SDK size badges"
