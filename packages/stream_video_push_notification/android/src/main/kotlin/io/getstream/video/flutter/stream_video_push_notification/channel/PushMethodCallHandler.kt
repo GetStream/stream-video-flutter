@@ -152,17 +152,18 @@ internal class PushMethodCallHandler(
 
             "getDevicePushTokenVoIP" -> result.success("")
 
-            // Answers the FCM token, the only kind Android has; empty when Firebase has none to
-            // give or for any other kind.
+            // Answers the FCM token, the only kind Android has: empty when Firebase isn't set up
+            // or for any other kind, and an error when Firebase fails to issue one.
             "getPushToken" -> {
                 if (mapArgument(call)["kind"] == FirebaseTokenProvider.KIND) {
                     firebaseTokens.token { token ->
                         token.fold(
                             onSuccess = { result.success(it ?: "") },
                             onFailure = {
+                                val reason = it.message ?: it.javaClass.simpleName
                                 result.error(
                                     "TOKEN_UNAVAILABLE",
-                                    "Firebase did not issue an FCM token: ${it.message}",
+                                    "Firebase did not issue an FCM token: $reason",
                                     null,
                                 )
                             },

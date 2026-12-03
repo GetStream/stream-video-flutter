@@ -184,6 +184,24 @@ class PushMethodCallHandlerTest {
     }
 
     @Test
+    fun `getPushToken names the failure when it has no message`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(IllegalStateException()))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: IllegalStateException",
+                null,
+            )
+        }
+    }
+
+    @Test
     fun `getPushToken answers an empty token for a kind Android has none of`() {
         call("getPushToken", mapOf("kind" to "apns"))
         call("getPushToken", mapOf("kind" to "voip"))
