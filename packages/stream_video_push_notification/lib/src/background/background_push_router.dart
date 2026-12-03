@@ -48,12 +48,13 @@ class BackgroundPushRouter {
 
   /// Whether this router owns the client's lifecycle where it is running.
   ///
-  /// It does on Android, where Firebase delivers background messages to an
-  /// isolate that never ran `main()`: nothing else is there to build a client
-  /// or take it down again. Everywhere else the handler is called on the app's
-  /// own isolate, where that belongs to the running app — a second client
-  /// installed over the app's would be disposed again a second after the user
-  /// answers, taking the app's own and its ringing observers with it.
+  /// It does on Android, where pushes arrive in an isolate that never ran
+  /// `main()`, either Firebase's or the plugin's own background engine's:
+  /// nothing else is there to build a client or take it down again.
+  /// Everywhere else the handler is called on the app's own isolate, where
+  /// that belongs to the running app — a second client installed over the
+  /// app's would be disposed again a second after the user answers, taking
+  /// the app's own and its ringing observers with it.
   ///
   /// The one thing that genuinely differs by platform, and the only place this
   /// class asks. A function rather than a constant so a test can stand
@@ -76,11 +77,16 @@ class BackgroundPushRouter {
   ///
   /// Returns `true` if the push was a Stream Video notification and was handled;
   /// otherwise returns `false`.
+  ///
+  /// A client that could not be built is answered as `false` too, unless
+  /// [rethrowStartFailure] is set: then the error is rethrown, so the plugin's
+  /// background engine can hand the push back to whoever else would handle it.
   Future<bool> handle(
     Map<String, dynamic> data, {
     required CreateStreamVideo createStreamVideo,
     ResolveExistingClient? existingClient,
     FutureOr<void> Function()? onDispose,
+    bool rethrowStartFailure = false,
   }) {
     if (!StreamPushPayload.isStreamPush(data)) return Future.value(false);
 
@@ -89,8 +95,13 @@ class BackgroundPushRouter {
     }
 
     return _lock.synchronized(
-      () =>
-          _handleStreamPush(data, createStreamVideo, existingClient, onDispose),
+      () => _handleStreamPush(
+        data,
+        createStreamVideo,
+        existingClient,
+        onDispose,
+        rethrowStartFailure: rethrowStartFailure,
+      ),
     );
   }
 
@@ -133,9 +144,11 @@ class BackgroundPushRouter {
     Map<String, dynamic> data,
     CreateStreamVideo createStreamVideo,
     ResolveExistingClient? existingClient,
-    FutureOr<void> Function()? onDispose,
-  ) async {
+    FutureOr<void> Function()? onDispose, {
+    required bool rethrowStartFailure,
+  }) async {
     var mine = _session;
+    var starting = false;
 
     // A session that stood down because the app was in a call keeps its
     // client, and the app owns that client from then on — so it can be
@@ -164,7 +177,9 @@ class BackgroundPushRouter {
           return await appClient.ringing.handleRingingFlowNotifications(data);
         }
 
+        starting = true;
         mine = await _startSession(createStreamVideo, onDispose);
+        starting = false;
 
         // Nobody is logged in, so there is no client to show anything with and
         // nothing to tear down but what the app itself set up.
@@ -178,6 +193,8 @@ class BackgroundPushRouter {
     } catch (e, stk) {
       streamLog.e(_tag, () => '[handleStreamPush] failed: $e; $stk');
       mine?.releaseAfter(resolutionGrace);
+      // `_startSession` already disposed what it built.
+      if (starting && rethrowStartFailure) rethrow;
       return false;
     }
   }

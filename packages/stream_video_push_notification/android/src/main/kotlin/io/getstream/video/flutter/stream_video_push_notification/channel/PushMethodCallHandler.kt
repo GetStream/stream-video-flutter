@@ -7,6 +7,8 @@ import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallBroadcastReceiver
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationManager
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandlerStore
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandles
 import io.getstream.video.flutter.stream_video_push_notification.core.CallPayloadMapper
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
 import io.getstream.video.flutter.stream_video_push_notification.core.DismissReason
@@ -33,6 +35,7 @@ internal class PushMethodCallHandler(
     private val notificationPermission: NotificationPermissionFlow,
     private val fullScreenIntentPermission: FullScreenIntentPermission,
     private val firebaseTokens: FirebaseTokenProvider,
+    private val backgroundHandlers: BackgroundHandlerStore,
 ) : MethodChannel.MethodCallHandler {
 
     /** The activity this engine is attached to, for the permission requests. */
@@ -150,6 +153,25 @@ internal class PushMethodCallHandler(
 
             "activeCalls" -> result.success(store.all().map(CallPayloadMapper::toStoredMap))
 
+            "registerBackgroundHandler" -> {
+                val arguments = mapArgument(call)
+                backgroundHandlers.save(
+                    BackgroundHandles(
+                        dispatcher = longArgument(arguments, "dispatcher")
+                            ?: throw IllegalArgumentException("dispatcher handle missing"),
+                        factory = longArgument(arguments, "factory")
+                            ?: throw IllegalArgumentException("factory handle missing"),
+                        onDispose = longArgument(arguments, "onDispose"),
+                    ),
+                )
+                result.success(null)
+            }
+
+            "unregisterBackgroundHandler" -> {
+                backgroundHandlers.clear()
+                result.success(null)
+            }
+
             // Answers the FCM token, the only kind Android has: empty when Firebase isn't set up
             // or for any other kind, and an error when Firebase fails to issue one.
             "getPushToken" -> {
@@ -222,6 +244,10 @@ internal class PushMethodCallHandler(
         }
     }
 
+    /** A callback handle: Dart sends one as an int, or a long when it does not fit one. */
+    private fun longArgument(arguments: Map<String, Any?>, key: String) =
+        (arguments[key] as? Number)?.toLong()
+
     private fun idArgument(call: MethodCall) = (call.arguments as? Map<*, *>)?.get("id") as? String
 
     companion object {
@@ -234,6 +260,7 @@ internal class PushMethodCallHandler(
             notificationPermission = components.notificationPermission,
             fullScreenIntentPermission = components.fullScreenIntentPermission,
             firebaseTokens = FirebaseTokenProvider(context),
+            backgroundHandlers = BackgroundHandlerStore(context),
         )
     }
 }

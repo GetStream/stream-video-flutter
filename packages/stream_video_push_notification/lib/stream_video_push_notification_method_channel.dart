@@ -191,6 +191,26 @@ class MethodChannelStreamVideoPushNotification
     return token == null || token.isEmpty ? null : token;
   }
 
+  @override
+  Future<void> registerBackgroundHandler({
+    required int dispatcher,
+    required int factory,
+    int? onDispose,
+  }) async {
+    if (!CurrentPlatform.isAndroid) return;
+    await methodChannel.invokeMethod<void>('registerBackgroundHandler', {
+      'dispatcher': dispatcher,
+      'factory': factory,
+      'onDispose': ?onDispose,
+    });
+  }
+
+  @override
+  Future<void> unregisterBackgroundHandler() async {
+    if (!CurrentPlatform.isAndroid) return;
+    await methodChannel.invokeMethod<void>('unregisterBackgroundHandler');
+  }
+
   /// Silence Ringing events
   @override
   Future<void> silenceEvents() async {
