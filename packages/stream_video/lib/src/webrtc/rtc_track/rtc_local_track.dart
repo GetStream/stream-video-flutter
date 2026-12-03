@@ -182,12 +182,7 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
   /// it is.
   Future<void> _release() async {
     streamLog.i(_tag, () => 'Stopping track: $trackId');
-    try {
-      await mediaTrack.stop();
-      await _stopClones();
-    } catch (e) {
-      streamLog.w(_tag, () => 'Error stopping mediaTrack: $e');
-    }
+    await _stopMediaTracks();
 
     try {
       await mediaStream.dispose();
@@ -204,6 +199,28 @@ class RtcLocalTrack<T extends MediaConstraints> extends RtcTrack {
       } catch (e) {
         streamLog.w(_tag, () => 'Error stopping the captured stream: $e');
       }
+    }
+  }
+
+  /// Stops [mediaTrack], its clones and the other tracks of [mediaStream],
+  /// such as the tab audio a screen share captures alongside its video.
+  /// Disposing the stream does not stop those on web.
+  Future<void> _stopMediaTracks() async {
+    try {
+      await mediaTrack.stop();
+    } catch (e) {
+      streamLog.w(_tag, () => 'Error stopping mediaTrack: $e');
+    }
+
+    await _stopClones();
+
+    try {
+      for (final track in mediaStream.getTracks()) {
+        if (track.id == mediaTrack.id) continue;
+        await track.stop();
+      }
+    } catch (e) {
+      streamLog.w(_tag, () => 'Error stopping the mediaStream tracks: $e');
     }
   }
 
