@@ -89,9 +89,10 @@ part 'call_actions.dart';
 part 'call_debug.dart';
 part 'connection/call_connection_coordinator.dart';
 
-typedef OnCallPermissionRequest = void Function(
-  StreamCallPermissionRequestEvent,
-);
+typedef OnCallPermissionRequest =
+    void Function(
+      StreamCallPermissionRequestEvent,
+    );
 
 typedef GetCurrentUserId = String? Function();
 

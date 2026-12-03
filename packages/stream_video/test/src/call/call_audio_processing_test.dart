@@ -1,5 +1,3 @@
-import 'dart:async';
-
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'dart:async';
@@ -678,12 +676,10 @@ void main() {
           );
 
           // Chosen before joining, while noise cancellation is still off.
-          expect(
-            call
-                .setAudioBitrateProfile(SfuAudioBitrateProfile.musicHighQuality)
-                .isSuccess,
-            isTrue,
+          final switched = await call.setAudioBitrateProfile(
+            SfuAudioBitrateProfile.musicHighQuality,
           );
+          expect(switched.isSuccess, isTrue);
 
           await call.join();
           await Future<void>.delayed(Duration.zero);
@@ -1675,6 +1671,7 @@ void main() {
               () => rtcManager.changeDefaultAudioConstraints(any()),
             ).thenAnswer((_) async => const Result.success(none));
             final call = await joinedCall();
+            await call.startAudioProcessing();
 
             final results = await Future.wait([
               call.setAudioBitrateProfile(

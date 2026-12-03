@@ -42,20 +42,20 @@ void main() {
   }
 
   group('setAudioBitrateProfile HiFi check', () {
-    test('allows voiceStandard without HiFi', () {
+    test('allows voiceStandard without HiFi', () async {
       final call = makeCall();
 
-      final result = call.setAudioBitrateProfile(
+      final result = await call.setAudioBitrateProfile(
         SfuAudioBitrateProfile.voiceStandard,
       );
 
       expect(result.isSuccess, isTrue);
     });
 
-    test('rejects the other profiles without HiFi', () {
+    test('rejects the other profiles without HiFi', () async {
       final call = makeCall();
 
-      final result = call.setAudioBitrateProfile(
+      final result = await call.setAudioBitrateProfile(
         SfuAudioBitrateProfile.musicHighQuality,
       );
 
@@ -66,10 +66,10 @@ void main() {
       );
     });
 
-    test('applies the profile when HiFi is enabled', () {
+    test('applies the profile when HiFi is enabled', () async {
       final call = makeCall(settings: _hifiSettings);
 
-      final result = call.setAudioBitrateProfile(
+      final result = await call.setAudioBitrateProfile(
         SfuAudioBitrateProfile.musicHighQuality,
       );
 
@@ -97,22 +97,22 @@ void main() {
     test('turns it off for music and back on after, when it was on', () async {
       final call = makeCall(settings: _hifiSettings, isAudioProcessing: true);
 
-      call.setAudioBitrateProfile(SfuAudioBitrateProfile.musicHighQuality);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
       verify(() => streamVideo.setAudioProcessingEnabled(false)).called(1);
 
-      call.setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
       verify(() => streamVideo.setAudioProcessingEnabled(true)).called(1);
     });
 
     test('leaves it off after music when it was off before', () async {
       final call = makeCall(settings: _hifiSettings);
 
-      call
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.musicHighQuality)
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
+      await call.setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
 
       verifyNever(() => streamVideo.setAudioProcessingEnabled(true));
     });
@@ -120,14 +120,15 @@ void main() {
     test('remembers the state from before the first music switch', () async {
       final call = makeCall(settings: _hifiSettings, isAudioProcessing: true);
 
-      call.setAudioBitrateProfile(SfuAudioBitrateProfile.musicHighQuality);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
       // A repeated music request must not overwrite "on" with the "off" that
       // music itself caused.
-      call
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.musicHighQuality)
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
+      await call.setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
 
       verify(() => streamVideo.setAudioProcessingEnabled(true)).called(1);
     });
@@ -135,10 +136,10 @@ void main() {
     test('does not touch it when switching between voice profiles', () async {
       final call = makeCall(settings: _hifiSettings);
 
-      call
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.voiceHighQuality)
-        ..setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
-      await Future<void>.delayed(Duration.zero);
+      await call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.voiceHighQuality,
+      );
+      await call.setAudioBitrateProfile(SfuAudioBitrateProfile.voiceStandard);
 
       verifyNever(() => streamVideo.setAudioProcessingEnabled(any()));
     });
