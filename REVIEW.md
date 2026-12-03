@@ -130,7 +130,7 @@ together they make the next bug harder to see.
   caller needs to clear it. New fields also go into `props` and `toString`.
 - No dead code: a field, interface or listener that nothing reads yet goes in
   the PR that first reads it.
-- Existing helpers before new ones (core's `InFlightCache`, `package:mime`).
+- Existing helpers before new ones, such as core's `InFlightCache`.
   Logic that must stay identical in two places gets one shared helper.
 
 ## Tests
@@ -192,7 +192,8 @@ together they make the next bug harder to see.
 ## CI and workflows
 
 - Every action is pinned to a commit SHA with its version in a comment.
-- A new gating job is added to `sdk-verified`'s `needs`, or it can't block a
+- A new gating job is added to its workflow's final check's `needs`
+  (`sdk-verified`, or `webrtc-verified` in `webrtc.yml`), or it can't block a
   merge.
 - Secrets are scoped to the job that uses them.
 - A step never fails open: an empty filter output doesn't test nothing and
