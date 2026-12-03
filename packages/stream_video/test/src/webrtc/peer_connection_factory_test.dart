@@ -2,7 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
 import 'package:stream_video/stream_video.dart';
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
+
+import '../../fixtures/fake_webrtc_engine.dart';
 import '../../fixtures/webrtc_capabilities.dart';
+import '../../test_helpers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -91,4 +95,85 @@ void main() {
       },
     );
   });
+
+  group('StreamPeerConnectionFactory.makePeerConnection', () {
+    /// The configuration the peer connection is created with, on an engine
+    /// that does or does not need encoded insertable streams.
+    Future<Map<String, dynamic>> configurationFor({
+      required bool encrypted,
+      required bool needsEncodedInsertableStreams,
+    }) async {
+      final engine = _ConfigurationRecordingEngine(
+        webRtcCapabilitiesOf(PlatformType.web).copyWith(
+          needsEncodedInsertableStreams: needsEncodedInsertableStreams,
+        ),
+      );
+      registerWebRtcEngine(engine);
+
+      final factory = StreamPeerConnectionFactory(
+        callCid: StreamCallCid(cid: 'default:test'),
+      );
+      await expectLater(
+        factory.makePeerConnection(
+          sessionId: 'session',
+          sdpEditor: MockSdpEditor(),
+          sfuClient: MockSfuClient(),
+          type: StreamPeerType.subscriber,
+          configuration: const RTCConfiguration(),
+          clientDetails: null,
+          encrypted: encrypted,
+        ),
+        throwsA(same(_stopped)),
+      );
+      return engine.configuration!;
+    }
+
+    test('asks for encoded insertable streams for an encrypted call where '
+        'the browser needs them', () async {
+      final configuration = await configurationFor(
+        encrypted: true,
+        needsEncodedInsertableStreams: true,
+      );
+
+      expect(configuration['encodedInsertableStreams'], isTrue);
+    });
+
+    test('leaves them out of a call without encryption', () async {
+      final configuration = await configurationFor(
+        encrypted: false,
+        needsEncodedInsertableStreams: true,
+      );
+
+      expect(configuration, isNot(contains('encodedInsertableStreams')));
+    });
+
+    test('leaves them out where the browser does not need them', () async {
+      final configuration = await configurationFor(
+        encrypted: true,
+        needsEncodedInsertableStreams: false,
+      );
+
+      expect(configuration, isNot(contains('encodedInsertableStreams')));
+    });
+  });
+}
+
+/// Thrown once the peer connection's configuration is recorded.
+final _stopped = StateError('stopped');
+
+// ignore: subtype_of_sealed_class, a fake for the tests
+class _ConfigurationRecordingEngine extends FakeWebRtcEngine {
+  _ConfigurationRecordingEngine(rtc.WebRtcCapabilities capabilities)
+    : super(fixedCapabilities: capabilities);
+
+  Map<String, dynamic>? configuration;
+
+  @override
+  Future<rtc.RTCPeerConnection> createPeerConnection(
+    Map<String, dynamic> configuration, {
+    Map<String, dynamic> constraints = const {},
+  }) async {
+    this.configuration = configuration;
+    throw _stopped;
+  }
 }

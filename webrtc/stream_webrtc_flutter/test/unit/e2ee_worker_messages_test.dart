@@ -95,6 +95,28 @@ void main() {
       expect(event.trackType, E2eeTrackType.screenShare);
     });
 
+    test('reads a missing key for the whole call, without a track', () {
+      final event = e2eeEventFromWorkerMessage({
+        'type': 'e2ee.missing_key',
+        'userId': 'alice',
+      })!;
+
+      expect(event.type, E2eeEventType.missingKey);
+      expect(event.trackType, isNull);
+      expect(event.keyIndex, isNull);
+    });
+
+    test('passes on an event it does not know, by name only', () {
+      final event = e2eeEventFromWorkerMessage({
+        'type': 'e2ee.something_new',
+        'userId': 'alice',
+      })!;
+
+      expect(event.type, isNull);
+      expect(event.name, 'e2ee.something_new');
+      expect(event.userId, 'alice');
+    });
+
     test('reads an encryption failure', () {
       final event = e2eeEventFromWorkerMessage({
         'type': 'e2ee.encryption_failed',
