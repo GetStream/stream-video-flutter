@@ -13,8 +13,10 @@ enum Event {
   actionDidUpdateDevicePushTokenVoip,
 
   /// A push token other than the VoIP one, with its `kind` and `token` in the
-  /// body, sent once per process and again when it changes. Not read yet; the
-  /// token is not registered from it.
+  /// body, sent once each time the plugin is configured and again when it
+  /// changes; or, with an `error` in place of the token, why the platform
+  /// refused to issue one.
+  /// Not a ringing event.
   actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,

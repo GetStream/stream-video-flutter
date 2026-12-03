@@ -6,7 +6,7 @@ enum PushCommand {
     /// `nil` when the arguments are missing or not a map.
     case initData([String: Any]?)
     case getDevicePushTokenVoIP
-    /// The stored push token of `kind`: `voip` or `apns`.
+    /// The push token of `kind`: `voip` or `apns`.
     case getPushToken(kind: String)
     case showIncomingCall(CallData)
     case startCall(CallData)
@@ -44,7 +44,10 @@ extension PushCommand {
             guard let args = call.arguments as? [String: Any],
                 let kind = args["kind"] as? String
             else {
-                return .ignored(reply: "")
+                return .ignored(
+                    reply: FlutterError(
+                        code: "INVALID_ARGUMENT", message: "getPushToken needs a kind",
+                        details: nil))
             }
             return .getPushToken(kind: kind)
         case "showIncomingCall":

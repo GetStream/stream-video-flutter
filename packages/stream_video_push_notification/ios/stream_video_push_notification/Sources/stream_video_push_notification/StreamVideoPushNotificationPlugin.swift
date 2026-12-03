@@ -7,6 +7,9 @@ public class StreamVideoPushNotificationPlugin: NSObject, FlutterPlugin {
     /// The token kind in `getPushToken` for the PushKit VoIP token.
     static let voipTokenKind = "voip"
 
+    /// The token kind in `getPushToken` for the Firebase token, which iOS doesn't issue.
+    static let fcmTokenKind = "fcm"
+
     let persistentState: UserDefaults = UserDefaults.standard
 
     private(set) static var sharedInstance: StreamVideoPushNotificationPlugin?
@@ -149,22 +152,32 @@ public class StreamVideoPushNotificationPlugin: NSObject, FlutterPlugin {
         return Self.devicePushTokenVoIP(in: persistentState)
     }
 
-    func pushToken(kind: String) -> String {
-        return Self.pushToken(kind: kind, voipIn: persistentState, apns: apnsTokens)
+    /// The reply to `getPushToken` for `kind`: the token, or a `FlutterError` for a kind iOS
+    /// issues no token of.
+    func pushToken(kind: String) -> Any {
+        guard let token = Self.pushToken(kind: kind, voipIn: persistentState, apns: apnsTokens)
+        else {
+            return FlutterError(
+                code: "INVALID_ARGUMENT", message: "Unknown push token kind \(kind)",
+                details: nil)
+        }
+        return token
     }
 
-    /// The stored token of `kind`, `voip` or `apns`; empty for a kind iOS has no token of, or
-    /// one not issued yet.
+    /// The token of `kind`, `voip` or `apns`, empty when it was not issued yet. Empty for `fcm`
+    /// too, which iOS issues no token of; nil for a kind the plugin doesn't know.
     static func pushToken(
         kind: String, voipIn defaults: UserDefaults, apns: RemoteNotificationTokenHandler
-    ) -> String {
+    ) -> String? {
         switch kind {
         case voipTokenKind:
             return devicePushTokenVoIP(in: defaults)
         case RemoteNotificationTokenHandler.kind:
             return apns.token
-        default:
+        case fcmTokenKind:
             return ""
+        default:
+            return nil
         }
     }
 

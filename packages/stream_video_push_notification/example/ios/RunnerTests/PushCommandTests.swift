@@ -64,12 +64,12 @@ final class PushCommandTests: XCTestCase {
         XCTAssertEqual(kind, "apns")
     }
 
-    func testGetPushTokenWithoutAKindAnswersEmpty() {
+    func testGetPushTokenWithoutAKindAnswersAnError() {
         for arguments: Any? in [nil, "apns", [String: Any](), ["kind": 1]] {
             guard let reply = ignoredReply(command("getPushToken", arguments)) else {
                 return XCTFail("getPushToken with \(String(describing: arguments)) is not ignored")
             }
-            XCTAssertEqual(reply as? String, "")
+            XCTAssertEqual((reply as? FlutterError)?.code, "INVALID_ARGUMENT")
         }
     }
 
