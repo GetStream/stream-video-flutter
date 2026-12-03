@@ -8,6 +8,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
 import io.getstream.video.flutter.stream_video_push_notification.messaging.ForegroundPushTargets
+import io.getstream.video.flutter.stream_video_push_notification.messaging.ForegroundPushUnanswered
 import io.mockk.CapturingSlot
 import io.mockk.every
 import io.mockk.mockk
@@ -18,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,6 +75,32 @@ class StreamVideoPushNotificationPluginTest {
         dart.plugin.onAttachedToActivity(activityBinding(activity, slot()))
         dart.detach()
         assertNull("not once detached", ForegroundPushTargets.ready())
+    }
+
+    @Test
+    fun `a push in flight is answered unanswered when its engine goes away`() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        dart.plugin.onAttachedToActivity(activityBinding(activity, slot()))
+        dart.holdAnswers = true
+
+        val answers = mutableListOf<Result<Any?>>()
+        ForegroundPushTargets.ready()!!.handlePush(mapOf("call_cid" to "default:a")) { answers += it }
+        assertEquals(emptyList<Result<Any?>>(), answers)
+
+        dart.detach()
+        assertTrue(answers.single().exceptionOrNull() is ForegroundPushUnanswered)
+    }
+
+    @Test
+    fun `a push Dart has no push manager for is answered unanswered`() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        dart.plugin.onAttachedToActivity(activityBinding(activity, slot()))
+        dart.answerNotImplemented = true
+
+        var answer: Result<Any?>? = null
+        ForegroundPushTargets.ready()!!.handlePush(mapOf("call_cid" to "default:a")) { answer = it }
+
+        assertTrue(answer!!.exceptionOrNull() is ForegroundPushUnanswered)
     }
 
     @Test

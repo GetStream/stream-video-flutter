@@ -716,6 +716,33 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'shows a missed call handled first without its notification',
+      () async {
+        var now = DateTime(2026);
+        await withClock(Clock(() => now), () async {
+          await ringing().handleRingingFlowNotifications(
+            pushOf('call.missed'),
+            handleMissedCall: false,
+          );
+          now = now.add(const Duration(seconds: 1));
+          final handled = await ringing().handleRingingFlowNotifications(
+            pushOf('call.missed'),
+          );
+          expect(handled, isTrue);
+        });
+
+        verify(
+          () => push.showMissedCall(
+            uuid: any(named: 'uuid'),
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+          ),
+        ).called(1);
+      },
+    );
+
     test('handles the same push again after a few seconds', () async {
       var now = DateTime(2026);
       await withClock(Clock(() => now), () async {

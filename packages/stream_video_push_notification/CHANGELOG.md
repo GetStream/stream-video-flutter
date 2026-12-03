@@ -50,7 +50,7 @@
 
 ### 🔄 Changed
 
-- [Android] With a background handler registered, `handleBackgroundMessage` does not build a client for a ring or missed-call push the plugin already ran, so an app that keeps its FlutterFire handler does not run it twice. It returns what the plugin's run answered, and waits for it, up to 40 seconds, while the plugin is still deciding. A push the plugin could not run, or did not answer in time, is handled as before.
+- [Android] With a background handler registered, `handleBackgroundMessage` skips a ring or missed-call push the plugin already ran, and returns what that run answered.
 - [Android] A ring for a call that is already ringing is not shown again.
 - [iOS] With `registerApnDeviceToken` on, the plugin registers the app for remote notifications itself, and an `AppDelegate` that overrides `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` has to call `super`, so the plugin gets the APNs token.
 - [iOS] The SDK registers the APNs token iOS issues to the running app, and each new one, and logs an APNs registration iOS refuses as an error.

@@ -11,7 +11,9 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Back
 import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushWork
 import io.getstream.video.flutter.stream_video_push_notification.background.PushOutcome
 import io.mockk.every
+import com.google.firebase.messaging.RemoteMessage
 import io.mockk.mockk
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +33,7 @@ class StreamPushRouterTest {
     private val store = mockk<BackgroundHandlerStore>()
     private val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 1_000)
     private val enqueued = mutableListOf<Map<String, String>>()
+    private val enqueuedClaims = mutableListOf<Long?>()
     private var foreground = false
 
     private class FakeTarget(override var isReady: Boolean) : ForegroundPushTarget {
@@ -54,7 +57,10 @@ class StreamPushRouterTest {
         every { store.load() } returns BackgroundHandles(1, 2, null)
         StreamPushRouter.handlers = { store }
         StreamPushRouter.claims = { claims }
-        StreamPushRouter.enqueue = { _, data -> enqueued += data }
+        StreamPushRouter.enqueue = { _, data, claim ->
+            enqueued += data
+            enqueuedClaims += claim
+        }
         StreamPushRouter.isForeground = { foreground }
     }
 
@@ -113,15 +119,61 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `a foreground engine that fails hands the push to the background engine, still claimed`() {
+    fun `a foreground engine that does not take the push hands it to the background engine, still claimed`() {
         foreground = true
         val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
 
         StreamPushRouter.handle(context, ring)
-        ready.answers.single()(Result.failure(IllegalStateException("handlePush not implemented")))
+        ready.answers.single()(Result.failure(ForegroundPushUnanswered("no push manager on Dart")))
 
         assertEquals(listOf(ring), enqueued)
+        assertEquals("under the claim the router took", 1, enqueuedClaims.filterNotNull().size)
         assertEquals(PushClaims.State.PENDING, claimOf())
+    }
+
+    @Test
+    fun `a push the foreground Dart failed on is settled as not handled, not run again`() {
+        foreground = true
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+
+        StreamPushRouter.handle(context, ring)
+        ready.answers.single()(Result.failure(IllegalStateException("error: getCall failed")))
+
+        assertTrue(enqueued.isEmpty())
+        assertEquals(PushClaims.State.UNHANDLED, claimOf())
+    }
+
+    @Test
+    fun `a foreground engine that never answers hands the push to the background engine in time`() {
+        foreground = true
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+
+        StreamPushRouter.handle(context, ring)
+        shadowOf(Looper.getMainLooper())
+            .idleFor(Duration.ofMillis(StreamPushRouter.FOREGROUND_TIMEOUT_MS - 1))
+        assertTrue(enqueued.isEmpty())
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1))
+        assertEquals(listOf(ring), enqueued)
+
+        // Its late answer changes nothing: the background engine settles the claim.
+        ready.answers.single()(Result.success(true))
+        assertEquals(1, enqueued.size)
+        assertEquals(PushClaims.State.PENDING, claimOf())
+    }
+
+    @Test
+    fun `a foreground engine that answers in time cancels the fallback`() {
+        foreground = true
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+
+        StreamPushRouter.handle(context, ring)
+        ready.answers.single()(Result.success(true))
+        shadowOf(Looper.getMainLooper())
+            .idleFor(Duration.ofMillis(StreamPushRouter.FOREGROUND_TIMEOUT_MS))
+
+        assertTrue(enqueued.isEmpty())
+        assertEquals(PushClaims.State.HANDLED, claimOf())
     }
 
     @Test
@@ -189,6 +241,19 @@ class StreamPushRouterTest {
         )
 
         StreamPushReceiver().onReceive(context, intent)
+
+        assertEquals(listOf(ring), enqueued)
+    }
+
+    @Test
+    fun `an app's own messaging service routes a Stream push through the message handler`() {
+        val message = RemoteMessage.Builder("1234@fcm.googleapis.com").setData(ring).build()
+        val other = RemoteMessage.Builder("1234@fcm.googleapis.com")
+            .setData(mapOf("sender" to "other"))
+            .build()
+
+        assertTrue(StreamPushMessageHandler.handleMessage(context, message))
+        assertFalse(StreamPushMessageHandler.handleMessage(context, other))
 
         assertEquals(listOf(ring), enqueued)
     }

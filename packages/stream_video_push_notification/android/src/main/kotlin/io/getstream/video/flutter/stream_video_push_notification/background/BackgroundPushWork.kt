@@ -30,6 +30,7 @@ internal object BackgroundPushWork {
 
     const val TAG = "StreamBackgroundPush"
     private const val EXTRA_DATA = "io.getstream.video.push.EXTRA_DATA"
+    private const val EXTRA_CLAIM = "io.getstream.video.push.EXTRA_CLAIM"
 
     /**
      * The `<meta-data>` an app sets on its `<application>`, with an integer `android:value`, to
@@ -46,16 +47,19 @@ internal object BackgroundPushWork {
      */
     const val WAKE_LOCK_TIMEOUT_MS = 45_000L
 
+    private class Waiting(val data: Map<String, String>, val claim: Long?)
+
     /** The pushes [enqueue]d in this process and not run yet. Main thread only. */
-    private val waiting = mutableListOf<Map<String, String>>()
+    private val waiting = mutableListOf<Waiting>()
 
     /**
-     * Queues [data] to be run through the registered background handler. A push that cannot be
-     * queued is released to the app's own handler.
+     * Queues [data] to be run through the registered background handler, under the [claim] the
+     * router took it on with. A push that cannot be queued is released to the app's own handler.
      */
-    fun enqueue(context: Context, data: Map<String, String>) {
-        val intent = intentFor(data)
-        waiting += data
+    fun enqueue(context: Context, data: Map<String, String>, claim: Long? = null) {
+        val intent = intentFor(data, claim)
+        val queued = Waiting(data, claim)
+        waiting += queued
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val scheduler = context.getSystemService(JobScheduler::class.java)
@@ -69,8 +73,8 @@ internal object BackgroundPushWork {
             }
         } catch (error: Exception) {
             Log.w(TAG, "[enqueue] could not queue the push", error)
-            waiting.remove(data)
-            resolve(data, PushOutcome.Released("could not queue the push: ${error.message}"))
+            waiting.remove(queued)
+            resolve(data, PushOutcome.Released("could not queue the push: ${error.message}"), claim)
         }
     }
 
@@ -81,14 +85,18 @@ internal object BackgroundPushWork {
     fun releaseWaiting(reason: String) {
         val released = waiting.toList()
         waiting.clear()
-        released.forEach { resolve(it, PushOutcome.Released(reason)) }
+        released.forEach { resolve(it.data, PushOutcome.Released(reason), it.claim) }
     }
 
-    /** The intent [enqueue] hands the work, carrying [data]. */
-    fun intentFor(data: Map<String, String>): Intent =
+    /** The intent [enqueue] hands the work, carrying [data] and its [claim]. */
+    fun intentFor(data: Map<String, String>, claim: Long? = null): Intent =
         Intent().putExtra(EXTRA_DATA, Bundle().apply {
             data.forEach { (key, value) -> putString(key, value) }
-        })
+        }).apply { if (claim != null) putExtra(EXTRA_CLAIM, claim) }
+
+    /** The claim an [enqueue]d intent carries, if any. */
+    fun claimOf(intent: Intent?): Long? =
+        intent?.takeIf { it.hasExtra(EXTRA_CLAIM) }?.getLongExtra(EXTRA_CLAIM, 0L)
 
     /** The push data an [enqueue]d intent carries. */
     fun dataOf(intent: Intent?): Map<String, String> {
@@ -115,18 +123,21 @@ internal object BackgroundPushWork {
     }
 
     /**
-     * Runs one push and calls [onDone] once, when Dart decided about it or the runner gave up
-     * waiting, within its handshake and decision timeouts. A push already left to the app's own
-     * handler is not run.
+     * Runs one push, taken on under [claim], and calls [onDone] once, when Dart decided about it
+     * or the runner gave up waiting, within its handshake and decision timeouts. A push already
+     * left to the app's own handler is not run.
      */
-    fun run(context: Context, data: Map<String, String>, onDone: () -> Unit) {
-        waiting.remove(data)
+    fun run(context: Context, data: Map<String, String>, claim: Long? = null, onDone: () -> Unit) {
+        waiting.indexOfFirst { it.data == data && it.claim == claim }
+            .takeIf { it >= 0 }?.let { waiting.removeAt(it) }
         val callCid = data["call_cid"]
-        if (callCid != null && StreamPushRouter.claims().isReleased(data["type"], callCid)) {
+        val claims = StreamPushRouter.claims()
+        if (callCid != null && claims.isReleased(data["type"], callCid, claim)) {
             Log.i(TAG, "[run] the app handles ${data["type"]} for $callCid itself")
             onDone()
             return
         }
+        if (callCid != null) claims.started(data["type"], callCid, claim)
 
         var done = false
         BackgroundEngineRunner.get(context).run(data) { outcome ->
@@ -135,7 +146,7 @@ internal object BackgroundPushWork {
                 is PushOutcome.Released, is PushOutcome.Undecided -> Log.w(TAG, "[run] $outcome")
             }
             // Tells the app's own Firebase handler, should it ask, whether the push is left to it.
-            resolve(data, outcome)
+            resolve(data, outcome, claim)
             if (!done) {
                 done = true
                 onDone()
@@ -143,9 +154,9 @@ internal object BackgroundPushWork {
         }
     }
 
-    /** Settles the claim of the push in [data], if the router took it on. */
-    fun resolve(data: Map<String, String>, outcome: PushOutcome) {
-        data["call_cid"]?.let { StreamPushRouter.claims().resolve(data["type"], it, outcome) }
+    /** Settles the [claim] of the push in [data], if the router took it on. */
+    fun resolve(data: Map<String, String>, outcome: PushOutcome, claim: Long? = null) {
+        data["call_cid"]?.let { StreamPushRouter.claims().resolve(data["type"], it, outcome, claim) }
     }
 }
 
@@ -182,7 +193,12 @@ internal class BackgroundPushJobService : JobService() {
             null
         } ?: return
 
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent)) {
+        val intent = work.intent
+        BackgroundPushWork.run(
+            this,
+            BackgroundPushWork.dataOf(intent),
+            BackgroundPushWork.claimOf(intent),
+        ) {
             if (running !== params) return@run
             try {
                 params.completeWork(work)
@@ -229,7 +245,11 @@ internal class BackgroundPushService : Service() {
                 setReferenceCounted(false)
                 acquire(BackgroundPushWork.WAKE_LOCK_TIMEOUT_MS)
             }
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(intent)) {
+        BackgroundPushWork.run(
+            this,
+            BackgroundPushWork.dataOf(intent),
+            BackgroundPushWork.claimOf(intent),
+        ) {
             if (wakeLock.isHeld) wakeLock.release()
             inFlight--
             if (inFlight == 0) stopSelf()

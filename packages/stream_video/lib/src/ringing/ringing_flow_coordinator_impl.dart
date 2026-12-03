@@ -862,7 +862,12 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       );
     }
 
-    final key = '${payload[StreamPushPayload.typeKey]}|$callCid';
+    // A missed call handled without its notification is a different request
+    // from one handled with it.
+    final missedFlag = StreamPushPayload.isMissedCallPush(payload)
+        ? '|$handleMissedCall'
+        : '';
+    final key = '${payload[StreamPushPayload.typeKey]}|$callCid$missedFlag';
     final now = clock.now();
     _recentPushes.removeWhere((_, push) => push.expired(now));
 

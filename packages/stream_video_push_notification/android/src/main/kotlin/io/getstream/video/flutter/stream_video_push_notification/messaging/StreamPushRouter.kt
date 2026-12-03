@@ -17,9 +17,10 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Push
  *
  * - With the app in the foreground and unlocked, the push goes to the engine showing the app,
  *   whose push manager hands it to its client, as an app's `onMessage` handler does. When no
- *   engine shows the app, or its Dart has no push manager, it goes to the background engine:
- *   unlike FlutterFire, which only posts it to `onMessage`, so a push nobody listens for still
- *   rings.
+ *   engine shows the app, or its Dart has no push manager, goes away or does not answer within
+ *   [FOREGROUND_TIMEOUT_MS], it goes to the background engine: unlike FlutterFire, which only
+ *   posts it to `onMessage`, so a push nobody listens for still rings. A push the app's Dart
+ *   failed on is settled as not handled, not run again: it may have rung already.
  * - Otherwise, backgrounded, locked or not running, the plugin's background engine runs it.
  *
  * Each push is recorded in [PushClaims], so the app's own Firebase handler leaves it alone unless
@@ -28,6 +29,9 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Push
 internal object StreamPushRouter {
 
     private const val TAG = "StreamPushRouter"
+
+    /** How long the foreground engine may take to answer a push before the background one runs it. */
+    const val FOREGROUND_TIMEOUT_MS = 30_000L
     private const val SENDER = "stream.video"
 
     /**
@@ -43,7 +47,9 @@ internal object StreamPushRouter {
     var claims: () -> PushClaims = { PushClaims.shared }
 
     @VisibleForTesting
-    var enqueue: (Context, Map<String, String>) -> Unit = BackgroundPushWork::enqueue
+    var enqueue: (Context, Map<String, String>, Long?) -> Unit = BackgroundPushWork::enqueue
+
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     @VisibleForTesting
     var handlers: (Context) -> BackgroundHandlerStore = { BackgroundHandlerStore(it) }
@@ -77,28 +83,49 @@ internal object StreamPushRouter {
         val callCid = data.getValue("call_cid")
         val type = data["type"]
         val claims = claims()
-        if (!claims.claim(type, callCid)) {
+        val claim = claims.claim(type, callCid)
+        if (claim == null) {
             Log.d(TAG, "[route] $type for $callCid is pending already")
             return
         }
 
         val target = if (isForeground(context)) ForegroundPushTargets.ready() else null
-        if (target != null) {
-            Log.i(TAG, "[route] $type for $callCid to the running app")
-            target.handlePush(data) { result ->
-                result.fold(
-                    onSuccess = { claims.resolve(type, callCid, PushOutcome.Decided(it == true)) },
-                    onFailure = { error ->
-                        // The app's Dart has no push manager, or failed before deciding: the
-                        // background engine runs it instead, under the same claim.
-                        Log.w(TAG, "[route] the running app failed: ${error.message}")
-                        enqueue(context, data)
-                    },
-                )
-            }
-        } else {
+        if (target == null) {
             Log.i(TAG, "[route] $type for $callCid to the background engine")
-            enqueue(context, data)
+            enqueue(context, data, claim)
+            return
+        }
+
+        Log.i(TAG, "[route] $type for $callCid to the running app")
+        var settled = false
+        fun toBackground(reason: String) {
+            // The background engine runs it instead, under the same claim.
+            Log.w(TAG, "[route] the running app did not take $type for $callCid: $reason")
+            enqueue(context, data, claim)
+        }
+        val timeout = Runnable {
+            if (settled) return@Runnable
+            settled = true
+            toBackground("no answer within $FOREGROUND_TIMEOUT_MS ms")
+        }
+        mainHandler.postDelayed(timeout, FOREGROUND_TIMEOUT_MS)
+        target.handlePush(data) { result ->
+            mainHandler.removeCallbacks(timeout)
+            if (settled) return@handlePush
+            settled = true
+            result.fold(
+                onSuccess = {
+                    claims.resolve(type, callCid, PushOutcome.Decided(it == true), claim)
+                },
+                onFailure = { error ->
+                    if (error is ForegroundPushUnanswered) {
+                        toBackground(error.message.orEmpty())
+                    } else {
+                        Log.w(TAG, "[route] the running app failed on $type for $callCid", error)
+                        claims.resolve(type, callCid, PushOutcome.Decided(false), claim)
+                    }
+                },
+            )
         }
     }
 

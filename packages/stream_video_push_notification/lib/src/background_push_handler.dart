@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:meta/meta.dart';
 
 import 'package:stream_video/stream_video.dart';
@@ -131,7 +132,8 @@ class StreamVideoPushHandler {
 
   /// What became of [data] in the plugin's own delivery, through the handler
   /// registered with [registerBackgroundHandler]. Waits while the plugin is
-  /// still deciding, up to 40 seconds. Android only.
+  /// still deciding, up to 40 seconds after its engine started running the
+  /// push. Android only.
   static Future<PushClaim> _pluginClaim(Map<String, dynamic> data) async {
     if (!CurrentPlatform.isAndroid) return PushClaim.unknown;
     final isRouted =
@@ -145,7 +147,16 @@ class StreamVideoPushHandler {
         callCid: callCid,
         type: data[StreamPushPayload.typeKey] as String?,
       );
-    } catch (_) {
+    } on MissingPluginException {
+      // An isolate without the plugin's channel: nothing claimed the push.
+      return PushClaim.unknown;
+    } catch (error) {
+      streamLog.w(
+        'SV:BackgroundPush',
+        () =>
+            '[pushClaim] could not ask the plugin about $callCid, handling '
+            'the push here: $error',
+      );
       return PushClaim.unknown;
     }
   }

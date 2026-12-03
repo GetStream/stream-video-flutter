@@ -10,8 +10,11 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Push
  * Which Stream pushes the plugin took on, and what became of them, so the app's own Firebase
  * handler handles a push only when the plugin does not: one it never took, or released.
  *
- * Keyed by the push's type and call cid, which both handlers see; the plugin takes a push on
- * before Firebase's own isolate can ask, since its receiver runs first. Main thread only.
+ * Keyed by the push's type and call cid, which both handlers see. The plugin takes a push on
+ * before Firebase's own isolate can ask when its receiver gets the push, since receivers run
+ * first; an app routing pushes itself through `StreamPushMessageHandler` posts the claim, which
+ * still runs before Firebase's isolate has started. Each claim has an id the plugin's run of the
+ * push carries, so a run that outlived its claim settles nothing. Main thread only.
  */
 internal class PushClaims @VisibleForTesting constructor(
     private val handler: Handler,
@@ -40,33 +43,58 @@ internal class PushClaims @VisibleForTesting constructor(
         RELEASED("unknown"),
     }
 
-    private class Claim(var state: State, val at: Long) {
-        val waiters = mutableListOf<(State) -> Unit>()
+    private class Waiter(val onState: (State) -> Unit) {
+        lateinit var timeout: Runnable
+    }
+
+    private class Claim(val id: Long, var state: State, val at: Long) {
+        /** When the push last started running: the claim, or the engine taking it up. */
+        var since = at
+        val waiters = mutableListOf<Waiter>()
     }
 
     private val claims = mutableMapOf<String, Claim>()
+    private var lastId = 0L
 
     /**
-     * Takes the push of [type] for [callCid] on. Answers false, taking nothing on, while the same
-     * push is pending already: it is the same push delivered again. A claim pending for longer
-     * than anyone waits for it is replaced.
+     * Takes the push of [type] for [callCid] on, and answers the claim's id. Answers null, taking
+     * nothing on, while the same push is pending already: it is the same push delivered again. A
+     * claim pending for longer than anyone waits for it is replaced.
      */
-    fun claim(type: String?, callCid: String): Boolean {
+    fun claim(type: String?, callCid: String): Long? {
         prune()
         val key = keyOf(type, callCid)
         val pending = claims[key]?.takeIf { it.state == State.PENDING }
-        if (pending != null && now() - pending.at < waitTimeoutMs) return false
-        claims[key] = Claim(State.PENDING, now())
-        return true
+        if (pending != null && now() - pending.since < waitTimeoutMs) return null
+        return Claim(++lastId, State.PENDING, now()).also { claims[key] = it }.id
     }
 
     /**
      * Records what became of a push [claim]ed before, and answers whoever waits for it. An
-     * undecided push stays pending: Dart may still be running it.
+     * undecided push stays pending: Dart may still be running it. With an [id], only that claim
+     * is settled, not one that replaced it.
      */
-    fun resolve(type: String?, callCid: String, outcome: PushOutcome) {
-        claims[keyOf(type, callCid)]?.let { settle(it, outcome) }
+    fun resolve(type: String?, callCid: String, outcome: PushOutcome, id: Long? = null) {
+        claimOf(type, callCid, id)?.let { settle(it, outcome) }
     }
+
+    /**
+     * The plugin's engine started running the push: whoever waits for it waits the engine's
+     * timeouts from now, rather than from when they asked, so a push queued behind another is
+     * not released while the engine runs it.
+     */
+    fun started(type: String?, callCid: String, id: Long? = null) {
+        val claim = claimOf(type, callCid, id) ?: return
+        if (claim.state != State.PENDING) return
+        claim.since = now()
+        claim.waiters.forEach {
+            handler.removeCallbacks(it.timeout)
+            handler.postDelayed(it.timeout, waitTimeoutMs)
+        }
+    }
+
+    private fun claimOf(type: String?, callCid: String, id: Long?): Claim? =
+        claims[keyOf(type, callCid)]?.takeIf { id == null || it.id == id }
 
     private fun settle(claim: Claim, outcome: PushOutcome) {
         if (claim.state != State.PENDING) return
@@ -77,17 +105,22 @@ internal class PushClaims @VisibleForTesting constructor(
         }
         val waiters = claim.waiters.toList()
         claim.waiters.clear()
-        waiters.forEach { it(claim.state) }
+        waiters.forEach { it.onState(claim.state) }
     }
 
-    /** Whether the push is left to the app's handler, so the plugin must not run it. */
-    fun isReleased(type: String?, callCid: String): Boolean =
-        claims[keyOf(type, callCid)]?.state == State.RELEASED
+    /**
+     * Whether the push is left to the app's handler, so the plugin must not run it. With an [id],
+     * a claim another one replaced counts as released too.
+     */
+    fun isReleased(type: String?, callCid: String, id: Long? = null): Boolean {
+        val claim = claims[keyOf(type, callCid)] ?: return false
+        return claim.state == State.RELEASED || (id != null && claim.id != id)
+    }
 
     /**
-     * Answers what became of the push, waiting while it is pending. A push still pending after
-     * the wait is released to the asker: the plugin's engine is stuck, and the app's handler is
-     * the last chance to run it.
+     * Answers what became of the push, waiting while it is pending, from when it last [started].
+     * A push still pending after the wait is released to the asker: the plugin's engine is stuck,
+     * and the app's handler is the last chance to run it.
      */
     fun query(type: String?, callCid: String, onAnswer: (State) -> Unit) {
         prune()
@@ -95,15 +128,15 @@ internal class PushClaims @VisibleForTesting constructor(
         if (claim.state != State.PENDING) return onAnswer(claim.state)
 
         var answered = false
-        lateinit var timeout: Runnable
-        val waiter: (State) -> Unit = { state ->
+        lateinit var waiter: Waiter
+        waiter = Waiter { state ->
             if (!answered) {
                 answered = true
-                handler.removeCallbacks(timeout)
+                handler.removeCallbacks(waiter.timeout)
                 onAnswer(state)
             }
         }
-        timeout = Runnable {
+        waiter.timeout = Runnable {
             claim.waiters.remove(waiter)
             settle(claim, PushOutcome.Released("the app's handler stopped waiting"))
             if (!answered) {
@@ -112,7 +145,7 @@ internal class PushClaims @VisibleForTesting constructor(
             }
         }
         claim.waiters += waiter
-        handler.postDelayed(timeout, waitTimeoutMs)
+        handler.postDelayed(waiter.timeout, waitTimeoutMs)
     }
 
     /** Forgets claims older than a ring could last, keeping the ones still waited on. */

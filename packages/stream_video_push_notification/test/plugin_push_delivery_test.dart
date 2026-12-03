@@ -17,6 +17,7 @@ class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
   final handlers = <PushHandler>[];
   final removed = <PushHandler>[];
   PushClaim claim = PushClaim.unknown;
+  Exception? claimError;
   final claimQueries = <({String callCid, String? type})>[];
 
   @override
@@ -44,6 +45,7 @@ class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
   @override
   Future<PushClaim> pushClaim({required String callCid, String? type}) async {
     claimQueries.add((callCid: callCid, type: type));
+    if (claimError case final error?) throw error;
     return claim;
   }
 }
@@ -182,6 +184,16 @@ void main() {
       await handle(Map.of(_ringingPush));
 
       expect(built, 1);
+    });
+
+    test('handles a push the plugin could not be asked about', () async {
+      platform.claimError = MissingPluginException('no pushClaim');
+      await handle(Map.of(_ringingPush));
+
+      platform.claimError = PlatformException(code: 'error');
+      await handle(Map.of(_ringingPush));
+
+      expect(built, 2);
     });
 
     test("does not ask about a push the plugin doesn't route", () async {

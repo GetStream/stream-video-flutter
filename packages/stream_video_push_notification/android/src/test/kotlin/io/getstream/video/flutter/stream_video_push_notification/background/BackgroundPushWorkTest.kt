@@ -57,6 +57,16 @@ class BackgroundPushWorkTest {
         assertEquals(emptyMap<String, String>(), BackgroundPushWork.dataOf(null))
     }
 
+    @Test
+    fun `the claim a push was taken on under survives the intent, apart from its data`() {
+        val data = mapOf("sender" to "stream.video", "call_cid" to "default:a")
+        val intent = BackgroundPushWork.intentFor(data, claim = 7L)
+
+        assertEquals(7L, BackgroundPushWork.claimOf(intent))
+        assertEquals(data, BackgroundPushWork.dataOf(intent))
+        assertEquals(null, BackgroundPushWork.claimOf(BackgroundPushWork.intentFor(data)))
+    }
+
     private fun setJobIdMetaData(value: Any?) {
         val info = shadowOf(context.packageManager)
             .getInternalMutablePackageInfo(context.packageName)
@@ -154,6 +164,30 @@ class BackgroundPushWorkTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(PushClaims.State.HANDLED, state)
             assertEquals(1, done)
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
+    }
+
+    @Test
+    fun `a push queued behind another is not released while the engine runs it`() {
+        val claims = PushClaims(handler, { 0L }, waitTimeoutMs = 1_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            BackgroundEngineRunner.reset(silentRunner(BackgroundHandles(1, 2, null)))
+            val claim = claims.claim("call.ring", "default:a")
+            var state: PushClaims.State? = null
+            claims.query("call.ring", "default:a") { state = it }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
+
+            BackgroundPushWork.run(
+                context,
+                mapOf("call_cid" to "default:a", "type" to "call.ring"),
+                claim,
+            ) {}
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
+
+            assertNull("the wait counts from when it started running", state)
         } finally {
             StreamPushRouter.claims = { PushClaims.shared }
         }

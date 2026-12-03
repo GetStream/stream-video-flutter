@@ -5,6 +5,8 @@ import android.os.Looper
 import io.getstream.video.flutter.stream_video_push_notification.background.PushOutcome
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +28,49 @@ class PushClaimsTest {
 
     private fun advance(millis: Long) =
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+
+    @Test
+    fun `a run that outlived its claim settles nothing of the claim that replaced it`() {
+        val first = claims.claim("call.ring", "default:a")
+        now += 1_000
+        val second = claims.claim("call.ring", "default:a")
+        assertNotNull(second)
+
+        claims.resolve("call.ring", "default:a", PushOutcome.Decided(true), first)
+        var state: PushClaims.State? = null
+        claims.query("call.ring", "default:a") { state = it }
+        assertNull("still pending", state)
+
+        claims.resolve("call.ring", "default:a", PushOutcome.Decided(false), second)
+        assertEquals(PushClaims.State.UNHANDLED, state)
+    }
+
+    @Test
+    fun `a run whose claim was replaced counts as released`() {
+        val first = claims.claim("call.ring", "default:a")
+        now += 1_000
+        val second = claims.claim("call.ring", "default:a")
+
+        assertTrue(claims.isReleased("call.ring", "default:a", first))
+        assertEquals(false, claims.isReleased("call.ring", "default:a", second))
+    }
+
+    @Test
+    fun `the wait restarts when the engine starts running the push`() {
+        val id = claims.claim("call.ring", "default:a")
+        val answers = answer()
+
+        advance(900)
+        now += 900
+        claims.started("call.ring", "default:a", id)
+        advance(900)
+        now += 900
+        assertTrue("not released while the engine runs it", answers.isEmpty())
+        assertNull("still the same push", claims.claim("call.ring", "default:a"))
+
+        advance(100)
+        assertEquals(listOf(PushClaims.State.RELEASED), answers)
+    }
 
     @Test
     fun `a push never taken on is unknown`() {
@@ -55,14 +100,14 @@ class PushClaimsTest {
 
     @Test
     fun `the same push delivered again while pending is not taken on twice`() {
-        assertTrue(claims.claim("call.ring", "default:a"))
+        assertNotNull(claims.claim("call.ring", "default:a"))
         val answers = answer()
 
-        assertEquals(false, claims.claim("call.ring", "default:a"))
+        assertNull(claims.claim("call.ring", "default:a"))
         claims.resolve("call.ring", "default:a", PushOutcome.Decided(true))
 
         assertEquals(listOf(PushClaims.State.HANDLED), answers)
-        assertTrue("a decided push may be taken on again", claims.claim("call.ring", "default:a"))
+        assertNotNull("a decided push may be taken on again", claims.claim("call.ring", "default:a"))
     }
 
     @Test
@@ -83,7 +128,7 @@ class PushClaimsTest {
         val answers = answer()
 
         now = 1_000
-        assertTrue("a stale pending claim is replaced", claims.claim("call.ring", "default:a"))
+        assertNotNull("a stale pending claim is replaced", claims.claim("call.ring", "default:a"))
         advance(1_000)
 
         assertEquals(listOf(PushClaims.State.RELEASED), answers)
@@ -126,11 +171,11 @@ class PushClaimsTest {
 
     @Test
     fun `a claim pending for longer than anyone waits is replaced`() {
-        assertTrue(claims.claim("call.ring", "default:a"))
+        assertNotNull(claims.claim("call.ring", "default:a"))
         now += 999
-        assertEquals(false, claims.claim("call.ring", "default:a"))
+        assertNull(claims.claim("call.ring", "default:a"))
         now += 1
-        assertTrue(claims.claim("call.ring", "default:a"))
+        assertNotNull(claims.claim("call.ring", "default:a"))
     }
 
     @Test
