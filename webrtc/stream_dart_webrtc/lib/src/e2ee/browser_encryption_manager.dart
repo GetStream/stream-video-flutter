@@ -7,6 +7,7 @@ import 'package:meta/meta.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';
 import 'package:web/web.dart' as web;
 
+import '../log.dart';
 import '../third_party/dart_webrtc/rtc_rtp_receiver_impl.dart';
 import '../third_party/dart_webrtc/rtc_rtp_sender_impl.dart';
 import 'e2ee_worker_messages.dart';
@@ -14,6 +15,8 @@ import 'e2ee_worker_source.g.dart';
 import 'encoded_transform_api.dart';
 
 export 'encoded_transform_api.dart';
+
+const _logger = WebRtcLogger('BrowserEncryptionManager');
 
 /// The encoded-transform API of the browser the app runs in.
 @internal
@@ -42,25 +45,45 @@ final EncodedTransformApi? browserEncodedTransformApi = () {
 /// `worker-src blob:`.
 @internal
 class BrowserEncryptionManager implements EncryptionManager {
-  BrowserEncryptionManager({
-    required this.userId,
-    required this.algorithm,
-    required this._transformApi,
+  factory BrowserEncryptionManager({
+    required String userId,
+    required EncryptionAlgorithm algorithm,
+    required EncodedTransformApi transformApi,
   }) {
     final blob = web.Blob(
       [e2eeWorkerSource.toJS].toJS,
       web.BlobPropertyBag(type: 'application/javascript'),
     );
-    _workerUrl = web.URL.createObjectURL(blob);
+    final workerUrl = web.URL.createObjectURL(blob);
+    final web.Worker worker;
     try {
-      _worker = web.Worker(
-        _workerUrl.toJS,
+      worker = web.Worker(
+        workerUrl.toJS,
         web.WorkerOptions(name: 'stream-video-e2ee'),
       );
     } catch (_) {
-      web.URL.revokeObjectURL(_workerUrl);
+      web.URL.revokeObjectURL(workerUrl);
       rethrow;
     }
+    return BrowserEncryptionManager.withWorker(
+      userId: userId,
+      algorithm: algorithm,
+      transformApi: transformApi,
+      worker: worker,
+      workerUrl: workerUrl,
+    );
+  }
+
+  /// Runs on `worker` instead of the E2EE worker, and revokes `workerUrl`
+  /// when disposed.
+  @visibleForTesting
+  BrowserEncryptionManager.withWorker({
+    required this.userId,
+    required this.algorithm,
+    required this._transformApi,
+    required this._worker,
+    this._workerUrl,
+  }) {
     _worker.onmessage = _onMessage.toJS;
     _worker.onerror = _onError.toJS;
   }
@@ -72,8 +95,8 @@ class BrowserEncryptionManager implements EncryptionManager {
   final EncryptionAlgorithm algorithm;
 
   final EncodedTransformApi _transformApi;
-  late final String _workerUrl;
-  late final web.Worker _worker;
+  final String? _workerUrl;
+  final web.Worker _worker;
 
   final _events = StreamController<E2eeEvent>.broadcast();
   bool _disposed = false;
@@ -188,7 +211,7 @@ class BrowserEncryptionManager implements EncryptionManager {
       ..onmessage = null
       ..onerror = null
       ..terminate();
-    web.URL.revokeObjectURL(_workerUrl);
+    if (_workerUrl case final url?) web.URL.revokeObjectURL(url);
     await _events.close();
   }
 
@@ -202,12 +225,22 @@ class BrowserEncryptionManager implements EncryptionManager {
           web.RTCRtpScriptTransform(_worker, _object(options)),
         );
       case EncodedTransformApi.insertableStreams:
-        // A sender or receiver gives out its insertable streams once only.
-        if (target.hasProperty(_pipedProperty).toDart) return;
+        final userId = options['userId']! as JSString;
+        // A sender or receiver gives out its insertable streams once only,
+        // so its frames stay with the user they were first piped for.
+        if (target.getProperty<JSString?>(_pipedProperty) case final piped?) {
+          if (piped.toDart != userId.toDart) {
+            _logger.warning(
+              'Frames piped for ${piped.toDart} are still decrypted as '
+              '${piped.toDart}, not ${userId.toDart}',
+            );
+          }
+          return;
+        }
         final streams = target.callMethod<JSObject>(
           'createEncodedStreams'.toJS,
         );
-        target.setProperty(_pipedProperty, true.toJS);
+        target.setProperty(_pipedProperty, userId);
         final readable = streams.getProperty<JSObject>('readable'.toJS);
         final writable = streams.getProperty<JSObject>('writable'.toJS);
         _worker.postMessage(
@@ -230,6 +263,10 @@ class BrowserEncryptionManager implements EncryptionManager {
   void _onMessage(web.MessageEvent event) {
     final data = event.data.dartify();
     if (data is! Map || _events.isClosed) return;
+    if (data['type'] == 'e2ee.error') {
+      _logger.warning('E2EE worker error: ${data['message']}');
+      return;
+    }
     final e2eeEvent = e2eeEventFromWorkerMessage(data);
     if (e2eeEvent != null) _events.add(e2eeEvent);
   }
@@ -267,7 +304,8 @@ class BrowserEncryptionManager implements EncryptionManager {
   }
 }
 
-/// Marks a sender or receiver whose insertable streams went to the worker.
+/// The user whose frames a sender's or receiver's insertable streams carry,
+/// set once the streams went to the worker.
 final _pipedProperty = '__streamE2eePiped'.toJS;
 
 /// A copy of [bytes] as an `ArrayBuffer`.
