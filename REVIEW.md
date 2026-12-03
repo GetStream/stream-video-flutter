@@ -1,10 +1,8 @@
 # Reviewing a PR
 
-What reviewers on this repo look for, distilled from the review threads on the
-last two months of PRs. It is written for review bots (metis, Jeffery) and for
-humans alike. Repo layout and conventions are in [`AGENTS.md`](AGENTS.md); the
-shape of new public API is in
-[`style_guides/API_DESIGN.md`](style_guides/API_DESIGN.md). Code style and test
+What reviewers on this repo look for, for review bots and humans alike. Repo
+layout and conventions are in [`AGENTS.md`](AGENTS.md); the shape of new public
+API is in [`style_guides/API_DESIGN.md`](style_guides/API_DESIGN.md). Code style and test
 structure follow `STYLE_GUIDE.md` and `TESTING.md` in stream-core-flutter.
 
 Before asking for a review, authors run a local pass first. With Claude Code,
