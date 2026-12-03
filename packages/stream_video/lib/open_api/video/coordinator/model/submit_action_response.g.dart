@@ -19,6 +19,7 @@ SubmitActionResponse _$SubmitActionResponseFromJson(
   item: json['item'] == null
       ? null
       : ReviewQueueItemResponse.fromJson(json['item'] as Map<String, dynamic>),
+  itemId: json['item_id'] as String?,
 );
 
 Map<String, dynamic> _$SubmitActionResponseToJson(
@@ -28,4 +29,5 @@ Map<String, dynamic> _$SubmitActionResponseToJson(
   'auto_restore_warning': instance.autoRestoreWarning,
   'duration': instance.duration,
   'item': instance.item?.toJson(),
+  'item_id': instance.itemId,
 };

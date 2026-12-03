@@ -27,6 +27,7 @@ extension type const OwnCapability(String _) implements String {
   static const sendClosedCaptionsCall = OwnCapability(
     'send-closed-captions-call',
   );
+  static const sendData = OwnCapability('send-data');
   static const sendVideo = OwnCapability('send-video');
   static const startBroadcastCall = OwnCapability('start-broadcast-call');
   static const startClosedCaptionsCall = OwnCapability(

@@ -17,6 +17,7 @@ part 'call_closed_captions_failed_event.dart';
 part 'call_closed_captions_started_event.dart';
 part 'call_closed_captions_stopped_event.dart';
 part 'call_created_event.dart';
+part 'call_data_event.dart';
 part 'call_deleted_event.dart';
 part 'call_dtmf_event.dart';
 part 'call_ended_event.dart';
@@ -186,6 +187,7 @@ sealed class WSEvent implements core.WsEvent {
         json,
       ),
       'call.created' => CallCreatedEvent.fromJson(json),
+      'call.data' => CallDataEvent.fromJson(json),
       'call.deleted' => CallDeletedEvent.fromJson(json),
       'call.dtmf' => CallDTMFEvent.fromJson(json),
       'call.ended' => CallEndedEvent.fromJson(json),

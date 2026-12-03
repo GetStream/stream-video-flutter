@@ -14,6 +14,9 @@ part 'submit_action_request.g.dart';
 part 'submit_action_request.freezed.dart';
 
 extension type const SubmitActionRequestActionType(String _) implements String {
+  static const agentRecommendation = SubmitActionRequestActionType(
+    'agent_recommendation',
+  );
   static const ban = SubmitActionRequestActionType('ban');
   static const block = SubmitActionRequestActionType('block');
   static const bypass = SubmitActionRequestActionType('bypass');
@@ -57,6 +60,7 @@ extension type const SubmitActionRequestActionType(String _) implements String {
 class SubmitActionRequest with _$SubmitActionRequest {
   const SubmitActionRequest({
     required this.actionType,
+    this.agentRecommendation,
     this.appealId,
     this.ban,
     this.block,
@@ -85,6 +89,10 @@ class SubmitActionRequest with _$SubmitActionRequest {
   @override
   @JsonKey(name: 'action_type')
   final SubmitActionRequestActionType actionType;
+
+  @override
+  @JsonKey(name: 'agent_recommendation')
+  final AgentRecommendationPayload? agentRecommendation;
 
   @override
   @JsonKey(name: 'appeal_id')

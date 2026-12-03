@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'broadcast_segment.dart';
@@ -9,18 +9,11 @@ part of 'broadcast_segment.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BroadcastSegment {
-  double? get avgQualityScore;
-  String get key;
-  double? get p5QualityScore;
-  double? get poorPct;
-  int get sessions;
-  double? get sharePct;
-  double? get watchSharePct;
-
   /// Create a copy of BroadcastSegment
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,38 +26,44 @@ mixin _$BroadcastSegment {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as BroadcastSegment;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is BroadcastSegment &&
-            (identical(other.avgQualityScore, avgQualityScore) ||
-                other.avgQualityScore == avgQualityScore) &&
-            (identical(other.key, key) || other.key == key) &&
-            (identical(other.p5QualityScore, p5QualityScore) ||
-                other.p5QualityScore == p5QualityScore) &&
-            (identical(other.poorPct, poorPct) || other.poorPct == poorPct) &&
-            (identical(other.sessions, sessions) ||
-                other.sessions == sessions) &&
-            (identical(other.sharePct, sharePct) ||
-                other.sharePct == sharePct) &&
-            (identical(other.watchSharePct, watchSharePct) ||
-                other.watchSharePct == watchSharePct));
+            (identical(other.avgQualityScore, _this.avgQualityScore) ||
+                other.avgQualityScore == _this.avgQualityScore) &&
+            (identical(other.key, _this.key) || other.key == _this.key) &&
+            (identical(other.p5QualityScore, _this.p5QualityScore) ||
+                other.p5QualityScore == _this.p5QualityScore) &&
+            (identical(other.poorPct, _this.poorPct) ||
+                other.poorPct == _this.poorPct) &&
+            (identical(other.sessions, _this.sessions) ||
+                other.sessions == _this.sessions) &&
+            (identical(other.sharePct, _this.sharePct) ||
+                other.sharePct == _this.sharePct) &&
+            (identical(other.watchSharePct, _this.watchSharePct) ||
+                other.watchSharePct == _this.watchSharePct));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    avgQualityScore,
-    key,
-    p5QualityScore,
-    poorPct,
-    sessions,
-    sharePct,
-    watchSharePct,
-  );
+  int get hashCode {
+    final _this = this as BroadcastSegment;
+    return Object.hash(
+      runtimeType,
+      _this.avgQualityScore,
+      _this.key,
+      _this.p5QualityScore,
+      _this.poorPct,
+      _this.sessions,
+      _this.sharePct,
+      _this.watchSharePct,
+    );
+  }
 
   @override
   String toString() {
-    return 'BroadcastSegment(avgQualityScore: $avgQualityScore, key: $key, p5QualityScore: $p5QualityScore, poorPct: $poorPct, sessions: $sessions, sharePct: $sharePct, watchSharePct: $watchSharePct)';
+    final _this = this as BroadcastSegment;
+    return 'BroadcastSegment(avgQualityScore: ${_this.avgQualityScore}, key: ${_this.key}, p5QualityScore: ${_this.p5QualityScore}, poorPct: ${_this.poorPct}, sessions: ${_this.sessions}, sharePct: ${_this.sharePct}, watchSharePct: ${_this.watchSharePct})';
   }
 }
 

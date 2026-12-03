@@ -13,6 +13,9 @@ AIImageConfig _$AIImageConfigFromJson(Map<String, dynamic> json) =>
       ocrRules: (json['ocr_rules'] as List<dynamic>)
           .map((e) => OCRRule.fromJson(e as Map<String, dynamic>))
           .toList(),
+      ocrSeverityRules: (json['ocr_severity_rules'] as List<dynamic>?)
+          ?.map((e) => BodyguardRule.fromJson(e as Map<String, dynamic>))
+          .toList(),
       rules: (json['rules'] as List<dynamic>)
           .map((e) => AWSRekognitionRule.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -23,5 +26,8 @@ Map<String, dynamic> _$AIImageConfigToJson(AIImageConfig instance) =>
       'async': instance.async,
       'enabled': instance.enabled,
       'ocr_rules': instance.ocrRules.map((e) => e.toJson()).toList(),
+      'ocr_severity_rules': instance.ocrSeverityRules
+          ?.map((e) => e.toJson())
+          .toList(),
       'rules': instance.rules.map((e) => e.toJson()).toList(),
     };

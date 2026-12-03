@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'resolve_sip_inbound_response.dart';
@@ -9,15 +9,11 @@ part of 'resolve_sip_inbound_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipInboundResponse {
-  SipInboundCredentials get credentials;
-  String get duration;
-  SIPInboundRoutingRuleResponse? get sipRoutingRule;
-  SIPTrunkResponse? get sipTrunk;
-
   /// Create a copy of ResolveSipInboundResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,26 +26,36 @@ mixin _$ResolveSipInboundResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ResolveSipInboundResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ResolveSipInboundResponse &&
-            (identical(other.credentials, credentials) ||
-                other.credentials == credentials) &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
-            (identical(other.sipRoutingRule, sipRoutingRule) ||
-                other.sipRoutingRule == sipRoutingRule) &&
-            (identical(other.sipTrunk, sipTrunk) ||
-                other.sipTrunk == sipTrunk));
+            (identical(other.credentials, _this.credentials) ||
+                other.credentials == _this.credentials) &&
+            (identical(other.duration, _this.duration) ||
+                other.duration == _this.duration) &&
+            (identical(other.sipRoutingRule, _this.sipRoutingRule) ||
+                other.sipRoutingRule == _this.sipRoutingRule) &&
+            (identical(other.sipTrunk, _this.sipTrunk) ||
+                other.sipTrunk == _this.sipTrunk));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, credentials, duration, sipRoutingRule, sipTrunk);
+  int get hashCode {
+    final _this = this as ResolveSipInboundResponse;
+    return Object.hash(
+      runtimeType,
+      _this.credentials,
+      _this.duration,
+      _this.sipRoutingRule,
+      _this.sipTrunk,
+    );
+  }
 
   @override
   String toString() {
-    return 'ResolveSipInboundResponse(credentials: $credentials, duration: $duration, sipRoutingRule: $sipRoutingRule, sipTrunk: $sipTrunk)';
+    final _this = this as ResolveSipInboundResponse;
+    return 'ResolveSipInboundResponse(credentials: ${_this.credentials}, duration: ${_this.duration}, sipRoutingRule: ${_this.sipRoutingRule}, sipTrunk: ${_this.sipTrunk})';
   }
 }
 

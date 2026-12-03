@@ -19,6 +19,7 @@ CallSettingsResponse _$CallSettingsResponseFromJson(
   encryption: EncryptionSettingsResponse.fromJson(
     json['encryption'] as Map<String, dynamic>,
   ),
+  extraOpts: json['extra_opts'] as Map<String, dynamic>?,
   frameRecording: FrameRecordingSettingsResponse.fromJson(
     json['frame_recording'] as Map<String, dynamic>,
   ),
@@ -68,6 +69,7 @@ Map<String, dynamic> _$CallSettingsResponseToJson(
   'backstage': instance.backstage.toJson(),
   'broadcasting': instance.broadcasting.toJson(),
   'encryption': instance.encryption.toJson(),
+  'extra_opts': instance.extraOpts,
   'frame_recording': instance.frameRecording.toJson(),
   'geofencing': instance.geofencing.toJson(),
   'individual_recording': instance.individualRecording.toJson(),

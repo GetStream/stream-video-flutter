@@ -23,6 +23,9 @@ TextRuleParameters _$TextRuleParametersFromJson(Map<String, dynamic> json) =>
       semanticFilterNames: (json['semantic_filter_names'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
+      severities: (json['severities'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       severity: json['severity'] as String?,
       threshold: (json['threshold'] as num?)?.toInt(),
       timeWindow: json['time_window'] as String?,
@@ -36,6 +39,7 @@ Map<String, dynamic> _$TextRuleParametersToJson(TextRuleParameters instance) =>
       'llm_harm_labels': instance.llmHarmLabels,
       'semantic_filter_min_threshold': instance.semanticFilterMinThreshold,
       'semantic_filter_names': instance.semanticFilterNames,
+      'severities': instance.severities,
       'severity': instance.severity,
       'threshold': instance.threshold,
       'time_window': instance.timeWindow,

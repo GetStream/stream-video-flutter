@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'segments.dart';
@@ -9,17 +9,11 @@ part of 'segments.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Segments {
-  List<BroadcastSegment> get byBrowser;
-  List<BroadcastSegment> get byCountry;
-  String get byCountryReason;
-  List<DeliveryZoneSegment> get byDeliveryZone;
-  List<BroadcastSegment> get byOs;
-  List<BroadcastSegment> get bySdk;
-
   /// Create a copy of Segments
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,35 +23,46 @@ mixin _$Segments {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Segments;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Segments &&
-            const DeepCollectionEquality().equals(other.byBrowser, byBrowser) &&
-            const DeepCollectionEquality().equals(other.byCountry, byCountry) &&
-            (identical(other.byCountryReason, byCountryReason) ||
-                other.byCountryReason == byCountryReason) &&
+            const DeepCollectionEquality().equals(
+              other.byBrowser,
+              _this.byBrowser,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.byCountry,
+              _this.byCountry,
+            ) &&
+            (identical(other.byCountryReason, _this.byCountryReason) ||
+                other.byCountryReason == _this.byCountryReason) &&
             const DeepCollectionEquality().equals(
               other.byDeliveryZone,
-              byDeliveryZone,
+              _this.byDeliveryZone,
             ) &&
-            const DeepCollectionEquality().equals(other.byOs, byOs) &&
-            const DeepCollectionEquality().equals(other.bySdk, bySdk));
+            const DeepCollectionEquality().equals(other.byOs, _this.byOs) &&
+            const DeepCollectionEquality().equals(other.bySdk, _this.bySdk));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(byBrowser),
-    const DeepCollectionEquality().hash(byCountry),
-    byCountryReason,
-    const DeepCollectionEquality().hash(byDeliveryZone),
-    const DeepCollectionEquality().hash(byOs),
-    const DeepCollectionEquality().hash(bySdk),
-  );
+  int get hashCode {
+    final _this = this as Segments;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.byBrowser),
+      const DeepCollectionEquality().hash(_this.byCountry),
+      _this.byCountryReason,
+      const DeepCollectionEquality().hash(_this.byDeliveryZone),
+      const DeepCollectionEquality().hash(_this.byOs),
+      const DeepCollectionEquality().hash(_this.bySdk),
+    );
+  }
 
   @override
   String toString() {
-    return 'Segments(byBrowser: $byBrowser, byCountry: $byCountry, byCountryReason: $byCountryReason, byDeliveryZone: $byDeliveryZone, byOs: $byOs, bySdk: $bySdk)';
+    final _this = this as Segments;
+    return 'Segments(byBrowser: ${_this.byBrowser}, byCountry: ${_this.byCountry}, byCountryReason: ${_this.byCountryReason}, byDeliveryZone: ${_this.byDeliveryZone}, byOs: ${_this.byOs}, bySdk: ${_this.bySdk})';
   }
 }
 

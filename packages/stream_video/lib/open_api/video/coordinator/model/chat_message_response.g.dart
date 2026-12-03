@@ -21,6 +21,9 @@ ChatMessageResponse _$ChatMessageResponseFromJson(Map<String, dynamic> json) =>
         json['deleted_at'],
         const StreamDateTimeConverter().fromJson,
       ),
+      deletedBy: json['deleted_by'] == null
+          ? null
+          : UserResponse.fromJson(json['deleted_by'] as Map<String, dynamic>),
       deletedForMe: json['deleted_for_me'] as bool?,
       deletedReplyCount: (json['deleted_reply_count'] as num).toInt(),
       draft: json['draft'] == null
@@ -38,6 +41,12 @@ ChatMessageResponse _$ChatMessageResponseFromJson(Map<String, dynamic> json) =>
       latestReactions: (json['latest_reactions'] as List<dynamic>)
           .map((e) => ChatReactionResponse.fromJson(e as Map<String, dynamic>))
           .toList(),
+      markGroups: (json['mark_groups'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(
+          k,
+          ChatMarkGroupResponse.fromJson(e as Map<String, dynamic>),
+        ),
+      ),
       member: json['member'] == null
           ? null
           : ChannelMemberPartialResponse.fromJson(
@@ -67,6 +76,9 @@ ChatMessageResponse _$ChatMessageResponseFromJson(Map<String, dynamic> json) =>
           : ChatModerationV2Response.fromJson(
               json['moderation'] as Map<String, dynamic>,
             ),
+      ownMarks: (json['own_marks'] as List<dynamic>?)
+          ?.map((e) => ChatOwnMarkResponse.fromJson(e as Map<String, dynamic>))
+          .toList(),
       ownReactions: (json['own_reactions'] as List<dynamic>)
           .map((e) => ChatReactionResponse.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -141,6 +153,7 @@ Map<String, dynamic> _$ChatMessageResponseToJson(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
+  'deleted_by': instance.deletedBy?.toJson(),
   'deleted_for_me': instance.deletedForMe,
   'deleted_reply_count': instance.deletedReplyCount,
   'draft': instance.draft?.toJson(),
@@ -149,6 +162,7 @@ Map<String, dynamic> _$ChatMessageResponseToJson(
   'id': instance.id,
   'image_labels': instance.imageLabels,
   'latest_reactions': instance.latestReactions.map((e) => e.toJson()).toList(),
+  'mark_groups': instance.markGroups?.map((k, e) => MapEntry(k, e.toJson())),
   'member': instance.member?.toJson(),
   'mentioned_channel': instance.mentionedChannel,
   'mentioned_group_ids': instance.mentionedGroupIds,
@@ -162,6 +176,7 @@ Map<String, dynamic> _$ChatMessageResponseToJson(
   ),
   'mml': instance.mml,
   'moderation': instance.moderation?.toJson(),
+  'own_marks': instance.ownMarks?.map((e) => e.toJson()).toList(),
   'own_reactions': instance.ownReactions.map((e) => e.toJson()).toList(),
   'parent_id': instance.parentId,
   'pin_expires': _$JsonConverterToJson<Object, DateTime>(

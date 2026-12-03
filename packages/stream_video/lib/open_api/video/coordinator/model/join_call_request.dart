@@ -13,6 +13,15 @@ import '../models.dart';
 part 'join_call_request.g.dart';
 part 'join_call_request.freezed.dart';
 
+extension type const JoinCallRequestPlaybackCapabilities(String _)
+    implements String {
+  static const hls = JoinCallRequestPlaybackCapabilities('hls');
+}
+
+extension type const JoinCallRequestPrefer(String _) implements String {
+  static const hls = JoinCallRequestPrefer('hls');
+}
+
 @freezed
 @immutable
 @JsonSerializable()
@@ -27,7 +36,10 @@ class JoinCallRequest with _$JoinCallRequest {
     this.migratingFrom,
     this.migratingFromList,
     this.notify,
+    this.playbackCapabilities,
+    this.prefer,
     this.ring,
+    this.unifiedSessionId,
     this.video,
   });
 
@@ -68,8 +80,20 @@ class JoinCallRequest with _$JoinCallRequest {
   final bool? notify;
 
   @override
+  @JsonKey(name: 'playback_capabilities')
+  final List<JoinCallRequestPlaybackCapabilities>? playbackCapabilities;
+
+  @override
+  @JsonKey(name: 'prefer')
+  final JoinCallRequestPrefer? prefer;
+
+  @override
   @JsonKey(name: 'ring')
   final bool? ring;
+
+  @override
+  @JsonKey(name: 'unified_session_id')
+  final String? unifiedSessionId;
 
   @override
   @JsonKey(name: 'video')

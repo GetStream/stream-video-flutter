@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'call_settings_request.dart';
@@ -9,29 +9,11 @@ part of 'call_settings_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallSettingsRequest {
-  AudioSettingsRequest? get audio;
-  BackstageSettingsRequest? get backstage;
-  BroadcastSettingsRequest? get broadcasting;
-  EncryptionSettingsRequest? get encryption;
-  FrameRecordingSettingsRequest? get frameRecording;
-  GeofenceSettingsRequest? get geofencing;
-  IndividualRecordingSettingsRequest? get individualRecording;
-  IngressSettingsRequest? get ingress;
-  LifecycleSettingsRequest? get lifecycle;
-  LimitsSettingsRequest? get limits;
-  RawRecordingSettingsRequest? get rawRecording;
-  RecordSettingsRequest? get recording;
-  RingSettingsRequest? get ring;
-  ScreensharingSettingsRequest? get screensharing;
-  SessionSettingsRequest? get session;
-  ThumbnailsSettingsRequest? get thumbnails;
-  TranscriptionSettingsRequest? get transcription;
-  VideoSettingsRequest? get video;
-
   /// Create a copy of CallSettingsRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -44,67 +26,77 @@ mixin _$CallSettingsRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSettingsRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSettingsRequest &&
-            (identical(other.audio, audio) || other.audio == audio) &&
-            (identical(other.backstage, backstage) ||
-                other.backstage == backstage) &&
-            (identical(other.broadcasting, broadcasting) ||
-                other.broadcasting == broadcasting) &&
-            (identical(other.encryption, encryption) ||
-                other.encryption == encryption) &&
-            (identical(other.frameRecording, frameRecording) ||
-                other.frameRecording == frameRecording) &&
-            (identical(other.geofencing, geofencing) ||
-                other.geofencing == geofencing) &&
-            (identical(other.individualRecording, individualRecording) ||
-                other.individualRecording == individualRecording) &&
-            (identical(other.ingress, ingress) || other.ingress == ingress) &&
-            (identical(other.lifecycle, lifecycle) ||
-                other.lifecycle == lifecycle) &&
-            (identical(other.limits, limits) || other.limits == limits) &&
-            (identical(other.rawRecording, rawRecording) ||
-                other.rawRecording == rawRecording) &&
-            (identical(other.recording, recording) ||
-                other.recording == recording) &&
-            (identical(other.ring, ring) || other.ring == ring) &&
-            (identical(other.screensharing, screensharing) ||
-                other.screensharing == screensharing) &&
-            (identical(other.session, session) || other.session == session) &&
-            (identical(other.thumbnails, thumbnails) ||
-                other.thumbnails == thumbnails) &&
-            (identical(other.transcription, transcription) ||
-                other.transcription == transcription) &&
-            (identical(other.video, video) || other.video == video));
+            (identical(other.audio, _this.audio) ||
+                other.audio == _this.audio) &&
+            (identical(other.backstage, _this.backstage) ||
+                other.backstage == _this.backstage) &&
+            (identical(other.broadcasting, _this.broadcasting) ||
+                other.broadcasting == _this.broadcasting) &&
+            (identical(other.encryption, _this.encryption) ||
+                other.encryption == _this.encryption) &&
+            (identical(other.frameRecording, _this.frameRecording) ||
+                other.frameRecording == _this.frameRecording) &&
+            (identical(other.geofencing, _this.geofencing) ||
+                other.geofencing == _this.geofencing) &&
+            (identical(other.individualRecording, _this.individualRecording) ||
+                other.individualRecording == _this.individualRecording) &&
+            (identical(other.ingress, _this.ingress) ||
+                other.ingress == _this.ingress) &&
+            (identical(other.lifecycle, _this.lifecycle) ||
+                other.lifecycle == _this.lifecycle) &&
+            (identical(other.limits, _this.limits) ||
+                other.limits == _this.limits) &&
+            (identical(other.rawRecording, _this.rawRecording) ||
+                other.rawRecording == _this.rawRecording) &&
+            (identical(other.recording, _this.recording) ||
+                other.recording == _this.recording) &&
+            (identical(other.ring, _this.ring) || other.ring == _this.ring) &&
+            (identical(other.screensharing, _this.screensharing) ||
+                other.screensharing == _this.screensharing) &&
+            (identical(other.session, _this.session) ||
+                other.session == _this.session) &&
+            (identical(other.thumbnails, _this.thumbnails) ||
+                other.thumbnails == _this.thumbnails) &&
+            (identical(other.transcription, _this.transcription) ||
+                other.transcription == _this.transcription) &&
+            (identical(other.video, _this.video) ||
+                other.video == _this.video));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    audio,
-    backstage,
-    broadcasting,
-    encryption,
-    frameRecording,
-    geofencing,
-    individualRecording,
-    ingress,
-    lifecycle,
-    limits,
-    rawRecording,
-    recording,
-    ring,
-    screensharing,
-    session,
-    thumbnails,
-    transcription,
-    video,
-  );
+  int get hashCode {
+    final _this = this as CallSettingsRequest;
+    return Object.hash(
+      runtimeType,
+      _this.audio,
+      _this.backstage,
+      _this.broadcasting,
+      _this.encryption,
+      _this.frameRecording,
+      _this.geofencing,
+      _this.individualRecording,
+      _this.ingress,
+      _this.lifecycle,
+      _this.limits,
+      _this.rawRecording,
+      _this.recording,
+      _this.ring,
+      _this.screensharing,
+      _this.session,
+      _this.thumbnails,
+      _this.transcription,
+      _this.video,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSettingsRequest(audio: $audio, backstage: $backstage, broadcasting: $broadcasting, encryption: $encryption, frameRecording: $frameRecording, geofencing: $geofencing, individualRecording: $individualRecording, ingress: $ingress, lifecycle: $lifecycle, limits: $limits, rawRecording: $rawRecording, recording: $recording, ring: $ring, screensharing: $screensharing, session: $session, thumbnails: $thumbnails, transcription: $transcription, video: $video)';
+    final _this = this as CallSettingsRequest;
+    return 'CallSettingsRequest(audio: ${_this.audio}, backstage: ${_this.backstage}, broadcasting: ${_this.broadcasting}, encryption: ${_this.encryption}, frameRecording: ${_this.frameRecording}, geofencing: ${_this.geofencing}, individualRecording: ${_this.individualRecording}, ingress: ${_this.ingress}, lifecycle: ${_this.lifecycle}, limits: ${_this.limits}, rawRecording: ${_this.rawRecording}, recording: ${_this.recording}, ring: ${_this.ring}, screensharing: ${_this.screensharing}, session: ${_this.session}, thumbnails: ${_this.thumbnails}, transcription: ${_this.transcription}, video: ${_this.video})';
   }
 }
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'audio_settings_response.dart';
@@ -9,19 +9,11 @@ part of 'audio_settings_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AudioSettingsResponse {
-  bool get accessRequestEnabled;
-  AudioDefaultDevice get defaultDevice;
-  bool get hifiAudioEnabled;
-  bool get micDefaultOn;
-  NoiseCancellationSettings? get noiseCancellation;
-  bool get opusDtxEnabled;
-  bool get redundantCodingEnabled;
-  bool get speakerDefaultOn;
-
   /// Create a copy of AudioSettingsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,43 +26,54 @@ mixin _$AudioSettingsResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AudioSettingsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AudioSettingsResponse &&
-            (identical(other.accessRequestEnabled, accessRequestEnabled) ||
-                other.accessRequestEnabled == accessRequestEnabled) &&
-            (identical(other.defaultDevice, defaultDevice) ||
-                other.defaultDevice == defaultDevice) &&
-            (identical(other.hifiAudioEnabled, hifiAudioEnabled) ||
-                other.hifiAudioEnabled == hifiAudioEnabled) &&
-            (identical(other.micDefaultOn, micDefaultOn) ||
-                other.micDefaultOn == micDefaultOn) &&
-            (identical(other.noiseCancellation, noiseCancellation) ||
-                other.noiseCancellation == noiseCancellation) &&
-            (identical(other.opusDtxEnabled, opusDtxEnabled) ||
-                other.opusDtxEnabled == opusDtxEnabled) &&
-            (identical(other.redundantCodingEnabled, redundantCodingEnabled) ||
-                other.redundantCodingEnabled == redundantCodingEnabled) &&
-            (identical(other.speakerDefaultOn, speakerDefaultOn) ||
-                other.speakerDefaultOn == speakerDefaultOn));
+            (identical(
+                  other.accessRequestEnabled,
+                  _this.accessRequestEnabled,
+                ) ||
+                other.accessRequestEnabled == _this.accessRequestEnabled) &&
+            (identical(other.defaultDevice, _this.defaultDevice) ||
+                other.defaultDevice == _this.defaultDevice) &&
+            (identical(other.hifiAudioEnabled, _this.hifiAudioEnabled) ||
+                other.hifiAudioEnabled == _this.hifiAudioEnabled) &&
+            (identical(other.micDefaultOn, _this.micDefaultOn) ||
+                other.micDefaultOn == _this.micDefaultOn) &&
+            (identical(other.noiseCancellation, _this.noiseCancellation) ||
+                other.noiseCancellation == _this.noiseCancellation) &&
+            (identical(other.opusDtxEnabled, _this.opusDtxEnabled) ||
+                other.opusDtxEnabled == _this.opusDtxEnabled) &&
+            (identical(
+                  other.redundantCodingEnabled,
+                  _this.redundantCodingEnabled,
+                ) ||
+                other.redundantCodingEnabled == _this.redundantCodingEnabled) &&
+            (identical(other.speakerDefaultOn, _this.speakerDefaultOn) ||
+                other.speakerDefaultOn == _this.speakerDefaultOn));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    accessRequestEnabled,
-    defaultDevice,
-    hifiAudioEnabled,
-    micDefaultOn,
-    noiseCancellation,
-    opusDtxEnabled,
-    redundantCodingEnabled,
-    speakerDefaultOn,
-  );
+  int get hashCode {
+    final _this = this as AudioSettingsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.accessRequestEnabled,
+      _this.defaultDevice,
+      _this.hifiAudioEnabled,
+      _this.micDefaultOn,
+      _this.noiseCancellation,
+      _this.opusDtxEnabled,
+      _this.redundantCodingEnabled,
+      _this.speakerDefaultOn,
+    );
+  }
 
   @override
   String toString() {
-    return 'AudioSettingsResponse(accessRequestEnabled: $accessRequestEnabled, defaultDevice: $defaultDevice, hifiAudioEnabled: $hifiAudioEnabled, micDefaultOn: $micDefaultOn, noiseCancellation: $noiseCancellation, opusDtxEnabled: $opusDtxEnabled, redundantCodingEnabled: $redundantCodingEnabled, speakerDefaultOn: $speakerDefaultOn)';
+    final _this = this as AudioSettingsResponse;
+    return 'AudioSettingsResponse(accessRequestEnabled: ${_this.accessRequestEnabled}, defaultDevice: ${_this.defaultDevice}, hifiAudioEnabled: ${_this.hifiAudioEnabled}, micDefaultOn: ${_this.micDefaultOn}, noiseCancellation: ${_this.noiseCancellation}, opusDtxEnabled: ${_this.opusDtxEnabled}, redundantCodingEnabled: ${_this.redundantCodingEnabled}, speakerDefaultOn: ${_this.speakerDefaultOn})';
   }
 }
 

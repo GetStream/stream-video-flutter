@@ -162,6 +162,32 @@ Map<String, dynamic> _$CallCreatedEventToJson(CallCreatedEvent instance) =>
       'type': instance.type,
     };
 
+CallDataEvent _$CallDataEventFromJson(Map<String, dynamic> json) =>
+    CallDataEvent(
+      callCid: json['call_cid'] as String,
+      createdAt: const StreamDateTimeConverter().fromJson(
+        json['created_at'] as Object,
+      ),
+      data: json['data'] as Map<String, dynamic>,
+      seq: (json['seq'] as num).toInt(),
+      topic: json['topic'] as String,
+      type: json['type'] as String,
+      userId: json['user_id'] as String,
+      userSessionId: json['user_session_id'] as String,
+    );
+
+Map<String, dynamic> _$CallDataEventToJson(CallDataEvent instance) =>
+    <String, dynamic>{
+      'call_cid': instance.callCid,
+      'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
+      'data': instance.data,
+      'seq': instance.seq,
+      'topic': instance.topic,
+      'type': instance.type,
+      'user_id': instance.userId,
+      'user_session_id': instance.userSessionId,
+    };
+
 CallDeletedEvent _$CallDeletedEventFromJson(Map<String, dynamic> json) =>
     CallDeletedEvent(
       call: CallResponse.fromJson(json['call'] as Map<String, dynamic>),
@@ -971,10 +997,6 @@ CallStatsReportReadyEvent _$CallStatsReportReadyEventFromJson(
   createdAt: const StreamDateTimeConverter().fromJson(
     json['created_at'] as Object,
   ),
-  isTrimmed: json['is_trimmed'] as bool?,
-  participantsOverview: (json['participants_overview'] as List<dynamic>?)
-      ?.map((e) => CallStatsParticipant.fromJson(e as Map<String, dynamic>))
-      .toList(),
   sessionId: json['session_id'] as String,
   type: json['type'] as String,
 );
@@ -985,10 +1007,6 @@ Map<String, dynamic> _$CallStatsReportReadyEventToJson(
   'call_cid': instance.callCid,
   'counts': instance.counts.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'is_trimmed': instance.isTrimmed,
-  'participants_overview': instance.participantsOverview
-      ?.map((e) => e.toJson())
-      .toList(),
   'session_id': instance.sessionId,
   'type': instance.type,
 };
@@ -1463,6 +1481,7 @@ Map<String, dynamic> _$UpdatedCallPermissionsEventToJson(
 
 UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) =>
     UserBannedEvent(
+      banFromFutureChannels: json['ban_from_future_channels'] as bool?,
       channelCustom: json['channel_custom'] as Map<String, dynamic>?,
       channelId: json['channel_id'] as String?,
       channelMemberCount: (json['channel_member_count'] as num?)?.toInt(),
@@ -1499,6 +1518,7 @@ UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UserBannedEventToJson(UserBannedEvent instance) =>
     <String, dynamic>{
+      'ban_from_future_channels': instance.banFromFutureChannels,
       'channel_custom': instance.channelCustom,
       'channel_id': instance.channelId,
       'channel_member_count': instance.channelMemberCount,

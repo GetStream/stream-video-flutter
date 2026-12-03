@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'call_response.dart';
@@ -9,36 +9,11 @@ part of 'call_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallResponse {
-  bool get backstage;
-  List<String> get blockedUserIds;
-  bool get captioning;
-  String? get channelCid;
-  String get cid;
-  DateTime get createdAt;
-  UserResponse get createdBy;
-  String get currentSessionId;
-  Map<String, Object?> get custom;
-  EgressResponse get egress;
-  DateTime? get endedAt;
-  String get id;
-  CallIngressResponse get ingress;
-  int? get joinAheadTimeSeconds;
-  bool get recording;
-  String? get routingNumber;
-  CallSessionResponse? get session;
-  CallSettingsResponse get settings;
-  DateTime? get startsAt;
-  String? get team;
-  ThumbnailResponse? get thumbnails;
-  bool get transcribing;
-  bool get translating;
-  String get type;
-  DateTime get updatedAt;
-
   /// Create a copy of CallResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,87 +26,99 @@ mixin _$CallResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallResponse &&
-            (identical(other.backstage, backstage) ||
-                other.backstage == backstage) &&
+            (identical(other.backstage, _this.backstage) ||
+                other.backstage == _this.backstage) &&
             const DeepCollectionEquality().equals(
               other.blockedUserIds,
-              blockedUserIds,
+              _this.blockedUserIds,
             ) &&
-            (identical(other.captioning, captioning) ||
-                other.captioning == captioning) &&
-            (identical(other.channelCid, channelCid) ||
-                other.channelCid == channelCid) &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
-            (identical(other.currentSessionId, currentSessionId) ||
-                other.currentSessionId == currentSessionId) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.egress, egress) || other.egress == egress) &&
-            (identical(other.endedAt, endedAt) || other.endedAt == endedAt) &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.ingress, ingress) || other.ingress == ingress) &&
-            (identical(other.joinAheadTimeSeconds, joinAheadTimeSeconds) ||
-                other.joinAheadTimeSeconds == joinAheadTimeSeconds) &&
-            (identical(other.recording, recording) ||
-                other.recording == recording) &&
-            (identical(other.routingNumber, routingNumber) ||
-                other.routingNumber == routingNumber) &&
-            (identical(other.session, session) || other.session == session) &&
-            (identical(other.settings, settings) ||
-                other.settings == settings) &&
-            (identical(other.startsAt, startsAt) ||
-                other.startsAt == startsAt) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.thumbnails, thumbnails) ||
-                other.thumbnails == thumbnails) &&
-            (identical(other.transcribing, transcribing) ||
-                other.transcribing == transcribing) &&
-            (identical(other.translating, translating) ||
-                other.translating == translating) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+            (identical(other.captioning, _this.captioning) ||
+                other.captioning == _this.captioning) &&
+            (identical(other.channelCid, _this.channelCid) ||
+                other.channelCid == _this.channelCid) &&
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) ||
+                other.createdBy == _this.createdBy) &&
+            (identical(other.currentSessionId, _this.currentSessionId) ||
+                other.currentSessionId == _this.currentSessionId) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.egress, _this.egress) ||
+                other.egress == _this.egress) &&
+            (identical(other.endedAt, _this.endedAt) ||
+                other.endedAt == _this.endedAt) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.ingress, _this.ingress) ||
+                other.ingress == _this.ingress) &&
+            (identical(
+                  other.joinAheadTimeSeconds,
+                  _this.joinAheadTimeSeconds,
+                ) ||
+                other.joinAheadTimeSeconds == _this.joinAheadTimeSeconds) &&
+            (identical(other.recording, _this.recording) ||
+                other.recording == _this.recording) &&
+            (identical(other.routingNumber, _this.routingNumber) ||
+                other.routingNumber == _this.routingNumber) &&
+            (identical(other.session, _this.session) ||
+                other.session == _this.session) &&
+            (identical(other.settings, _this.settings) ||
+                other.settings == _this.settings) &&
+            (identical(other.startsAt, _this.startsAt) ||
+                other.startsAt == _this.startsAt) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.thumbnails, _this.thumbnails) ||
+                other.thumbnails == _this.thumbnails) &&
+            (identical(other.transcribing, _this.transcribing) ||
+                other.transcribing == _this.transcribing) &&
+            (identical(other.translating, _this.translating) ||
+                other.translating == _this.translating) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.updatedAt, _this.updatedAt) ||
+                other.updatedAt == _this.updatedAt));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    backstage,
-    const DeepCollectionEquality().hash(blockedUserIds),
-    captioning,
-    channelCid,
-    cid,
-    createdAt,
-    createdBy,
-    currentSessionId,
-    const DeepCollectionEquality().hash(custom),
-    egress,
-    endedAt,
-    id,
-    ingress,
-    joinAheadTimeSeconds,
-    recording,
-    routingNumber,
-    session,
-    settings,
-    startsAt,
-    team,
-    thumbnails,
-    transcribing,
-    translating,
-    type,
-    updatedAt,
-  ]);
+  int get hashCode {
+    final _this = this as CallResponse;
+    return Object.hashAll([
+      runtimeType,
+      _this.backstage,
+      const DeepCollectionEquality().hash(_this.blockedUserIds),
+      _this.captioning,
+      _this.channelCid,
+      _this.cid,
+      _this.createdAt,
+      _this.createdBy,
+      _this.currentSessionId,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.egress,
+      _this.endedAt,
+      _this.id,
+      _this.ingress,
+      _this.joinAheadTimeSeconds,
+      _this.recording,
+      _this.routingNumber,
+      _this.session,
+      _this.settings,
+      _this.startsAt,
+      _this.team,
+      _this.thumbnails,
+      _this.transcribing,
+      _this.translating,
+      _this.type,
+      _this.updatedAt,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'CallResponse(backstage: $backstage, blockedUserIds: $blockedUserIds, captioning: $captioning, channelCid: $channelCid, cid: $cid, createdAt: $createdAt, createdBy: $createdBy, currentSessionId: $currentSessionId, custom: $custom, egress: $egress, endedAt: $endedAt, id: $id, ingress: $ingress, joinAheadTimeSeconds: $joinAheadTimeSeconds, recording: $recording, routingNumber: $routingNumber, session: $session, settings: $settings, startsAt: $startsAt, team: $team, thumbnails: $thumbnails, transcribing: $transcribing, translating: $translating, type: $type, updatedAt: $updatedAt)';
+    final _this = this as CallResponse;
+    return 'CallResponse(backstage: ${_this.backstage}, blockedUserIds: ${_this.blockedUserIds}, captioning: ${_this.captioning}, channelCid: ${_this.channelCid}, cid: ${_this.cid}, createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, currentSessionId: ${_this.currentSessionId}, custom: ${_this.custom}, egress: ${_this.egress}, endedAt: ${_this.endedAt}, id: ${_this.id}, ingress: ${_this.ingress}, joinAheadTimeSeconds: ${_this.joinAheadTimeSeconds}, recording: ${_this.recording}, routingNumber: ${_this.routingNumber}, session: ${_this.session}, settings: ${_this.settings}, startsAt: ${_this.startsAt}, team: ${_this.team}, thumbnails: ${_this.thumbnails}, transcribing: ${_this.transcribing}, translating: ${_this.translating}, type: ${_this.type}, updatedAt: ${_this.updatedAt})';
   }
 }
 

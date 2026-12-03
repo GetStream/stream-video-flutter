@@ -97,6 +97,12 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/review_queue/count')
+  Future<Result<CountReviewQueueResponse>> countReviewQueue({
+    @Body() CountReviewQueueRequest? countReviewQueueRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/blocklists')
   Future<Result<CreateBlockListResponse>> createBlockList({
     @Body() required CreateBlockListRequest createBlockListRequest,
@@ -263,7 +269,10 @@ abstract interface class DefaultApi {
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/users/block')
-  Future<Result<GetBlockedUsersResponse>> getBlockedUsers();
+  Future<Result<GetBlockedUsersResponse>> getBlockedUsers({
+    @Query('limit') int? limit,
+    @Query('next') String? next,
+  });
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/video/call/{type}/{id}')
@@ -360,8 +369,22 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/moderation/config/{key}/versions/{version}')
+  Future<Result<GetConfigVersionResponse>> getConfigVersion({
+    @Path('key') required String key,
+    @Path('version') required int version,
+    @Query('team') String? team,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/video/edges')
   Future<Result<GetEdgesResponse>> getEdges();
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/hook/events')
+  Future<Result<GetHookEventsResponse>> getHookEvents({
+    @Query('product') List<String>? product,
+  });
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/og')
@@ -440,6 +463,13 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/moderation/config/{key}/versions')
+  Future<Result<ListConfigVersionsResponse>> listConfigVersions({
+    @Path('key') required String key,
+    @Query('team') String? team,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/devices')
   Future<Result<ListDevicesResponse>> listDevices();
 
@@ -497,6 +527,14 @@ abstract interface class DefaultApi {
     @Path('type') required String type,
     @Path('id') required String id,
     @Body() MuteUsersRequest? muteUsersRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/config/{key}/versions/{version}/publish')
+  Future<Result<PublishConfigVersionResponse>> publishConfigVersion({
+    @Path('key') required String key,
+    @Path('version') required int version,
+    @Body() PublishConfigVersionRequest? publishConfigVersionRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -671,6 +709,14 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/video/call/{type}/{id}/hls_stats')
+  Future<Result<ReportHLSStatsResponse>> reportHLSStats({
+    @Path('type') required String type,
+    @Path('id') required String id,
+    @Body() required ReportHLSStatsRequest reportHLSStatsRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/video/call/{type}/{id}/request_permission')
   Future<Result<RequestPermissionResponse>> requestPermission({
     @Path('type') required String type,
@@ -705,6 +751,12 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/config/versions')
+  Future<Result<SaveConfigVersionResponse>> saveConfigVersion({
+    @Body() required SaveConfigVersionRequest saveConfigVersionRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/roles/search')
   Future<Result<SearchRolesResponse>> searchRoles({
     @Query('query') required String query,
@@ -722,6 +774,14 @@ abstract interface class DefaultApi {
     @Query('name_gt') String? nameGt,
     @Query('id_gt') String? idGt,
     @Query('team_id') String? teamId,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/video/call/{type}/{id}/data')
+  Future<Result<SendCallDataResponse>> sendCallData({
+    @Path('type') required String type,
+    @Path('id') required String id,
+    @Body() required SendCallDataRequest sendCallDataRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -860,6 +920,8 @@ abstract interface class DefaultApi {
   Future<Result<UnbanResponse>> unban({
     @Query('target_user_id') required String targetUserId,
     @Query('channel_cid') String? channelCid,
+    @Query('remove_future_channels_ban') bool? removeFutureChannelsBan,
+    @Query('channel_type') String? channelType,
   });
 
   @UseCallAdapter(_ResultCallAdapter)

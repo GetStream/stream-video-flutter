@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'screensharing_settings_response.dart';
@@ -9,14 +9,11 @@ part of 'screensharing_settings_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ScreensharingSettingsResponse {
-  bool get accessRequestEnabled;
-  bool get enabled;
-  TargetResolution? get targetResolution;
-
   /// Create a copy of ScreensharingSettingsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,23 +26,36 @@ mixin _$ScreensharingSettingsResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScreensharingSettingsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScreensharingSettingsResponse &&
-            (identical(other.accessRequestEnabled, accessRequestEnabled) ||
-                other.accessRequestEnabled == accessRequestEnabled) &&
-            (identical(other.enabled, enabled) || other.enabled == enabled) &&
-            (identical(other.targetResolution, targetResolution) ||
-                other.targetResolution == targetResolution));
+            (identical(
+                  other.accessRequestEnabled,
+                  _this.accessRequestEnabled,
+                ) ||
+                other.accessRequestEnabled == _this.accessRequestEnabled) &&
+            (identical(other.enabled, _this.enabled) ||
+                other.enabled == _this.enabled) &&
+            (identical(other.targetResolution, _this.targetResolution) ||
+                other.targetResolution == _this.targetResolution));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, accessRequestEnabled, enabled, targetResolution);
+  int get hashCode {
+    final _this = this as ScreensharingSettingsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.accessRequestEnabled,
+      _this.enabled,
+      _this.targetResolution,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScreensharingSettingsResponse(accessRequestEnabled: $accessRequestEnabled, enabled: $enabled, targetResolution: $targetResolution)';
+    final _this = this as ScreensharingSettingsResponse;
+    return 'ScreensharingSettingsResponse(accessRequestEnabled: ${_this.accessRequestEnabled}, enabled: ${_this.enabled}, targetResolution: ${_this.targetResolution})';
   }
 }
 

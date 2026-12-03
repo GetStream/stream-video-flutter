@@ -11,6 +11,11 @@ Audience _$AudienceFromJson(Map<String, dynamic> json) => Audience(
   concurrencyByMinute: (json['concurrency_by_minute'] as List<dynamic>)
       .map((e) => ConcurrencyMinute.fromJson(e as Map<String, dynamic>))
       .toList(),
+  concurrencyMaxBy5min: json['concurrency_max_by_5min'] == null
+      ? null
+      : ConcurrencyBuckets.fromJson(
+          json['concurrency_max_by_5min'] as Map<String, dynamic>,
+        ),
   hoursWatched: (json['hours_watched'] as num).toDouble(),
   peakAt: json['peak_at'] as String?,
   peakConcurrentViewers: (json['peak_concurrent_viewers'] as num).toInt(),
@@ -27,6 +32,7 @@ Map<String, dynamic> _$AudienceToJson(Audience instance) => <String, dynamic>{
   'concurrency_by_minute': instance.concurrencyByMinute
       .map((e) => e.toJson())
       .toList(),
+  'concurrency_max_by_5min': instance.concurrencyMaxBy5min?.toJson(),
   'hours_watched': instance.hoursWatched,
   'peak_at': instance.peakAt,
   'peak_concurrent_viewers': instance.peakConcurrentViewers,

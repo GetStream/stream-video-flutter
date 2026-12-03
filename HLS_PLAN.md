@@ -153,7 +153,7 @@ Like Android's `stream-video-android-hls` artifact. An app that wants HLS:
 Each item is one PR on `v2`, stacked in this order. Items 4, 5 and 6 depend only on 2 and 3b and can
 be built in parallel.
 
-- [ ] **1. OpenAPI models.** Regenerate: `playback_capabilities`, `prefer`, `unified_session_id` on
+- [x] **1. OpenAPI models.** Regenerate: `playback_capabilities`, `prefer`, `unified_session_id` on
   `JoinCallRequest`; `playback { type, playlist_url, reason, stats_token }` on `JoinCallResponse`;
   `enable_hls_stats`, `reporting_hls_interval_ms` on `StatsOptions`; the `hls_stats` endpoint and its
   request. Test that blank credentials decode.

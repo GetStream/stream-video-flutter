@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ip_flag_count_rule_parameters.dart';
@@ -9,15 +9,11 @@ part of 'ip_flag_count_rule_parameters.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IPFlagCountRuleParameters {
-  List<String>? get harmLabels;
-  String? get severity;
-  int? get threshold;
-  String? get timeWindow;
-
   /// Create a copy of IPFlagCountRuleParameters
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,33 +26,43 @@ mixin _$IPFlagCountRuleParameters {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as IPFlagCountRuleParameters;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is IPFlagCountRuleParameters &&
             const DeepCollectionEquality().equals(
               other.harmLabels,
-              harmLabels,
+              _this.harmLabels,
             ) &&
-            (identical(other.severity, severity) ||
-                other.severity == severity) &&
-            (identical(other.threshold, threshold) ||
-                other.threshold == threshold) &&
-            (identical(other.timeWindow, timeWindow) ||
-                other.timeWindow == timeWindow));
+            const DeepCollectionEquality().equals(
+              other.severities,
+              _this.severities,
+            ) &&
+            (identical(other.severity, _this.severity) ||
+                other.severity == _this.severity) &&
+            (identical(other.threshold, _this.threshold) ||
+                other.threshold == _this.threshold) &&
+            (identical(other.timeWindow, _this.timeWindow) ||
+                other.timeWindow == _this.timeWindow));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(harmLabels),
-    severity,
-    threshold,
-    timeWindow,
-  );
+  int get hashCode {
+    final _this = this as IPFlagCountRuleParameters;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.harmLabels),
+      const DeepCollectionEquality().hash(_this.severities),
+      _this.severity,
+      _this.threshold,
+      _this.timeWindow,
+    );
+  }
 
   @override
   String toString() {
-    return 'IPFlagCountRuleParameters(harmLabels: $harmLabels, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
+    final _this = this as IPFlagCountRuleParameters;
+    return 'IPFlagCountRuleParameters(harmLabels: ${_this.harmLabels}, severities: ${_this.severities}, severity: ${_this.severity}, threshold: ${_this.threshold}, timeWindow: ${_this.timeWindow})';
   }
 }
 
@@ -69,6 +75,7 @@ abstract mixin class $IPFlagCountRuleParametersCopyWith<$Res> {
   @useResult
   $Res call({
     List<String>? harmLabels,
+    List<String>? severities,
     String? severity,
     int? threshold,
     String? timeWindow,
@@ -89,6 +96,7 @@ class _$IPFlagCountRuleParametersCopyWithImpl<$Res>
   @override
   $Res call({
     Object? harmLabels = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
     Object? threshold = freezed,
     Object? timeWindow = freezed,
@@ -98,6 +106,10 @@ class _$IPFlagCountRuleParametersCopyWithImpl<$Res>
         harmLabels: freezed == harmLabels
             ? _self.harmLabels
             : harmLabels // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
                   as List<String>?,
         severity: freezed == severity
             ? _self.severity

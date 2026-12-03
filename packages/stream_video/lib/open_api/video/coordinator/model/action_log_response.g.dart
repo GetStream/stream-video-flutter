@@ -8,6 +8,11 @@ part of 'action_log_response.dart';
 
 ActionLogResponse _$ActionLogResponseFromJson(Map<String, dynamic> json) =>
     ActionLogResponse(
+      agentRecommendation: json['agent_recommendation'] == null
+          ? null
+          : AgentRecommendationResponse.fromJson(
+              json['agent_recommendation'] as Map<String, dynamic>,
+            ),
       aiProviders: (json['ai_providers'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -36,6 +41,7 @@ ActionLogResponse _$ActionLogResponseFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ActionLogResponseToJson(ActionLogResponse instance) =>
     <String, dynamic>{
+      'agent_recommendation': instance.agentRecommendation?.toJson(),
       'ai_providers': instance.aiProviders,
       'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
       'custom': instance.custom,

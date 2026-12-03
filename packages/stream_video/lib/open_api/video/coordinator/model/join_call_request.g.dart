@@ -22,7 +22,12 @@ JoinCallRequest _$JoinCallRequestFromJson(Map<String, dynamic> json) =>
           ?.map((e) => e as String)
           .toList(),
       notify: json['notify'] as bool?,
+      playbackCapabilities: (json['playback_capabilities'] as List<dynamic>?)
+          ?.map((e) => e as JoinCallRequestPlaybackCapabilities)
+          .toList(),
+      prefer: json['prefer'] as JoinCallRequestPrefer?,
       ring: json['ring'] as bool?,
+      unifiedSessionId: json['unified_session_id'] as String?,
       video: json['video'] as bool?,
     );
 
@@ -38,6 +43,9 @@ Map<String, dynamic> _$JoinCallRequestToJson(JoinCallRequest instance) =>
       'migrating_from': instance.migratingFrom,
       'migrating_from_list': instance.migratingFromList,
       'notify': instance.notify,
+      'playback_capabilities': instance.playbackCapabilities,
+      'prefer': instance.prefer,
       'ring': instance.ring,
+      'unified_session_id': instance.unifiedSessionId,
       'video': instance.video,
     };

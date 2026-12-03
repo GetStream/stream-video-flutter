@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'layout_settings_request.dart';
@@ -9,16 +9,11 @@ part of 'layout_settings_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$LayoutSettingsRequest {
-  bool? get detectOrientation;
-  String? get externalAppUrl;
-  String? get externalCssUrl;
-  LayoutName get name;
-  Map<String, Object?>? get options;
-
   /// Create a copy of LayoutSettingsRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,32 +26,40 @@ mixin _$LayoutSettingsRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as LayoutSettingsRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is LayoutSettingsRequest &&
-            (identical(other.detectOrientation, detectOrientation) ||
-                other.detectOrientation == detectOrientation) &&
-            (identical(other.externalAppUrl, externalAppUrl) ||
-                other.externalAppUrl == externalAppUrl) &&
-            (identical(other.externalCssUrl, externalCssUrl) ||
-                other.externalCssUrl == externalCssUrl) &&
-            (identical(other.name, name) || other.name == name) &&
-            const DeepCollectionEquality().equals(other.options, options));
+            (identical(other.detectOrientation, _this.detectOrientation) ||
+                other.detectOrientation == _this.detectOrientation) &&
+            (identical(other.externalAppUrl, _this.externalAppUrl) ||
+                other.externalAppUrl == _this.externalAppUrl) &&
+            (identical(other.externalCssUrl, _this.externalCssUrl) ||
+                other.externalCssUrl == _this.externalCssUrl) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            const DeepCollectionEquality().equals(
+              other.options,
+              _this.options,
+            ));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    detectOrientation,
-    externalAppUrl,
-    externalCssUrl,
-    name,
-    const DeepCollectionEquality().hash(options),
-  );
+  int get hashCode {
+    final _this = this as LayoutSettingsRequest;
+    return Object.hash(
+      runtimeType,
+      _this.detectOrientation,
+      _this.externalAppUrl,
+      _this.externalCssUrl,
+      _this.name,
+      const DeepCollectionEquality().hash(_this.options),
+    );
+  }
 
   @override
   String toString() {
-    return 'LayoutSettingsRequest(detectOrientation: $detectOrientation, externalAppUrl: $externalAppUrl, externalCssUrl: $externalCssUrl, name: $name, options: $options)';
+    final _this = this as LayoutSettingsRequest;
+    return 'LayoutSettingsRequest(detectOrientation: ${_this.detectOrientation}, externalAppUrl: ${_this.externalAppUrl}, externalCssUrl: ${_this.externalCssUrl}, name: ${_this.name}, options: ${_this.options})';
   }
 }
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_aggregate_call_stats_response.dart';
@@ -9,19 +9,11 @@ part of 'query_aggregate_call_stats_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryAggregateCallStatsResponse {
-  CallDurationReportResponse? get callDurationReport;
-  CallParticipantCountReportResponse? get callParticipantCountReport;
-  CallsPerDayReportResponse? get callsPerDayReport;
-  String get duration;
-  NetworkMetricsReportResponse? get networkMetricsReport;
-  QualityScoreReportResponse? get qualityScoreReport;
-  SDKUsageReportResponse? get sdkUsageReport;
-  UserFeedbackReportResponse? get userFeedbackReport;
-
   /// Create a copy of QueryAggregateCallStatsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,47 +26,55 @@ mixin _$QueryAggregateCallStatsResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryAggregateCallStatsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryAggregateCallStatsResponse &&
-            (identical(other.callDurationReport, callDurationReport) ||
-                other.callDurationReport == callDurationReport) &&
+            (identical(other.callDurationReport, _this.callDurationReport) ||
+                other.callDurationReport == _this.callDurationReport) &&
             (identical(
                   other.callParticipantCountReport,
-                  callParticipantCountReport,
+                  _this.callParticipantCountReport,
                 ) ||
                 other.callParticipantCountReport ==
-                    callParticipantCountReport) &&
-            (identical(other.callsPerDayReport, callsPerDayReport) ||
-                other.callsPerDayReport == callsPerDayReport) &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
-            (identical(other.networkMetricsReport, networkMetricsReport) ||
-                other.networkMetricsReport == networkMetricsReport) &&
-            (identical(other.qualityScoreReport, qualityScoreReport) ||
-                other.qualityScoreReport == qualityScoreReport) &&
-            (identical(other.sdkUsageReport, sdkUsageReport) ||
-                other.sdkUsageReport == sdkUsageReport) &&
-            (identical(other.userFeedbackReport, userFeedbackReport) ||
-                other.userFeedbackReport == userFeedbackReport));
+                    _this.callParticipantCountReport) &&
+            (identical(other.callsPerDayReport, _this.callsPerDayReport) ||
+                other.callsPerDayReport == _this.callsPerDayReport) &&
+            (identical(other.duration, _this.duration) ||
+                other.duration == _this.duration) &&
+            (identical(
+                  other.networkMetricsReport,
+                  _this.networkMetricsReport,
+                ) ||
+                other.networkMetricsReport == _this.networkMetricsReport) &&
+            (identical(other.qualityScoreReport, _this.qualityScoreReport) ||
+                other.qualityScoreReport == _this.qualityScoreReport) &&
+            (identical(other.sdkUsageReport, _this.sdkUsageReport) ||
+                other.sdkUsageReport == _this.sdkUsageReport) &&
+            (identical(other.userFeedbackReport, _this.userFeedbackReport) ||
+                other.userFeedbackReport == _this.userFeedbackReport));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callDurationReport,
-    callParticipantCountReport,
-    callsPerDayReport,
-    duration,
-    networkMetricsReport,
-    qualityScoreReport,
-    sdkUsageReport,
-    userFeedbackReport,
-  );
+  int get hashCode {
+    final _this = this as QueryAggregateCallStatsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.callDurationReport,
+      _this.callParticipantCountReport,
+      _this.callsPerDayReport,
+      _this.duration,
+      _this.networkMetricsReport,
+      _this.qualityScoreReport,
+      _this.sdkUsageReport,
+      _this.userFeedbackReport,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryAggregateCallStatsResponse(callDurationReport: $callDurationReport, callParticipantCountReport: $callParticipantCountReport, callsPerDayReport: $callsPerDayReport, duration: $duration, networkMetricsReport: $networkMetricsReport, qualityScoreReport: $qualityScoreReport, sdkUsageReport: $sdkUsageReport, userFeedbackReport: $userFeedbackReport)';
+    final _this = this as QueryAggregateCallStatsResponse;
+    return 'QueryAggregateCallStatsResponse(callDurationReport: ${_this.callDurationReport}, callParticipantCountReport: ${_this.callParticipantCountReport}, callsPerDayReport: ${_this.callsPerDayReport}, duration: ${_this.duration}, networkMetricsReport: ${_this.networkMetricsReport}, qualityScoreReport: ${_this.qualityScoreReport}, sdkUsageReport: ${_this.sdkUsageReport}, userFeedbackReport: ${_this.userFeedbackReport})';
   }
 }
 

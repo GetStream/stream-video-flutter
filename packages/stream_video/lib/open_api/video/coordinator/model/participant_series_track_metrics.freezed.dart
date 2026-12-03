@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'participant_series_track_metrics.dart';
@@ -9,20 +9,11 @@ part of 'participant_series_track_metrics.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSeriesTrackMetrics {
-  String? get codec;
-  String? get label;
-  Map<String, List<List<double>>>? get metrics;
-  Map<String, MetricDescriptor>? get metricsMeta;
-  List<String>? get metricsOrder;
-  String? get rid;
-  Map<String, List<MetricThreshold>>? get thresholds;
-  String get trackId;
-  String? get trackType;
-
   /// Create a copy of ParticipantSeriesTrackMetrics
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,47 +26,58 @@ mixin _$ParticipantSeriesTrackMetrics {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ParticipantSeriesTrackMetrics;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ParticipantSeriesTrackMetrics &&
-            (identical(other.codec, codec) || other.codec == codec) &&
-            (identical(other.label, label) || other.label == label) &&
-            const DeepCollectionEquality().equals(other.metrics, metrics) &&
+            (identical(other.codec, _this.codec) ||
+                other.codec == _this.codec) &&
+            (identical(other.label, _this.label) ||
+                other.label == _this.label) &&
+            const DeepCollectionEquality().equals(
+              other.metrics,
+              _this.metrics,
+            ) &&
             const DeepCollectionEquality().equals(
               other.metricsMeta,
-              metricsMeta,
+              _this.metricsMeta,
             ) &&
             const DeepCollectionEquality().equals(
               other.metricsOrder,
-              metricsOrder,
+              _this.metricsOrder,
             ) &&
-            (identical(other.rid, rid) || other.rid == rid) &&
+            (identical(other.rid, _this.rid) || other.rid == _this.rid) &&
             const DeepCollectionEquality().equals(
               other.thresholds,
-              thresholds,
+              _this.thresholds,
             ) &&
-            (identical(other.trackId, trackId) || other.trackId == trackId) &&
-            (identical(other.trackType, trackType) ||
-                other.trackType == trackType));
+            (identical(other.trackId, _this.trackId) ||
+                other.trackId == _this.trackId) &&
+            (identical(other.trackType, _this.trackType) ||
+                other.trackType == _this.trackType));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    codec,
-    label,
-    const DeepCollectionEquality().hash(metrics),
-    const DeepCollectionEquality().hash(metricsMeta),
-    const DeepCollectionEquality().hash(metricsOrder),
-    rid,
-    const DeepCollectionEquality().hash(thresholds),
-    trackId,
-    trackType,
-  );
+  int get hashCode {
+    final _this = this as ParticipantSeriesTrackMetrics;
+    return Object.hash(
+      runtimeType,
+      _this.codec,
+      _this.label,
+      const DeepCollectionEquality().hash(_this.metrics),
+      const DeepCollectionEquality().hash(_this.metricsMeta),
+      const DeepCollectionEquality().hash(_this.metricsOrder),
+      _this.rid,
+      const DeepCollectionEquality().hash(_this.thresholds),
+      _this.trackId,
+      _this.trackType,
+    );
+  }
 
   @override
   String toString() {
-    return 'ParticipantSeriesTrackMetrics(codec: $codec, label: $label, metrics: $metrics, metricsMeta: $metricsMeta, metricsOrder: $metricsOrder, rid: $rid, thresholds: $thresholds, trackId: $trackId, trackType: $trackType)';
+    final _this = this as ParticipantSeriesTrackMetrics;
+    return 'ParticipantSeriesTrackMetrics(codec: ${_this.codec}, label: ${_this.label}, metrics: ${_this.metrics}, metricsMeta: ${_this.metricsMeta}, metricsOrder: ${_this.metricsOrder}, rid: ${_this.rid}, thresholds: ${_this.thresholds}, trackId: ${_this.trackId}, trackType: ${_this.trackType})';
   }
 }
 

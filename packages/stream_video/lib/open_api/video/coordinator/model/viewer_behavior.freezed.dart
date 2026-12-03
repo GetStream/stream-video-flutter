@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'viewer_behavior.dart';
@@ -9,19 +9,11 @@ part of 'viewer_behavior.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ViewerBehavior {
-  double? get bounceRatePct;
-  int get connectionDurationP50S;
-  double get connectionsPerViewerMean;
-  double? get connectionsUnder30sPct;
-  double get medianWatchMin;
-  String get note;
-  double get p90WatchMin;
-  double? get returnVisitRatePct;
-
   /// Create a copy of ViewerBehavior
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,45 +26,57 @@ mixin _$ViewerBehavior {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ViewerBehavior;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ViewerBehavior &&
-            (identical(other.bounceRatePct, bounceRatePct) ||
-                other.bounceRatePct == bounceRatePct) &&
-            (identical(other.connectionDurationP50S, connectionDurationP50S) ||
-                other.connectionDurationP50S == connectionDurationP50S) &&
+            (identical(other.bounceRatePct, _this.bounceRatePct) ||
+                other.bounceRatePct == _this.bounceRatePct) &&
+            (identical(
+                  other.connectionDurationP50S,
+                  _this.connectionDurationP50S,
+                ) ||
+                other.connectionDurationP50S == _this.connectionDurationP50S) &&
             (identical(
                   other.connectionsPerViewerMean,
-                  connectionsPerViewerMean,
+                  _this.connectionsPerViewerMean,
                 ) ||
-                other.connectionsPerViewerMean == connectionsPerViewerMean) &&
-            (identical(other.connectionsUnder30sPct, connectionsUnder30sPct) ||
-                other.connectionsUnder30sPct == connectionsUnder30sPct) &&
-            (identical(other.medianWatchMin, medianWatchMin) ||
-                other.medianWatchMin == medianWatchMin) &&
-            (identical(other.note, note) || other.note == note) &&
-            (identical(other.p90WatchMin, p90WatchMin) ||
-                other.p90WatchMin == p90WatchMin) &&
-            (identical(other.returnVisitRatePct, returnVisitRatePct) ||
-                other.returnVisitRatePct == returnVisitRatePct));
+                other.connectionsPerViewerMean ==
+                    _this.connectionsPerViewerMean) &&
+            (identical(
+                  other.connectionsUnder30sPct,
+                  _this.connectionsUnder30sPct,
+                ) ||
+                other.connectionsUnder30sPct == _this.connectionsUnder30sPct) &&
+            (identical(other.medianWatchMin, _this.medianWatchMin) ||
+                other.medianWatchMin == _this.medianWatchMin) &&
+            (identical(other.note, _this.note) || other.note == _this.note) &&
+            (identical(other.p90WatchMin, _this.p90WatchMin) ||
+                other.p90WatchMin == _this.p90WatchMin) &&
+            (identical(other.returnVisitRatePct, _this.returnVisitRatePct) ||
+                other.returnVisitRatePct == _this.returnVisitRatePct));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    bounceRatePct,
-    connectionDurationP50S,
-    connectionsPerViewerMean,
-    connectionsUnder30sPct,
-    medianWatchMin,
-    note,
-    p90WatchMin,
-    returnVisitRatePct,
-  );
+  int get hashCode {
+    final _this = this as ViewerBehavior;
+    return Object.hash(
+      runtimeType,
+      _this.bounceRatePct,
+      _this.connectionDurationP50S,
+      _this.connectionsPerViewerMean,
+      _this.connectionsUnder30sPct,
+      _this.medianWatchMin,
+      _this.note,
+      _this.p90WatchMin,
+      _this.returnVisitRatePct,
+    );
+  }
 
   @override
   String toString() {
-    return 'ViewerBehavior(bounceRatePct: $bounceRatePct, connectionDurationP50S: $connectionDurationP50S, connectionsPerViewerMean: $connectionsPerViewerMean, connectionsUnder30sPct: $connectionsUnder30sPct, medianWatchMin: $medianWatchMin, note: $note, p90WatchMin: $p90WatchMin, returnVisitRatePct: $returnVisitRatePct)';
+    final _this = this as ViewerBehavior;
+    return 'ViewerBehavior(bounceRatePct: ${_this.bounceRatePct}, connectionDurationP50S: ${_this.connectionDurationP50S}, connectionsPerViewerMean: ${_this.connectionsPerViewerMean}, connectionsUnder30sPct: ${_this.connectionsUnder30sPct}, medianWatchMin: ${_this.medianWatchMin}, note: ${_this.note}, p90WatchMin: ${_this.p90WatchMin}, returnVisitRatePct: ${_this.returnVisitRatePct})';
   }
 }
 

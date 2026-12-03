@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'resolve_sip_inbound_request.dart';
@@ -9,17 +9,11 @@ part of 'resolve_sip_inbound_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipInboundRequest {
-  SIPChallengeRequest? get challenge;
-  String? get routingNumber;
-  String get sipCallerNumber;
-  Map<String, String>? get sipHeaders;
-  String get sipTrunkNumber;
-  String? get trunkId;
-
   /// Create a copy of ResolveSipInboundRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,38 +26,44 @@ mixin _$ResolveSipInboundRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ResolveSipInboundRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ResolveSipInboundRequest &&
-            (identical(other.challenge, challenge) ||
-                other.challenge == challenge) &&
-            (identical(other.routingNumber, routingNumber) ||
-                other.routingNumber == routingNumber) &&
-            (identical(other.sipCallerNumber, sipCallerNumber) ||
-                other.sipCallerNumber == sipCallerNumber) &&
+            (identical(other.challenge, _this.challenge) ||
+                other.challenge == _this.challenge) &&
+            (identical(other.routingNumber, _this.routingNumber) ||
+                other.routingNumber == _this.routingNumber) &&
+            (identical(other.sipCallerNumber, _this.sipCallerNumber) ||
+                other.sipCallerNumber == _this.sipCallerNumber) &&
             const DeepCollectionEquality().equals(
               other.sipHeaders,
-              sipHeaders,
+              _this.sipHeaders,
             ) &&
-            (identical(other.sipTrunkNumber, sipTrunkNumber) ||
-                other.sipTrunkNumber == sipTrunkNumber) &&
-            (identical(other.trunkId, trunkId) || other.trunkId == trunkId));
+            (identical(other.sipTrunkNumber, _this.sipTrunkNumber) ||
+                other.sipTrunkNumber == _this.sipTrunkNumber) &&
+            (identical(other.trunkId, _this.trunkId) ||
+                other.trunkId == _this.trunkId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    challenge,
-    routingNumber,
-    sipCallerNumber,
-    const DeepCollectionEquality().hash(sipHeaders),
-    sipTrunkNumber,
-    trunkId,
-  );
+  int get hashCode {
+    final _this = this as ResolveSipInboundRequest;
+    return Object.hash(
+      runtimeType,
+      _this.challenge,
+      _this.routingNumber,
+      _this.sipCallerNumber,
+      const DeepCollectionEquality().hash(_this.sipHeaders),
+      _this.sipTrunkNumber,
+      _this.trunkId,
+    );
+  }
 
   @override
   String toString() {
-    return 'ResolveSipInboundRequest(challenge: $challenge, routingNumber: $routingNumber, sipCallerNumber: $sipCallerNumber, sipHeaders: $sipHeaders, sipTrunkNumber: $sipTrunkNumber, trunkId: $trunkId)';
+    final _this = this as ResolveSipInboundRequest;
+    return 'ResolveSipInboundRequest(challenge: ${_this.challenge}, routingNumber: ${_this.routingNumber}, sipCallerNumber: ${_this.sipCallerNumber}, sipHeaders: ${_this.sipHeaders}, sipTrunkNumber: ${_this.sipTrunkNumber}, trunkId: ${_this.trunkId})';
   }
 }
 

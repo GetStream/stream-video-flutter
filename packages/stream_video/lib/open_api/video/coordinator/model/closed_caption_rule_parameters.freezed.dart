@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'closed_caption_rule_parameters.dart';
@@ -9,16 +9,11 @@ part of 'closed_caption_rule_parameters.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ClosedCaptionRuleParameters {
-  List<String>? get harmLabels;
-  Map<String, String>? get llmHarmLabels;
-  String? get severity;
-  int? get threshold;
-  String? get timeWindow;
-
   /// Create a copy of ClosedCaptionRuleParameters
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,38 +27,48 @@ mixin _$ClosedCaptionRuleParameters {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ClosedCaptionRuleParameters;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ClosedCaptionRuleParameters &&
             const DeepCollectionEquality().equals(
               other.harmLabels,
-              harmLabels,
+              _this.harmLabels,
             ) &&
             const DeepCollectionEquality().equals(
               other.llmHarmLabels,
-              llmHarmLabels,
+              _this.llmHarmLabels,
             ) &&
-            (identical(other.severity, severity) ||
-                other.severity == severity) &&
-            (identical(other.threshold, threshold) ||
-                other.threshold == threshold) &&
-            (identical(other.timeWindow, timeWindow) ||
-                other.timeWindow == timeWindow));
+            const DeepCollectionEquality().equals(
+              other.severities,
+              _this.severities,
+            ) &&
+            (identical(other.severity, _this.severity) ||
+                other.severity == _this.severity) &&
+            (identical(other.threshold, _this.threshold) ||
+                other.threshold == _this.threshold) &&
+            (identical(other.timeWindow, _this.timeWindow) ||
+                other.timeWindow == _this.timeWindow));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(harmLabels),
-    const DeepCollectionEquality().hash(llmHarmLabels),
-    severity,
-    threshold,
-    timeWindow,
-  );
+  int get hashCode {
+    final _this = this as ClosedCaptionRuleParameters;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.harmLabels),
+      const DeepCollectionEquality().hash(_this.llmHarmLabels),
+      const DeepCollectionEquality().hash(_this.severities),
+      _this.severity,
+      _this.threshold,
+      _this.timeWindow,
+    );
+  }
 
   @override
   String toString() {
-    return 'ClosedCaptionRuleParameters(harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
+    final _this = this as ClosedCaptionRuleParameters;
+    return 'ClosedCaptionRuleParameters(harmLabels: ${_this.harmLabels}, llmHarmLabels: ${_this.llmHarmLabels}, severities: ${_this.severities}, severity: ${_this.severity}, threshold: ${_this.threshold}, timeWindow: ${_this.timeWindow})';
   }
 }
 
@@ -77,6 +82,7 @@ abstract mixin class $ClosedCaptionRuleParametersCopyWith<$Res> {
   $Res call({
     List<String>? harmLabels,
     Map<String, String>? llmHarmLabels,
+    List<String>? severities,
     String? severity,
     int? threshold,
     String? timeWindow,
@@ -98,6 +104,7 @@ class _$ClosedCaptionRuleParametersCopyWithImpl<$Res>
   $Res call({
     Object? harmLabels = freezed,
     Object? llmHarmLabels = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
     Object? threshold = freezed,
     Object? timeWindow = freezed,
@@ -112,6 +119,10 @@ class _$ClosedCaptionRuleParametersCopyWithImpl<$Res>
             ? _self.llmHarmLabels
             : llmHarmLabels // ignore: cast_nullable_to_non_nullable
                   as Map<String, String>?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
         severity: freezed == severity
             ? _self.severity
             : severity // ignore: cast_nullable_to_non_nullable

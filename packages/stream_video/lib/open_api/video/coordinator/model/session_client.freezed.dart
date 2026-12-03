@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'session_client.dart';
@@ -9,16 +9,11 @@ part of 'session_client.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SessionClient {
-  String? get ip;
-  CallStatsLocation? get location;
-  String? get name;
-  String? get networkType;
-  String? get version;
-
   /// Create a copy of SessionClient
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,25 +26,37 @@ mixin _$SessionClient {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as SessionClient;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SessionClient &&
-            (identical(other.ip, ip) || other.ip == ip) &&
-            (identical(other.location, location) ||
-                other.location == location) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.networkType, networkType) ||
-                other.networkType == networkType) &&
-            (identical(other.version, version) || other.version == version));
+            (identical(other.ip, _this.ip) || other.ip == _this.ip) &&
+            (identical(other.location, _this.location) ||
+                other.location == _this.location) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.networkType, _this.networkType) ||
+                other.networkType == _this.networkType) &&
+            (identical(other.version, _this.version) ||
+                other.version == _this.version));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, ip, location, name, networkType, version);
+  int get hashCode {
+    final _this = this as SessionClient;
+    return Object.hash(
+      runtimeType,
+      _this.ip,
+      _this.location,
+      _this.name,
+      _this.networkType,
+      _this.version,
+    );
+  }
 
   @override
   String toString() {
-    return 'SessionClient(ip: $ip, location: $location, name: $name, networkType: $networkType, version: $version)';
+    final _this = this as SessionClient;
+    return 'SessionClient(ip: ${_this.ip}, location: ${_this.location}, name: ${_this.name}, networkType: ${_this.networkType}, version: ${_this.version})';
   }
 }
 

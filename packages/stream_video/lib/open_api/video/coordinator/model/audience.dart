@@ -20,6 +20,7 @@ class Audience with _$Audience {
   const Audience({
     required this.avgConcurrentViewers,
     required this.concurrencyByMinute,
+    this.concurrencyMaxBy5min,
     required this.hoursWatched,
     this.peakAt,
     required this.peakConcurrentViewers,
@@ -38,6 +39,10 @@ class Audience with _$Audience {
   @override
   @JsonKey(name: 'concurrency_by_minute')
   final List<ConcurrencyMinute> concurrencyByMinute;
+
+  @override
+  @JsonKey(name: 'concurrency_max_by_5min')
+  final ConcurrencyBuckets? concurrencyMaxBy5min;
 
   @override
   @JsonKey(name: 'hours_watched')

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'participant_session_details.dart';
@@ -9,18 +9,11 @@ part of 'participant_session_details.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSessionDetails {
-  int? get durationInSeconds;
-  DateTime? get joinedAt;
-  DateTime? get leftAt;
-  String get publisherType;
-  List<String> get roles;
-  String get userId;
-  String get userSessionId;
-
   /// Create a copy of ParticipantSessionDetails
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,37 +26,44 @@ mixin _$ParticipantSessionDetails {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ParticipantSessionDetails;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ParticipantSessionDetails &&
-            (identical(other.durationInSeconds, durationInSeconds) ||
-                other.durationInSeconds == durationInSeconds) &&
-            (identical(other.joinedAt, joinedAt) ||
-                other.joinedAt == joinedAt) &&
-            (identical(other.leftAt, leftAt) || other.leftAt == leftAt) &&
-            (identical(other.publisherType, publisherType) ||
-                other.publisherType == publisherType) &&
-            const DeepCollectionEquality().equals(other.roles, roles) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.userSessionId, userSessionId) ||
-                other.userSessionId == userSessionId));
+            (identical(other.durationInSeconds, _this.durationInSeconds) ||
+                other.durationInSeconds == _this.durationInSeconds) &&
+            (identical(other.joinedAt, _this.joinedAt) ||
+                other.joinedAt == _this.joinedAt) &&
+            (identical(other.leftAt, _this.leftAt) ||
+                other.leftAt == _this.leftAt) &&
+            (identical(other.publisherType, _this.publisherType) ||
+                other.publisherType == _this.publisherType) &&
+            const DeepCollectionEquality().equals(other.roles, _this.roles) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.userSessionId, _this.userSessionId) ||
+                other.userSessionId == _this.userSessionId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    durationInSeconds,
-    joinedAt,
-    leftAt,
-    publisherType,
-    const DeepCollectionEquality().hash(roles),
-    userId,
-    userSessionId,
-  );
+  int get hashCode {
+    final _this = this as ParticipantSessionDetails;
+    return Object.hash(
+      runtimeType,
+      _this.durationInSeconds,
+      _this.joinedAt,
+      _this.leftAt,
+      _this.publisherType,
+      const DeepCollectionEquality().hash(_this.roles),
+      _this.userId,
+      _this.userSessionId,
+    );
+  }
 
   @override
   String toString() {
-    return 'ParticipantSessionDetails(durationInSeconds: $durationInSeconds, joinedAt: $joinedAt, leftAt: $leftAt, publisherType: $publisherType, roles: $roles, userId: $userId, userSessionId: $userSessionId)';
+    final _this = this as ParticipantSessionDetails;
+    return 'ParticipantSessionDetails(durationInSeconds: ${_this.durationInSeconds}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt}, publisherType: ${_this.publisherType}, roles: ${_this.roles}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
   }
 }
 

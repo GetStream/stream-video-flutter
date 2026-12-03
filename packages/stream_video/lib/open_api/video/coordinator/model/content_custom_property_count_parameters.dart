@@ -19,11 +19,16 @@ part 'content_custom_property_count_parameters.freezed.dart';
 class ContentCustomPropertyCountParameters
     with _$ContentCustomPropertyCountParameters {
   const ContentCustomPropertyCountParameters({
+    this.expectedValue,
     this.operator,
     this.propertyKey,
     this.threshold,
     this.timeWindow,
   });
+
+  @override
+  @JsonKey(name: 'expected_value')
+  final Object? expectedValue;
 
   @override
   @JsonKey(name: 'operator')

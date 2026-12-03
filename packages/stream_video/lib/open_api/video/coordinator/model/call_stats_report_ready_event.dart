@@ -15,8 +15,6 @@ class CallStatsReportReadyEvent extends core.WsEvent
     required this.callCid,
     required this.counts,
     required this.createdAt,
-    this.isTrimmed,
-    this.participantsOverview,
     required this.sessionId,
     required this.type,
   });
@@ -33,14 +31,6 @@ class CallStatsReportReadyEvent extends core.WsEvent
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
-
-  @override
-  @JsonKey(name: 'is_trimmed')
-  final bool? isTrimmed;
-
-  @override
-  @JsonKey(name: 'participants_overview')
-  final List<CallStatsParticipant>? participantsOverview;
 
   @override
   @JsonKey(name: 'session_id')
