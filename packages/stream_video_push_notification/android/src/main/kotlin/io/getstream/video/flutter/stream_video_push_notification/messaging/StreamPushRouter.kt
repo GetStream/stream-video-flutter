@@ -31,7 +31,7 @@ internal object StreamPushRouter {
     private const val TAG = "StreamPushRouter"
 
     /** How long the foreground engine may take to answer a push before the background one runs it. */
-    const val FOREGROUND_TIMEOUT_MS = 30_000L
+    const val FOREGROUND_TIMEOUT_MS = 15_000L
     private const val SENDER = "stream.video"
 
     /**
