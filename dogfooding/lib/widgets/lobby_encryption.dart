@@ -32,6 +32,7 @@ class LobbyEncryption extends StatelessWidget {
     required this.onEncryptionToggled,
     required this.onEncryptionKeyChanged,
     required this.onGenerateKey,
+    this.onEditKey,
     required this.keyController,
   });
 
@@ -52,8 +53,8 @@ class LobbyEncryption extends StatelessWidget {
   /// The shared passphrase, empty when encryption is off.
   final String encryptionKey;
 
-  /// Whether the key can only be copied, not edited: the invite to a call
-  /// that already exists brought it.
+  /// Whether the key is locked until [onEditKey]: the invite to a call that
+  /// already exists brought it.
   final bool keyReadOnly;
 
   /// Whether the call is being created; the switch is inert meanwhile.
@@ -62,6 +63,9 @@ class LobbyEncryption extends StatelessWidget {
   final ValueChanged<bool> onEncryptionToggled;
   final ValueChanged<String> onEncryptionKeyChanged;
   final VoidCallback onGenerateKey;
+
+  /// Unlocks a [keyReadOnly] key, so a wrong one can be corrected.
+  final VoidCallback? onEditKey;
   final TextEditingController keyController;
 
   @override
@@ -194,6 +198,18 @@ class LobbyEncryption extends StatelessWidget {
                                           onPressed: busy
                                               ? null
                                               : onGenerateKey,
+                                        ),
+                                      ),
+                                    if (keyReadOnly)
+                                      Tooltip(
+                                        message: 'Edit key',
+                                        child: StreamButton.icon(
+                                          style: .secondary,
+                                          type: .ghost,
+                                          size: .small,
+                                          themeStyle: _compactButton,
+                                          icon: Icon(context.streamIcons.edit),
+                                          onPressed: onEditKey,
                                         ),
                                       ),
                                     Tooltip(

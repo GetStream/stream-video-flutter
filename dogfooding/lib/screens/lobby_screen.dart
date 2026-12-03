@@ -84,8 +84,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
   /// The shared passphrase, empty when encryption is off.
   String _encryptionKey = '';
 
-  /// Whether the invite brought the key. For a call that already exists,
-  /// that key is the one it was encrypted with, so it is not edited.
+  /// Whether the invite brought the key and it was not unlocked since. For a
+  /// call that already exists, that key is the one it was encrypted with, so
+  /// it is locked against accidental edits.
   bool _keyFromInvite = false;
   final _encryptionKeyController = TextEditingController();
 
@@ -418,6 +419,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   setState(() => _setEncryptionKey(getRandomWords()));
                   _reportEncryptionKey();
                 },
+                onEditKey: () => setState(() => _keyFromInvite = false),
               ),
               // Inert while a device is still opening: that track
               // would land on the factory the policy change discards.
