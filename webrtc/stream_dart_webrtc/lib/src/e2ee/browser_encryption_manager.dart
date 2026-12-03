@@ -240,7 +240,6 @@ class BrowserEncryptionManager implements EncryptionManager {
         final streams = target.callMethod<JSObject>(
           'createEncodedStreams'.toJS,
         );
-        target.setProperty(_pipedProperty, userId);
         final readable = streams.getProperty<JSObject>('readable'.toJS);
         final writable = streams.getProperty<JSObject>('writable'.toJS);
         _worker.postMessage(
@@ -252,6 +251,7 @@ class BrowserEncryptionManager implements EncryptionManager {
           }),
           [readable, writable].toJS,
         );
+        target.setProperty(_pipedProperty, userId);
     }
   }
 

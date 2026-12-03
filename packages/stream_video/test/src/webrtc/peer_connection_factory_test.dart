@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
+import 'package:stream_video/src/webrtc/rtc_manager_factory.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
@@ -97,11 +99,11 @@ void main() {
   });
 
   group('StreamPeerConnectionFactory.makePeerConnection', () {
-    /// The configuration the peer connection is created with, on an engine
+    /// The configuration of the peer connection [create] makes, on an engine
     /// that does or does not need encoded insertable streams.
-    Future<Map<String, dynamic>> configurationFor({
-      required bool encrypted,
-      required bool needsEncodedInsertableStreams,
+    Future<Map<String, dynamic>> configurationOf(
+      Future<void> Function(StreamPeerConnectionFactory factory) create, {
+      bool needsEncodedInsertableStreams = true,
     }) async {
       final engine = _ConfigurationRecordingEngine(
         webRtcCapabilitiesOf(PlatformType.web).copyWith(
@@ -113,20 +115,79 @@ void main() {
       final factory = StreamPeerConnectionFactory(
         callCid: StreamCallCid(cid: 'default:test'),
       );
-      await expectLater(
-        factory.makePeerConnection(
-          sessionId: 'session',
-          sdpEditor: MockSdpEditor(),
-          sfuClient: MockSfuClient(),
-          type: StreamPeerType.subscriber,
-          configuration: const RTCConfiguration(),
-          clientDetails: null,
-          encrypted: encrypted,
-        ),
-        throwsA(same(_stopped)),
-      );
+      await expectLater(create(factory), throwsA(same(_stopped)));
       return engine.configuration!;
     }
+
+    Future<Map<String, dynamic>> configurationFor({
+      required bool encrypted,
+      required bool needsEncodedInsertableStreams,
+    }) => configurationOf(
+      (factory) => factory.makePeerConnection(
+        sessionId: 'session',
+        sdpEditor: MockSdpEditor(),
+        sfuClient: MockSfuClient(),
+        type: StreamPeerType.subscriber,
+        configuration: const RTCConfiguration(),
+        clientDetails: null,
+        encrypted: encrypted,
+      ),
+      needsEncodedInsertableStreams: needsEncodedInsertableStreams,
+    );
+
+    /// The configuration of the publisher, or with no [publisherId] the
+    /// subscriber, an [RtcManagerFactory] makes for a call with [e2eeManager].
+    Future<Map<String, dynamic>> rtcManagerConfiguration({
+      String? publisherId,
+      EncryptionManager? e2eeManager,
+    }) => configurationOf(
+      (factory) =>
+          RtcManagerFactory(
+            sessionId: 'session',
+            callCid: StreamCallCid(cid: 'default:test'),
+            configuration: const RTCConfiguration(),
+            sdpEditor: MockSdpEditor(),
+            pcFactory: factory,
+          ).makeRtcManager(
+            sfuClient: MockSfuClient(),
+            stateManager: MockCallStateNotifier(),
+            host: MockCallHost(),
+            publisherId: publisherId,
+            e2eeManager: e2eeManager,
+          ),
+    );
+
+    test(
+      'an encrypted call asks for them on its publisher and subscriber',
+      () async {
+        final e2eeManager = _MockEncryptionManager();
+
+        expect(
+          (await rtcManagerConfiguration(
+            publisherId: 'publisher',
+            e2eeManager: e2eeManager,
+          ))['encodedInsertableStreams'],
+          isTrue,
+        );
+        expect(
+          (await rtcManagerConfiguration(
+            e2eeManager: e2eeManager,
+          ))['encodedInsertableStreams'],
+          isTrue,
+        );
+      },
+    );
+
+    test('a call without encryption asks for them on neither', () async {
+      expect(
+        await rtcManagerConfiguration(publisherId: 'publisher'),
+        isNot(contains('encodedInsertableStreams')),
+      );
+      expect(
+        await rtcManagerConfiguration(),
+        isNot(contains('encodedInsertableStreams')),
+      );
+    });
 
     test('asks for encoded insertable streams for an encrypted call where '
         'the browser needs them', () async {
@@ -157,6 +218,8 @@ void main() {
     });
   });
 }
+
+class _MockEncryptionManager extends Mock implements EncryptionManager {}
 
 /// Thrown once the peer connection's configuration is recorded.
 final _stopped = StateError('stopped');

@@ -21,6 +21,7 @@ class _FakeWorker {
       ..setProperty(
         'postMessage'.toJS,
         ((JSAny? message, [JSAny? transfer]) {
+          if (failPosts) throw StateError('postMessage failed');
           posted.add(message.dartify()! as Map<Object?, Object?>);
         }).toJS,
       )
@@ -30,6 +31,9 @@ class _FakeWorker {
   final object = JSObject();
   final posted = <Map<Object?, Object?>>[];
   bool terminated = false;
+
+  /// Whether `postMessage` throws.
+  bool failPosts = false;
 
   web.Worker get worker => object as web.Worker;
 
@@ -189,6 +193,21 @@ void main() {
       expect(fake.posted, hasLength(1));
       expect(logs, isEmpty);
     });
+
+    test(
+      'leaves a receiver unmarked when the worker does not take it',
+      () async {
+        final endpoint = _endpoint('video');
+        fake.failPosts = true;
+
+        await expectLater(
+          manager.decrypt(_receiver(endpoint), userId: 'alice'),
+          throwsA(anything),
+        );
+
+        expect(endpoint.has('__streamE2eePiped'), isFalse);
+      },
+    );
 
     test('warns when a piped receiver is named for another user', () async {
       final receiver = _receiver(_endpoint('video'));
