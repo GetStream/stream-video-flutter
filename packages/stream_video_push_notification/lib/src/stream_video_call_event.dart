@@ -10,14 +10,16 @@ class CallEvent {
 }
 
 enum Event {
+  /// A new PushKit VoIP token, or an empty one when PushKit invalidated it.
+  /// iOS only. Reaches both `onEvent`, as `ActionDidUpdateDevicePushTokenVoip`,
+  /// and `onPushTokenUpdated`, as a token of kind voip.
   actionDidUpdateDevicePushTokenVoip,
 
   /// A push token other than the VoIP one, with its `kind` and `token` in the
   /// body. iOS sends the APNs token once each time the plugin is configured
   /// and again when it changes, or, with an `error` in place of the token,
   /// why iOS refused to issue one; Android sends none yet. Not a ringing
-  /// event: it reaches
-  /// `onPushTokenUpdated` instead.
+  /// event: it reaches `onPushTokenUpdated` instead.
   actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,

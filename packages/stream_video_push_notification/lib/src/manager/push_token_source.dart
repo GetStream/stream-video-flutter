@@ -3,7 +3,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../stream_video_push_notification_platform_interface.dart';
-import 'ringing_event_broadcaster.dart';
 
 /// One kind of device push token: where to read it and when it changes.
 @internal
@@ -11,6 +10,7 @@ abstract class PushTokenSource {
   const PushTokenSource();
 
   /// The current token, or null when the platform has not issued one.
+  /// Throws when the platform failed to issue one.
   Future<String?> token();
 
   /// Emits a token whenever the platform issues a new one.
@@ -22,7 +22,9 @@ abstract class PushTokenSource {
   /// until it is emitted, so one the platform sends while the read is in
   /// flight is not lost and still comes after the token it replaces. A read
   /// that fails ends the stream, so the next registration reads again. A
-  /// refresh that carries the token just read is left out.
+  /// refresh that carries the token emitted last is left out, as when the
+  /// platform sends the token just read; a token that comes back after
+  /// another one is not.
   Stream<String> get tokens async* {
     final refreshes = ReplaySubject<String>();
     final subscription = onRefresh.listen(
@@ -35,41 +37,16 @@ abstract class PushTokenSource {
       final current = await token();
       if (current != null) yield current;
 
-      yield* refreshes.where((refreshed) => refreshed != current);
+      var last = current;
+      yield* refreshes.where((refreshed) {
+        if (refreshed == last) return false;
+        last = refreshed;
+        return true;
+      });
     } finally {
       await subscription.cancel();
       await refreshes.close();
     }
-  }
-}
-
-/// The PushKit VoIP token of this device. iOS only; empty elsewhere.
-@internal
-final class VoIPTokenSource extends PushTokenSource {
-  const VoIPTokenSource();
-
-  @override
-  Future<String?> token() async {
-    if (!CurrentPlatform.isIos) return null;
-
-    final token = await StreamVideoPushNotificationPlatform.instance
-        .getDevicePushTokenVoIP();
-
-    if (token.isEmpty) return null;
-    return token;
-  }
-
-  /// Emits each new token PushKit issues. PushKit invalidating the token
-  /// arrives as an empty one, which is left out: there is nothing to register
-  /// until PushKit issues the next.
-  @override
-  Stream<String> get onRefresh {
-    if (!CurrentPlatform.isIos) return const Stream.empty();
-
-    return RingingEventBroadcaster.shared.onEvent
-        .whereType<ActionDidUpdateDevicePushTokenVoip>()
-        .map((event) => event.token)
-        .where((token) => token.isNotEmpty);
   }
 }
 
@@ -91,7 +68,7 @@ abstract class _NativePushTokenSource extends PushTokenSource {
         .getPushToken(_kind)
         .timeout(nativeTokenReadTimeout);
 
-    if (token.isEmpty) return null;
+    if (token == null || token.isEmpty) return null;
     return token;
   }
 
@@ -111,6 +88,17 @@ abstract class _NativePushTokenSource extends PushTokenSource {
 /// of the session.
 @internal
 const nativeTokenReadTimeout = Duration(seconds: 30);
+
+/// The PushKit VoIP token of this device. iOS only; null elsewhere. PushKit
+/// invalidating the token arrives as an empty one, which is left out: there
+/// is nothing to register until PushKit issues the next.
+@internal
+final class VoIPTokenSource extends _NativePushTokenSource {
+  const VoIPTokenSource() : super(PushTokenKind.voip);
+
+  @override
+  bool get _isIssuedHere => CurrentPlatform.isIos;
+}
 
 /// The APNs token of this device, which the plugin registers for when the
 /// app sets `registerApnDeviceToken`. iOS only; null elsewhere. Used for the

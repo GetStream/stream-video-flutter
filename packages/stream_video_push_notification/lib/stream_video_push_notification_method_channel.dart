@@ -181,23 +181,14 @@ class MethodChannelStreamVideoPushNotification
     return calls;
   }
 
-  /// Get device push token VoIP.
-  /// On iOS: return deviceToken for VoIP.
-  /// On Android: return Empty
   @override
-  Future<String> getDevicePushTokenVoIP() async {
-    if (!CurrentPlatform.isIos) return '';
-    final token = await methodChannel.invokeMethod('getDevicePushTokenVoIP');
-    return token ?? '';
-  }
-
-  @override
-  Future<String> getPushToken(PushTokenKind kind) async {
-    if (!CurrentPlatform.isMobile) return '';
+  Future<String?> getPushToken(PushTokenKind kind) async {
+    if (!CurrentPlatform.isMobile) return null;
     final token = await methodChannel.invokeMethod<String>('getPushToken', {
       'kind': kind.name,
     });
-    return token ?? '';
+    // The native sides answer an empty string for no token.
+    return token == null || token.isEmpty ? null : token;
   }
 
   /// Silence Ringing events
@@ -317,14 +308,24 @@ class MethodChannelStreamVideoPushNotification
     return null;
   }
 
-  /// The token a `DID_UPDATE_PUSH_TOKEN` event carries, or null for any other
-  /// message and for a token of a kind this version does not know. An event
-  /// that carries why the platform refused a token is logged as an error.
+  /// The token a `DID_UPDATE_PUSH_TOKEN` or `DID_UPDATE_DEVICE_PUSH_TOKEN_VOIP`
+  /// event carries, or null for any other message and for a token of a kind
+  /// this version does not know. An event that carries why the platform
+  /// refused a token is logged as an error.
   PushTokenUpdate? _receivePushToken(dynamic data) {
     if (data is! Map) return null;
-    if (data['event'] != Event.actionDidUpdatePushToken.wireName) return null;
-
     final body = data['body'];
+
+    if (data['event'] == Event.actionDidUpdateDevicePushTokenVoip.wireName) {
+      final token = body is Map ? body['deviceTokenVoIP'] : null;
+      if (token is! String) {
+        _logger.w(() => 'Ignoring unreadable VoIP push token');
+        return null;
+      }
+      return (kind: PushTokenKind.voip, token: token);
+    }
+
+    if (data['event'] != Event.actionDidUpdatePushToken.wireName) return null;
     if (body is! Map) return null;
     final error = body['error'];
     if (error is String) {
@@ -335,8 +336,12 @@ class MethodChannelStreamVideoPushNotification
     }
     final kind = PushTokenKind.fromName(body['kind']);
     final token = body['token'];
-    if (kind == null || token is! String) {
-      _logger.w(() => 'Ignoring unreadable push token of kind ${body['kind']}');
+    if (kind == null) {
+      _logger.w(() => 'Ignoring a push token of unknown kind ${body['kind']}');
+      return null;
+    }
+    if (token is! String) {
+      _logger.w(() => 'Ignoring an unreadable ${kind.name} push token');
       return null;
     }
 

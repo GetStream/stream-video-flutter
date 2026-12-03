@@ -2,11 +2,12 @@
 
 ### ⚠️ Breaking
 
-- The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`. It reads the push tokens natively, so an iOS app that rings over PushKit and does not use Firebase itself no longer links the Firebase SDK. An app that receives Stream's pushes through Firebase, as every Android app that rings does, adds `firebase_core` and `firebase_messaging` to its own `pubspec.yaml` if it relied on this package for them, and keeps initialising Firebase and registering its background message handler as before.
-- An app that used `stream_video_flutter` without depending on it, through this package, adds it to its own `pubspec.yaml`.
+- The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; an app that relied on it for them adds them to its own `pubspec.yaml`.
+- An app that receives Stream's pushes through Firebase, as every Android app that rings does, keeps initialising Firebase and registering its background message handler as before.
 - `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
-- `StreamVideoPushProvider.firebase` registers the device's FCM token on Android only. An iOS app that registers an FCM token with Stream passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
-- `StreamVideoPushNotificationPlatform` adds `getPushToken` and `onPushTokenUpdated`, which the SDK reads the APNs and FCM tokens from. A custom platform implementation has to implement `getPushToken`; `onPushTokenUpdated` is empty unless it overrides it.
+- `StreamVideoPushProvider.firebase` registers the FCM token on Android only; an iOS app that registers one passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
+- A custom `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, which the SDK reads the VoIP, APNs and FCM tokens from.
+- A custom `StreamVideoPushNotificationPlatform` has to send the tokens the platform issues, the VoIP one included, on `onPushTokenUpdated` for the SDK to register them.
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 - The SDK ends a native ring on the backend's events only through the `Call` it rings: a native ring the SDK has no `Call` for, because the app does not observe the core ringing events or the call could not be fetched when the ring arrived, is no longer ended when the backend ends the call, the caller cancels or another device answers; it ends when its native ring times out. A participant count of zero ends only an incoming ring the user has not answered; it no longer ends an outgoing ring, or an incoming one accepted and not yet joined.
 - [Android] `dismissRingingCall` reports its end of the ring as an `ActionCallDismissed` with the reason, where it used to report an `ActionCallEnded`. It no longer dismisses every call when no stored call has the cid. An unknown reason fails and dismisses nothing. `StreamVideoPushNotificationPlatform.dismissRingingCall` takes a `reason`, so a custom platform implementation has to add it. `IncomingCallBroadcastReceiver.getIntentEnded` no longer takes `keepSystemCall`, and `IncomingCallConstants.EXTRA_KEEP_SYSTEM_CALL` is removed. A timeout broadcast, such as one built with `getIntentTimeout`, ends only a call that is still stored and not accepted.
@@ -40,6 +41,7 @@
 
 ### ⚠️ Deprecated
 
+- `StreamVideoPushNotificationPlatform.getDevicePushTokenVoIP` is deprecated in favour of `getPushToken(PushTokenKind.voip)`, which `dart fix --apply` migrates to.
 - [iOS] `StreamVideoPKDelegateManager` is renamed `VoIPPushRegistryHandler`. The old name still works as a deprecated alias with the same members, so an `AppDelegate` that calls `StreamVideoPKDelegateManager.shared.registerForPushNotifications()` compiles and rings unchanged, with a deprecation warning.
 - `IOSPushConfiguration.audioSessionActive` and `IOSParams.audioSessionActive`, and on iOS `CallData.audioSessionActive`, have no effect: CallKit activates the audio session. `dart fix --apply` removes the Dart arguments.
 - `supportsGrouping`, `supportsUngrouping` and `maximumCallsPerCallGroup` on `IOSPushConfiguration` and `IOSParams`, and on iOS on `CallData`, have no effect: CallKit is never offered a merge of calls. `dart fix --apply` removes them.
@@ -49,8 +51,13 @@
 ### 🔄 Changed
 
 - [iOS] With `registerApnDeviceToken` on, the plugin registers the app for remote notifications itself, and an `AppDelegate` that overrides `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` has to call `super`, so the plugin gets the APNs token.
+- [iOS] The SDK registers the APNs token iOS issues to the running app, and each new one, and logs an APNs registration iOS refuses as an error.
+- [iOS] An app that rings over PushKit without using Firebase no longer links the Firebase SDK.
 - [Android] The plugin depends on Firebase Messaging at the app's FlutterFire BoM version, and brings in its manifest entries, as `firebase_messaging` did.
-- [Android] The FCM token registered with Stream is read by the plugin from the app's default `FirebaseApp`. A token Firebase issues while the app runs is registered the next time the client connects; `firebase_messaging`'s `onTokenRefresh` no longer registers it straight away. Until the default `FirebaseApp` exists, initialised from `google-services.json` or with `Firebase.initializeApp`, there is no token to register, and the plugin logs that once.
+- [Android] The plugin reads the FCM token from the app's default `FirebaseApp`, so there is no token to register until it is initialised, from `google-services.json` or with `Firebase.initializeApp`.
+- [Android] An FCM token Firebase issues while the app runs is registered the next time the client connects.
+- [Android] An FCM token Firebase fails to issue, as when the device is offline, is logged as an error and read again the next time the client connects.
+- A push token whose registration failed is registered again the next time the client connects.
 - `StreamVideoPushHandler.handleBackgroundMessage` registers the Dart plugins in its isolate.
 - `stream_video` now tells this package when a call's ring is over, when a call is left and when the user accepts a call in the app. That covers, as before, the app leaving a call, a ring the backend ends, the caller cancels or another device answers, and a call accepted in the app. A ring that is over ends without being reported as declined, unless the user answered it on the native call screen; a call accepted in the app has its ring dismissed while the native side still shows it unanswered, and on Android stays with the Telecom stack.
 - [iOS] `dismissRingingCallByCid` ends the CallKit call silently: its end is no longer reported as `ActionCallDecline` or `ActionCallEnded`.
@@ -84,7 +91,7 @@
 
 ### ✅ Added
 
-- `StreamVideoPushNotificationPlatform.getPushToken` and `onPushTokenUpdated`, with `PushTokenKind` and `PushTokenUpdate`: the device's APNs token on iOS and FCM token on Android, read natively, and the APNs tokens iOS issues.
+- `StreamVideoPushNotificationPlatform.getPushToken` and `onPushTokenUpdated`, with `PushTokenKind` and `PushTokenUpdate`, read the device's VoIP, APNs and FCM tokens natively.
 - [Android] `AndroidPushConfiguration.reportOutgoingCalls` registers the ringing calls the current user starts with Telecom as outgoing calls, as `IOSPushConfiguration.reportOutgoingCalls` reports them to CallKit. They then get Telecom's audio routes and audio focus management like incoming calls, and a Telecom hold leaves them. Off by default; leave it off if the app calls `startOutgoingCall` itself.
 - [Android] `StreamVideoPushNotificationManager.systemManagedCallCids` reports the calls the Telecom integration holds: those already held when the manager starts, such as a call answered while the app was not running, and every change after. The client uses it to leave the audio focus of those calls to Telecom.
 - `StreamVideoPushNotificationPlatform.requestAudioEndpoint` and `TelecomAudioEndpoint`: on Android, asks Telecom to route the audio of a call it holds to the earpiece, the speaker, a wired headset or a Bluetooth headset, the one with the given `name` among several, and answers whether it did. Always `false` on iOS.

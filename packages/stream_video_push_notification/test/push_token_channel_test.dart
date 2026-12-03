@@ -6,8 +6,8 @@ import 'package:stream_video_push_notification/stream_video_push_notification_me
 import 'package:stream_video_push_notification/stream_video_push_notification_platform_interface.dart';
 
 // Pins the method channel's side of the native push tokens: what
-// `getPushToken` sends and answers, and which `DID_UPDATE_PUSH_TOKEN` events
-// reach `onPushTokenUpdated`.
+// `getPushToken` sends and answers, and which `DID_UPDATE_PUSH_TOKEN` and
+// `DID_UPDATE_DEVICE_PUSH_TOKEN_VOIP` events reach `onPushTokenUpdated`.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +48,22 @@ void main() {
       expect(calls.single.arguments, {'kind': 'apns'});
     });
 
+    test('sends the VoIP kind', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+
+      await platform.getPushToken(PushTokenKind.voip);
+      expect(calls.single.arguments, {'kind': 'voip'});
+    });
+
+    test('getDevicePushTokenVoIP asks for the VoIP kind', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+
+      // ignore: deprecated_member_use_from_same_package
+      expect(await platform.getDevicePushTokenVoIP(), 'token');
+      expect(calls.single.method, 'getPushToken');
+      expect(calls.single.arguments, {'kind': 'voip'});
+    });
+
     test('sends the FCM kind on Android', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
 
@@ -55,17 +71,29 @@ void main() {
       expect(calls.single.arguments, {'kind': 'fcm'});
     });
 
-    test('answers an empty string when the plugin answers nothing', () async {
+    test('answers null when the plugin answers nothing or an empty '
+        'string', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
-      answer = null;
 
-      expect(await platform.getPushToken(PushTokenKind.fcm), isEmpty);
+      answer = null;
+      expect(await platform.getPushToken(PushTokenKind.fcm), isNull);
+      answer = '';
+      expect(await platform.getPushToken(PushTokenKind.fcm), isNull);
     });
 
-    test('answers an empty string off mobile without asking', () async {
+    test('getDevicePushTokenVoIP answers an empty string for no '
+        'token', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      answer = '';
+
+      // ignore: deprecated_member_use_from_same_package
+      expect(await platform.getDevicePushTokenVoIP(), isEmpty);
+    });
+
+    test('answers null off mobile without asking', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
 
-      expect(await platform.getPushToken(PushTokenKind.apns), isEmpty);
+      expect(await platform.getPushToken(PushTokenKind.apns), isNull);
       expect(calls, isEmpty);
     });
   });
@@ -87,13 +115,22 @@ void main() {
       'body': body,
     };
 
+    Map<String, Object?> voipEvent(Object? body) => {
+      'event': Event.actionDidUpdateDevicePushTokenVoip.wireName,
+      'body': body,
+    };
+
     test('carries the kind and the token of each token event, and nothing '
         'else the channel sends', () async {
       send([
         tokenEvent({'kind': 'apns', 'token': 'APNS'}),
+        voipEvent({'deviceTokenVoIP': 'voip'}),
+        voipEvent({'deviceTokenVoIP': ''}),
+        voipEvent({'deviceTokenVoIP': 1}),
+        voipEvent('not a map'),
         {
-          'event': Event.actionDidUpdateDevicePushTokenVoip.wireName,
-          'body': {'deviceTokenVoIP': 'voip'},
+          'event': Event.actionCallIncoming.wireName,
+          'body': {'token': 'x'},
         },
         tokenEvent({'kind': 'fcm', 'token': 'fcm'}),
         tokenEvent({'kind': 'somethingNew', 'token': 'x'}),
@@ -111,6 +148,9 @@ void main() {
 
       expect(updates, [
         (kind: PushTokenKind.apns, token: 'APNS'),
+        (kind: PushTokenKind.voip, token: 'voip'),
+        // PushKit invalidated the token.
+        (kind: PushTokenKind.voip, token: ''),
         (kind: PushTokenKind.fcm, token: 'fcm'),
       ]);
     });
@@ -142,6 +182,33 @@ void main() {
       expect(listens, 1);
       expect(ringingEvents, [isNull]);
       expect(updates, [(kind: PushTokenKind.apns, token: 'APNS')]);
+    });
+
+    test('a VoIP token event reaches both the ringing events and the token '
+        'updates', () async {
+      send([
+        voipEvent({'deviceTokenVoIP': 'voip'}),
+      ]);
+
+      final ringingEvents = <RingingEvent?>[];
+      final updates = <PushTokenUpdate>[];
+      final subscriptions = [
+        platform.onEvent.listen(ringingEvents.add),
+        platform.onPushTokenUpdated.listen(updates.add),
+      ];
+      await pumpEventQueue();
+      for (final subscription in subscriptions) {
+        await subscription.cancel();
+      }
+
+      expect(ringingEvents, [
+        isA<ActionDidUpdateDevicePushTokenVoip>().having(
+          (event) => event.token,
+          'token',
+          'voip',
+        ),
+      ]);
+      expect(updates, [(kind: PushTokenKind.voip, token: 'voip')]);
     });
 
     test('listens on the channel again after every listener left', () async {

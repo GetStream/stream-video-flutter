@@ -209,3 +209,30 @@ transforms:
         name: "audioSessionPreferredSampleRate"
       - kind: "removeParameter"
         name: "audioSessionPreferredIOBufferDuration"
+
+  - title: "Use getPushToken(PushTokenKind.voip)"
+    date: "2026-12-03"
+    element:
+      uris:
+        [
+          "package:stream_video_push_notification/stream_video_push_notification_platform_interface.dart",
+        ]
+      method: "getDevicePushTokenVoIP"
+      inClass: "StreamVideoPushNotificationPlatform"
+    changes:
+      - kind: "rename"
+        newName: "getPushToken"
+      - kind: "addParameter"
+        index: 0
+        name: "kind"
+        style: "required_positional"
+        argumentValue:
+          expression: "{% kind %}.voip"
+          variables:
+            kind:
+              kind: "import"
+              uris:
+                [
+                  "package:stream_video_push_notification/stream_video_push_notification_platform_interface.dart",
+                ]
+              name: "PushTokenKind"

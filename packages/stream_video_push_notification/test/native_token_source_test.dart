@@ -6,9 +6,9 @@ import 'package:stream_video/stream_video.dart';
 import 'package:stream_video_push_notification/src/manager/push_token_source.dart';
 import 'package:stream_video_push_notification/stream_video_push_notification_platform_interface.dart';
 
-// Pins where the APNs and FCM token sources read from: the token the plugin
-// answers for their kind, on the platform that issues it, and for APNs every
-// token the plugin sends on the event channel.
+// Pins where the VoIP, APNs and FCM token sources read from: the token the
+// plugin answers for their kind, on the platform that issues it, and for VoIP
+// and APNs every token the plugin sends on the event channel.
 
 class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
   final tokens = <PushTokenKind, String>{};
@@ -25,10 +25,10 @@ class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
   Stream<PushTokenUpdate> get onPushTokenUpdated => updates.stream;
 
   @override
-  Future<String> getPushToken(PushTokenKind kind) async {
+  Future<String?> getPushToken(PushTokenKind kind) async {
     asked.add(kind);
     await readGate?.future;
-    return tokens[kind] ?? '';
+    return tokens[kind];
   }
 }
 
@@ -65,6 +65,90 @@ void main() {
     await subscription.cancel();
     return (tokens: tokens, done: done);
   }
+
+  group('VoIPTokenSource', () {
+    setUp(() {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+    });
+
+    test('emits the stored token, then each VoIP token the plugin sends, '
+        'leaving out other kinds and the empty one of an invalidated '
+        'token', () async {
+      platform.tokens[PushTokenKind.voip] = 'stored';
+
+      final result = await collect(const VoIPTokenSource(), [
+        (kind: PushTokenKind.apns, token: 'APNS'),
+        (kind: PushTokenKind.voip, token: 'first'),
+        (kind: PushTokenKind.voip, token: ''),
+        (kind: PushTokenKind.voip, token: 'second'),
+      ]);
+
+      expect(result.tokens, ['stored', 'first', 'second']);
+      expect(result.done, isFalse);
+      expect(platform.asked, [PushTokenKind.voip]);
+    });
+
+    test('a token that comes back after another one is emitted again, and '
+        'a repeat of the last one is not', () async {
+      platform.tokens[PushTokenKind.voip] = 'A';
+
+      final result = await collect(const VoIPTokenSource(), [
+        (kind: PushTokenKind.voip, token: 'A'),
+        (kind: PushTokenKind.voip, token: 'B'),
+        (kind: PushTokenKind.voip, token: 'B'),
+        (kind: PushTokenKind.voip, token: 'A'),
+      ]);
+
+      expect(result.tokens, ['A', 'B', 'A']);
+    });
+
+    test('an empty token the platform answers counts as none', () async {
+      platform.tokens[PushTokenKind.voip] = '';
+
+      expect(await const VoIPTokenSource().token(), isNull);
+    });
+
+    test('a token PushKit issues before one was stored is the first '
+        'emitted', () async {
+      final result = await collect(const VoIPTokenSource(), [
+        (kind: PushTokenKind.voip, token: 'first'),
+      ]);
+
+      expect(result.tokens, ['first']);
+    });
+
+    test('a refresh sent while the stored token is read follows it', () async {
+      platform
+        ..tokens[PushTokenKind.voip] = 'stored'
+        ..readGate = Completer<void>();
+
+      final tokens = <String>[];
+      final subscription = const VoIPTokenSource().tokens.listen(tokens.add);
+      await pumpEventQueue();
+
+      platform.updates.add((kind: PushTokenKind.voip, token: 'rotated'));
+      await pumpEventQueue();
+      expect(tokens, isEmpty);
+
+      platform.readGate!.complete();
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(tokens, ['stored', 'rotated']);
+    });
+
+    test('is null and empty off iOS, without asking the plugin', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+      platform.tokens[PushTokenKind.voip] = 'stored';
+
+      expect(await const VoIPTokenSource().token(), isNull);
+      final result = await collect(const VoIPTokenSource(), [
+        (kind: PushTokenKind.voip, token: 'first'),
+      ]);
+      expect(result.tokens, isEmpty);
+      expect(platform.asked, isEmpty);
+    });
+  });
 
   group('ApnsTokenSource', () {
     setUp(() {

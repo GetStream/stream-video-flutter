@@ -159,24 +159,25 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('activeCalls() has not been implemented.');
   }
 
-  /// Get device push token VoIP.
-  /// On iOS: return deviceToken for VoIP.
-  /// On Android: return Empty
-  Future<String> getDevicePushTokenVoIP() {
-    throw UnimplementedError(
-      'getDevicePushTokenVoIP() has not been implemented.',
-    );
-  }
+  /// The PushKit VoIP token of this device, or an empty string when there is
+  /// none.
+  @Deprecated('Use getPushToken(PushTokenKind.voip) instead.')
+  Future<String> getDevicePushTokenVoIP() async =>
+      await getPushToken(PushTokenKind.voip) ?? '';
 
-  /// The push token of [kind] this device was issued, or an empty string
-  /// when there is none yet.
-  Future<String> getPushToken(PushTokenKind kind) {
+  /// The push token of [kind] this device was issued, or null when there is
+  /// none yet, or the platform issues no token of [kind]. Throws when the
+  /// platform failed to issue one, as Firebase does for an FCM token while
+  /// the device is offline.
+  Future<String?> getPushToken(PushTokenKind kind) {
     throw UnimplementedError('getPushToken() has not been implemented.');
   }
 
-  /// The push tokens other than the VoIP one, as the platform issues them.
-  /// iOS sends the APNs token once per process and again when it changes;
-  /// Android sends none yet.
+  /// The push tokens as the platform issues them. iOS sends the VoIP token
+  /// whenever PushKit issues one, and an empty one when PushKit invalidates
+  /// it, and the APNs token once each time the plugin is configured and
+  /// again when it changes; Android sends none yet. A token the platform
+  /// refuses to issue is logged, not sent.
   Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
 
   /// Silence CallKit events
@@ -212,10 +213,13 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   }
 }
 
-/// A device push token other than the PushKit VoIP one, by the name the
-/// native sides give it.
+/// A kind of device push token, by the name the native sides give it.
 enum PushTokenKind {
-  /// The APNs device token, for alert pushes. iOS only.
+  /// The PushKit VoIP token, for the VoIP pushes that ring a call. iOS only.
+  voip,
+
+  /// The APNs device token of the app's regular remote notifications, such
+  /// as the missed-call alert, which are not VoIP pushes. iOS only.
   apns,
 
   /// The Firebase Cloud Messaging token. Android only.

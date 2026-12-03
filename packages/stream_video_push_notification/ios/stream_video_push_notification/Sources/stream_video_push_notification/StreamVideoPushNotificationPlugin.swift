@@ -70,8 +70,6 @@ public class StreamVideoPushNotificationPlugin: NSObject, FlutterPlugin {
                     FlutterError(
                         code: "INVALID_ARGUMENT", message: "Invalid argument", details: nil))
             }
-        case .getDevicePushTokenVoIP:
-            result(self.getDevicePushTokenVoIP())
         case .getPushToken(let kind):
             result(self.pushToken(kind: kind))
         case let command:
@@ -146,10 +144,6 @@ public class StreamVideoPushNotificationPlugin: NSObject, FlutterPlugin {
 
     @objc public static func activeCalls() -> [[String: Any]]? {
         return StreamVideoCallkitManager.shared.activeCalls()
-    }
-
-    func getDevicePushTokenVoIP() -> String {
-        return Self.devicePushTokenVoIP(in: persistentState)
     }
 
     /// The reply to `getPushToken` for `kind`: the token, or a `FlutterError` for a kind iOS
