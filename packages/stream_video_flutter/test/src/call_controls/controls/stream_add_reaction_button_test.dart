@@ -1,20 +1,47 @@
-import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+import 'dart:ui'
+    show DisplayFeature, DisplayFeatureState, DisplayFeatureType, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../../../test_utils/test_wrapper.dart';
-import '../../mocks.dart';
+
+class _MockCoordinatorClient extends Mock implements CoordinatorClient {}
 
 void main() {
-  late MockCall call;
+  late Call call;
 
-  setUp(() => call = MockCall());
+  // A real call, since sending a reaction is an extension a mock cannot
+  // stub. Without the createReaction capability the send fails without
+  // reaching the coordinator.
+  setUp(() {
+    final coordinatorClient = _MockCoordinatorClient();
+    when(
+      () => coordinatorClient.events,
+    ).thenAnswer((_) => MutableSharedEmitter<StreamVideoEvent>());
+
+    call =
+        StreamVideo.forTesting(
+          'test-api-key',
+          user: const User(id: 'test-user'),
+          userToken:
+              'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiSm9obiBEb2UifQ.hrrtiYCtfs2cowE2sx2dypxoXhsEE8pQl-V6Nq4i8qU',
+          options: StreamVideoOptions(autoConnect: false),
+          coordinatorClient: coordinatorClient,
+        ).makeCall(
+          callType: StreamCallType.defaultType(),
+          id: 'test-call',
+        );
+  });
+
+  tearDown(StreamVideo.reset);
 
   Widget buttonAt(
     Alignment alignment, {
     TargetPlatform platform = TargetPlatform.macOS,
+    StreamMenuDirection menuDirection = StreamMenuDirection.up,
   }) => TestWrapper(
     platform: platform,
     child: SizedBox.expand(
@@ -24,7 +51,10 @@ void main() {
         padding: const EdgeInsets.only(bottom: 40),
         child: Align(
           alignment: alignment,
-          child: StreamAddReactionButton(call: call),
+          child: StreamAddReactionButton(
+            call: call,
+            menuDirection: menuDirection,
+          ),
         ),
       ),
     ),
@@ -42,22 +72,66 @@ void main() {
     expect(picker(tester).bottom, lessThan(button.top));
   });
 
+  testWidgets('opens the picker below the button when asked to', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buttonAt(
+        Alignment.topCenter,
+        menuDirection: StreamMenuDirection.down,
+      ),
+    );
+    await tester.tap(find.byType(StreamAddReactionButton));
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byType(StreamAddReactionButton));
+    expect(picker(tester).top, greaterThan(button.bottom));
+  });
+
   testWidgets('is selected while the picker is open', (tester) async {
-    bool isSelected() => tester
-        .widget<CallControlButton>(find.byType(CallControlButton))
+    final handle = tester.ensureSemantics();
+    Tristate isSelected() => tester
+        .getSemantics(
+          find.descendant(
+            of: find.byType(CallControlButton),
+            matching: find.byType(StreamButton),
+          ),
+        )
+        .flagsCollection
         .isSelected;
 
     await tester.pumpWidget(buttonAt(Alignment.bottomCenter));
-    expect(isSelected(), isFalse);
+    expect(isSelected(), Tristate.isFalse);
 
     await tester.tap(find.byType(StreamAddReactionButton));
     await tester.pumpAndSettle();
-    expect(isSelected(), isTrue);
+    expect(isSelected(), Tristate.isTrue);
 
     await tester.tap(find.byType(CallControlButton));
     await tester.pumpAndSettle();
-    expect(isSelected(), isFalse);
+    expect(isSelected(), Tristate.isFalse);
+    handle.dispose();
   });
+
+  for (final (name, platform) in [
+    ('menu', TargetPlatform.macOS),
+    ('sheet', TargetPlatform.iOS),
+  ]) {
+    for (final label in ['👍', 'Raise hand']) {
+      testWidgets('closes the $name when $label is picked', (tester) async {
+        await tester.pumpWidget(
+          buttonAt(Alignment.bottomCenter, platform: platform),
+        );
+        await tester.tap(find.byType(StreamAddReactionButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(StreamCallReactionPicker), findsOneWidget);
+
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(find.byType(StreamCallReactionPicker), findsNothing);
+      });
+    }
+  }
 
   testWidgets('shows raising a hand as a button below the emoji', (
     tester,
