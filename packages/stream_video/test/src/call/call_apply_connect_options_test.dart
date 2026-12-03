@@ -83,11 +83,13 @@ void main() {
     Future<Call> joinWith(
       CallConnectOptions connectOptions, {
       CallHost? streamVideo,
+      RtcMediaDeviceNotifier? rtcMediaDeviceNotifier,
     }) async {
       final call = createTestCall(
         streamVideo: streamVideo,
         permissionManager: permissionManager,
         sessionFactory: setupMockSessionFactory(callSession: callSession),
+        rtcMediaDeviceNotifier: rtcMediaDeviceNotifier,
       );
       // Cancels the stats sends the published tracks schedule.
       addTearDown(call.dispose);
@@ -460,6 +462,41 @@ void main() {
 
         // The failed switch, its retry, and nothing once WebRTC is on it.
         verify(() => callSession.setAudioOutputDevice(bluetooth)).called(2);
+      });
+
+      test('tries WebRTC again once it lists the output it could not switch '
+          'to', () async {
+        final devices = StreamController<List<RtcMediaDevice>>.broadcast();
+        addTearDown(devices.close);
+        final notifier = setupMockRtcMediaDeviceNotifier();
+        when(() => notifier.onDeviceChange).thenAnswer((_) => devices.stream);
+        final call = await joinWith(
+          const CallConnectOptions(audioOutputDevice: speaker),
+          streamVideo: streamVideo,
+          rtcMediaDeviceNotifier: notifier,
+        );
+        when(
+          () => callSession.setAudioOutputDevice(bluetooth),
+        ).thenAnswer((_) async => failureWithError('not listed yet'));
+        await call.followSystemAudioOutput(bluetooth);
+
+        // A list without the headset changes nothing.
+        devices.add([speaker]);
+        await pumpEventQueue();
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+
+        when(
+          () => callSession.setAudioOutputDevice(bluetooth),
+        ).thenAnswer((_) async => const Result.success(none));
+        devices.add([speaker, bluetooth]);
+        await pumpEventQueue();
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+
+        // Once WebRTC is on it, a later list does not switch again.
+        devices.add([speaker, bluetooth]);
+        await pumpEventQueue();
+        verifyNever(() => callSession.setAudioOutputDevice(bluetooth));
+        expect(call.state.value.audioOutputDevice, bluetooth);
       });
 
       test('the last of the reports that arrive while one is followed, '

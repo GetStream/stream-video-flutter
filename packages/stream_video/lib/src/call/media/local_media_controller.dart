@@ -895,6 +895,10 @@ class LocalMediaController {
   /// WebRTC could not switch to, so a later report of it tries again.
   bool _followedOutputNotInWebRtc = false;
 
+  /// Retries the switch once WebRTC lists the output the system routed the
+  /// call to: the system may not report that output again.
+  StreamSubscription<List<RtcMediaDevice>>? _followedOutputListedRetry;
+
   /// The follows of the system's output, one after the other, so a slower
   /// one cannot finish after a later report and leave its output behind.
   Future<void> _systemOutputFollows = Future.value();
@@ -905,7 +909,8 @@ class LocalMediaController {
   /// options name it, without asking the system to route the call again.
   /// When WebRTC cannot switch, such as to a headset it does not list yet,
   /// the output and options name it all the same, so a rejoin applies it,
-  /// and the system's next report of it tries WebRTC again.
+  /// and WebRTC tries again on the system's next report of it, or once WebRTC
+  /// lists it.
   ///
   /// Ignored until a session has applied the connect options' output: until
   /// then the system's route is its default, which the join is about to
@@ -951,7 +956,31 @@ class LocalMediaController {
       );
       _followAudioRoute(device);
       _followedOutputNotInWebRtc = true;
+      _followedOutputListedRetry ??= _rtcMediaDeviceNotifier().onDeviceChange
+          .listen(_retryFollowedOutputIfListed);
     }
+  }
+
+  void _retryFollowedOutputIfListed(List<RtcMediaDevice> devices) {
+    final output = _state.audioOutputDevice;
+    if (!_followedOutputNotInWebRtc || output == null) {
+      return stopFollowedOutputRetry();
+    }
+    // A report still waiting to be followed is newer than the state's output.
+    if (_reportedSystemOutput != null) return;
+
+    final listed = devices.any(
+      (it) =>
+          it.kind == RtcMediaDeviceKind.audioOutput &&
+          it.id.equalsIgnoreCase(output.id),
+    );
+    if (listed) unawaited(followSystemAudioOutput(output));
+  }
+
+  /// Stops retrying a switch to an output WebRTC did not list.
+  void stopFollowedOutputRetry() {
+    _followedOutputListedRetry?.cancel();
+    _followedOutputListedRetry = null;
   }
 
   /// Whether [a] and [b] are the same output as Android names them. Every
@@ -1463,6 +1492,7 @@ class LocalMediaController {
       _stateManager.participantSetAudioOutputDevice(device: device);
       _stateManager.audioOutputSelectedByUser = true;
       _followedOutputNotInWebRtc = false;
+      stopFollowedOutputRetry();
 
       // Not awaited: the system can wait seconds for the output to appear,
       // and this also runs while joining.
