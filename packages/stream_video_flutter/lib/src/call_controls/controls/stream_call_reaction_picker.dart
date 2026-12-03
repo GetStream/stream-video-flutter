@@ -25,7 +25,7 @@ class StreamCallReactionPicker extends StatelessWidget {
   /// The call the reactions are sent to.
   final Call call;
 
-  /// Called after a reaction is sent, typically to close the menu holding
+  /// Called when a reaction is picked, typically to close the menu holding
   /// the picker.
   final VoidCallback? onReactionSent;
 
