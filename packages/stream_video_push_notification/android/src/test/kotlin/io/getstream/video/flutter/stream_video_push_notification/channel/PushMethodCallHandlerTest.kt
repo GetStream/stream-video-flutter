@@ -11,6 +11,8 @@ import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
 import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandlerStore
 import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandles
+import io.getstream.video.flutter.stream_video_push_notification.background.PushOutcome
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
 import io.getstream.video.flutter.stream_video_push_notification.core.DismissReason
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
@@ -48,6 +50,11 @@ class PushMethodCallHandlerTest {
     private val fullScreenIntent = mockk<FullScreenIntentPermission>(relaxed = true)
     private val firebaseTokens = mockk<FirebaseTokenProvider>(relaxed = true)
     private val backgroundHandlers = mockk<BackgroundHandlerStore>(relaxed = true)
+    private val pushClaims = PushClaims(
+        android.os.Handler(android.os.Looper.getMainLooper()),
+        { 0L },
+        waitTimeoutMs = 1_000,
+    )
     private val result = mockk<MethodChannel.Result>(relaxed = true)
 
     private lateinit var handler: PushMethodCallHandler
@@ -64,6 +71,7 @@ class PushMethodCallHandlerTest {
             fullScreenIntent,
             firebaseTokens,
             backgroundHandlers,
+            pushClaims = { pushClaims },
         )
     }
 
@@ -74,6 +82,19 @@ class PushMethodCallHandlerTest {
 
     private fun call(method: String, arguments: Any? = null) =
         handler.onMethodCall(MethodCall(method, arguments), result)
+
+    @Test
+    fun `pushClaim answers what became of the push, once it is decided`() {
+        call("pushClaim", mapOf("callCid" to "default:a", "type" to "call.ring"))
+        verify { result.success("unknown") }
+
+        pushClaims.claim("call.ring", "default:a")
+        call("pushClaim", mapOf("callCid" to "default:a", "type" to "call.ring"))
+        verify(exactly = 0) { result.success("handled") }
+
+        pushClaims.resolve("call.ring", "default:a", PushOutcome.Decided(true))
+        verify { result.success("handled") }
+    }
 
     @Test
     fun `registerBackgroundHandler stores the three handles, ints and longs alike`() {

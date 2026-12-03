@@ -83,6 +83,7 @@ const _androidOnlyMethods = {
   'telecomCallCids',
   'registerBackgroundHandler',
   'unregisterBackgroundHandler',
+  'pushClaim',
 };
 
 /// Events only the iOS plugin declares.

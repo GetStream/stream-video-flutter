@@ -51,6 +51,12 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
     if (CurrentPlatform.isAndroid) unawaited(_readTelecomCalls());
 
+    // Takes the foreground pushes the plugin routes here for an app that
+    // registered a background handler. Android only, as the plugin knows.
+    final pushHandler = _pushHandler = (data) =>
+        streamVideo.ringing.handleRingingFlowNotifications(data);
+    StreamVideoPushNotificationPlatform.instance.setPushHandler(pushHandler);
+
     final reportOutgoingCalls = CurrentPlatform.isIos
         ? pushConfiguration.ios?.reportOutgoingCalls
         : pushConfiguration.android?.reportOutgoingCalls;
@@ -119,6 +125,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   /// Keeps the native call UI in step with the backend and the app. Only on
   /// mobile, where there is a native call UI.
   RingingSyncObserver? _observer;
+
+  /// Hands the foreground pushes the plugin routes here to the client. Only
+  /// on mobile.
+  PushHandler? _pushHandler;
 
   /// Set when `reportOutgoingCalls` is on for the platform: on iOS
   /// [IOSPushConfiguration.reportOutgoingCalls], on Android
@@ -322,7 +332,15 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
   @override
   Future<void> dispose() async {
-    // First, so the token subscription does not keep the native event channel
+    // First, so no push reaches a client being disposed.
+    final pushHandler = _pushHandler;
+    _pushHandler = null;
+    if (pushHandler != null) {
+      StreamVideoPushNotificationPlatform.instance.removePushHandler(
+        pushHandler,
+      );
+    }
+    // Then, so the token subscription does not keep the native event channel
     // open after the ringing events stopped being read.
     await _registrar.dispose();
     _observer?.dispose();

@@ -121,6 +121,36 @@ class RingingControllerTest {
     }
 
     @Test
+    fun `a second ring of a call already ringing is not shown again`() {
+        val first = call.copy(extra = mapOf("callCid" to "default:a"))
+        controller.handle(
+            IncomingCallConstants.ACTION_CALL_INCOMING,
+            CallPayloadMapper.toBundle(first),
+        )
+
+        controller.handle(
+            IncomingCallConstants.ACTION_CALL_INCOMING,
+            CallPayloadMapper.toBundle(first.copy(id = "another-uuid")),
+        )
+
+        verify(exactly = 1) { notifications.showIncomingNotification(any()) }
+        assertNull(store.byId("another-uuid"))
+    }
+
+    @Test
+    fun `a ring an earlier process left in the store does not stop a new ring`() {
+        val cid = mapOf("callCid" to "default:a")
+        store.add(call.copy(extra = cid))
+
+        controller.handle(
+            IncomingCallConstants.ACTION_CALL_INCOMING,
+            CallPayloadMapper.toBundle(call.copy(id = "another-uuid", extra = cid)),
+        )
+
+        verify(exactly = 1) { notifications.showIncomingNotification(any()) }
+    }
+
+    @Test
     fun `a repeated incoming for an accepted call keeps it accepted`() {
         controller.handle(IncomingCallConstants.ACTION_CALL_ACCEPT, bundle)
 

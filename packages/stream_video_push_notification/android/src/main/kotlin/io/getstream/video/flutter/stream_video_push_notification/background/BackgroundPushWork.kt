@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.RequiresApi
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 
 /**
  * Hands a push to [BackgroundEngineRunner] inside work the system keeps the process alive for,
@@ -29,6 +30,7 @@ internal object BackgroundPushWork {
 
     const val TAG = "StreamBackgroundPush"
     private const val EXTRA_DATA = "io.getstream.video.push.EXTRA_DATA"
+    private const val EXTRA_CLAIM = "io.getstream.video.push.EXTRA_CLAIM"
 
     /**
      * The `<meta-data>` an app sets on its `<application>`, with an integer `android:value`, to
@@ -45,26 +47,56 @@ internal object BackgroundPushWork {
      */
     const val WAKE_LOCK_TIMEOUT_MS = 45_000L
 
-    /** Queues [data] to be run through the registered background handler. */
-    fun enqueue(context: Context, data: Map<String, String>) {
-        val intent = intentFor(data)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val scheduler = context.getSystemService(JobScheduler::class.java)
-            val job = JobInfo.Builder(
-                jobId(context),
-                ComponentName(context, BackgroundPushJobService::class.java),
-            ).setOverrideDeadline(0).build()
-            scheduler.enqueue(job, JobWorkItem(intent))
-        } else {
-            context.startService(intent.setClass(context, BackgroundPushService::class.java))
+    private class Waiting(val data: Map<String, String>, val claim: Long?)
+
+    /** The pushes [enqueue]d in this process and not run yet. Main thread only. */
+    private val waiting = mutableListOf<Waiting>()
+
+    /**
+     * Queues [data] to be run through the registered background handler, under the [claim] the
+     * router took it on with. A push that cannot be queued is released to the app's own handler.
+     */
+    fun enqueue(context: Context, data: Map<String, String>, claim: Long? = null) {
+        val intent = intentFor(data, claim)
+        val queued = Waiting(data, claim)
+        waiting += queued
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val scheduler = context.getSystemService(JobScheduler::class.java)
+                val job = JobInfo.Builder(
+                    jobId(context),
+                    ComponentName(context, BackgroundPushJobService::class.java),
+                ).setOverrideDeadline(0).build()
+                scheduler.enqueue(job, JobWorkItem(intent))
+            } else {
+                context.startService(intent.setClass(context, BackgroundPushService::class.java))
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "[enqueue] could not queue the push", error)
+            waiting.remove(queued)
+            resolve(data, PushOutcome.Released("could not queue the push: ${error.message}"), claim)
         }
     }
 
-    /** The intent [enqueue] hands the work, carrying [data]. */
-    fun intentFor(data: Map<String, String>): Intent =
+    /**
+     * Releases the pushes queued and not run yet, to the app's own handler: the job that would
+     * run them was stopped, and the system hands a stopping job no more work.
+     */
+    fun releaseWaiting(reason: String) {
+        val released = waiting.toList()
+        waiting.clear()
+        released.forEach { resolve(it.data, PushOutcome.Released(reason), it.claim) }
+    }
+
+    /** The intent [enqueue] hands the work, carrying [data] and its [claim]. */
+    fun intentFor(data: Map<String, String>, claim: Long? = null): Intent =
         Intent().putExtra(EXTRA_DATA, Bundle().apply {
             data.forEach { (key, value) -> putString(key, value) }
-        })
+        }).apply { if (claim != null) putExtra(EXTRA_CLAIM, claim) }
+
+    /** The claim an [enqueue]d intent carries, if any. */
+    fun claimOf(intent: Intent?): Long? =
+        intent?.takeIf { it.hasExtra(EXTRA_CLAIM) }?.getLongExtra(EXTRA_CLAIM, 0L)
 
     /** The push data an [enqueue]d intent carries. */
     fun dataOf(intent: Intent?): Map<String, String> {
@@ -91,17 +123,40 @@ internal object BackgroundPushWork {
     }
 
     /**
-     * Runs one push and calls [onDone] once Dart decided about it, which the runner reports
-     * within its handshake and decision timeouts.
+     * Runs one push, taken on under [claim], and calls [onDone] once, when Dart decided about it
+     * or the runner gave up waiting, within its handshake and decision timeouts. A push already
+     * left to the app's own handler is not run.
      */
-    fun run(context: Context, data: Map<String, String>, onDone: () -> Unit) {
+    fun run(context: Context, data: Map<String, String>, claim: Long? = null, onDone: () -> Unit) {
+        waiting.indexOfFirst { it.data == data && it.claim == claim }
+            .takeIf { it >= 0 }?.let { waiting.removeAt(it) }
+        val callCid = data["call_cid"]
+        val claims = StreamPushRouter.claims()
+        if (callCid != null && claims.isReleased(data["type"], callCid, claim)) {
+            Log.i(TAG, "[run] the app handles ${data["type"]} for $callCid itself")
+            onDone()
+            return
+        }
+        if (callCid != null) claims.started(data["type"], callCid, claim)
+
+        var done = false
         BackgroundEngineRunner.get(context).run(data) { outcome ->
             when (outcome) {
                 is PushOutcome.Decided -> Log.i(TAG, "[run] $outcome")
-                is PushOutcome.Released -> Log.w(TAG, "[run] $outcome")
+                is PushOutcome.Released, is PushOutcome.Undecided -> Log.w(TAG, "[run] $outcome")
             }
-            onDone()
+            // Tells the app's own Firebase handler, should it ask, whether the push is left to it.
+            resolve(data, outcome, claim)
+            if (!done) {
+                done = true
+                onDone()
+            }
         }
+    }
+
+    /** Settles the [claim] of the push in [data], if the router took it on. */
+    fun resolve(data: Map<String, String>, outcome: PushOutcome, claim: Long? = null) {
+        data["call_cid"]?.let { StreamPushRouter.claims().resolve(data["type"], it, outcome, claim) }
     }
 }
 
@@ -138,7 +193,12 @@ internal class BackgroundPushJobService : JobService() {
             null
         } ?: return
 
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(work.intent)) {
+        val intent = work.intent
+        BackgroundPushWork.run(
+            this,
+            BackgroundPushWork.dataOf(intent),
+            BackgroundPushWork.claimOf(intent),
+        ) {
             if (running !== params) return@run
             try {
                 params.completeWork(work)
@@ -151,17 +211,19 @@ internal class BackgroundPushJobService : JobService() {
     }
 
     /**
-     * The system stopped the job. Its waiting pushes are dropped rather than rescheduled: by the
-     * time the job ran again, their calls would have stopped ringing.
+     * The system stopped the job. The pushes it had not started are released rather than
+     * rescheduled, so the app's own handler, if it waits for one, handles it now: by the time the
+     * job ran again, their calls would have stopped ringing. The push Dart is running keeps
+     * running in the engine, which settles it.
      *
-     * Answering false is what drops them. `JobSchedulerService.onJobCompletedLocked` builds no
-     * rescheduled job, so `JobStatus.stopTrackingJobLocked(null)` discards both the work this
-     * job dequeued without completing and the work still pending, rather than handing it to a
-     * later job. The work is redelivered only when the system reschedules the job anyway, as
-     * when the process dies while a push runs.
+     * Answering false reschedules nothing: `JobSchedulerService.onJobCompletedLocked` builds no
+     * rescheduled job, so `JobStatus.stopTrackingJobLocked(null)` discards the work the job still
+     * holds rather than handing it to a later job. The work is redelivered only when the system
+     * reschedules the job anyway, as when the process dies while a push runs.
      */
     override fun onStopJob(params: JobParameters): Boolean {
         running = null
+        BackgroundPushWork.releaseWaiting("the job was stopped")
         return false
     }
 }
@@ -183,7 +245,11 @@ internal class BackgroundPushService : Service() {
                 setReferenceCounted(false)
                 acquire(BackgroundPushWork.WAKE_LOCK_TIMEOUT_MS)
             }
-        BackgroundPushWork.run(this, BackgroundPushWork.dataOf(intent)) {
+        BackgroundPushWork.run(
+            this,
+            BackgroundPushWork.dataOf(intent),
+            BackgroundPushWork.claimOf(intent),
+        ) {
             if (wakeLock.isHeld) wakeLock.release()
             inFlight--
             if (inFlight == 0) stopSelf()

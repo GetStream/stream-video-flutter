@@ -205,6 +205,45 @@ class MethodChannelStreamVideoPushNotification
     });
   }
 
+  /// The handler taking foreground pushes, if any.
+  PushHandler? _pushHandler;
+
+  /// Answers the plugin's `handlePush` calls. Without a handler the channel
+  /// answers `notImplemented`, and the plugin runs the push in its background
+  /// engine instead.
+  @override
+  void setPushHandler(PushHandler handler) {
+    if (!CurrentPlatform.isAndroid) return;
+
+    _pushHandler = handler;
+    methodChannel.setMethodCallHandler((call) async {
+      if (call.method != 'handlePush') {
+        throw MissingPluginException('No ${call.method} on Dart');
+      }
+      final arguments = call.arguments as Map;
+      return handler(Map<String, dynamic>.from(arguments));
+    });
+  }
+
+  @override
+  void removePushHandler(PushHandler handler) {
+    if (!CurrentPlatform.isAndroid || !identical(_pushHandler, handler)) return;
+
+    _pushHandler = null;
+    methodChannel.setMethodCallHandler(null);
+  }
+
+  @override
+  Future<PushClaim> pushClaim({required String callCid, String? type}) async {
+    if (!CurrentPlatform.isAndroid) return PushClaim.unknown;
+
+    final claim = await methodChannel.invokeMethod<String>('pushClaim', {
+      'callCid': callCid,
+      'type': ?type,
+    });
+    return PushClaim.fromName(claim);
+  }
+
   @override
   Future<void> unregisterBackgroundHandler() async {
     if (!CurrentPlatform.isAndroid) return;

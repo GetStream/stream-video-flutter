@@ -50,6 +50,8 @@
 
 ### 🔄 Changed
 
+- [Android] With a background handler registered, `handleBackgroundMessage` skips a ring or missed-call push the plugin already ran, and returns what that run answered.
+- [Android] A ring for a call that is already ringing is not shown again.
 - [iOS] With `registerApnDeviceToken` on, the plugin registers the app for remote notifications itself, and an `AppDelegate` that overrides `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` has to call `super`, so the plugin gets the APNs token.
 - [iOS] The SDK registers the APNs token iOS issues to the running app, and each new one, and logs an APNs registration iOS refuses as an error.
 - [iOS] An app that rings over PushKit without using Firebase no longer links the Firebase SDK.
@@ -91,6 +93,12 @@
 
 ### ✅ Added
 
+- [Android] The plugin can deliver Stream's pushes itself, so an app no longer needs `firebase_messaging` to ring. Register a background handler at start-up with `StreamVideoPushHandler.registerBackgroundHandler(createStreamVideo, onDispose:)`. Both functions have to be top-level or static, annotated with `@pragma('vm:entry-point')`; `unregisterBackgroundHandler` takes the registration back.
+  - A `StreamPushReceiver` in the plugin's manifest receives every Firebase message through Play services' `c2dm RECEIVE` broadcast, which every receiver of the app gets, so it takes nothing away from the app's own Firebase handling or any other SDK's.
+  - It routes the pushes that ring or end a ring, `call.ring` and `call.missed`; any other Stream push stays with the app. With the app in the foreground and unlocked, the push goes to the running client, as FlutterFire's `onMessage` would. Otherwise, or when no client is running, it goes to a background Flutter engine of the plugin's own, which runs the factory and the same ringing check as `handleBackgroundMessage`.
+  - The app still needs `google-services.json` and the Google Services Gradle plugin, which create the default `FirebaseApp` the FCM token comes from.
+  - An app with its own `FirebaseMessagingService` can remove the receiver with `tools:node="remove"` and call `StreamPushMessageHandler.handleMessage(context, remoteMessage)` from it.
+  - Without a registered handler, Stream pushes are handled as before.
 - `StreamVideoPushNotificationPlatform.getPushToken` and `onPushTokenUpdated`, with `PushTokenKind` and `PushTokenUpdate`, read the device's VoIP, APNs and FCM tokens natively.
 - [Android] `AndroidPushConfiguration.reportOutgoingCalls` registers the ringing calls the current user starts with Telecom as outgoing calls, as `IOSPushConfiguration.reportOutgoingCalls` reports them to CallKit. They then get Telecom's audio routes and audio focus management like incoming calls, and a Telecom hold leaves them. Off by default; leave it off if the app calls `startOutgoingCall` itself.
 - [Android] `StreamVideoPushNotificationManager.systemManagedCallCids` reports the calls the Telecom integration holds: those already held when the manager starts, such as a call answered while the app was not running, and every change after. The client uses it to leave the audio focus of those calls to Telecom.

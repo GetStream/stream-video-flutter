@@ -163,6 +163,7 @@
 
 ### 🔄 Changed
 
+- `handleRingingFlowNotifications` handles a push delivered again while the first is being handled, or a missed call within 5 seconds, only once.
 - WebRTC is reached through the `WebRtcEngine` contract of `stream_webrtc_interface`; the E2EE types are exported from there with the same names.
 - On web, speaking while muted is detected by the WebRTC plugin, and `SoundState.audioLevel` is 1 while speaking and 0 otherwise.
 - [Android] `PlatformAudioController.regainAndroidAudioFocus` acts only during a call whose audio focus WebRTC manages, and ends the interruption only when focus is granted.

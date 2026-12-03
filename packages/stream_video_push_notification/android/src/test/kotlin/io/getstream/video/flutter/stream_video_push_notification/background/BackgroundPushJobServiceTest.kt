@@ -10,6 +10,8 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -99,20 +101,49 @@ class BackgroundPushJobServiceTest {
     }
 
     @Test
-    fun `a stopped job takes no further push and completes nothing`() {
-        val params = params(work("default:a"), work("default:b"))
-        val service = service
+    fun `a stopped job releases the pushes it had not started, and Dart settles the one it runs`() {
+        val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 60_000)
+        StreamPushRouter.claims = { claims }
+        try {
+            BackgroundPushWork.releaseWaiting("an earlier test")
+            val a = mapOf("sender" to "stream.video", "call_cid" to "default:a")
+            val b = mapOf("sender" to "stream.video", "call_cid" to "default:b")
+            claims.claim(null, "default:a")
+            claims.claim(null, "default:b")
+            BackgroundPushWork.enqueue(context, a)
+            BackgroundPushWork.enqueue(context, b)
 
-        service.onStartJob(params)
-        idle()
-        // Over binder, onStopJob gets its own copy of the parameters.
-        assertEquals(false, service.onStopJob(params()))
+            // A stopping job is handed no more work.
+            var stopping = false
+            val queue = ArrayDeque(listOf(work("default:a"), work("default:b")))
+            val params = mockk<JobParameters>(relaxed = true) {
+                every { dequeueWork() } answers { if (stopping) null else queue.removeFirstOrNull() }
+            }
+            val service = service
 
-        runs.single().second(PushOutcome.Decided(true))
-        idle()
+            service.onStartJob(params)
+            idle()
+            stopping = true
+            // Over binder, onStopJob gets its own copy of the parameters.
+            assertEquals(false, service.onStopJob(params()))
 
-        assertEquals(1, runs.size)
-        verify(exactly = 0) { params.completeWork(any()) }
+            var b2: PushClaims.State? = null
+            claims.query(null, "default:b") { b2 = it }
+            assertEquals(PushClaims.State.RELEASED, b2)
+
+            var a2: PushClaims.State? = null
+            claims.query(null, "default:a") { a2 = it }
+            assertEquals("the push Dart runs is not released", null, a2)
+
+            runs.single().second(PushOutcome.Decided(true))
+            idle()
+
+            assertEquals(1, runs.size)
+            assertEquals(PushClaims.State.HANDLED, a2)
+            verify(exactly = 0) { params.completeWork(any()) }
+        } finally {
+            StreamPushRouter.claims = { PushClaims.shared }
+        }
     }
 
     @Test

@@ -17,6 +17,12 @@ internal sealed interface PushOutcome {
      * own FlutterFire handler, as without a registered handler.
      */
     data class Released(val reason: String) : PushOutcome
+
+    /**
+     * Dart has the push but did not decide about it in time. It may still be running it, so the
+     * push is not released; Dart's answer, should it come, is reported after this one.
+     */
+    data class Undecided(val reason: String) : PushOutcome
 }
 
 /** A started background engine, as far as the runner needs one. */
@@ -49,8 +55,9 @@ internal fun interface BackgroundEngineStarter {
  * One per process. The engine is started for the first push and kept, like FlutterFire's, for the
  * life of the process: the ring sessions it holds outlive the push that started them. Pushes wait
  * until its dispatcher said it is ready. When the engine cannot be started, or its dispatcher does
- * not answer in time, every waiting push is released; so is a push Dart has not decided about
- * within [decisionTimeoutMs]. Main thread only.
+ * not answer in time, every waiting push is released. A push Dart has not decided about within
+ * [decisionTimeoutMs] is reported [PushOutcome.Undecided], and Dart's late answer after it. Main
+ * thread only.
  */
 internal class BackgroundEngineRunner @VisibleForTesting constructor(
     private val context: Context,
@@ -80,8 +87,9 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
     }
 
     /**
-     * Runs [data] through the registered handler and reports what became of it, once. Released at
-     * once when no handler is registered.
+     * Runs [data] through the registered handler and reports what became of it: once, or
+     * [PushOutcome.Undecided] and then Dart's late answer, if it comes. Released at once when no
+     * handler is registered.
      */
     fun run(data: Map<String, String>, onOutcome: (PushOutcome) -> Unit) {
         val handles = handlers.load()
@@ -133,21 +141,14 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
     }
 
     /**
-     * Hands [push] to Dart and reports the first of its answer and [decisionTimeoutMs], when the
-     * push is released. The engine is kept either way: it may hold the sessions of rings still
-     * waiting on the user.
+     * Hands [push] to Dart and reports its answer. Without one within [decisionTimeoutMs], reports
+     * the push undecided first, so the work can move on, and the answer when it comes. The engine
+     * is kept either way: it may hold the sessions of rings still waiting on the user.
      */
     private fun send(engine: BackgroundEngine, push: Pending) {
-        var reported = false
-        fun report(outcome: PushOutcome) {
-            if (reported) return
-            reported = true
-            push.onOutcome(outcome)
-        }
-
         val timeout = Runnable {
             Log.w(TAG, "[send] no decision within $decisionTimeoutMs ms")
-            report(PushOutcome.Released("no decision within $decisionTimeoutMs ms"))
+            push.onOutcome(PushOutcome.Undecided("no decision within $decisionTimeoutMs ms"))
         }
         handler.postDelayed(timeout, decisionTimeoutMs)
 
@@ -156,10 +157,13 @@ internal class BackgroundEngineRunner @VisibleForTesting constructor(
             "factory" to push.handles.factory,
             "onDispose" to push.handles.onDispose,
         )
+        var answered = false
         engine.handlePush(arguments) { result ->
             handler.post {
+                if (answered) return@post
+                answered = true
                 handler.removeCallbacks(timeout)
-                report(outcomeOf(result))
+                push.onOutcome(outcomeOf(result))
             }
         }
     }
