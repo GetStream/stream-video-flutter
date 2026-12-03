@@ -218,7 +218,7 @@ void main() {
     });
 
     test(
-      'reports a leave made by the app when the end is not delivered',
+      'reports the leave end() makes when the end is not delivered',
       () async {
         when(permissionsManager.endCall).thenAnswer(
           (_) async => const Result.failure(
@@ -242,6 +242,26 @@ void main() {
         );
       },
     );
+
+    test('leaves the call when the server refuses the end', () async {
+      when(permissionsManager.endCall).thenAnswer(
+        (_) async => const Result.failure(
+          StreamVideoExceptionWithCause(
+            message: 'end refused',
+            cause: StreamApiException(message: 'HTTP 403', statusCode: 403),
+          ),
+        ),
+      );
+      await joinWith(participants: [_participant(_me), _participant('bob')]);
+
+      await emitLeft(_sfuParticipant('bob'));
+      await elapseGrace();
+
+      expect(
+        (call.state.value.status as CallStatusDisconnected).reason,
+        isA<DisconnectReasonLastParticipantLeft>(),
+      );
+    });
 
     test('keeps the call when someone else is still there', () async {
       await joinWith(

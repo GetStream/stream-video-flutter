@@ -95,7 +95,7 @@ class CallDropIfAlone {
   }
 
   /// Ends the call if it is still connected and still alone. Falls back to
-  /// leaving when the end is not delivered.
+  /// leaving when the server refuses the end.
   Future<void> _dropIfStillAlone() async {
     try {
       if (_isLeftOrLeaving()) return;
@@ -126,7 +126,15 @@ class CallDropIfAlone {
               '[dropIfAlone] auto-end failed while alone in ringing flow: '
               '$endResult',
         );
-        await _leave(reason: DisconnectReason.lastParticipantLeft());
+        // An end that was not delivered has already left the call.
+        if (_isLeftOrLeaving()) return;
+
+        final leaveResult = await _leave(
+          reason: DisconnectReason.lastParticipantLeft(),
+        );
+        if (leaveResult.isFailure) {
+          _logger.e(() => '[dropIfAlone] leave failed: $leaveResult');
+        }
       }
     } catch (error, stackTrace) {
       _logger.e(
