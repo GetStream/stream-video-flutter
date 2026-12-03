@@ -161,11 +161,20 @@ class BrowserEncryptionManager implements EncryptionManager {
       throw ArgumentError.value(sender, 'sender', 'expected a browser sender');
     }
     final jsSender = sender.jsRtpSender;
+    final workerTrackType = e2eeWorkerTrackType(
+      trackType,
+      jsSender.track?.kind,
+    );
+    // The worker can't tell where a video frame's clear bytes end without
+    // the codec, so it would drop every frame.
+    if (codec == null && !_audioTrackTypes.contains(workerTrackType)) {
+      throw ArgumentError.notNull('codec');
+    }
     _pipe(jsSender, {
       'operation': 'encode'.toJS,
       'userId': userId.toJS,
       if (codec != null) 'codec': codec.toJS,
-      'trackType': e2eeWorkerTrackType(trackType, jsSender.track?.kind).toJS,
+      'trackType': workerTrackType.toJS,
     });
   }
 
@@ -227,7 +236,9 @@ class BrowserEncryptionManager implements EncryptionManager {
       case EncodedTransformApi.insertableStreams:
         final userId = options['userId']! as JSString;
         // A sender or receiver gives out its insertable streams once only,
-        // so its frames stay with the user they were first piped for.
+        // so its frames stay with the user they were first piped for. A
+        // receiver the SFU reuses for another participant keeps decrypting
+        // as the first one.
         if (target.getProperty<JSString?>(_pipedProperty) case final piped?) {
           if (piped.toDart != userId.toDart) {
             _logger.warning(
@@ -307,6 +318,9 @@ class BrowserEncryptionManager implements EncryptionManager {
 /// The user whose frames a sender's or receiver's insertable streams carry,
 /// set once the streams went to the worker.
 final _pipedProperty = '__streamE2eePiped'.toJS;
+
+/// The worker's names for the audio track types.
+const _audioTrackTypes = {'AUDIO', 'SCREEN_SHARE_AUDIO'};
 
 /// A copy of [bytes] as an `ArrayBuffer`.
 JSArrayBuffer _toArrayBuffer(Uint8List bytes) =>

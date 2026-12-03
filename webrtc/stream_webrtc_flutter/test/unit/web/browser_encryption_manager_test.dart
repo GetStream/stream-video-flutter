@@ -174,6 +174,29 @@ void main() {
       expect(message.containsKey('writable'), isTrue);
     });
 
+    test('encrypt rejects a video sender without a codec', () async {
+      await expectLater(
+        manager.encrypt(_sender(_endpoint('video'))),
+        throwsArgumentError,
+      );
+      await expectLater(
+        manager.encrypt(
+          _sender(_endpoint('video')),
+          trackType: E2eeTrackType.screenShare,
+        ),
+        throwsArgumentError,
+      );
+      expect(fake.posted, isEmpty);
+    });
+
+    test('encrypt takes an audio sender without a codec', () async {
+      await manager.encrypt(_sender(_endpoint('audio')));
+
+      final message = fake.posted.single;
+      expect(message['trackType'], 'AUDIO');
+      expect(message.containsKey('codec'), isFalse);
+    });
+
     test('decrypt pipes the receiver for its user, by track kind', () async {
       await manager.decrypt(_receiver(_endpoint('audio')), userId: 'alice');
 
