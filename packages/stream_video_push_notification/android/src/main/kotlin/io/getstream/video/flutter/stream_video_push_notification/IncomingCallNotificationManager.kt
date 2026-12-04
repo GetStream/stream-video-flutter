@@ -32,12 +32,17 @@ internal class IncomingCallNotificationManager(
 ) {
 
     /**
-     * The incoming call notification currently on screen, so that
-     * [IncomingCallNotificationService] can adopt it as its foreground service notification
-     * instead of building and posting a second one.
+     * The incoming call notification of the call that rings, which
+     * [IncomingCallNotificationService] posts as its foreground service notification.
      */
     internal var currentIncomingNotification: IncomingCallNotification? = null
         private set
+
+    /**
+     * The id of the incoming notification [IncomingCallNotificationService] is still to post. Its
+     * avatar is not posted before then, since the service posts the current notification anyway.
+     */
+    private var servicePostPendingId: Int? = null
 
     /** Avatar loads still running, by notification id. */
     private val incomingAvatarTargets = mutableMapOf<Int, SafeTarget>()
@@ -46,34 +51,58 @@ internal class IncomingCallNotificationManager(
     private val notificationManager get() = NotificationManagerCompat.from(context)
 
     /**
-     * Posts the incoming notification for the call in [data], makes it the current one and rings:
-     * from [IncomingCallNotificationService] where it can run in the foreground, here otherwise.
-     * Nothing rings when notifications or the incoming channel are turned off.
+     * Makes the incoming notification for the call in [data] the current one and rings:
+     * from [IncomingCallNotificationService] where it can run in the foreground, which then posts
+     * the notification, and here otherwise, after posting it. Nothing rings when notifications or
+     * the incoming channel are turned off.
      */
     @SuppressLint("MissingPermission")
     fun showIncomingNotification(data: Bundle) {
         val content = incomingBuilder.build(data)
         val notification = IncomingCallNotification(content.id, content.notification)
         currentIncomingNotification = notification
-        notificationManager.notify(content.id, notification.notification)
+
+        // Every post redraws the heads-up, and a second one while it slides in makes it blink, so
+        // the notification is not posted here as well when the ringing service posts it.
+        val ringsFromService = NotificationChannels.isIncomingEnabled(context) &&
+            IncomingCallNotificationService.startRinging(context, data)
+        servicePostPendingId = if (ringsFromService) content.id else null
+        if (!ringsFromService) {
+            notificationManager.notify(content.id, notification.notification)
+            if (NotificationChannels.isIncomingEnabled(context)) ringtone.play(data)
+        }
 
         content.avatarUrl?.let { url ->
+            // A cached avatar loads before this returns, so before the ringing service posts.
             loadAvatar(incomingAvatarTargets, content.id, url, data) { bitmap ->
                 val withAvatar = content.withAvatar(bitmap)
                 if (currentIncomingNotification?.id == content.id) {
                     currentIncomingNotification = IncomingCallNotification(content.id, withAvatar)
                 }
-                notificationManager.notify(content.id, withAvatar)
+                if (servicePostPendingId != content.id) {
+                    notificationManager.notify(content.id, withAvatar)
+                }
             }
         }
+    }
 
-        if (NotificationChannels.isIncomingEnabled(context)) {
-            // The notification has to be posted first: the ringing service adopts it as its
-            // foreground service notification and only then starts the ringtone.
-            if (!IncomingCallNotificationService.startRinging(context, data)) {
-                ringtone.play(data)
-            }
-        }
+    /**
+     * Posts the current incoming notification, for [IncomingCallNotificationService] when it could
+     * not post it as its foreground service notification.
+     */
+    @SuppressLint("MissingPermission")
+    internal fun postCurrentIncomingNotification() {
+        servicePostPendingId = null
+        val current = currentIncomingNotification ?: return
+        notificationManager.notify(current.id, current.notification)
+    }
+
+    /**
+     * Records that [IncomingCallNotificationService] posted the current incoming notification, so
+     * an avatar that loads from now on is posted here.
+     */
+    internal fun onIncomingNotificationPostedByService() {
+        servicePostPendingId = null
     }
 
     /**
@@ -91,6 +120,7 @@ internal class IncomingCallNotificationManager(
         if (current == null || current.id == notificationId) {
             ringtone.stop()
             currentIncomingNotification = null
+            servicePostPendingId = null
             // Covers accept, decline, ended and timeout, so the ringing foreground service never
             // outlives the notification it was started for.
             IncomingCallNotificationService.stopService(context)

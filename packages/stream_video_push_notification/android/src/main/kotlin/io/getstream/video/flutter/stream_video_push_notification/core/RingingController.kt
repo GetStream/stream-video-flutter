@@ -9,7 +9,6 @@ import android.telecom.DisconnectCause
 import android.util.Log
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationManager
-import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationService
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomIntegration
 
 /**
@@ -270,14 +269,6 @@ internal class RingingController(
             ringing.forEach { dismiss(it, DismissReason.MISSED) }
         }
         notifications.showMissCallNotification(data)
-    }
-
-    /**
-     * Promotes the ringing foreground service again, so it is promoted with the call in the
-     * Telecom stack.
-     */
-    override fun onIncomingCallRegistered() {
-        IncomingCallNotificationService.repromoteRingingForeground()
     }
 
     /** Runs the accept step for a call the user answered outside the app. */
