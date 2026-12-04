@@ -12,6 +12,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform, StreamUserAvatar;
 import 'package:stream_video_filters/stream_video_filters.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide User;
+import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
 
 // 🌎 Project imports:
 import '../app/user_auth_controller.dart';
@@ -686,7 +687,10 @@ class _CallScreenState extends State<CallScreen>
           _microphoneButton(call),
           _cameraButton(call),
         ],
-        trailing: panels,
+        trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
+          ...panels,
+        ],
       ),
       large: CallControlBarLayout(
         // The settings window takes over from the more menu here, and the
@@ -720,6 +724,7 @@ class _CallScreenState extends State<CallScreen>
           ),
         ],
         trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
           CallFeatureButton(
             icon: Icon(context.streamIcons.statsFill),
             tooltip: 'Stats',
@@ -975,6 +980,30 @@ class _CurrentUserLabel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Opens and closes the call's picture-in-picture window on the web.
+class _PictureInPictureButton extends StatelessWidget {
+  const _PictureInPictureButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = StreamPictureInPictureWebController.maybeOf(context);
+    if (controller == null || !controller.isSupported) {
+      return const SizedBox.shrink();
+    }
+
+    final isOpen = controller.isOpen;
+    final strings = context.streamVideoTranslations;
+    return CallFeatureButton(
+      icon: Icon(context.streamIcons.pipFill),
+      tooltip: isOpen
+          ? strings.pictureInPictureClose
+          : strings.pictureInPictureOpen,
+      selected: isOpen,
+      onPressed: isOpen ? controller.close : () => unawaited(controller.open()),
     );
   }
 }

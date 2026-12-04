@@ -72,6 +72,7 @@ export 'src/call_screen/call_content/picture_in_picture/android_pip_overlay.dart
 export 'src/call_screen/call_content/picture_in_picture/picture_in_picture_configuration.dart';
 export 'src/call_screen/call_content/picture_in_picture/stream_picture_in_picture_android_view.dart';
 export 'src/call_screen/call_content/picture_in_picture/stream_picture_in_picture_ui_kit_view.dart';
+export 'src/call_screen/call_content/picture_in_picture/web/stream_picture_in_picture_web_view.dart';
 export 'src/call_screen/call_content/stream_call_connection_banner.dart';
 export 'src/call_screen/call_content/stream_call_duration_badge.dart';
 export 'src/call_screen/call_content/stream_call_latency_badge.dart';

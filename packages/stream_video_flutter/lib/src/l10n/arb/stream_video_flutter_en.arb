@@ -709,5 +709,13 @@
         "type": "int"
       }
     }
+  },
+  "pictureInPictureOpen": "Picture-in-picture",
+  "@pictureInPictureOpen": {
+    "description": "Opens the call's picture-in-picture window, from a call control or a participant's menu"
+  },
+  "pictureInPictureClose": "Close picture-in-picture",
+  "@pictureInPictureClose": {
+    "description": "Closes the call's picture-in-picture window"
   }
 }

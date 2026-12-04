@@ -2,6 +2,10 @@
 
 ### ✅ Added
 
+- Added picture-in-picture on the web, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
+- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`, to open and close the window from the call screen.
+- Added `pictureInPictureOpen` and `pictureInPictureClose` to the localizations, in English and Dutch.
+- Added `context.streamVideoTranslations`, the SDK's strings with an English fallback.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
 - Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.

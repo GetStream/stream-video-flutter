@@ -577,4 +577,10 @@ class StreamVideoFlutterLocalizationsEn
     );
     return '$_temp0';
   }
+
+  @override
+  String get pictureInPictureOpen => 'Picture-in-picture';
+
+  @override
+  String get pictureInPictureClose => 'Close picture-in-picture';
 }
