@@ -456,8 +456,9 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
 
-  # stream_video must build without the Flutter SDK: compiles it for the web
-  # with plain Dart, so a Flutter dependency cannot come back.
+  # stream_video must build without the Flutter SDK: compiles it with plain
+  # Dart, so a Flutter dependency cannot come back. Both targets, since each
+  # skips the other's conditional imports.
   flutter-free:
     name: stream_video without Flutter
     needs: gate
@@ -473,11 +474,20 @@ jobs:
       - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - name: 🌐 Compile stream_video for the Web
+      - name: 🔗 Check the stream_core Pin
+        run: |
+          pin() { grep -A4 '^  stream_core:' "$1" | awk '/ref:/ {print $2}'; }
+          if [[ "$(pin pubspec.yaml)" != "$(pin tools/flutter_free_check/pubspec.yaml)" ]]; then
+            echo "tools/flutter_free_check/pubspec.yaml pins another stream_core than pubspec.yaml."
+            exit 1
+          fi
+
+      - name: 🌐 Compile stream_video without Flutter
         working-directory: tools/flutter_free_check
         run: |
           dart pub get
           dart compile js bin/main.dart -o build/main.js
+          dart compile exe bin/main.dart -o build/main
 
   # The one check to mark as required: it passes when every check above
   # passed or was skipped by the gate.

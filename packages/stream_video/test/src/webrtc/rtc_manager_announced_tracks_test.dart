@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/call/stats/tracer.dart';
+import 'package:stream_video/src/platform/stream_video_platform.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_codec.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_publish_options.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_track_type.dart';
 import 'package:stream_video/src/webrtc/media/media_constraints.dart';
 import 'package:stream_video/src/webrtc/model/rtc_tracks_info.dart';
 import 'package:stream_video/src/webrtc/model/rtc_video_dimension.dart';
-import 'package:stream_video/src/platform/stream_video_platform.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
 import 'package:stream_video/src/webrtc/rtc_manager.dart';
 import 'package:stream_video/src/webrtc/rtc_track/rtc_local_track.dart';
@@ -790,7 +790,7 @@ void main() {
                   height: size.height.toInt(),
                 ),
         );
-        addTearDown(StreamVideoPlatform.reset);
+        addTearDown(StreamVideoPlatform.debugUnregister);
       }
 
       void setPlatform(PlatformType platform) {

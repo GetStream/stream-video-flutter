@@ -28,6 +28,9 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
 
   late final _battery = Battery();
   late final _thermal = Thermal();
+  late final _connectivityChanges = Connectivity().onConnectivityChanged.map(
+    (_) {},
+  );
 
   @override
   Stream<VideoLifecycleState> appLifecycleStates() {
@@ -75,16 +78,14 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
   }
 
   @override
-  Stream<DeviceThermalStatus>? thermalStatusChanges() {
+  Stream<DeviceThermalStatus> thermalStatusChanges() {
     return _thermal.onThermalStatusChanged.map(
       (status) => status.toDeviceThermalStatus(),
     );
   }
 
   @override
-  Stream<Object?>? connectivityChanges() {
-    return Connectivity().onConnectivityChanged;
-  }
+  Stream<void> connectivityChanges() => _connectivityChanges;
 
   @override
   void printLine(String line) => debugPrint(line);

@@ -11,7 +11,8 @@ dependencies:
   stream_video:
     path: ../../packages/stream_video
 
-# The same sources the workspace resolves.
+# The same sources the workspace resolves. CI checks that the stream_core
+# pin matches the root pubspec.yaml.
 dependency_overrides:
   stream_core:
     git:

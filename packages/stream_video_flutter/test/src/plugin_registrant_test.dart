@@ -7,7 +7,7 @@ import 'package:stream_video_flutter/src/plugin_registrant.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart';
 
 void main() {
-  tearDown(StreamVideoPlatform.reset);
+  tearDown(StreamVideoPlatform.debugUnregister);
 
   test('registers the WebRTC plugin engine', () {
     WebRtcEngine.debugUnregister();
@@ -27,7 +27,7 @@ void main() {
   });
 
   test('registers the Flutter platform services', () {
-    StreamVideoPlatform.reset();
+    StreamVideoPlatform.debugUnregister();
 
     StreamVideoFlutterRegistrant.registerWith();
 

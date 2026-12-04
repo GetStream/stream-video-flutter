@@ -156,8 +156,8 @@ class SfuStatsReporter {
               _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
               _lastLowPowerMode = lowPowerMode;
             }
-          } on Exception {
-            _logger.d(() => 'Failed to get battery save mode from the device');
+          } catch (e) {
+            _logger.d(() => 'Failed to get battery save mode: $e');
           }
         }
 
@@ -325,14 +325,15 @@ class SfuStatsReporter {
   }
 }
 
-/// Shared, never-cancelled bridge to the registered platform's thermal
-/// status changes.
+/// Shared bridge to the registered platform's thermal status changes. It
+/// follows the platform registered when a reporter is created.
 class _ThermalMonitor {
   _ThermalMonitor._();
 
-  static StreamController<DeviceThermalStatus>? _controller;
+  static final _controller = StreamController<DeviceThermalStatus>.broadcast();
+  static StreamVideoPlatform? _platform;
+  static StreamSubscription<DeviceThermalStatus>? _subscription;
   static DeviceThermalStatus? _lastStatus;
-  static bool _initialized = false;
 
   static DeviceThermalStatus? get lastStatus => _lastStatus;
 
@@ -340,20 +341,23 @@ class _ThermalMonitor {
     final available = CurrentPlatform.isAndroid || CurrentPlatform.isIos;
     if (!available) return null;
     _ensureSubscribed();
-    return _controller?.stream;
+    return _controller.stream;
   }
 
   static void _ensureSubscribed() {
-    if (_initialized) return;
-    _initialized = true;
-    _controller = StreamController<DeviceThermalStatus>.broadcast();
-    try {
-      StreamVideoPlatform.instance.thermalStatusChanges()?.listen((status) {
+    final platform = StreamVideoPlatform.instance;
+    if (identical(platform, _platform)) return;
+    _platform = platform;
+    _lastStatus = null;
+    _subscription?.cancel();
+    _subscription = platform.thermalStatusChanges().listen(
+      (status) {
         _lastStatus = status;
-        _controller?.add(status);
-      });
-    } catch (_) {
-      // Thermal status not available
-    }
+        _controller.add(status);
+      },
+      onError: (Object _) {
+        // Thermal status not available.
+      },
+    );
   }
 }

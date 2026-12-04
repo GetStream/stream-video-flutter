@@ -2,8 +2,8 @@
 
 ### ⚠️ Breaking
 
-- `stream_video` no longer depends on Flutter; Flutter apps use `stream_video_flutter`, which now brings the device plugins `stream_video` used to.
-- `stream_video` reads the app lifecycle, screen size, battery, thermal state and device info through `StreamVideoPlatform`, which `stream_video_flutter` registers; without it they are unknown.
+- `stream_video` no longer depends on Flutter; Flutter apps use `stream_video_flutter`, which now depends on the device plugins instead.
+- `stream_video` reads the app lifecycle, screen size, battery, thermal state, device info and connectivity changes through `StreamVideoPlatform`, which `stream_video_flutter` registers; without it they are unknown.
 - `stream_video` no longer depends on `stream_webrtc_flutter`; off the web, it needs the `WebRtcEngine` that `stream_video_flutter` registers, which a test sets as `WebRtcEngine.instance`.
 - `androidWebRTCVersion`, `iosWebRTCVersion`, `macOsWebRTCVersion`, `linuxWebRTCVersion` and `windowsWebRTCVersion` moved to `stream_video_flutter`.
 - `AudioRouteChangeReason` comes from `stream_webrtc_interface`; `stream_video` still exports it.
