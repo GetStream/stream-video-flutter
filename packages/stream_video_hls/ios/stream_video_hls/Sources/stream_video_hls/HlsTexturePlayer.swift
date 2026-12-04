@@ -26,7 +26,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var queuedEvents: [[String: Any?]] = []
 
     private var item: AVPlayerItem?
-    private var observations: [NSKeyValueObservation] = []
+    /// The observations of the current item, replaced on every reload.
+    private var itemObservations: [NSKeyValueObservation] = []
+    private var playerObservation: NSKeyValueObservation?
     private var notificationTokens: [NSObjectProtocol] = []
     private var displayLink: CADisplayLink?
 
@@ -124,8 +126,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         reloadWork?.cancel()
         displayLink?.invalidate()
         displayLink = nil
-        observations.forEach { $0.invalidate() }
-        observations.removeAll()
+        itemObservations.forEach { $0.invalidate() }
+        itemObservations.removeAll()
+        playerObservation?.invalidate()
+        playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
         player.pause()
@@ -171,10 +175,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func observe(_ item: AVPlayerItem) {
-        observations.append(item.observe(\.status) { [weak self] item, _ in
+        itemObservations.append(item.observe(\.status) { [weak self] item, _ in
             DispatchQueue.main.async { self?.didChangeStatus(of: item) }
         })
-        observations.append(item.observe(\.presentationSize) { [weak self] item, _ in
+        itemObservations.append(item.observe(\.presentationSize) { [weak self] item, _ in
             DispatchQueue.main.async { self?.didChangeSize(of: item) }
         })
     }
@@ -186,7 +190,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             reloadWork?.cancel()
             reloadCount = 0
         case .failed:
-            if let error = item.error { handle(error) } else { scheduleReload(after: backoffDelay) }
+            if let error = item.error {
+                handle(error)
+            } else {
+                reportRecoverable("IO_UNSPECIFIED")
+                scheduleReload(after: backoffDelay)
+            }
         default:
             break
         }
@@ -204,6 +213,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     /// any other.
     private func handle(_ error: Error) {
         let entry = HlsErrorCodes.entry(for: error)
+        if entry == nil {
+            let nsError = error as NSError
+            NSLog("[stream_video_hls] unmapped playback error \(nsError.domain) \(nsError.code): \(nsError)")
+        }
         let code = entry?.name ?? "IO_UNSPECIFIED"
         if entry?.isTerminal == true {
             fail(code: code, message: error.localizedDescription)
@@ -231,11 +244,14 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         // AVFoundation reports nothing for, such as an empty one.
         if item.status == .unknown {
             if let entry = latestLoggedError(of: item), entry.isTerminal {
-                fail(code: entry.name, message: nil)
+                fail(code: entry.name, message: entry.comment)
                 return
             }
             inspectPlaylist { [weak self] malformed in
-                guard let self, item === self.item else { return }
+                // The item may have become ready, or been released, meanwhile.
+                guard let self, item === self.item, !self.failed, !self.released,
+                      item.status != .readyToPlay
+                else { return }
                 if malformed {
                     self.fail(code: HlsErrorCodes.malformedPlaylist, message: "not a playlist")
                 } else {
@@ -250,8 +266,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private func reload() {
         guard !failed, !released else { return }
         reloadCount += 1
-        observations.forEach { $0.invalidate() }
-        observations.removeAll()
+        itemObservations.forEach { $0.invalidate() }
+        itemObservations.removeAll()
         item?.remove(videoOutput)
         load()
         if !userPaused { player.play() }
@@ -271,9 +287,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         }.resume()
     }
 
-    private func latestLoggedError(of item: AVPlayerItem) -> (name: String, isTerminal: Bool)? {
-        guard let event = item.errorLog()?.events.last else { return nil }
-        return HlsErrorCodes.entry(domain: event.errorDomain, code: event.errorStatusCode)
+    private func latestLoggedError(
+        of item: AVPlayerItem
+    ) -> (name: String, isTerminal: Bool, comment: String?)? {
+        guard let event = item.errorLog()?.events.last,
+              let entry = HlsErrorCodes.entry(domain: event.errorDomain, code: event.errorStatusCode)
+        else { return nil }
+        return (entry.name, entry.isTerminal, event.errorComment)
     }
 
     private func fail(code: String, message: String?) {
@@ -298,9 +318,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     // MARK: - State
 
     private func observePlayer() {
-        observations.append(player.observe(\.timeControlStatus) { [weak self] _, _ in
+        playerObservation = player.observe(\.timeControlStatus) { [weak self] _, _ in
             DispatchQueue.main.async { self?.didChangeTimeControlStatus() }
-        })
+        }
         let center = NotificationCenter.default
         notificationTokens.append(center.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main
@@ -323,9 +343,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             guard let self, let item = notification.object as? AVPlayerItem, item === self.item,
                   let entry = self.latestLoggedError(of: item)
             else { return }
+            // Once the item plays, AVPlayer retries a failed refresh itself.
             if entry.isTerminal, item.status == .unknown {
-                self.fail(code: entry.name, message: nil)
-            } else if !entry.isTerminal {
+                self.fail(code: entry.name, message: entry.comment)
+            } else {
                 self.reportRecoverable(entry.name)
             }
         })
