@@ -1741,6 +1741,32 @@ void main() {
         );
 
         test(
+          'stops a switch that is running when the call is left',
+          () async {
+            final processingStopped = Completer<Result<None>>();
+            when(mockStreamVideo.isAudioProcessorConfigured).thenReturn(true);
+            when(
+              () => mockStreamVideo.setAudioProcessingEnabled(false),
+            ).thenAnswer((_) => processingStopped.future);
+            when(
+              () => rtcManager.changeDefaultAudioConstraints(any()),
+            ).thenAnswer((_) async => const Result.success(none));
+            final call = await joinedCall();
+
+            final music = call.setAudioBitrateProfile(
+              SfuAudioBitrateProfile.musicHighQuality,
+            );
+            await pumpEventQueue();
+            final leaving = call.leave();
+            processingStopped.complete(const Result.success(none));
+            await leaving;
+
+            expect((await music).isSuccess, isTrue);
+            verifyNever(() => rtcManager.changeDefaultAudioConstraints(any()));
+          },
+        );
+
+        test(
           'fails and keeps the new profile when the microphone could not be '
           'captured again',
           () async {

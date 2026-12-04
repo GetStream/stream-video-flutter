@@ -1882,11 +1882,17 @@ class Call {
     );
   }
 
+  /// Applies [profile] step by step, and stops once the call is left or
+  /// leaving, so nothing is turned back on after the leave reset it.
   Future<Result<None>> _switchAudioBitrateProfile(
     SfuAudioBitrateProfile profile,
   ) async {
+    const skipped = Result<None>.success(none);
+    if (_connection._isLeftOrLeaving) return skipped;
     await _applyNoiseCancellationForProfile(profile);
+    if (_connection._isLeftOrLeaving) return skipped;
     await _applyStereoPlayoutPreference();
+    if (_connection._isLeftOrLeaving) return skipped;
 
     final rtcManager = _session?.rtcManager;
     if (rtcManager == null) return const Result.success(none);
