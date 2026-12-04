@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/src/call/hls/call_hls_playback.dart';
+import 'package:stream_video/src/call/hls/hls_stats_reporter.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -18,7 +19,10 @@ void main() {
   late StreamController<StreamCallEvent> callEvents;
   late StreamController<bool> playoutPaused;
 
+  late List<ReportHLSStatsRequest> reports;
+
   CallHlsPlayback createPlayback({
+    bool withStats = false,
     Duration loadTimeout = CallHlsPlayback.defaultLoadTimeout,
   }) => CallHlsPlayback(
     stateManager: stateManager,
@@ -27,6 +31,28 @@ void main() {
     callEvents: callEvents.stream,
     audioPlayoutPaused: playoutPaused.stream,
     loadTimeout: loadTimeout,
+    createStatsReporter: withStats
+        ? (player, tracer) => HlsStatsReporter(
+            send: (request) async {
+              reports.add(request);
+              return const Result.success(none);
+            },
+            player: player,
+            tracer: tracer,
+            statsToken: 'token',
+            callSessionId: 'call-session',
+            unifiedSessionId: 'unified',
+            client: (
+              sdk: 'stream-video-flutter',
+              sdkVersion: '2.0.0',
+              os: null,
+              osVersion: null,
+              browser: null,
+              browserVersion: null,
+            ),
+            interval: const Duration(seconds: 10),
+          )
+        : null,
   );
 
   setUp(() {
@@ -36,6 +62,7 @@ void main() {
     playerFactory = FakeHlsPlayerFactory();
     callEvents = StreamController.broadcast(sync: true);
     playoutPaused = StreamController.broadcast(sync: true);
+    reports = [];
   });
 
   tearDown(() async {
@@ -288,6 +315,79 @@ void main() {
 
     expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
     expect(player.disposed, isTrue);
+  });
+
+  group('the playback stats', () {
+    List<String> typesOf(List<ReportHLSStatsRequest> reports) =>
+        reports.map((r) => r.type.toString()).toList();
+
+    test('start when the player starts loading and end when it is '
+        'released', () async {
+      final playback = createPlayback(withStats: true)..start();
+      await pumpEventQueue();
+      expect(reports, isEmpty);
+
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..emit(const HlsPlayerFirstFrame())
+        ..emitState(HlsPlaybackState.playing);
+      await playback.dispose();
+      await pumpEventQueue();
+
+      expect(typesOf(reports), ['started', 'ended']);
+      expect(reports.last.endReason, ReportHLSStatsRequestEndReason.left);
+      expect(reports.last.events?.map((e) => e.type), ['first_frame']);
+    });
+
+    test('end with the error playback failed with', () async {
+      createPlayback(withStats: true).start();
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..emit(const HlsPlayerRecoverableError('http_503'))
+        ..emit(
+          const HlsPlayerFailed(
+            HlsPlaybackError(
+              reason: HlsPlaybackErrorReason.network,
+              code: 'http_404',
+            ),
+          ),
+        );
+      await pumpEventQueue();
+
+      expect(typesOf(reports), ['started', 'ended']);
+      expect(reports.last.endReason, ReportHLSStatsRequestEndReason.error);
+      expect(reports.last.errorCode, 'http_404');
+      expect(reports.last.events?.single.data, {'code': 'http_503'});
+    });
+
+    test('end when the stream ends', () async {
+      createPlayback(withStats: true).start();
+      final player = playerFactory.last;
+      await player.start();
+      player.emitState(HlsPlaybackState.ended);
+      await pumpEventQueue();
+
+      expect(typesOf(reports), ['started', 'ended']);
+      expect(reports.last.events?.map((e) => e.type), ['stream_ended']);
+    });
+
+    test('start a new session for a restarted broadcast', () async {
+      createPlayback(withStats: true).start();
+      await playerFactory.last.start();
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(typesOf(reports), ['started', 'ended', 'started']);
+      expect(reports[0].userSessionId, reports[1].userSessionId);
+      expect(reports[2].userSessionId, isNot(reports[0].userSessionId));
+    });
   });
 
   test('isHttpsUrl accepts only absolute https URLs', () {

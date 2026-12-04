@@ -250,3 +250,24 @@ be built in parallel.
   call service, per the audio policy) already runs for it; nothing to change here.
 - Tests: `call_hls_join_test.dart` (harness, fake player) and `call_hls_playback_test.dart`.
 
+### 3. `hls_stats` reporter
+
+- `CoordinatorClient.reportHlsStats(callCid, request)` on the generated `reportHLSStats`.
+- `HlsStatsTracer` (per player): watch time while `playing`; a stall is `playing → buffering` and
+  ends on the next state (initial load, seeks and pauses are not stalls); `stall_start`,
+  `stall_end {duration_ms}`, `first_frame` (from `HlsPlayerFirstFrame`), `error {code}` once per
+  code for the new contract event `HlsPlayerRecoverableError`, `stream_ended`. The error code is
+  cleared on `playing`; a terminal failure sets it for `ended`. Events: 100 per report, 1000
+  buffered (oldest dropped), rolled back on a retryable failure.
+- `hlsPlaybackStats()`: bitrate = `playedBits / playedDurationMs` (kbps), latency from
+  `programDateTime` else `liveEdgeOffsetMs`, plus the player's size, dropped frames and buffer.
+- `HlsStatsReporter`: created only with `enable_hls_stats != false`, a `stats_token` and a call
+  session id. Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s, clamped to
+  1–60 s (the server ends a session after 2 × the interval + 30 s). `started` on the player's first
+  `loading`, `stats` every interval, `ended` (`left` / `error` + `error_code`) when the player is
+  released, fails or the stream ends. Reports go out one at a time; `started` and `ended` retry at
+  1, 2, 4 s on network/408/429/5xx; 403 stops all reports. One `user_session_id` per player, so a
+  broadcast restart opens a new session. `stop()` returns once the final stats are read, so the
+  player is released before `ended` is sent.
+- Tests: tracer, reporter (fake async) and the playback integration.
+
