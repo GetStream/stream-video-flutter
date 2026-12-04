@@ -63,9 +63,12 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('startCall() has not been implemented.');
   }
 
-  /// Muting an Ongoing call.
-  /// On iOS, using Callkit(update the ongoing call ui).
-  /// On Android, Nothing(only callback event listener).
+  /// Mutes or unmutes an ongoing call on the system call UI.
+  ///
+  /// On iOS through CallKit, which reports an [ActionCallToggleMute] once it
+  /// has changed the mute state. On Android it does nothing: Telecom takes no
+  /// mute request. There an [ActionCallToggleMute] comes only from Telecom,
+  /// when the system UI mutes or unmutes a call the Telecom integration holds.
   Future<void> muteCall(String id, {bool isMuted = true}) {
     throw UnimplementedError('muteCall() has not been implemented.');
   }
@@ -156,14 +159,72 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('activeCalls() has not been implemented.');
   }
 
-  /// Get device push token VoIP.
-  /// On iOS: return deviceToken for VoIP.
-  /// On Android: return Empty
-  Future<String> getDevicePushTokenVoIP() {
+  /// The PushKit VoIP token of this device, or an empty string when there is
+  /// none.
+  @Deprecated('Use getPushToken(PushTokenKind.voip) instead.')
+  Future<String> getDevicePushTokenVoIP() async =>
+      await getPushToken(PushTokenKind.voip) ?? '';
+
+  /// The push token of [kind] this device was issued, or null when there is
+  /// none yet, or the platform issues no token of [kind]. Throws when the
+  /// platform failed to issue one, as Firebase does for an FCM token while
+  /// the device is offline.
+  Future<String?> getPushToken(PushTokenKind kind) {
+    throw UnimplementedError('getPushToken() has not been implemented.');
+  }
+
+  /// The push tokens as the platform issues them. iOS sends the VoIP token
+  /// whenever PushKit issues one, and an empty one when PushKit invalidates
+  /// it, and the APNs token once each time the plugin is configured and
+  /// again when it changes. Android sends each FCM token Firebase issues
+  /// while the app runs, when [receivesPushTokenUpdates] says it does. A
+  /// token the platform refuses to issue is logged, not sent.
+  Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
+
+  /// Whether [onPushTokenUpdated] sends the tokens of [kind] the platform
+  /// issues from now on. On iOS, it always sends the VoIP and APNs tokens. On
+  /// Android, it sends the FCM tokens only while the plugin's own Firebase
+  /// messaging service is the one Firebase hands new tokens to: an app with
+  /// `firebase_messaging`, or a messaging service of its own, gets them there
+  /// instead.
+  Future<bool> receivesPushTokenUpdates(PushTokenKind kind) async => false;
+
+  /// Stores the callback handles of the background handler the app
+  /// registered: the plugin's [dispatcher] and the app's [factory] and
+  /// [onDispose]. Android only.
+  Future<void> registerBackgroundHandler({
+    required int dispatcher,
+    required int factory,
+    int? onDispose,
+  }) {
     throw UnimplementedError(
-      'getDevicePushTokenVoIP() has not been implemented.',
+      'registerBackgroundHandler() has not been implemented.',
     );
   }
+
+  /// Forgets the background handler [registerBackgroundHandler] stored.
+  /// Android only.
+  Future<void> unregisterBackgroundHandler() {
+    throw UnimplementedError(
+      'unregisterBackgroundHandler() has not been implemented.',
+    );
+  }
+
+  /// Takes the Stream pushes the plugin receives while the app is in the
+  /// foreground, for an app that registered a background handler. Android
+  /// only.
+  void setPushHandler(PushHandler handler) {}
+
+  /// Stops taking foreground pushes, if [handler] is the one taking them.
+  /// Android only.
+  void removePushHandler(PushHandler handler) {}
+
+  /// What became of the Stream push of [type] for [callCid]: whether the
+  /// plugin ran it, in which case the app's own Firebase handler leaves it
+  /// alone. Waits while the plugin is still deciding. Android only; answers
+  /// [PushClaim.unknown] elsewhere.
+  Future<PushClaim> pushClaim({required String callCid, String? type}) async =>
+      PushClaim.unknown;
 
   /// Silence CallKit events
   Future<void> silenceEvents() {
@@ -195,6 +256,54 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   /// Only iOS: writes the outcome to CallKit, which decides how the call appears in Recents.
   Future<void> reportCallEnded(String uuid, CallEndedReason reason) {
     throw UnimplementedError('reportCallEnded() has not been implemented.');
+  }
+}
+
+/// A kind of device push token, by the name the native sides give it.
+enum PushTokenKind {
+  /// The PushKit VoIP token, for the VoIP pushes that ring a call. iOS only.
+  voip,
+
+  /// The APNs device token of the app's regular remote notifications, such
+  /// as the missed-call alert, which are not VoIP pushes. iOS only.
+  apns,
+
+  /// The Firebase Cloud Messaging token. Android only.
+  fcm;
+
+  /// The kind named [name], or null for one this version does not know.
+  static PushTokenKind? fromName(Object? name) {
+    for (final kind in values) {
+      if (kind.name == name) return kind;
+    }
+    return null;
+  }
+}
+
+/// A push token the platform issued.
+typedef PushTokenUpdate = ({PushTokenKind kind, String token});
+
+/// Handles a push's data and answers whether it was handled.
+typedef PushHandler = Future<bool> Function(Map<String, dynamic> data);
+
+/// What became of a Stream push, as far as the plugin's own delivery goes.
+enum PushClaim {
+  /// The plugin did not take the push on, or left it to the asker.
+  unknown,
+
+  /// The plugin ran the push and handled it.
+  handled,
+
+  /// The plugin ran the push, which needed nothing, such as a ring for a call
+  /// that already ended.
+  unhandled;
+
+  /// The claim with [name], or [unknown] for one this version does not know.
+  static PushClaim fromName(Object? name) {
+    for (final claim in values) {
+      if (claim.name == name) return claim;
+    }
+    return unknown;
   }
 }
 

@@ -53,6 +53,19 @@ class PushDeviceRegistrar {
   final _logger = taggedLogger(tag: 'SV:PNRegistrar');
 
   StreamSubscription<String>? _tokenSubscription;
+  StreamSubscription<String>? _apnsTokenSubscription;
+
+  /// The token each followed stream sent last. The next [registerDevice]
+  /// registers it again, so a registration that failed is retried even for
+  /// a stream that does not send its current token again when it is
+  /// followed anew.
+  String? _lastToken;
+  String? _lastApnsToken;
+
+  /// The tokens being registered, each with the [_unregistrations] it
+  /// started at, so a retry does not send one twice. One that started before
+  /// an unregister does not hold up the registration after it.
+  final _registering = <(String, int)>{};
 
   /// How many times the device was unregistered. A registration that started
   /// before an unregister neither registers nor remembers its token.
@@ -62,8 +75,10 @@ class PushDeviceRegistrar {
   bool get _registersApnsToken =>
       CurrentPlatform.isIos && _registerApnDeviceToken;
 
-  /// Starts registering the device: the APNs token once, when asked for, and
-  /// the provider's token now and on every refresh.
+  /// Starts registering the device: the provider's token now and on every
+  /// refresh, and the APNs token the same way when asked for. Each call reads
+  /// the tokens again and follows them anew, so a refresh that never reached
+  /// Dart is registered by the next call.
   void registerDevice() {
     final pushProvider = switch (CurrentPlatform.type) {
       PlatformType.ios => _iosPushProvider,
@@ -77,45 +92,86 @@ class PushDeviceRegistrar {
     }
 
     if (_registersApnsToken) {
-      final unregistrations = _unregistrations;
-      _apnsTokenSource.token().then(
-        (token) {
-          if (token != null) {
-            _register(
-              token,
-              pushProvider,
-              isVoIP: false,
-              unregistrations: unregistrations,
-            );
-          }
-        },
-        onError: (Object error) {
-          _logger.e(() => 'Reading the APNs token failed: $error');
-        },
+      _logCancelFailure(_apnsTokenSubscription?.cancel());
+      _apnsTokenSubscription = _follow(
+        _apnsTokenSource.tokens,
+        pushProvider,
+        isVoIP: false,
       );
+      _registerAgain(_lastApnsToken, pushProvider, isVoIP: false);
     }
 
-    if (_tokenSubscription != null) return;
-    late final StreamSubscription<String> subscription;
-    subscription = pushProvider.onTokenRefresh.listen(
-      (token) => _register(
+    _logCancelFailure(_tokenSubscription?.cancel());
+    _tokenSubscription = _follow(
+      pushProvider.onTokenRefresh,
+      pushProvider,
+      isVoIP: true,
+    );
+    _registerAgain(_lastToken, pushProvider, isVoIP: true);
+  }
+
+  /// Registers [token], the last one a followed stream sent, unless it is
+  /// registered already.
+  void _registerAgain(
+    String? token,
+    StreamVideoPushProvider pushProvider, {
+    required bool isVoIP,
+  }) {
+    if (token == null) return;
+    unawaited(
+      _register(
         token,
         pushProvider,
-        isVoIP: true,
+        isVoIP: isVoIP,
         unregistrations: _unregistrations,
       ),
-      onError: (Object error) {
-        _logger.e(() => 'Reading the push token failed: $error');
-      },
-      // A stream that ended, after an error too, is subscribed to again by
-      // the next registration.
-      onDone: () {
-        if (identical(_tokenSubscription, subscription)) {
-          _tokenSubscription = null;
-        }
-      },
     );
-    _tokenSubscription = subscription;
+  }
+
+  /// Registers each of [tokens] with [pushProvider], until the next
+  /// registration follows a new stream, or the stream ends.
+  StreamSubscription<String> _follow(
+    Stream<String> tokens,
+    StreamVideoPushProvider pushProvider, {
+    required bool isVoIP,
+  }) {
+    late final StreamSubscription<String> subscription;
+    return subscription = tokens.listen(
+      (token) {
+        if (isVoIP) {
+          _lastToken = token;
+        } else {
+          _lastApnsToken = token;
+        }
+        unawaited(
+          _register(
+            token,
+            pushProvider,
+            isVoIP: isVoIP,
+            unregistrations: _unregistrations,
+          ),
+        );
+      },
+      onError: (Object error) => _onTokenReadFailed(error, isVoIP: isVoIP),
+      onDone: () => _forget(subscription),
+    );
+  }
+
+  void _onTokenReadFailed(Object error, {required bool isVoIP}) {
+    final kind = isVoIP ? 'push' : 'APNs';
+    _logger.e(() => 'Reading the $kind token failed: $error');
+  }
+
+  /// Drops [subscription], once its stream ended, unless it was replaced.
+  void _forget(StreamSubscription<String> subscription) {
+    if (identical(_tokenSubscription, subscription)) {
+      _tokenSubscription = null;
+      _lastToken = null;
+    }
+    if (identical(_apnsTokenSubscription, subscription)) {
+      _apnsTokenSubscription = null;
+      _lastApnsToken = null;
+    }
   }
 
   /// Registers [token] with [pushProvider] unless it is the token registered
@@ -127,23 +183,29 @@ class PushDeviceRegistrar {
     required bool isVoIP,
     required int unregistrations,
   }) async {
-    final tokenKey = isVoIP ? userDeviceTokenVoIPKey : userDeviceTokenKey;
+    final registering = (token, unregistrations);
+    if (!_registering.add(registering)) return;
+    try {
+      final tokenKey = isVoIP ? userDeviceTokenVoIPKey : userDeviceTokenKey;
 
-    final preferences = await _preferences;
-    final storedToken = preferences.getString(tokenKey);
-    if (storedToken == token || unregistrations != _unregistrations) return;
+      final preferences = await _preferences;
+      final storedToken = preferences.getString(tokenKey);
+      if (storedToken == token || unregistrations != _unregistrations) return;
 
-    final result = await _client.createDevice(
-      id: token,
-      voipToken: isVoIP,
-      pushProvider: pushProvider.type,
-      pushProviderName: pushProvider.name,
-    );
-    if (unregistrations != _unregistrations) return;
-    if (result is Success) {
-      await preferences.setString(tokenKey, token);
-    } else {
-      _logger.w(() => 'Registering the push token failed: $result');
+      final result = await _client.createDevice(
+        id: token,
+        voipToken: isVoIP,
+        pushProvider: pushProvider.type,
+        pushProviderName: pushProvider.name,
+      );
+      if (unregistrations != _unregistrations) return;
+      if (result is Success) {
+        await preferences.setString(tokenKey, token);
+      } else {
+        _logger.w(() => 'Registering the push token failed: $result');
+      }
+    } finally {
+      _registering.remove(registering);
     }
   }
 
@@ -210,13 +272,23 @@ class PushDeviceRegistrar {
     _stopTokenRefreshes();
   }
 
-  /// Cancels the token subscription without waiting for the cancel to
+  /// Cancels the token subscriptions without waiting for the cancels to
   /// complete.
   void _stopTokenRefreshes() {
-    final subscription = _tokenSubscription;
+    _logCancelFailure(_tokenSubscription?.cancel());
+    _logCancelFailure(_apnsTokenSubscription?.cancel());
     _tokenSubscription = null;
+    _apnsTokenSubscription = null;
+    _lastToken = null;
+    _lastApnsToken = null;
+  }
+
+  /// Lets a subscription's [cancel], if any, complete on its own, logging
+  /// its failure.
+  void _logCancelFailure(Future<void>? cancel) {
+    if (cancel == null) return;
     unawaited(
-      subscription?.cancel().onError<Object>(
+      cancel.onError<Object>(
         (error, _) =>
             _logger.w(() => 'Stopping the token refreshes failed: $error'),
       ),

@@ -29,6 +29,7 @@ export 'src/call_controls/call_ringing_button.dart';
 export 'src/call_controls/controls/default_control_options.dart';
 export 'src/call_controls/controls/screen_share_action.dart';
 export 'src/call_controls/controls/stream_add_reaction_button.dart';
+export 'src/call_controls/controls/stream_call_reaction_picker.dart';
 export 'src/call_controls/controls/stream_camera_button.dart';
 export 'src/call_controls/controls/stream_closed_captions_button.dart';
 export 'src/call_controls/controls/stream_flip_camera_button.dart';

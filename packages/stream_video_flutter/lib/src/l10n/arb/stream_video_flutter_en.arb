@@ -67,6 +67,10 @@
   "@callControlsReaction": {
     "description": "Tooltip of the call control that opens the reaction picker"
   },
+  "callControlsRaiseHand": "Raise hand",
+  "@callControlsRaiseHand": {
+    "description": "Label of the button in the reaction picker that raises a hand"
+  },
   "callControlsLeave": "Leave call",
   "@callControlsLeave": {
     "description": "Tooltip of the call control that leaves the call"

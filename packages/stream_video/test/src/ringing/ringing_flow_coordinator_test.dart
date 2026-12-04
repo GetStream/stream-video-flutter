@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -173,6 +175,7 @@ void main() {
     when(() => push.onRingEnded(any())).thenAnswer((_) async {});
     when(() => push.onCallLeft(any())).thenAnswer((_) async {});
     when(() => push.onCallAccepted(any())).thenAnswer((_) async {});
+    when(() => push.onCallAcceptFailed(any())).thenAnswer((_) async {});
     when(
       () => push.showIncomingCall(
         uuid: any(named: 'uuid'),
@@ -261,6 +264,34 @@ void main() {
       },
     );
 
+    // Another client in the process, such as one the push plugin's
+    // background engine built, takes the server's echo of the accept for an
+    // answer from another device and ends its ring, which the native side
+    // reports as a decline.
+    test('a decline of a ring accepted in the app leaves it alone', () async {
+      acceptSucceeds();
+      final call = ring();
+      ringing().observeCallDeclinedRingingEvent();
+      await call.accept();
+
+      nativeEvents.add(
+        const ActionCallDecline(
+          data: CallData(uuid: uuid, callCid: cid),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyNeverRejected(CallRejectReason.decline());
+      expect(
+        call.state.value.status,
+        isA<CallStatusIncoming>().having(
+          (status) => status.acceptedByMe,
+          'acceptedByMe',
+          isTrue,
+        ),
+      );
+    });
+
     test('an end on iOS rejects the incoming call', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
       final call = ring();
@@ -310,8 +341,43 @@ void main() {
 
     setUp(() => getCallReturns(metadata(autoRejectTimeout: timeout)));
 
-    // A rejected call leaves on timers of its own, so the two tests that
+    // A rejected call leaves on timers of its own, so the three tests that
     // reject run on real time.
+    test('keeps running past a decline skipped for an accept', () async {
+      // Long enough to fire only once the accept has failed.
+      getCallReturns(
+        metadata(autoRejectTimeout: const Duration(milliseconds: 300)),
+      );
+      final accepting = Completer<Result<None>>();
+      when(
+        () => fixture.client.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) => accepting.future);
+      ringing()
+        ..observeCallIncomingRingingEvent()
+        ..observeCallDeclinedRingingEvent();
+      incoming();
+      await pumpEventQueue();
+      final call = (await ringing().consumeIncomingCall(
+        uuid: uuid,
+        cid: cid,
+      )).getDataOrNull()!;
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      nativeEvents.add(
+        const ActionCallDecline(
+          data: CallData(uuid: uuid, callCid: cid),
+        ),
+      );
+      await pumpEventQueue();
+      accepting.complete(failureWithError('accept refused'));
+      await accepted;
+
+      await Future<void>.delayed(const Duration(seconds: 1));
+      verifyNeverRejected(CallRejectReason.decline());
+      verifyRejected(CallRejectReason.timeout()).called(1);
+    });
+
     test('rejects a ring nobody answers', () async {
       getCallReturns(
         metadata(autoRejectTimeout: const Duration(milliseconds: 50)),
@@ -598,6 +664,167 @@ void main() {
       },
     );
 
+    test('handles the same push delivered twice once', () async {
+      final first = ringing().handleRingingFlowNotifications(
+        pushOf('call.ring'),
+      );
+      final second = ringing().handleRingingFlowNotifications(
+        pushOf('call.ring'),
+      );
+
+      expect(await first, isTrue);
+      expect(await second, isTrue);
+      verify(
+        () => push.showIncomingCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+          hasVideo: any(named: 'hasVideo'),
+          ringTimeout: any(named: 'ringTimeout'),
+        ),
+      ).called(1);
+    });
+
+    test('handles a missed call after its ring', () async {
+      await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+      await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(1);
+    });
+
+    test('counts the window from when the first handling finished', () async {
+      final answered = Completer<Result<CallReceivedData>>();
+      when(
+        () => fixture.client.getCall(
+          callCid: any(named: 'callCid'),
+          membersLimit: any(named: 'membersLimit'),
+          ringing: any(named: 'ringing'),
+          notify: any(named: 'notify'),
+          video: any(named: 'video'),
+        ),
+      ).thenAnswer((_) => answered.future);
+
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        final first = ringing().handleRingingFlowNotifications(
+          pushOf('call.ring'),
+        );
+        now = now.add(const Duration(seconds: 6));
+        final second = ringing().handleRingingFlowNotifications(
+          pushOf('call.ring'),
+        );
+
+        answered.complete(
+          Result.success(
+            CallReceivedData(callCid: callCid, metadata: metadata()),
+          ),
+        );
+        expect(await first, isTrue);
+        expect(await second, isTrue);
+      });
+
+      verify(
+        () => push.showIncomingCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+          hasVideo: any(named: 'hasVideo'),
+          ringTimeout: any(named: 'ringTimeout'),
+        ),
+      ).called(1);
+    });
+
+    test(
+      'rings again for a ring delivered after the first was handled',
+      () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+        await ringing().handleRingingFlowNotifications(pushOf('call.ring'));
+
+        verify(
+          () => push.showIncomingCall(
+            uuid: any(named: 'uuid'),
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+            hasVideo: any(named: 'hasVideo'),
+            ringTimeout: any(named: 'ringTimeout'),
+          ),
+        ).called(2);
+      },
+    );
+
+    test('handles a missed call delivered again within seconds once', () async {
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+        now = now.add(const Duration(seconds: 4));
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+      });
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(1);
+    });
+
+    test(
+      'shows a missed call handled first without its notification',
+      () async {
+        var now = DateTime(2026);
+        await withClock(Clock(() => now), () async {
+          await ringing().handleRingingFlowNotifications(
+            pushOf('call.missed'),
+            handleMissedCall: false,
+          );
+          now = now.add(const Duration(seconds: 1));
+          final handled = await ringing().handleRingingFlowNotifications(
+            pushOf('call.missed'),
+          );
+          expect(handled, isTrue);
+        });
+
+        verify(
+          () => push.showMissedCall(
+            uuid: any(named: 'uuid'),
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('handles the same push again after a few seconds', () async {
+      var now = DateTime(2026);
+      await withClock(Clock(() => now), () async {
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+        now = now.add(const Duration(seconds: 5));
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+      });
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
+        ),
+      ).called(2);
+    });
+
     test('ignores a push that is not from Stream', () async {
       final handled = await ringing().handleRingingFlowNotifications(const {
         'sender': 'some.other.app',
@@ -678,6 +905,77 @@ void main() {
         ]);
       },
     );
+
+    test('an accept event while the app tells the native side of its own '
+        'accept keeps the native call', () async {
+      acceptSucceeds();
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+      telling.complete();
+
+      expect((await accepted).isSuccess, isTrue);
+      await pumpEventQueue();
+      expect(handed, same(call));
+      verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+      verifyNever(() => push.onCallLeft(cid));
+    });
+
+    test('an accept event while the app tells the native side of its own '
+        'accept waits for it', () async {
+      acceptSucceeds();
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      unawaited(call.accept());
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+
+      expect(handed, isNull);
+      telling.complete();
+      await pumpEventQueue();
+      expect(handed, same(call));
+    });
+
+    test('an accept event while the app accepts ends the native call when '
+        'that accept fails', () async {
+      when(
+        () => fixture.client.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) async => failureWithError('accept refused'));
+      final call = ring();
+      final telling = Completer<void>();
+      when(() => push.onCallAccepted(any())).thenAnswer((_) => telling.future);
+      Call? handed;
+      ringing().observeCallAcceptRingingEvent(
+        onCallAccepted: (call) => handed = call,
+      );
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      accept();
+      await pumpEventQueue();
+      telling.complete();
+
+      expect((await accepted).isFailure, isTrue);
+      await pumpEventQueue();
+      expect(handed, isNull);
+      verify(() => push.onCallLeft(cid)).called(1);
+    });
 
     test('an accept event accepts without connecting first', () async {
       ring();

@@ -10,7 +10,18 @@ class CallEvent {
 }
 
 enum Event {
+  /// A new PushKit VoIP token, or an empty one when PushKit invalidated it.
+  /// iOS only. Reaches both `onEvent`, as `ActionDidUpdateDevicePushTokenVoip`,
+  /// and `onPushTokenUpdated`, as a token of kind voip.
   actionDidUpdateDevicePushTokenVoip,
+
+  /// A push token other than the VoIP one, with its `kind` and `token` in the
+  /// body. iOS sends the APNs token once each time the plugin is configured
+  /// and again when it changes, or, with an `error` in place of the token,
+  /// why iOS refused to issue one. Android sends each FCM token Firebase
+  /// issues to the plugin's messaging service. Not a ringing event: it
+  /// reaches `onPushTokenUpdated` instead.
+  actionDidUpdatePushToken,
   actionCallIncoming,
   actionCallIncomingFailed,
   actionCallStart,
@@ -47,6 +58,8 @@ extension EventX on Event {
     switch (this) {
       case Event.actionDidUpdateDevicePushTokenVoip:
         return 'io.getstream.video.DID_UPDATE_DEVICE_PUSH_TOKEN_VOIP';
+      case Event.actionDidUpdatePushToken:
+        return 'io.getstream.video.DID_UPDATE_PUSH_TOKEN';
       case Event.actionCallIncoming:
         return 'io.getstream.video.ACTION_CALL_INCOMING';
       case Event.actionCallIncomingFailed:

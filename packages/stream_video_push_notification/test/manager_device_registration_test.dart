@@ -25,7 +25,8 @@ class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
   Stream<RingingEvent?> get onEvent => const Stream.empty();
 
   @override
-  Future<String> getDevicePushTokenVoIP() async => _voipToken;
+  Future<String?> getPushToken(PushTokenKind kind) async =>
+      kind == PushTokenKind.voip ? _voipToken : null;
 }
 
 class _MockCoordinatorClient extends Mock implements CoordinatorClient {}

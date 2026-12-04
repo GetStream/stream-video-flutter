@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:meta/meta.dart';
 
+import 'package:stream_video/stream_video.dart';
+
+import '../stream_video_push_notification_platform_interface.dart';
+import 'background/background_dispatcher.dart';
 import 'background/background_push_router.dart';
 
 export 'background/background_push_router.dart'
@@ -36,7 +40,7 @@ export 'background/background_push_router.dart'
 ///   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 ///
 ///   await StreamVideoPushHandler.handleBackgroundMessage(
-///     message,
+///     message.data,
 ///     createStreamVideo: () async {
 ///       // Read credentials, fetch a token, build the client. Return null if
 ///       // nobody is logged in.
@@ -70,12 +74,12 @@ class StreamVideoPushHandler {
 
   /// Whether this handler owns the client's lifecycle where it is running.
   ///
-  /// It does on Android, where Firebase delivers background messages to an
-  /// isolate that never ran `main()`: nothing else is there to build a client
-  /// or take it down again. Everywhere else the handler is called on the app's
-  /// own isolate, where that belongs to the running app. A function rather
-  /// than a constant so a test can stand somewhere other than the host it
-  /// happens to run on.
+  /// It does on Android, where pushes arrive in an isolate that never ran
+  /// `main()`, either Firebase's or the plugin's own background engine's:
+  /// nothing else is there to build a client or take it down again.
+  /// Everywhere else the handler is called on the app's own isolate, where
+  /// that belongs to the running app. A function rather than a constant so a
+  /// test can stand somewhere other than the host it happens to run on.
   @visibleForTesting
   static bool Function() get ownsClientLifecycle => _router.ownsClientLifecycle;
 
@@ -83,7 +87,8 @@ class StreamVideoPushHandler {
   static set ownsClientLifecycle(bool Function() value) =>
       _router.ownsClientLifecycle = value;
 
-  /// Handles a Stream call notification in the background.
+  /// Handles a Stream call notification in the background, from the [data]
+  /// the push carried: Firebase Messaging's `RemoteMessage.data`.
   ///
   /// Returns `true` if the push was a Stream Video notification and was handled;
   /// otherwise returns `false`.
@@ -101,20 +106,120 @@ class StreamVideoPushHandler {
   ///
   /// Handles multiple concurrent calls; the client stays alive until all calls finish.
   static Future<bool> handleBackgroundMessage(
-    RemoteMessage message, {
+    Map<String, dynamic> data, {
     required CreateStreamVideo createStreamVideo,
     ResolveExistingClient? existingClient,
     FutureOr<void> Function()? onDispose,
-  }) {
-    // Registers the Dart side of the plugins, such as stream_video_flutter's
-    // WebRTC engine, in case the isolate that runs this did not.
+  }) async {
+    // Registers the Dart side of the app's plugins, such as the WebRTC
+    // engine, in case the isolate that runs this did not.
     DartPluginRegistrant.ensureInitialized();
+
+    // A push the plugin ran through the handler registered with
+    // [registerBackgroundHandler] is not run again: its answer is the
+    // plugin's.
+    final claim = await _pluginClaim(data);
+    if (claim == PushClaim.handled) return true;
+    if (claim == PushClaim.unhandled) return false;
+
     return _router.handle(
-      message.data,
+      data,
       createStreamVideo: createStreamVideo,
       existingClient: existingClient,
       onDispose: onDispose,
     );
+  }
+
+  /// What became of [data] in the plugin's own delivery, through the handler
+  /// registered with [registerBackgroundHandler]. Waits while the plugin is
+  /// still deciding, up to 40 seconds after its engine started running the
+  /// push. Android only.
+  static Future<PushClaim> _pluginClaim(Map<String, dynamic> data) async {
+    if (!CurrentPlatform.isAndroid) return PushClaim.unknown;
+    final isRouted =
+        StreamPushPayload.isRingingPush(data) ||
+        StreamPushPayload.isMissedCallPush(data);
+    final callCid = isRouted ? StreamPushPayload.callCidOf(data) : null;
+    if (callCid == null) return PushClaim.unknown;
+
+    try {
+      return await StreamVideoPushNotificationPlatform.instance.pushClaim(
+        callCid: callCid,
+        type: data[StreamPushPayload.typeKey] as String?,
+      );
+    } on MissingPluginException {
+      // An isolate without the plugin's channel: nothing claimed the push.
+      return PushClaim.unknown;
+    } catch (error) {
+      streamLog.w(
+        'SV:BackgroundPush',
+        () =>
+            '[pushClaim] could not ask the plugin about $callCid, handling '
+            'the push here: $error',
+      );
+      return PushClaim.unknown;
+    }
+  }
+
+  /// Registers [createStreamVideo] and [onDispose] for the plugin to run
+  /// Stream pushes with in a background engine of its own, so the app does not
+  /// need `firebase_messaging` to receive them. Android only; does nothing on
+  /// other platforms.
+  ///
+  /// Call it at start-up. The registration is kept, across app updates too,
+  /// until [unregisterBackgroundHandler]; a function an update renamed or
+  /// removed is not found, and its pushes are left to the app.
+  ///
+  /// Both functions run in an isolate that never ran `main()`, so they have
+  /// to be top-level or static functions, annotated with
+  /// `@pragma('vm:entry-point')` so a release build keeps them. Throws an
+  /// [ArgumentError] for a closure, which has no callback handle. A missing
+  /// pragma is not caught here: the function still has a handle in the app's
+  /// isolate, but is not found in the background one, so its pushes are left
+  /// to the app's own Firebase handler, if it has one, with a warning in the
+  /// Android log. That goes for [onDispose] too.
+  static Future<void> registerBackgroundHandler(
+    CreateStreamVideo createStreamVideo, {
+    FutureOr<void> Function()? onDispose,
+  }) async {
+    if (!CurrentPlatform.isAndroid) return;
+
+    final dispatcher = PluginUtilities.getCallbackHandle(
+      streamVideoPushBackgroundDispatcher,
+    );
+    if (dispatcher == null) {
+      throw StateError('The background dispatcher has no callback handle.');
+    }
+
+    await StreamVideoPushNotificationPlatform.instance
+        .registerBackgroundHandler(
+          dispatcher: dispatcher.toRawHandle(),
+          factory: _handleOf(createStreamVideo, 'createStreamVideo'),
+          onDispose: onDispose == null
+              ? null
+              : _handleOf(onDispose, 'onDispose'),
+        );
+  }
+
+  /// Forgets the handler [registerBackgroundHandler] registered. Android
+  /// only; does nothing on other platforms.
+  static Future<void> unregisterBackgroundHandler() async {
+    if (!CurrentPlatform.isAndroid) return;
+
+    await StreamVideoPushNotificationPlatform.instance
+        .unregisterBackgroundHandler();
+  }
+
+  static int _handleOf(Function function, String name) {
+    final handle = PluginUtilities.getCallbackHandle(function);
+    if (handle == null) {
+      throw ArgumentError.value(
+        function,
+        name,
+        "must be a top-level or static function annotated with @pragma('vm:entry-point')",
+      );
+    }
+    return handle.toRawHandle();
   }
 
   /// Drops the session this isolate is holding, for tests that run more than

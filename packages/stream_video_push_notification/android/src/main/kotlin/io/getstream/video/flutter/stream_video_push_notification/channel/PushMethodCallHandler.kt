@@ -5,13 +5,20 @@ import android.content.Context
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallBroadcastReceiver
+import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationManager
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandlerStore
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandles
 import io.getstream.video.flutter.stream_video_push_notification.core.CallPayloadMapper
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
 import io.getstream.video.flutter.stream_video_push_notification.core.DismissReason
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
+import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamFirebaseMessagingService
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushRouter
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
 import io.getstream.video.flutter.stream_video_push_notification.permissions.NotificationPermissionFlow
 import io.getstream.video.flutter.stream_video_push_notification.telecom.AudioEndpointUtils
@@ -30,6 +37,12 @@ internal class PushMethodCallHandler(
     private val telecom: TelecomIntegration,
     private val notificationPermission: NotificationPermissionFlow,
     private val fullScreenIntentPermission: FullScreenIntentPermission,
+    private val firebaseTokens: FirebaseTokenProvider,
+    private val backgroundHandlers: BackgroundHandlerStore,
+    private val pushClaims: () -> PushClaims = { StreamPushRouter.claims() },
+    private val receivesFcmTokens: () -> Boolean = {
+        StreamFirebaseMessagingService.receivesTokens(context)
+    },
 ) : MethodChannel.MethodCallHandler {
 
     /** The activity this engine is attached to, for the permission requests. */
@@ -75,10 +88,11 @@ internal class PushMethodCallHandler(
                 result.success(true)
             }
 
-            "muteCall" -> {
-                events.send(IncomingCallConstants.ACTION_CALL_TOGGLE_MUTE, mapArgument(call))
-                result.success(true)
-            }
+            // Telecom takes no mute request, so there is nothing to change: the mute event comes
+            // only from Telecom, when the system UI mutes a call the Telecom integration holds.
+            // The reply only acknowledges the call, as iOS replies before CallKit has muted; an
+            // error would make a documented no-op throw for every app that calls it on Android.
+            "muteCall" -> result.success(true)
 
             // The hold event follows once Telecom has held or resumed the call.
             "holdCall" -> {
@@ -146,7 +160,66 @@ internal class PushMethodCallHandler(
 
             "activeCalls" -> result.success(store.all().map(CallPayloadMapper::toStoredMap))
 
-            "getDevicePushTokenVoIP" -> result.success("")
+            "registerBackgroundHandler" -> {
+                val arguments = mapArgument(call)
+                backgroundHandlers.save(
+                    BackgroundHandles(
+                        dispatcher = longArgument(arguments, "dispatcher")
+                            ?: throw IllegalArgumentException("dispatcher handle missing"),
+                        factory = longArgument(arguments, "factory")
+                            ?: throw IllegalArgumentException("factory handle missing"),
+                        onDispose = longArgument(arguments, "onDispose"),
+                    ),
+                )
+                result.success(null)
+            }
+
+            "pushClaim" -> {
+                val arguments = mapArgument(call)
+                val callCid = arguments["callCid"] as? String
+                if (callCid == null) {
+                    result.success(PushClaims.State.UNKNOWN.wireName)
+                } else {
+                    pushClaims().query(arguments["type"] as? String, callCid) {
+                        result.success(it.wireName)
+                    }
+                }
+            }
+
+            "unregisterBackgroundHandler" -> {
+                backgroundHandlers.clear()
+                result.success(null)
+            }
+
+            // Answers the FCM token, the only kind Android has: empty when Firebase isn't set up
+            // or for any other kind, and an error when Firebase fails to issue one.
+            "getPushToken" -> {
+                if (mapArgument(call)["kind"] == FirebaseTokenProvider.KIND) {
+                    firebaseTokens.token { token ->
+                        token.fold(
+                            onSuccess = { result.success(it ?: "") },
+                            onFailure = {
+                                val reason = it.message ?: it.javaClass.simpleName
+                                result.error(
+                                    "TOKEN_UNAVAILABLE",
+                                    "Firebase did not issue an FCM token: $reason",
+                                    null,
+                                )
+                            },
+                        )
+                    }
+                } else {
+                    result.success("")
+                }
+            }
+
+            // Whether the plugin sends the FCM tokens Firebase issues from now on: only when its
+            // own messaging service is the one Firebase hands them to.
+            "receivesPushTokenUpdates" -> {
+                result.success(
+                    mapArgument(call)["kind"] == FirebaseTokenProvider.KIND && receivesFcmTokens(),
+                )
+            }
 
             "silenceEvents" -> {
                 RingingComponents.silenceEvents = call.arguments as? Boolean ?: false
@@ -198,6 +271,10 @@ internal class PushMethodCallHandler(
         }
     }
 
+    /** A callback handle: Dart sends one as an int, or a long when it does not fit one. */
+    private fun longArgument(arguments: Map<String, Any?>, key: String) =
+        (arguments[key] as? Number)?.toLong()
+
     private fun idArgument(call: MethodCall) = (call.arguments as? Map<*, *>)?.get("id") as? String
 
     companion object {
@@ -209,6 +286,8 @@ internal class PushMethodCallHandler(
             telecom = components.telecom,
             notificationPermission = components.notificationPermission,
             fullScreenIntentPermission = components.fullScreenIntentPermission,
+            firebaseTokens = FirebaseTokenProvider(context),
+            backgroundHandlers = BackgroundHandlerStore(context),
         )
     }
 }

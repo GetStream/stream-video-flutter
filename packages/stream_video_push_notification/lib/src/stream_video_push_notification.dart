@@ -52,6 +52,12 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
     if (CurrentPlatform.isAndroid) unawaited(_readTelecomCalls());
 
+    // Takes the foreground pushes the plugin routes here for an app that
+    // registered a background handler. Android only, as the plugin knows.
+    final pushHandler = _pushHandler = (data) =>
+        streamVideo.ringing.handleRingingFlowNotifications(data);
+    StreamVideoPushNotificationPlatform.instance.setPushHandler(pushHandler);
+
     final reportOutgoingCalls = CurrentPlatform.isIos
         ? pushConfiguration.ios?.reportOutgoingCalls
         : pushConfiguration.android?.reportOutgoingCalls;
@@ -88,7 +94,11 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
       final configuration = _defaultPushConfiguration.merge(pushConfiguration);
 
       StreamVideoPushNotificationPlatform.instance.init(
-        _nativePushConfiguration(configuration, streamVideo.options),
+        _nativePushConfiguration(
+          configuration,
+          streamVideo.options,
+          registerApnDeviceToken: registerApnDeviceToken,
+        ),
       );
 
       return StreamVideoPushNotificationManager._(
@@ -116,6 +126,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   /// Keeps the native call UI in step with the backend and the app. Only on
   /// mobile, where there is a native call UI.
   RingingSyncObserver? _observer;
+
+  /// Hands the foreground pushes the plugin routes here to the client. Only
+  /// on mobile.
+  PushHandler? _pushHandler;
 
   /// Set when `reportOutgoingCalls` is on for the platform: on iOS
   /// [IOSPushConfiguration.reportOutgoingCalls], on Android
@@ -277,6 +291,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   Future<void> onCallAccepted(String cid) => _controller.callAccepted(cid);
 
   @override
+  Future<void> onCallAcceptFailed(String cid) =>
+      _controller.callAcceptFailed(cid);
+
+  @override
   Future<void> setCallMutedByCid(String cid, bool isMuted) =>
       _controller.setCallMutedByCid(cid, isMuted);
 
@@ -307,6 +325,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   Future<void> holdCall(String uuid, {bool isOnHold = true}) =>
       _controller.holdCall(uuid, isOnHold: isOnHold);
 
+  /// Mutes or unmutes the call in the system call UI.
+  ///
+  /// On iOS through CallKit. On Android it does nothing: Telecom takes no
+  /// mute request.
   @override
   Future<void> muteCall(String uuid, {bool isMuted = true}) =>
       _controller.muteCall(uuid, isMuted: isMuted);
@@ -327,10 +349,20 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
   @override
   Future<void> dispose() async {
+    // First, so no push reaches a client being disposed.
+    final pushHandler = _pushHandler;
+    _pushHandler = null;
+    if (pushHandler != null) {
+      StreamVideoPushNotificationPlatform.instance.removePushHandler(
+        pushHandler,
+      );
+    }
+    // Then, so the token subscription does not keep the native event channel
+    // open after the ringing events stopped being read.
+    await _registrar.dispose();
     _observer?.dispose();
     await _telecomCallCids.close();
     await _telecomAudioOutputs.close();
-    await _registrar.dispose();
     await _outgoingCallReporter?.dispose();
     _outgoingCallReporter = null;
   }
@@ -368,13 +400,15 @@ const _defaultPushConfiguration = StreamVideoPushConfiguration(
 );
 
 // The push configuration native code gets: [configuration] with, under `ios`,
-// the Apple audio configuration of the ringing calls' policy. Native code
-// keeps it, so a VoIP push that arrives before Dart runs has it too, and
-// applies it when CallKit answers a call the app has not joined yet.
+// the Apple audio configuration of the ringing calls' policy and whether to
+// register with APNs. Native code keeps the audio configuration, so a VoIP
+// push that arrives before Dart runs has it too, and applies it when CallKit
+// answers a call the app has not joined yet.
 Map<String, dynamic> _nativePushConfiguration(
   StreamVideoPushConfiguration configuration,
-  StreamVideoOptions options,
-) {
+  StreamVideoOptions options, {
+  required bool registerApnDeviceToken,
+}) {
   final json = configuration.toJson();
   final policy = options.resolvedRingingAudioConfigurationPolicy;
   final audioConfiguration = policy.getAppleConfiguration(
@@ -385,6 +419,7 @@ Map<String, dynamic> _nativePushConfiguration(
     'ios': <String, dynamic>{
       ...?json['ios'] as Map<String, dynamic>?,
       'ringingAudioConfiguration': audioConfiguration.toMap(),
+      'registerApnDeviceToken': registerApnDeviceToken,
     },
   };
 }

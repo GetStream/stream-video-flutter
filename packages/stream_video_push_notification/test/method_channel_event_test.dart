@@ -166,6 +166,9 @@ void main() {
   group('the other events read their own keys', () {
     test('dismissed carries the call data and the reason', () async {
       for (final reason in CallDismissReason.values) {
+        // The channel's stream ends after each replay, and the platform keeps
+        // one stream for the whole process.
+        platform = MethodChannelStreamVideoPushNotification();
         final events = await receive([
           _message(Event.actionCallDismissed, {
             ..._androidCallBody,
@@ -214,6 +217,18 @@ void main() {
 
       final event = events.single! as ActionDidUpdateDevicePushTokenVoip;
       expect(event.token, 'abc123');
+    });
+
+    test('APNs token update is not a ringing event', () async {
+      final events = await receive([
+        _message(Event.actionDidUpdatePushToken, {
+          'kind': 'apns',
+          'token': 'abc123',
+        }),
+        _message(Event.actionCallAccept, _iosCallBody),
+      ]);
+
+      expect(events, [isNull, isA<ActionCallAccept>()]);
     });
 
     test('hold', () async {

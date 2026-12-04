@@ -71,5 +71,43 @@
             android:name="io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationService">
         </service>
 
+        <!--
+          Routes Stream's pushes for an app that registered a background handler. Play services
+          sends this broadcast to every receiver of the app, so it takes nothing away from the
+          app's own Firebase handling; it runs before receivers of a lower priority and never
+          aborts the broadcast.
+        -->
+        <receiver
+            android:name="io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushReceiver"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter android:priority="999">
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          Hears the FCM tokens Firebase issues, so the client registers them at once. Firebase
+          hands its events to its highest-priority service only: this one outranks only
+          Firebase's own at -500, which ignores tokens, and yields to FlutterFire's, to any an
+          app declares without a priority, and to any other library's.
+        -->
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.messaging.StreamFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter android:priority="-499">
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Keep the process alive while the registered background handler runs a push. -->
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushService"
+            android:exported="false" />
+
     </application>
 </manifest>

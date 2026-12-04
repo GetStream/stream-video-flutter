@@ -54,7 +54,7 @@ extension StreamVideoCallkitManager {
             result(true)
         case .ignored(let reply):
             result(reply)
-        case .initData, .getDevicePushTokenVoIP, .notImplemented:
+        case .initData, .getPushToken, .notImplemented:
             // The plugin answers the first two before the manager sees a call.
             result(FlutterMethodNotImplemented)
         }

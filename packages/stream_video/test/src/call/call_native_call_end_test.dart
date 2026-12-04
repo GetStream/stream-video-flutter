@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/stream_video.dart';
 
 import 'fixtures/call_test_helpers.dart';
@@ -41,6 +44,7 @@ void main() {
     when(() => manager.onRingEnded(any())).thenAnswer((_) async {});
     when(() => manager.onCallLeft(any())).thenAnswer((_) async {});
     when(() => manager.onCallAccepted(any())).thenAnswer((_) async {});
+    when(() => manager.onCallAcceptFailed(any())).thenAnswer((_) async {});
     when(
       () => harness.coordinatorClient.rejectCall(
         cid: any(named: 'cid'),
@@ -395,10 +399,25 @@ void main() {
 
       expect(result.isSuccess, isTrue);
       verify(() => manager.onCallAccepted(cid)).called(1);
+      verifyNever(() => manager.onCallAcceptFailed(any()));
       verifyNothingTold();
     });
 
-    test('tells nothing when the accept fails', () async {
+    // Another client in the process takes the server's echo of the accept
+    // for an answer from another device, and ends its ring: the native side
+    // has to hold the call as accepted by then, or that end declines it.
+    test('tells it before the accept is sent', () async {
+      final call = ringingCall();
+
+      await call.accept();
+
+      verifyInOrder([
+        () => manager.onCallAccepted(cid),
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      ]);
+    });
+
+    test('tells it the accept failed when the accept fails', () async {
       when(
         () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
       ).thenAnswer((_) async => failureWithError('rejected'));
@@ -407,7 +426,19 @@ void main() {
       final result = await call.accept();
 
       expect(result.isFailure, isTrue);
-      verifyNever(() => manager.onCallAccepted(any()));
+      expect(
+        call.state.value.status,
+        isA<CallStatusIncoming>().having(
+          (status) => status.acceptedByMe,
+          'acceptedByMe',
+          isFalse,
+        ),
+      );
+      verifyInOrder([
+        () => manager.onCallAccepted(cid),
+        () => manager.onCallAcceptFailed(cid),
+      ]);
+      verifyNothingTold();
     });
 
     test(
@@ -433,6 +464,116 @@ void main() {
 
         expect(result.isSuccess, isTrue);
         verify(() => manager.onCallAccepted(cid)).called(1);
+        verifyNever(() => manager.onCallAcceptFailed(any()));
+      },
+    );
+
+    // The server has to get the accept before the join, so the join that
+    // waited for the answer goes out only once the accept has, even while
+    // the native side is still being told of it.
+    test('a join waiting for the answer is sent after the accept', () async {
+      final sent = <String>[];
+      when(
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) async {
+        sent.add('accept');
+        return const Result.success(none);
+      });
+      harness.stubJoinCall(() {
+        sent.add('join');
+        return Completer<Result<CoordinatorJoined>>().future;
+      });
+      final call = ringingCall();
+      when(() => manager.onCallAccepted(any())).thenAnswer((_) async {
+        await pumpEventQueue();
+      });
+      unawaited(call.join());
+      await pumpEventQueue();
+
+      final result = await call.accept();
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isTrue);
+      expect(sent, ['accept', 'join']);
+      verifyNever(() => manager.onCallAcceptFailed(any()));
+      await call.leave();
+    });
+
+    test('a join waiting for the answer goes on when the call is accepted '
+        'already', () async {
+      final sent = <String>[];
+      when(
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) async {
+        sent.add('accept');
+        return const Result.success(none);
+      });
+      harness.stubJoinCall(() {
+        sent.add('join');
+        return Completer<Result<CoordinatorJoined>>().future;
+      });
+      final telling = Completer<void>();
+      when(
+        () => manager.onCallAccepted(any()),
+      ).thenAnswer((_) => telling.future);
+      final call = ringingCall();
+
+      final accepted = call.accept();
+      await pumpEventQueue();
+      // Marked accepted, the native side still being told.
+      unawaited(call.join());
+      await pumpEventQueue();
+      expect(sent, isEmpty);
+
+      telling.complete();
+      expect((await accepted).isSuccess, isTrue);
+      await pumpEventQueue();
+
+      expect(sent, ['accept', 'join']);
+      await call.leave();
+    });
+
+    test('a call left while the native side answers is not accepted', () async {
+      final call = ringingCall();
+      when(() => manager.onCallAccepted(any())).thenAnswer((_) async {
+        await call.leave();
+      });
+
+      final result = await call.accept();
+
+      expect(result.isFailure, isTrue);
+      verifyNever(
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      );
+      verify(() => manager.onCallAcceptFailed(cid)).called(1);
+    });
+
+    test(
+      'a call declined while the native side answers is not accepted',
+      () async {
+        final rejecting = Completer<Result<None>>();
+        when(
+          () => harness.coordinatorClient.rejectCall(
+            cid: any(named: 'cid'),
+            reason: any(named: 'reason'),
+          ),
+        ).thenAnswer((_) => rejecting.future);
+        final call = ringingCall();
+        when(() => manager.onCallAccepted(any())).thenAnswer((_) async {
+          // The decline tapped on the native ring, its request still in flight.
+          unawaited(call.reject(reason: CallRejectReason.decline()));
+          await pumpEventQueue();
+        });
+
+        final result = await call.accept();
+        rejecting.complete(const Result.success(none));
+        await pumpEventQueue();
+
+        expect(result.isFailure, isTrue);
+        verifyNever(
+          () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+        );
+        verify(() => manager.onCallAcceptFailed(cid)).called(1);
       },
     );
 
@@ -445,6 +586,25 @@ void main() {
       final result = await call.accept();
 
       expect(result.isSuccess, isTrue);
+      verify(
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      ).called(1);
+    });
+
+    // A decline the user taps on the native ring while it is told of the
+    // accept still has to reject the call.
+    test('is marked accepted on this device only once the native side holds '
+        'it', () async {
+      final call = ringingCall();
+
+      await call.accept();
+
+      final state = harness.streamVideo.state;
+      verifyInOrder([
+        () => manager.onCallAccepted(cid),
+        () => state.markCallAcceptedOnThisDevice(call.callCid, call),
+        () => harness.coordinatorClient.acceptCall(cid: any(named: 'cid')),
+      ]);
     });
   });
 
@@ -481,6 +641,14 @@ void main() {
       await defaults.onCallLeft(cid);
 
       verify(() => defaults.endCallByCid(cid)).called(1);
+    });
+
+    test('do nothing for a failed accept', () async {
+      await defaults.onCallAcceptFailed(cid);
+
+      verifyNever(
+        () => defaults.endCallByCid(any(), silent: any(named: 'silent')),
+      );
     });
 
     test('do nothing for an accept', () async {

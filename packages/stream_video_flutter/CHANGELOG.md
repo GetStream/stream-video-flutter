@@ -8,6 +8,10 @@
 - Added `StreamParticipantGridDetails.fold`, the fold a side of the grid is arranged beside.
 - Added `StreamWaitingForParticipants` and `StreamCallParticipants.foldPlaceholderBuilder`, shown beside the local participant on a half-open foldable while they are alone in the call.
 - Added `participantsWaitingForOthers` to the localizations, in English and Dutch.
+- Added `StreamCallReactionPicker`, the row of reactions and the raise-hand button `StreamAddReactionButton` opens, for use in other menus.
+- Added `callControlsRaiseHand` to the localizations, in English and Dutch.
+- Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
+- Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
 - Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.
@@ -236,6 +240,7 @@
 - `CallAppBar` runs along the top edge beside a status pill reported as a cutout in a top corner, as on an iPhone Duo held upright, rather than below the full-width top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
+- `StreamAddReactionButton` opens its reactions in the design system's menu, with raising a hand as a button below the emoji, and as a bottom sheet on Android and iOS. A `:raise-hand:` reaction shows the raise-hand icon and a localized label instead of its own emoji.
 - `LivestreamInfo`'s fullscreen toggle uses the design system's `fullscreen` and `fullscreenExit` icons instead of Material's.
 - [Android] A call runs in the foreground service of the audio policy it uses, `Call.audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`. An app whose `audioConfigurationPolicy` is `AudioConfigurationPolicy.viewer` and whose ringing policy is `AudioConfigurationPolicy.broadcaster` rings its calls in the `phoneCall` service rather than the `mediaPlayback` one.
 - `LivestreamPlayer` follows the new design: the video sits in a `StreamLivestreamTile` under a `CallAppBar` with the call duration, fullscreen fills the screen, and the ended, backstage and waiting states are drawn on the tile's surface.

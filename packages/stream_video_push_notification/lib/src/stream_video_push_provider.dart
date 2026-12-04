@@ -27,7 +27,10 @@ final class StreamVideoPushProvider {
 
   /// Creates a new push provider for Firebase.
   ///
-  /// Registers the device's Firebase Cloud Messaging token by default.
+  /// Registers the device's Firebase Cloud Messaging token by default, on
+  /// Android only: the plugin reads it from the app's default `FirebaseApp`.
+  /// An iOS app that registers an FCM token passes a `tokenStreamProvider`
+  /// that reads it from Firebase Messaging.
   const StreamVideoPushProvider.firebase({
     required this.name,
     this._tokenStreamProvider = _fcmTokens,
@@ -47,8 +50,10 @@ final class StreamVideoPushProvider {
   /// The push provider type.
   final PushProvider type;
 
-  /// Emits the current push token for the device and emits a new token
-  /// whenever the token is refreshed.
+  /// Emits the current push token for the device, then each new token the
+  /// platform reports. Every registration of the device listens to a new
+  /// stream, so the token is read again each time; the provider has to
+  /// create a new stream on each call.
   Stream<String> get onTokenRefresh => _tokenStreamProvider();
 
   final TokenStreamProvider _tokenStreamProvider;

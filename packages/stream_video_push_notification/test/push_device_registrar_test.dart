@@ -25,6 +25,12 @@ class _FakeTokenSource extends PushTokenSource {
   String? _token;
   final _refreshes = StreamController<String>.broadcast();
 
+  /// How many times the token was read.
+  int reads = 0;
+
+  /// When set, a read waits for it.
+  Completer<void>? readGate;
+
   Future<void> close() => _refreshes.close();
 
   set current(String? token) => _token = token;
@@ -32,7 +38,11 @@ class _FakeTokenSource extends PushTokenSource {
   void refresh(String token) => _refreshes.add(token);
 
   @override
-  Future<String?> token() async => _token;
+  Future<String?> token() async {
+    reads++;
+    await readGate?.future;
+    return _token;
+  }
 
   @override
   Stream<String> get onRefresh => _refreshes.stream;
@@ -270,6 +280,90 @@ void main() {
       expect(createdIds(), [_voipToken]);
     });
 
+    test(
+      'registers an APNs token issued after the registration started',
+      () async {
+        apnsTokens.current = null;
+
+        registrar(registerApnDeviceToken: true).registerDevice();
+        await pumpEventQueue();
+        apnsTokens.refresh(_apnToken);
+        await pumpEventQueue();
+
+        expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+        expect(
+          (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenKey),
+          _apnToken,
+        );
+      },
+    );
+
+    test('an APNs refresh carrying the token just read is not registered '
+        'again', () async {
+      // The backend answers once both copies could have been sent.
+      final backend = Completer<void>();
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer((_) async {
+        await backend.future;
+        return const Result.success(none);
+      });
+      apnsTokens.readGate = Completer<void>();
+      registrar(registerApnDeviceToken: true).registerDevice();
+      await pumpEventQueue();
+
+      // iOS stored the token and sent it while it was being read.
+      apnsTokens.refresh(_apnToken);
+      apnsTokens.readGate!.complete();
+      await pumpEventQueue();
+      backend.complete();
+      await pumpEventQueue();
+
+      expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+    });
+
+    test(
+      'reads the APNs token again on each call, and follows it once',
+      () async {
+        final instance = registrar(registerApnDeviceToken: true);
+        instance
+          ..registerDevice()
+          ..registerDevice();
+        await pumpEventQueue();
+        apnsTokens.refresh('apn-token-2');
+        await pumpEventQueue();
+
+        expect(apnsTokens.reads, 2);
+        expect(
+          createdIds(),
+          unorderedEquals([_voipToken, _apnToken, 'apn-token-2']),
+        );
+      },
+    );
+
+    test('a refresh that never reached the stream is registered by the next '
+        'call', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+      final instance = registrar()..registerDevice();
+      await pumpEventQueue();
+
+      // Firebase rotated the token while nothing listened.
+      fcmTokens.current = 'fcm-token-2';
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      expect(createdIds(), [_fcmToken, 'fcm-token-2']);
+      expect(
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
+        'fcm-token-2',
+      );
+    });
+
     test('does not resend a token it registered before', () async {
       registrar(
         storedValues: {PushDeviceRegistrar.userDeviceTokenVoIPKey: _voipToken},
@@ -318,6 +412,100 @@ void main() {
       );
     });
 
+    test('a token the backend refused is registered again by the next call '
+        'while its stream goes on', () async {
+      var calls = 0;
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer(
+        (_) async => calls++ == 0
+            ? failureWithError('offline')
+            : const Result.success(none),
+      );
+
+      final instance = registrar()..registerDevice();
+      await pumpEventQueue();
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      expect(createdIds(), [_voipToken, _voipToken]);
+      expect(voipTokens.reads, 2);
+      expect(
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
+        _voipToken,
+      );
+    });
+
+    test('an APNs token the backend refused is registered again by the next '
+        'call while its stream goes on', () async {
+      var apnsCalls = 0;
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer(
+        (invocation) async =>
+            invocation.namedArguments[#voipToken] == false && apnsCalls++ == 0
+            ? failureWithError('offline')
+            : const Result.success(none),
+      );
+
+      final instance = registrar(registerApnDeviceToken: true)
+        ..registerDevice();
+      await pumpEventQueue();
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      expect(
+        createdIds().where((id) => id == _apnToken),
+        [_apnToken, _apnToken],
+      );
+      expect(apnsTokens.reads, 2);
+      expect(
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenKey),
+        _apnToken,
+      );
+    });
+
+    test('a registered token is not sent again by the next call', () async {
+      final instance = registrar()..registerDevice();
+      await pumpEventQueue();
+
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      expect(createdIds(), [_voipToken]);
+    });
+
+    test('a token still being registered is not sent twice', () async {
+      final answer = Completer<Result<None>>();
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer((_) => answer.future);
+
+      final instance = registrar()..registerDevice();
+      await pumpEventQueue();
+      instance.registerDevice();
+      await pumpEventQueue();
+      answer.complete(const Result.success(none));
+      await pumpEventQueue();
+
+      expect(createdIds(), [_voipToken]);
+    });
+
     test(
       'a second call does not subscribe to the token stream twice',
       () async {
@@ -359,6 +547,24 @@ void main() {
 
       expect(createdIds(), [_voipToken]);
     });
+
+    test(
+      'a failed APNs token read is retried by the next registration',
+      () async {
+        final apns = _PendingTokenSource();
+        final instance = registrarWithApns(apns);
+
+        instance.registerDevice();
+        apns.fail(StateError('offline'));
+        await pumpEventQueue();
+
+        apns.succeed(_apnToken);
+        instance.registerDevice();
+        await pumpEventQueue();
+
+        expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
+      },
+    );
 
     test('works before the preferences have loaded', () async {
       // Registration waits for the preferences to load.
@@ -520,15 +726,16 @@ void main() {
     });
 
     test('stops registering refreshed tokens', () async {
-      final instance = registrar();
+      final instance = registrar(registerApnDeviceToken: true);
       instance.registerDevice();
       await pumpEventQueue();
 
       await instance.unregisterDevice();
       voipTokens.refresh('voip-token-2');
+      apnsTokens.refresh('apn-token-2');
       await pumpEventQueue();
 
-      expect(createdIds(), [_voipToken]);
+      expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
     });
 
     test('works off mobile, where nothing was registered', () async {
@@ -652,6 +859,58 @@ void main() {
       // is sent again, then the refreshed one.
       expect(createdIds(), [_voipToken, _voipToken, 'voip-token-2']);
     });
+
+    test('a registration still in flight does not hold up the same token '
+        'registered after it', () async {
+      final firstAnswer = Completer<Result<None>>();
+      var calls = 0;
+      when(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            calls++ == 0 ? firstAnswer.future : const Result.success(none),
+      );
+
+      final instance = registrar();
+      instance.registerDevice();
+      await pumpEventQueue();
+      await instance.unregisterDevice();
+
+      instance.registerDevice();
+      await pumpEventQueue();
+      firstAnswer.complete(const Result.success(none));
+      await pumpEventQueue();
+
+      expect(createdIds(), [_voipToken, _voipToken]);
+      expect(
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
+        _voipToken,
+      );
+    });
+
+    test('a registration after it follows the APNs token again', () async {
+      final instance = registrar(registerApnDeviceToken: true);
+      instance.registerDevice();
+      await pumpEventQueue();
+      await instance.unregisterDevice();
+
+      instance.registerDevice();
+      await pumpEventQueue();
+      apnsTokens.refresh('apn-token-2');
+      await pumpEventQueue();
+
+      expect(createdIds().where((id) => id != _voipToken), [
+        _apnToken,
+        _apnToken,
+        'apn-token-2',
+      ]);
+      expect(apnsTokens.reads, greaterThanOrEqualTo(2));
+    });
   });
 
   group('dispose', () {
@@ -665,6 +924,18 @@ void main() {
       await pumpEventQueue();
 
       expect(createdIds(), [_voipToken]);
+    });
+
+    test('stops registering refreshed APNs tokens', () async {
+      final instance = registrar(registerApnDeviceToken: true);
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      await instance.dispose();
+      apnsTokens.refresh('apn-token-2');
+      await pumpEventQueue();
+
+      expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
     });
 
     test('completes while the first token read is still pending', () async {

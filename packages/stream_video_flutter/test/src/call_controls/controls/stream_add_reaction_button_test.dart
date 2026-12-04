@@ -1,66 +1,210 @@
+import 'dart:ui'
+    show DisplayFeature, DisplayFeatureState, DisplayFeatureType, Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../test_utils/test_wrapper.dart';
-import '../../mocks.dart';
+
+class _MockCoordinatorClient extends Mock implements CoordinatorClient {}
 
 void main() {
-  // Process-wide, so it goes back to what it was for whatever runs next.
-  late Duration updateInterval;
+  late Call call;
 
+  // A real call, since sending a reaction is an extension a mock cannot
+  // stub. Without the createReaction capability the send fails without
+  // reaching the coordinator.
   setUp(() {
-    updateInterval = VisibilityDetectorController.instance.updateInterval;
-    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    final coordinatorClient = _MockCoordinatorClient();
+    when(
+      () => coordinatorClient.events,
+    ).thenAnswer((_) => MutableSharedEmitter<StreamVideoEvent>());
+
+    call =
+        StreamVideo.forTesting(
+          'test-api-key',
+          user: const User(id: 'test-user'),
+          userToken:
+              'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiSm9obiBEb2UifQ.hrrtiYCtfs2cowE2sx2dypxoXhsEE8pQl-V6Nq4i8qU',
+          options: StreamVideoOptions(autoConnect: false),
+          coordinatorClient: coordinatorClient,
+        ).makeCall(
+          callType: StreamCallType.defaultType(),
+          id: 'test-call',
+        );
   });
 
-  tearDown(() {
-    VisibilityDetectorController.instance.updateInterval = updateInterval;
-  });
+  tearDown(StreamVideo.reset);
 
-  Widget buttonAt(Alignment alignment, MockCall call) => TestWrapper(
-    child: Padding(
-      // Clear of the bottom of the window, as a control bar over the home
-      // indicator would be.
-      padding: const EdgeInsets.only(bottom: 40),
-      child: Align(
-        alignment: alignment,
-        child: StreamAddReactionButton(call: call),
+  Widget buttonAt(
+    Alignment alignment, {
+    TargetPlatform platform = TargetPlatform.macOS,
+    StreamMenuDirection menuDirection = StreamMenuDirection.up,
+  }) => TestWrapper(
+    platform: platform,
+    child: SizedBox.expand(
+      child: Padding(
+        // Clear of the bottom of the window, as a control bar over the home
+        // indicator would be.
+        padding: const EdgeInsets.only(bottom: 40),
+        child: Align(
+          alignment: alignment,
+          child: StreamAddReactionButton(
+            call: call,
+            menuDirection: menuDirection,
+          ),
+        ),
       ),
     ),
   );
 
-  Rect reactions(WidgetTester tester) => tester.getRect(
-    find
-        .descendant(
-          of: find.byType(CompositedTransformFollower),
-          matching: find.byType(DecoratedBox),
-        )
-        .first,
-  );
+  Rect picker(WidgetTester tester) =>
+      tester.getRect(find.byType(StreamCallReactionPicker));
 
-  testWidgets('the reactions open above the button and follow it', (
+  testWidgets('opens the picker above the button', (tester) async {
+    await tester.pumpWidget(buttonAt(Alignment.bottomCenter));
+    await tester.tap(find.byType(StreamAddReactionButton));
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byType(StreamAddReactionButton));
+    expect(picker(tester).bottom, lessThan(button.top));
+  });
+
+  testWidgets('opens the picker below the button when asked to', (
     tester,
   ) async {
-    final call = MockCall();
-
-    await tester.pumpWidget(buttonAt(Alignment.bottomRight, call));
+    await tester.pumpWidget(
+      buttonAt(
+        Alignment.topCenter,
+        menuDirection: StreamMenuDirection.down,
+      ),
+    );
     await tester.tap(find.byType(StreamAddReactionButton));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    var button = tester.getRect(find.byType(StreamAddReactionButton));
-    var rect = reactions(tester);
-    expect(rect.bottom, button.top - 16);
-    expect(rect.center.dx, closeTo(button.center.dx, 0.01));
+    final button = tester.getRect(find.byType(StreamAddReactionButton));
+    expect(picker(tester).top, greaterThan(button.bottom));
+  });
 
-    // The window changes under it, as it does when a foldable is folded.
-    await tester.pumpWidget(buttonAt(Alignment.bottomLeft, call));
-    await tester.pump();
+  testWidgets('is selected while the picker is open', (tester) async {
+    final handle = tester.ensureSemantics();
+    Tristate isSelected() => tester
+        .getSemantics(
+          find.descendant(
+            of: find.byType(CallControlButton),
+            matching: find.byType(StreamButton),
+          ),
+        )
+        .flagsCollection
+        .isSelected;
 
-    button = tester.getRect(find.byType(StreamAddReactionButton));
-    rect = reactions(tester);
-    expect(rect.bottom, button.top - 16);
-    expect(rect.center.dx, closeTo(button.center.dx, 0.01));
+    await tester.pumpWidget(buttonAt(Alignment.bottomCenter));
+    expect(isSelected(), Tristate.isFalse);
+
+    await tester.tap(find.byType(StreamAddReactionButton));
+    await tester.pumpAndSettle();
+    expect(isSelected(), Tristate.isTrue);
+
+    await tester.tap(find.byType(CallControlButton));
+    await tester.pumpAndSettle();
+    expect(isSelected(), Tristate.isFalse);
+    handle.dispose();
+  });
+
+  for (final (name, platform) in [
+    ('menu', TargetPlatform.macOS),
+    ('sheet', TargetPlatform.iOS),
+  ]) {
+    for (final label in ['👍', 'Raise hand']) {
+      testWidgets('closes the $name when $label is picked', (tester) async {
+        await tester.pumpWidget(
+          buttonAt(Alignment.bottomCenter, platform: platform),
+        );
+        await tester.tap(find.byType(StreamAddReactionButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(StreamCallReactionPicker), findsOneWidget);
+
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(find.byType(StreamCallReactionPicker), findsNothing);
+      });
+    }
+  }
+
+  testWidgets('shows raising a hand as a button below the emoji', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buttonAt(Alignment.bottomCenter));
+    await tester.tap(find.byType(StreamAddReactionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('👍'), findsOneWidget);
+    expect(find.text('🎉'), findsOneWidget);
+    expect(find.text('✋'), findsNothing);
+    expect(
+      tester.getRect(find.text('Raise hand')).top,
+      greaterThan(tester.getRect(find.text('👍')).bottom),
+    );
+  });
+
+  group('on a half-open fold', () {
+    const fold = Rect.fromLTWH(580, 0, 40, 800);
+
+    void foldWindow(WidgetTester tester) {
+      tester.view
+        ..devicePixelRatio = 1.0
+        ..physicalSize = const Size(1200, 800)
+        ..displayFeatures = const [
+          DisplayFeature(
+            bounds: fold,
+            type: DisplayFeatureType.hinge,
+            state: DisplayFeatureState.postureHalfOpened,
+          ),
+        ];
+      addTearDown(tester.view.reset);
+    }
+
+    for (final (name, alignment) in [
+      ('left', const Alignment(-0.1, 1)),
+      ('right', const Alignment(0.1, 1)),
+    ]) {
+      testWidgets('keeps the menu in the $name half', (tester) async {
+        foldWindow(tester);
+
+        await tester.pumpWidget(buttonAt(alignment));
+        await tester.tap(find.byType(StreamAddReactionButton));
+        await tester.pumpAndSettle();
+
+        final rect = picker(tester);
+        final button = tester.getRect(find.byType(StreamAddReactionButton));
+        expect(
+          rect.right <= fold.left || rect.left >= fold.right,
+          isTrue,
+          reason: 'the picker $rect runs into the fold $fold',
+        );
+        expect(rect.center.dx < fold.left, button.center.dx < fold.left);
+      });
+
+      testWidgets('keeps the sheet in the $name half', (tester) async {
+        foldWindow(tester);
+
+        await tester.pumpWidget(
+          buttonAt(alignment, platform: TargetPlatform.iOS),
+        );
+        await tester.tap(find.byType(StreamAddReactionButton));
+        await tester.pumpAndSettle();
+
+        final rect = picker(tester);
+        final button = tester.getRect(find.byType(StreamAddReactionButton));
+        expect(
+          rect.right <= fold.left || rect.left >= fold.right,
+          isTrue,
+          reason: 'the picker $rect runs into the fold $fold',
+        );
+        expect(rect.center.dx < fold.left, button.center.dx < fold.left);
+      });
+    }
   });
 }

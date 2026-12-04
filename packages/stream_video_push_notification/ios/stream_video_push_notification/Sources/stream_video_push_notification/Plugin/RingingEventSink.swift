@@ -40,10 +40,12 @@ final class RingingEventSink {
     }
 
     /// Drops `event` if events are silenced; otherwise delivers or holds it on the main thread.
-    func send(_ event: String, _ body: Any) {
+    /// Answers whether it was delivered or held, rather than dropped.
+    @discardableResult
+    func send(_ event: String, _ body: Any) -> Bool {
         if isSilenced {
             NSLog("[StreamCallKit] %@ silenced", event)
-            return
+            return false
         }
         let payload: [String: Any] = [
             "event": event,
@@ -56,6 +58,7 @@ final class RingingEventSink {
                 self.pending.append(payload)
             }
         }
+        return true
     }
 
     /// Called on the main thread when Dart starts listening on `handler`'s channel.
@@ -101,7 +104,7 @@ final class EventCallbackHandler: NSObject, FlutterStreamHandler {
     }
 
     func send(_ event: String, _ body: Any) {
-        sink.send(event, body)
+        _ = sink.send(event, body)
     }
 
     func onListen(

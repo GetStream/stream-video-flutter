@@ -9,11 +9,16 @@ import androidx.test.core.app.ApplicationProvider
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandlerStore
+import io.getstream.video.flutter.stream_video_push_notification.background.BackgroundHandles
+import io.getstream.video.flutter.stream_video_push_notification.background.PushOutcome
+import io.getstream.video.flutter.stream_video_push_notification.messaging.PushClaims
 import io.getstream.video.flutter.stream_video_push_notification.core.CallStore
 import io.getstream.video.flutter.stream_video_push_notification.core.DismissReason
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingController
+import io.getstream.video.flutter.stream_video_push_notification.messaging.FirebaseTokenProvider
 import io.getstream.video.flutter.stream_video_push_notification.permissions.FullScreenIntentPermission
 import io.getstream.video.flutter.stream_video_push_notification.permissions.NotificationPermissionFlow
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomIntegration
@@ -21,6 +26,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +49,13 @@ class PushMethodCallHandlerTest {
     private val telecom = mockk<TelecomIntegration>(relaxed = true)
     private val notificationPermission = mockk<NotificationPermissionFlow>(relaxed = true)
     private val fullScreenIntent = mockk<FullScreenIntentPermission>(relaxed = true)
+    private val firebaseTokens = mockk<FirebaseTokenProvider>(relaxed = true)
+    private val backgroundHandlers = mockk<BackgroundHandlerStore>(relaxed = true)
+    private val pushClaims = PushClaims(
+        android.os.Handler(android.os.Looper.getMainLooper()),
+        { 0L },
+        waitTimeoutMs = 1_000,
+    )
     private val result = mockk<MethodChannel.Result>(relaxed = true)
 
     private lateinit var handler: PushMethodCallHandler
@@ -57,8 +70,14 @@ class PushMethodCallHandlerTest {
             telecom,
             notificationPermission,
             fullScreenIntent,
+            firebaseTokens,
+            backgroundHandlers,
+            pushClaims = { pushClaims },
+            receivesFcmTokens = { receivesFcmTokens },
         )
     }
+
+    private var receivesFcmTokens = false
 
     @After
     fun releaseTelecom() {
@@ -67,6 +86,53 @@ class PushMethodCallHandlerTest {
 
     private fun call(method: String, arguments: Any? = null) =
         handler.onMethodCall(MethodCall(method, arguments), result)
+
+    @Test
+    fun `pushClaim answers what became of the push, once it is decided`() {
+        call("pushClaim", mapOf("callCid" to "default:a", "type" to "call.ring"))
+        verify { result.success("unknown") }
+
+        pushClaims.claim("call.ring", "default:a")
+        call("pushClaim", mapOf("callCid" to "default:a", "type" to "call.ring"))
+        verify(exactly = 0) { result.success("handled") }
+
+        pushClaims.resolve("call.ring", "default:a", PushOutcome.Decided(true))
+        verify { result.success("handled") }
+    }
+
+    @Test
+    fun `registerBackgroundHandler stores the three handles, ints and longs alike`() {
+        call(
+            "registerBackgroundHandler",
+            mapOf("dispatcher" to 1, "factory" to 5_000_000_000L, "onDispose" to 3),
+        )
+
+        verify { backgroundHandlers.save(BackgroundHandles(1L, 5_000_000_000L, 3L)) }
+        verify { result.success(null) }
+    }
+
+    @Test
+    fun `registerBackgroundHandler without onDispose stores none`() {
+        call("registerBackgroundHandler", mapOf("dispatcher" to 1, "factory" to 2))
+
+        verify { backgroundHandlers.save(BackgroundHandles(1L, 2L, null)) }
+    }
+
+    @Test
+    fun `registerBackgroundHandler without a factory stores nothing and fails`() {
+        call("registerBackgroundHandler", mapOf("dispatcher" to 1))
+
+        verify(exactly = 0) { backgroundHandlers.save(any()) }
+        verify { result.error("error", "factory handle missing", "") }
+    }
+
+    @Test
+    fun `unregisterBackgroundHandler clears the stored handles`() {
+        call("unregisterBackgroundHandler")
+
+        verify { backgroundHandlers.clear() }
+        verify { result.success(null) }
+    }
 
     @Test
     fun `endCall, callConnected and endAllCalls go to the controller by call id`() {
@@ -110,15 +176,114 @@ class PushMethodCallHandlerTest {
     }
 
     @Test
-    fun `initData configures Telecom and getDevicePushTokenVoIP answers an empty token`() {
+    fun `initData configures Telecom`() {
         val configuration = mapOf("android" to mapOf("telecom" to mapOf("enabled" to true)))
 
         call("initData", configuration)
-        call("getDevicePushTokenVoIP")
 
         verify { telecom.init(configuration) }
         verify { result.success(null) }
+    }
+
+    @Test
+    fun `getPushToken answers the FCM token Firebase gives`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success("fcm-token"))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify { result.success("fcm-token") }
+        verify(exactly = 1) { result.success(any()) }
+        verify(exactly = 0) { result.error(any(), any(), any()) }
+    }
+
+    @Test
+    fun `getPushToken answers an empty token when Firebase has none`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.success(null))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
         verify { result.success("") }
+        verify(exactly = 1) { result.success(any()) }
+        verify(exactly = 0) { result.error(any(), any(), any()) }
+    }
+
+    @Test
+    fun `getPushToken answers nothing until Firebase does, then once`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } returns Unit
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+        verify(exactly = 0) { result.success(any()) }
+
+        onResult.captured(Result.success("fcm-token"))
+        verify(exactly = 1) { result.success("fcm-token") }
+    }
+
+    @Test
+    fun `getPushToken answers an error when Firebase failed to issue a token`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(java.io.IOException("SERVICE_NOT_AVAILABLE")))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: SERVICE_NOT_AVAILABLE",
+                null,
+            )
+        }
+        verify(exactly = 0) { result.success(any()) }
+    }
+
+    @Test
+    fun `getPushToken names the failure when it has no message`() {
+        val onResult = slot<(Result<String?>) -> Unit>()
+        every { firebaseTokens.token(capture(onResult)) } answers {
+            onResult.captured(Result.failure(IllegalStateException()))
+        }
+
+        call("getPushToken", mapOf("kind" to "fcm"))
+
+        verify {
+            result.error(
+                "TOKEN_UNAVAILABLE",
+                "Firebase did not issue an FCM token: IllegalStateException",
+                null,
+            )
+        }
+    }
+
+    @Test
+    fun `getPushToken answers an empty token for a kind Android has none of`() {
+        call("getPushToken", mapOf("kind" to "apns"))
+        call("getPushToken", mapOf("kind" to "voip"))
+        call("getPushToken")
+
+        verify(exactly = 3) { result.success("") }
+        verify(exactly = 0) { firebaseTokens.token(any()) }
+    }
+
+    @Test
+    fun `receivesPushTokenUpdates answers whether the plugin's service gets FCM tokens`() {
+        call("receivesPushTokenUpdates", mapOf("kind" to "fcm"))
+        receivesFcmTokens = true
+        call("receivesPushTokenUpdates", mapOf("kind" to "fcm"))
+        call("receivesPushTokenUpdates", mapOf("kind" to "apns"))
+
+        verifyOrder {
+            result.success(false)
+            result.success(true)
+            result.success(false)
+        }
     }
 
     @Test
@@ -152,16 +317,17 @@ class PushMethodCallHandlerTest {
     }
 
     @Test
-    fun `muteCall reports the arguments, holdCall only asks Telecom for the hold`() {
+    fun `muteCall answers and reports nothing`() {
         call("muteCall", mapOf("id" to "call-1", "isMuted" to true))
+
+        verify { result.success(true) }
+        verify(exactly = 0) { events.send(any(), any()) }
+    }
+
+    @Test
+    fun `holdCall only asks Telecom for the hold`() {
         call("holdCall", mapOf("id" to "call-1", "isOnHold" to false))
 
-        verify {
-            events.send(
-                IncomingCallConstants.ACTION_CALL_TOGGLE_MUTE,
-                mapOf("id" to "call-1", "isMuted" to true),
-            )
-        }
         verify(exactly = 0) { events.send(IncomingCallConstants.ACTION_CALL_TOGGLE_HOLD, any()) }
         verify { telecom.setOnHold("call-1", false) }
     }
