@@ -313,6 +313,13 @@ void main() {
       expect(durations, isEmpty);
     });
 
+    test('is a broadcast stream', () {
+      final notifier = CallStateNotifier(callState());
+      addTearDown(notifier.dispose);
+
+      expect(notifier.durationStream.isBroadcast, isTrue);
+    });
+
     test('emits nothing on listen before the call has started', () async {
       final notifier = CallStateNotifier(callState());
       addTearDown(notifier.dispose);

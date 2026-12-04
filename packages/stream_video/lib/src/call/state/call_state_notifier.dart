@@ -68,7 +68,7 @@ class CallStateNotifier extends StateNotifier<CallState>
         ..onResume = subscription.resume
         // Cancelling must not delay the done event.
         ..onCancel = () => unawaited(subscription.cancel());
-    }).distinct();
+    }, isBroadcast: true).distinct();
   }
 
   Duration? _currentDuration() {
