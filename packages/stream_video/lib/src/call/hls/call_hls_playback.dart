@@ -27,6 +27,7 @@ class CallHlsPlayback {
     required this._callEvents,
     required this._audioPlayoutPaused,
     this._createStatsReporter,
+    this._setPlaybackBlocked,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
   });
 
@@ -45,6 +46,13 @@ class CallHlsPlayback {
   /// sends no HLS stats.
   final HlsStatsReporter? Function(HlsPlayer player, HlsStatsTracer tracer)?
   _createStatsReporter;
+
+  /// Reports whether the autoplay policy blocks the player, with what resumes
+  /// it from a gesture, or null once it no longer does.
+  final void Function(Future<void> Function()? resume)? _setPlaybackBlocked;
+  bool _blocked = false;
+  bool _sawFirstFrame = false;
+  String? _audioOutputId;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
   String _playlistUrl;
@@ -103,6 +111,7 @@ class CallHlsPlayback {
             if (_disposed) return;
             if (backToBackstage) _onBackToBackstage();
             _followEgress(state.egress);
+            _followAudioOutput(state.audioOutputDevice?.id);
           });
         }),
       )
@@ -152,6 +161,7 @@ class CallHlsPlayback {
     }
     _subscriptions.clear();
     await _releasePlayer();
+    _setBlocked(false);
 
     _stateManager.state = _stateManager.callState
         .copyWith(playbackType: const PlaybackType.webRtc())
@@ -161,6 +171,7 @@ class CallHlsPlayback {
   void _createPlayer() {
     final player = _playerFactory.create(playlistUrl: _playlistUrl);
     _player = player;
+    _sawFirstFrame = false;
     final tracer = _tracer = HlsStatsTracer();
     _reporterStopping = null;
     try {
@@ -183,6 +194,16 @@ class CallHlsPlayback {
         );
       },
     );
+    if (_audioOutputId case final deviceId?) {
+      unawaited(
+        player
+            .setAudioOutput(deviceId)
+            .catchError(
+              (Object e, StackTrace stk) =>
+                  _logger.w(() => '[audioOutput] setting it failed: $e\n$stk'),
+            ),
+      );
+    }
     if (_muted) {
       unawaited(
         player
@@ -236,6 +257,7 @@ class CallHlsPlayback {
         if (_paused) _pauseNewPlayer(player);
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         _loadTimer?.cancel();
+        _setBlocked(false);
         _setPlayback(HlsPlaybackState.playing, null);
       case HlsPlayerStateChanged(state: HlsPlaybackState.ended):
         _setPlayback(
@@ -248,10 +270,15 @@ class CallHlsPlayback {
       case HlsPlayerStateChanged(:final state):
         _setPlayback(state, _stateManager.callState.hlsPlaybackError);
       case HlsPlayerFirstFrame():
+        _sawFirstFrame = true;
         _loadTimer?.cancel();
         _tracer?.onFirstFrame();
       case HlsPlayerRecoverableError(:final code):
         _tracer?.onError(code);
+      case HlsPlayerAutoplayBlocked():
+        // Waiting for a gesture is not a slow load.
+        _loadTimer?.cancel();
+        _setBlocked(true);
       case HlsPlayerFailed(:final error):
         _fail(player, error);
     }
@@ -263,6 +290,35 @@ class CallHlsPlayback {
         (Object e, StackTrace stk) =>
             _logger.e(() => '[pause] pausing the player failed: $e\n$stk'),
       ),
+    );
+  }
+
+  void _setBlocked(bool blocked) {
+    if (blocked == _blocked) return;
+    _blocked = blocked;
+    _setPlaybackBlocked?.call(blocked ? _resumeBlocked : null);
+  }
+
+  Future<void> _resumeBlocked() async {
+    final player = _player;
+    if (player == null || _paused) return;
+    await player.resume();
+    // The load timer stopped while the player waited for the gesture.
+    if (!_sawFirstFrame) _startLoadTimer(player);
+  }
+
+  void _followAudioOutput(String? deviceId) {
+    if (deviceId == _audioOutputId) return;
+    _audioOutputId = deviceId;
+    final player = _player;
+    if (player == null) return;
+    unawaited(
+      player
+          .setAudioOutput(deviceId)
+          .catchError(
+            (Object e, StackTrace stk) =>
+                _logger.w(() => '[audioOutput] setting it failed: $e\n$stk'),
+          ),
     );
   }
 
@@ -278,6 +334,7 @@ class CallHlsPlayback {
   void _fail(HlsPlayer player, HlsPlaybackError error) {
     if (!identical(player, _player)) return;
     _logger.e(() => '[fail] playback failed: $error');
+    _setBlocked(false);
     _tracer?.fail(error.code);
     _setPlayback(_stateManager.callState.hlsPlaybackState, error);
     unawaited(_releasePlayer());
@@ -336,6 +393,7 @@ class CallHlsPlayback {
 
   Future<void> _restart(int generation, {required bool hadStarted}) async {
     await _releasePlayer();
+    _setBlocked(false);
     if (_disposed || generation != _generation) return;
 
     _setPlayback(null, null);

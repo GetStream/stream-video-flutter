@@ -574,6 +574,21 @@ void main() {
       expect(playerFactory.players, hasLength(1));
     });
 
+    test('choosing an audio output records it for the player', () async {
+      const speaker = RtcMediaDevice(
+        id: 'speaker-2',
+        label: 'Speaker 2',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+
+      final result = await call.setAudioOutputDevice(speaker);
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isTrue);
+      expect(call.state.value.audioOutputDevice, speaker);
+      expect(player.audioOutput, 'speaker-2');
+    });
+
     test('the coordinator participant count is applied', () async {
       harness.coordinatorEvents.emit(
         StreamCallSessionParticipantCountUpdatedEvent(

@@ -76,6 +76,11 @@ class FakeHlsPlayer implements HlsPlayer {
   @override
   Future<void> setMuted(bool muted) async => this.muted = muted;
 
+  String? audioOutput;
+
+  @override
+  Future<void> setAudioOutput(String? deviceId) async => audioOutput = deviceId;
+
   @override
   Future<HlsPlayerMetrics> metrics() async {
     if (disposed) throw StateError('metrics read after dispose');

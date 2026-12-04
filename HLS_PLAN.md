@@ -186,7 +186,7 @@ be built in parallel.
   master playlist check; live-edge seek on stall recovery and foreground; `.playback` /
   `.moviePlayback` audio session that hands back to WebRTC only while HLS owns it; keep playing in the
   background; metrics from the access log and `currentDate()`.
-- [ ] **6. Web player.** Hidden `<video>` + lazily injected hls.js asset, frames copied into a
+- [x] **6. Web player.** #1794 Hidden `<video>` + lazily injected hls.js asset, frames copied into a
   `ui.Image` like the WebRTC web renderer, native fallback (with `crossOrigin`), JS's config and
   retry policy, autoplay-blocked handling, `setSinkId`/volume from the call's speaker, metrics from
   `FRAG_BUFFERED`, `playingDate` and `getVideoPlaybackQuality()`.
@@ -359,3 +359,49 @@ be built in parallel.
   frames, the loaded range ahead of the playhead, `presentationSize`, the seekable end, and
   `currentDate()` for the program date time.
 - `StreamHlsPlayerFactory` supports iOS. The example's integration test runs on the simulator too.
+
+### 6. Web player (#1794)
+
+- `WebHlsPlayer` (Dart, `package:web` + `dart:js_interop`): a hidden 1 px `<video playsinline>` in
+  the page, played by hls.js where Media Source Extensions (or Safari's Managed Media Source) exist,
+  else natively with `crossOrigin = 'anonymous'` (the CDN then needs CORS headers for the frame
+  copy). `StreamHlsPlayerFactory.isSupported` on web checks for either.
+- hls.js 1.6.19 is vendored like the video filters: `tool/web_bundle` (npm, pinned in
+  `package-lock.json`) builds its ES module (`dist/hls.mjs`, minified by esbuild, without the
+  source-map comment) into `web_files/hls.min.js` with its Apache-2.0 `LICENSE` and a `VERSION`,
+  a web-only asset; `melos run update:web_hls [-- <version>]` rebuilds it, and a test checks that
+  `VERSION` matches the pin. The player imports it with `import()` on its first start, so it needs
+  no `window.Hls` and no page loader can capture it (the UMD build registers with an AMD loader).
+  The `.js` name keeps hosts that do not know `.mjs` serving it as JavaScript.
+- Config as the JS SDK: loads retried with a 1–5 s exponential backoff until they load, except a
+  permanent 4xx; `initialLiveManifestSize: 1`, `liveSyncDurationCount: 3`,
+  `liveMaxLatencyDurationCount: 6`, `backBufferLength: 10`. `capLevelToPlayerSize` is off: the
+  video element is 1 px.
+- States and errors follow the JS SDK's `HLSPlayer`: video events mapped to states, a permanent
+  playlist 4xx fails at once, non-fatal network errors are recoverable, one media-error recovery,
+  then any fatal error fails.
+- Frames: `requestVideoFrameCallback` (else `requestAnimationFrame`) →
+  `ui_web.createImageFromTextureSource` → a `ui.Image` the renderer paints with `RawImage`; the
+  first image sends `firstFrame`. `HlsVideoView.buildVideo` lets the renderer show the texture or
+  the image without knowing the platform.
+- Autoplay: a play the browser refuses reports `paused` and the new contract event
+  `HlsPlayerAutoplayBlocked`. `CallHlsPlayback` then marks the call's HLS playback as a blocked
+  source in `RemoteAudioPlayback` (`setSourceBlocked`), so `CallState.isWebAudioPlaybackBlocked`
+  turns true and `PlatformAudioController.resumeWebAudioPlayback()` from a gesture resumes it; the
+  load timeout stops while blocked.
+- Output: the contract gains `setAudioOutput(deviceId)`; `CallHlsPlayback` follows
+  `CallState.audioOutputDevice`, and the web player uses `setSinkId` (the natives follow the
+  system route).
+- Metrics: bytes and duration of `FRAG_BUFFERED` main fragments, `getVideoPlaybackQuality()`,
+  buffered and seekable ranges, `hls.playingDate`.
+- Failures: a `start` that throws (`startFailed`), hls.js that does not load
+  (`hlsJsLoadFailed`, not `hlsNotSupported`), an exception in an hls.js callback
+  (`callbackFailed`) and 10 frame copies failing in a row (`frameCopyFailed`) fail playback;
+  hls.js's non-fatal `otherError`s are recoverable. Native `<video>` errors map 2 → network,
+  3 → decoder, 4 → source. A refused `setSinkId` reaches the call, which logs it.
+- The load timer stops while autoplay is blocked and starts again once a gesture resumes the
+  player; a broadcast restart clears the blocked state. `Call.setAudioOutputDevice` on an HLS
+  call records the device (there is no SFU session) and the player follows it.
+- Checked in Chrome (built-in browser) with a public stream: frames drawn in Flutter, `loading` →
+  `playing` → `firstFrame`, metrics, pause, resume (seek to live). Safari is not checked yet.
+

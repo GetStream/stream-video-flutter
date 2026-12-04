@@ -1342,6 +1342,8 @@ class CallConnectionCoordinator {
         player: player,
         tracer: tracer,
       ),
+      setPlaybackBlocked: (resume) => RemoteAudioPlayback.instance
+          .setSourceBlocked('hls:${_call.callCid}', resume: resume),
     );
     try {
       hls.start();

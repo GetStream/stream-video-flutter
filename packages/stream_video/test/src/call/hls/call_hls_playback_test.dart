@@ -374,6 +374,109 @@ void main() {
     });
   });
 
+  group('autoplay', () {
+    late List<Future<void> Function()?> blocked;
+
+    CallHlsPlayback createWithBlocked() => CallHlsPlayback(
+      stateManager: stateManager,
+      playerFactory: playerFactory,
+      playlistUrl: _url,
+      callEvents: callEvents.stream,
+      audioPlayoutPaused: playoutPaused.stream,
+      setPlaybackBlocked: blocked.add,
+    );
+
+    setUp(() => blocked = []);
+
+    test('a blocked player is reported, and its resume plays it', () async {
+      createWithBlocked().start();
+      final player = playerFactory.last;
+      await player.start();
+
+      player.emit(const HlsPlayerAutoplayBlocked());
+      expect(blocked.single, isNotNull);
+
+      await blocked.single!();
+      expect(player.resumed, 1);
+
+      player.emitState(HlsPlaybackState.playing);
+      expect(blocked, hasLength(2));
+      expect(blocked.last, isNull);
+    });
+
+    test('a blocked player does not time out', () {
+      fakeAsync((async) {
+        createWithBlocked().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+
+        player.emit(const HlsPlayerAutoplayBlocked());
+        async.elapse(const Duration(minutes: 2));
+
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+      });
+    });
+
+    test('the load timer runs again once a gesture resumes the '
+        'player', () {
+      fakeAsync((async) {
+        createWithBlocked().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+        player.emit(const HlsPlayerAutoplayBlocked());
+
+        blocked.single!();
+        async
+          ..elapse(const Duration(seconds: 61))
+          ..flushMicrotasks();
+
+        expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+      });
+    });
+
+    test('a broadcast restart clears the blocked report', () async {
+      createWithBlocked().start();
+      await playerFactory.last.start();
+      playerFactory.last.emit(const HlsPlayerAutoplayBlocked());
+
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(blocked.last, isNull);
+    });
+
+    test('dispose clears the blocked report', () async {
+      final playback = createWithBlocked()..start();
+      await playerFactory.last.start();
+      playerFactory.last.emit(const HlsPlayerAutoplayBlocked());
+
+      await playback.dispose();
+
+      expect(blocked.last, isNull);
+    });
+  });
+
+  test('the player follows the audio output device', () async {
+    createPlayback().start();
+    final player = playerFactory.last;
+
+    stateManager.state = stateManager.callState.copyWith(
+      audioOutputDevice: const RtcMediaDevice(
+        id: 'speaker-2',
+        label: 'Speaker 2',
+        kind: RtcMediaDeviceKind.audioOutput,
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(player.audioOutput, 'speaker-2');
+  });
+
   test('isHttpsUrl accepts only absolute https URLs', () {
     expect(isHttpsUrl(_url), isTrue);
     expect(isHttpsUrl('http://hls.example.com/a.m3u8'), isFalse);
