@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
@@ -270,6 +273,45 @@ void main() {
         expect(durations.single, lessThan(const Duration(seconds: 6)));
       },
     );
+
+    test('keeps emitting the timer ticks after the current duration', () {
+      fakeAsync((async) {
+        final notifier = CallStateNotifier(
+          callState(
+            startedAt: DateTime.now().subtract(const Duration(seconds: 5)),
+          ),
+        );
+
+        final durations = <Duration>[];
+        final subscription = notifier.durationStream.listen(durations.add);
+
+        async.flushMicrotasks();
+        expect(durations, hasLength(1));
+
+        async.elapse(const Duration(seconds: 1));
+        expect(durations, hasLength(2));
+
+        subscription.cancel();
+        notifier.dispose();
+      });
+    });
+
+    test('completes without throwing when listened to after dispose', () async {
+      final notifier = CallStateNotifier(
+        callState(
+          startedAt: DateTime.now().subtract(const Duration(seconds: 5)),
+        ),
+      );
+      final stream = notifier.durationStream;
+      notifier.dispose();
+
+      final durations = <Duration>[];
+      final done = Completer<void>();
+      stream.listen(durations.add, onDone: done.complete);
+
+      await done.future;
+      expect(durations, isEmpty);
+    });
 
     test('emits nothing on listen before the call has started', () async {
       final notifier = CallStateNotifier(callState());

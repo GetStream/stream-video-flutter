@@ -66,14 +66,18 @@ class CallStateNotifier extends StateNotifier<CallState>
       controller
         ..onPause = subscription.pause
         ..onResume = subscription.resume
-        // Not awaited: the done event would wait on the cancel.
+        // Cancelling must not delay the done event.
         ..onCancel = () => unawaited(subscription.cancel());
     }).distinct();
   }
 
   Duration? _currentDuration() {
-    final startedAt = state.startedAt;
-    if (startedAt == null || state.liveEndedAt != null) return null;
+    if (_durationTimerController.isClosed) return null;
+
+    // Read from the emitter: `state` asserts the notifier isn't disposed.
+    final current = callState;
+    final startedAt = current.startedAt;
+    if (startedAt == null || current.liveEndedAt != null) return null;
     return DateTime.now().difference(startedAt);
   }
 
