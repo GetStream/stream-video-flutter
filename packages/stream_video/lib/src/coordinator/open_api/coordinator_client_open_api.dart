@@ -104,8 +104,6 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     bool includeUserDetails = false,
   }) async {
     _logger.d(() => '[connectUser] user.id: ${user.id}');
-    // The WS url carries the X-Stream-Client header.
-    await videoEnvironmentManager.ensureCollected();
     final state = _connectionState.value;
     if (state.isConnected) {
       _logger.w(() => '[connectUser] rejected (already connected): $_user');
@@ -119,6 +117,17 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       userId: user.id,
     );
     _user = user;
+
+    // The WS url carries the X-Stream-Client header.
+    await videoEnvironmentManager.ensureCollected();
+    if (!identical(_user, user)) {
+      _logger.w(() => '[connectUser] rejected (disconnected while connecting)');
+      _connectionState.value = CoordinatorConnectionState.disconnected(
+        userId: user.id,
+      );
+      return Result.error('User was disconnected while connecting');
+    }
+
     _ws =
         _createWebSocket(
           user,
@@ -232,6 +241,10 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       return const Result.success(none);
     }
     _user = null;
+    if (_ws == null) {
+      // A connect still waiting to open the WS sees the cleared user.
+      return const Result.success(none);
+    }
 
     final closedResult = await closeConnection();
     return closedResult.when(

@@ -5,11 +5,19 @@ import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:stream_video/globals.dart';
+import 'package:stream_video/src/coordinator/open_api/coordinator_client_open_api.dart';
+import 'package:stream_video/src/latency/latency_service.dart';
+import 'package:stream_video/src/latency/latency_settings.dart';
+import 'package:stream_video/src/token/token_manager.dart';
 import 'package:stream_video/src/video_environment.dart';
 import 'package:stream_video/src/video_environment_collector.dart';
 import 'package:stream_video/src/video_environment_manager.dart';
 import 'package:stream_video/stream_video.dart';
+
+const _token =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiSm9obiBEb2UifQ.hrrtiYCtfs2cowE2sx2dypxoXhsEE8pQl-V6Nq4i8qU';
 
 const _collected = VideoEnvironment(
   sdkVersion: '1.0.0',
@@ -143,6 +151,36 @@ void main() {
       await server.close(force: true);
     });
 
+    test('a disconnect during the wait keeps the WS closed', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+
+      final tokenManager = TokenManager();
+      await tokenManager.setTokenProvider(
+        'test-user',
+        tokenProvider: TokenProvider.static(UserToken.jwt(_token)),
+      );
+      final client = CoordinatorClientOpenApi(
+        rpcUrl: 'http://${server.address.host}:${server.port}',
+        wsUrl: 'ws://${server.address.host}:${server.port}/video/connect',
+        apiKey: 'test-api-key',
+        tokenManager: tokenManager,
+        latencyService: const LatencyService(settings: LatencySettings()),
+        retryPolicy: const RetryPolicy(),
+        networkMonitor: InternetConnection.createInstance(),
+      );
+
+      final connect = client.connectUser(const UserInfo(id: 'test-user'));
+      await pumpEventQueue();
+      expect(await client.disconnectUser(), isA<Success<None>>());
+
+      collection.complete(_collected);
+      expect(await connect, isA<Failure>());
+      expect(client.isConnected, isFalse);
+      await pumpEventQueue();
+      expect(wsRequest.isCompleted, isFalse);
+    });
+
     test('sends the collected environment in X-Stream-Client', () async {
       final collection = Completer<VideoEnvironment>();
       VideoEnvironmentCollector.override = () => collection.future;
@@ -150,8 +188,7 @@ void main() {
       final streamVideo = StreamVideo.create(
         'test-api-key',
         user: User.regular(userId: 'test-user'),
-        userToken:
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiSm9obiBEb2UifQ.hrrtiYCtfs2cowE2sx2dypxoXhsEE8pQl-V6Nq4i8qU',
+        userToken: _token,
         options: StreamVideoOptions(
           autoConnect: false,
           coordinatorWsUrl:
