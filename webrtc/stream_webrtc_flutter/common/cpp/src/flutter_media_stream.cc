@@ -6,6 +6,46 @@
 
 namespace stream_webrtc_flutter_plugin {
 
+namespace {
+
+// Returns [input] as valid UTF-8, replacing every invalid byte with '?'.
+// Strings sent over the method channel are UTF-8 decoded on the Dart side.
+std::string SanitizeUtf8(const std::string& input) {
+  std::string out;
+  out.reserve(input.size());
+  const size_t n = input.size();
+  size_t i = 0;
+  while (i < n) {
+    const unsigned char c = static_cast<unsigned char>(input[i]);
+    size_t len;
+    if (c < 0x80) {
+      len = 1;
+    } else if ((c >> 5) == 0x6) {
+      len = 2;
+    } else if ((c >> 4) == 0xE) {
+      len = 3;
+    } else if ((c >> 3) == 0x1E) {
+      len = 4;
+    } else {
+      len = 0;
+    }
+    bool valid = len > 0 && i + len <= n;
+    for (size_t k = 1; valid && k < len; ++k) {
+      valid = (static_cast<unsigned char>(input[i + k]) & 0xC0) == 0x80;
+    }
+    if (!valid) {
+      out.push_back('?');
+      ++i;
+      continue;
+    }
+    out.append(input, i, len);
+    i += len;
+  }
+  return out;
+}
+
+}  // namespace
+
 FlutterMediaStream::FlutterMediaStream(FlutterWebRTCBase* base) : base_(base) {
   base_->audio_device_->OnDeviceChange([&] {
     EncodableMap info;
@@ -192,8 +232,8 @@ void FlutterMediaStream::GetUserAudio(const EncodableMap& constraints,
   // deviceId
 
   if (enable_audio) {
-    char strRecordingName[256];
-    char strRecordingGuid[256];
+    char strRecordingName[256] = {0};
+    char strRecordingGuid[256] = {0};
     int playout_devices = base_->audio_device_->PlayoutDevices();
     int recording_devices = base_->audio_device_->RecordingDevices();
 
@@ -205,14 +245,14 @@ void FlutterMediaStream::GetUserAudio(const EncodableMap& constraints,
       }
     }
 
-    if (sourceId == "") {
+    if (sourceId == "" && recording_devices > 0) {
       base_->audio_device_->RecordingDeviceName(0, strRecordingName,
                                                 strRecordingGuid);
       sourceId = strRecordingGuid;
     }
 
-    char strPlayoutName[256];
-    char strPlayoutGuid[256];
+    char strPlayoutName[256] = {0};
+    char strPlayoutGuid[256] = {0};
     for (uint16_t i = 0; i < playout_devices; i++) {
       base_->audio_device_->PlayoutDeviceName(i, strPlayoutName,
                                               strPlayoutGuid);
@@ -238,7 +278,8 @@ void FlutterMediaStream::GetUserAudio(const EncodableMap& constraints,
     track_info[EncodableValue("enabled")] = EncodableValue(track->enabled());
 
     EncodableMap settings;
-    settings[EncodableValue("deviceId")] = EncodableValue(sourceId);
+    settings[EncodableValue("deviceId")] =
+        EncodableValue(SanitizeUtf8(sourceId));
     settings[EncodableValue("kind")] = EncodableValue("audioinput");
     settings[EncodableValue("autoGainControl")] =
         EncodableValue(audio_options.auto_gain_control);
@@ -333,8 +374,8 @@ void FlutterMediaStream::GetUserVideo(const EncodableMap& constraints,
     fpsValue = findEncodableValue(video_mandatory, "frameRate");
 
   scoped_refptr<RTCVideoCapturer> video_capturer;
-  char strNameUTF8[256];
-  char strGuidUTF8[256];
+  char strNameUTF8[256] = {0};
+  char strGuidUTF8[256] = {0};
   int nb_video_devices = base_->video_device_->NumberOfDevices();
 
   int32_t width = toInt(widthValue, DEFAULT_WIDTH);
@@ -382,7 +423,8 @@ void FlutterMediaStream::GetUserVideo(const EncodableMap& constraints,
   info[EncodableValue("enabled")] = EncodableValue(track->enabled());
 
   EncodableMap settings;
-  settings[EncodableValue("deviceId")] = EncodableValue(sourceId);
+  settings[EncodableValue("deviceId")] =
+      EncodableValue(SanitizeUtf8(sourceId));
   settings[EncodableValue("kind")] = EncodableValue("videoinput");
   settings[EncodableValue("width")] = EncodableValue(width);
   settings[EncodableValue("height")] = EncodableValue(height);
