@@ -14,7 +14,7 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   const StreamHlsPlayerFactory();
 
   /// The platforms an HLS player is available on.
-  static const _supportedPlatforms = <TargetPlatform>{};
+  static const _supportedPlatforms = {TargetPlatform.android};
 
   @override
   bool get isSupported =>
