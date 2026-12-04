@@ -35,7 +35,21 @@ Join with HLS playback enabled:
 await call.join(enableHlsPlayback: true);
 ```
 
-`call.state.value.playbackType` tells whether the viewer got WebRTC or HLS. On HLS, show the
-stream with `StreamHlsVideoRenderer(call: call)`; the call has no participants to render.
+With the livestream UI, let `LivestreamPlayer` join and show the HLS video:
+
+```dart
+LivestreamPlayer(
+  call: call,
+  enableHlsPlayback: true,
+  hlsVideoBuilder: (context, properties) => StreamHlsVideoRenderer(
+    call: properties.call,
+    videoFit: properties.videoFit,
+  ),
+);
+```
+
+In a custom UI, `call.state.value.playbackType` tells whether the viewer got WebRTC or HLS. On
+HLS, show the stream with `StreamHlsVideoRenderer(call: call)`; the call has no participants to
+render.
 
 Without this package, or without `enableHlsPlayback`, the call always joins over WebRTC.

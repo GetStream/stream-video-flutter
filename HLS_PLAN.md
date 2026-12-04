@@ -407,9 +407,13 @@ be built in parallel.
 
 ### 7. UI
 
-- `LivestreamPlayer` gains `enableHlsPlayback` (passed to its own `call.join`) and
-  `hlsVideoBuilder`; `LivestreamContent` gains `hlsVideoBuilder`. `stream_video_flutter` does not
-  depend on `stream_video_hls`: apps pass `(context, call) => StreamHlsVideoRenderer(call: call)`.
+- `LivestreamPlayer` gains `enableHlsPlayback` (passed to its own `call.join`; asserts an
+  `hlsVideoBuilder` is set) and `hlsVideoBuilder`; `LivestreamContent` gains `hlsVideoBuilder`.
+  The builder takes `LivestreamHlsVideoProperties { call, videoFit }`, so the player's `videoFit`
+  and `fullscreenVideoFit` reach the HLS video. `stream_video_flutter` does not depend on
+  `stream_video_hls`: apps pass `(context, p) => StreamHlsVideoRenderer(call: p.call,
+  videoFit: p.videoFit)`. `StreamHlsVideoRenderer` takes a `VideoFit` and resolves `adaptive`
+  with `resolveVideoFit`, now public.
 - `LivestreamContent` branches on `playbackType` before the participants: on HLS it shows
   `LivestreamHlsContent` (exported) while connected, so an HLS join no longer shows "host not
   available". The back button and diagnostics frame both branches.
@@ -418,10 +422,14 @@ be built in parallel.
   tap to pause and resume (`Call.setHlsPlaybackPaused`; resume jumps to live), a failure card
   while `hlsPlaybackError` is set (the player's back button stays), and on web a "Tap to play"
   button calling `PlatformAudioController.resumeWebAudioPlayback()` while
-  `isWebAudioPlaybackBlocked`.
+  `isWebAudioPlaybackBlocked`. Without a builder it logs a warning.
+- `LivestreamPlayer` listens for a double tap only while `allowDiagnostics`, so tap to pause is
+  not held for the double-tap timeout.
 - The speaker toggle (`LivestreamSpeakerphoneOption`) pauses the audio playout, which the HLS
   player follows as mute (step 2). The viewer count comes from the coordinator on HLS (step 2);
   the hosts filter is not used on HLS.
-- New strings: `livestreamPlaybackFailed`, `livestreamTapToPlay`, `livestreamPlay` (en, nl).
+- New strings: `livestreamPlaybackFailed`, `livestreamAutoplayBlocked`, `livestreamTapToPlay`,
+  `livestreamPlay` (en, nl). Golden `livestream_hls_content` covers playing, paused, failed and
+  blocked.
 - Picture in picture stays WebRTC-only until step 8.
 

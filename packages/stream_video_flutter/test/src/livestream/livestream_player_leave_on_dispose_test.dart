@@ -76,6 +76,7 @@ void main() {
     LivestreamJoinBehaviour joinBehaviour =
         LivestreamJoinBehaviour.autoJoinAsap,
     bool leaveCallOnDispose = true,
+    bool enableHlsPlayback = false,
   }) async {
     navigatorKey = GlobalKey<NavigatorState>();
 
@@ -94,6 +95,8 @@ void main() {
               call: call,
               joinBehaviour: joinBehaviour,
               leaveCallOnDispose: leaveCallOnDispose,
+              enableHlsPlayback: enableHlsPlayback,
+              hlsVideoBuilder: (_, _) => const SizedBox(),
               // Rendering a livestream needs far more of a client than these
               // tests are about, and the state above reports it as ended.
               livestreamEndedWidgetBuilder: (_, _) => const Text('stream'),
@@ -125,6 +128,27 @@ void main() {
     await popPlayer(tester);
 
     verify(() => call.leave(reason: leftByApp)).called(1);
+  });
+
+  testWidgets('joins with HLS allowed only when enableHlsPlayback is set', (
+    tester,
+  ) async {
+    await pumpPlayerRoute(tester);
+    verify(
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: false,
+      ),
+    ).called(1);
+    await popPlayer(tester);
+
+    await pumpPlayerRoute(tester, enableHlsPlayback: true);
+    verify(
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: true,
+      ),
+    ).called(1);
   });
 
   testWidgets('keeps the call when leaveCallOnDispose is false', (
