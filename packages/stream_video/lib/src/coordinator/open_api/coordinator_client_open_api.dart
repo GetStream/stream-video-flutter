@@ -104,6 +104,8 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     bool includeUserDetails = false,
   }) async {
     _logger.d(() => '[connectUser] user.id: ${user.id}');
+    // The WS url carries the X-Stream-Client header.
+    await videoEnvironmentManager.ensureCollected();
     final state = _connectionState.value;
     if (state.isConnected) {
       _logger.w(() => '[connectUser] rejected (already connected): $_user');
@@ -1638,6 +1640,7 @@ class _Authentication extends open.Authentication {
     if (userToken.rawValue.isNotEmpty) {
       headerParams['Authorization'] = userToken.rawValue;
     }
+    await videoEnvironmentManager.ensureCollected();
     headerParams['X-Stream-Client'] = xStreamClientHeader;
     headerParams['x-client-request-id'] = const Uuid().v4();
   }

@@ -23,10 +23,38 @@ class VideoEnvironmentManager {
     _environment = environment;
   }
 
+  Future<void>? _collection;
+  bool _collectionFinished = false;
+
   /// Collects platform info and updates the managed [VideoEnvironment].
-  Future<void> collectAndUpdate() async {
-    final environment = await VideoEnvironmentCollector.collect();
-    updateEnvironment(environment);
+  ///
+  /// Runs the collection once; later calls return the same future. A failed
+  /// collection is retried on the next call.
+  Future<void> collectAndUpdate() => _collection ??= _collectAndUpdate();
+
+  Future<void> _collectAndUpdate() async {
+    try {
+      final environment = await VideoEnvironmentCollector.collect();
+      updateEnvironment(environment);
+    } catch (_) {
+      _collection = null;
+      rethrow;
+    } finally {
+      _collectionFinished = true;
+    }
+  }
+
+  /// Completes once a collection has finished, starting one if none ran yet.
+  ///
+  /// Waits at most once: after the first collection finishes, successful or
+  /// not, it completes right away. Never completes with an error.
+  Future<void> ensureCollected() async {
+    if (_collectionFinished) return;
+    try {
+      await collectAndUpdate();
+    } catch (_) {
+      // The fallback environment is used.
+    }
   }
 
   /// The `X-Stream-Client` header value for the current environment.
