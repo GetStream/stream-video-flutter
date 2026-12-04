@@ -72,6 +72,17 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerMockFallbackValues();
+    registerFallbackValue(
+      const ReportHLSStatsRequest(
+        callSessionId: '',
+        statsToken: '',
+        // ignore: deprecated_member_use, required field
+        timestamp: 0,
+        type: ReportHLSStatsRequestType.started,
+        unifiedSessionId: '',
+        userSessionId: '',
+      ),
+    );
   });
 
   late ConnectionHarness harness;
@@ -341,6 +352,81 @@ void main() {
       expect(player.disposed, isTrue);
       expect(call.state.value.playbackType, const PlaybackType.webRtc());
       expect(hlsPlayerOf(call), isNull);
+    });
+  });
+
+  group('the playback stats', () {
+    late List<({StreamCallCid callCid, ReportHLSStatsRequest request})> sent;
+
+    setUp(() {
+      sent = [];
+      when(
+        () => harness.coordinatorClient.reportHlsStats(
+          callCid: any(named: 'callCid'),
+          request: any(named: 'request'),
+        ),
+      ).thenAnswer((invocation) async {
+        sent.add((
+          callCid: invocation.namedArguments[#callCid] as StreamCallCid,
+          request: invocation.namedArguments[#request] as ReportHLSStatsRequest,
+        ));
+        return const Result.success(none);
+      });
+    });
+
+    CoordinatorJoined joinedWithStats({required bool enabled}) {
+      final joined = _joined(playback: _hlsGrant);
+      return CoordinatorJoined(
+        wasCreated: joined.wasCreated,
+        metadata: SampleCallData.createCallMetadata(sessionId: 'call-session'),
+        credentials: joined.credentials,
+        members: joined.members,
+        users: joined.users,
+        duration: joined.duration,
+        statsOptions: StatsOptions(
+          enableRtcStats: false,
+          reportingIntervalMs: 5000,
+          enableHlsStats: enabled,
+        ),
+        ownCapabilities: const [],
+        playback: _hlsGrant,
+      );
+    }
+
+    test('go to hls_stats with the grant token and the call '
+        'session', () async {
+      answer = () => joinedWithStats(enabled: true);
+      final call = harness.buildCall();
+      await call.join(enableHlsPlayback: true);
+
+      await playerFactory.last.start();
+      await call.leave();
+      await pumpEventQueue();
+
+      expect(sent.map((r) => r.request.type), [
+        ReportHLSStatsRequestType.started,
+        ReportHLSStatsRequestType.ended,
+      ]);
+      final started = sent.first;
+      expect(started.callCid, SampleCallData.defaultCid);
+      expect(started.request.statsToken, 'stats-token');
+      expect(started.request.callSessionId, 'call-session');
+      expect(
+        started.request.unifiedSessionId,
+        joinRequests.single.unifiedSessionId,
+      );
+    });
+
+    test('are not sent when the call turns them off', () async {
+      answer = () => joinedWithStats(enabled: false);
+      final call = harness.buildCall();
+      await call.join(enableHlsPlayback: true);
+
+      await playerFactory.last.start();
+      await call.leave();
+      await pumpEventQueue();
+
+      expect(sent, isEmpty);
     });
   });
 
