@@ -177,7 +177,7 @@ be built in parallel.
 - [x] **3b. `stream_video_hls` package skeleton.** #1790 Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
-- [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
+- [x] **4. Android player.** #1791 ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
   (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
   `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
   (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
@@ -300,7 +300,7 @@ be built in parallel.
   `stream_video_flutter` is the HLS cost.
 - Native CI filters (`android_*` / `ios_*`) come with the first native tests in steps 4 and 5.
 
-### 4. Android player
+### 4. Android player (#1791)
 
 - `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2, the version `video_player` uses, so
   an app with both resolves to one (Android pinned 1.6.1). It renders into a
