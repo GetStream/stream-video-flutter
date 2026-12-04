@@ -17,6 +17,10 @@ import 'stream_hls_player.dart';
 ///   hot restart.
 /// - `start`, `pause`, `resume`, `dispose`
 /// - `setMuted {muted}`
+/// - `setPictureInPictureEnabled {enabled}` (iOS)
+/// - `isPictureInPicturePossible` → bool (iOS, for tests)
+/// - `isPictureInPictureSupported` → bool, without a `playerId` (iOS, for
+///   tests)
 /// - `metrics` → `{width, height, droppedFrames, bufferLengthMs, playedBits,
 ///   playedDurationMs, liveEdgeOffsetMs?, programDateTimeMs?}`
 ///
@@ -52,6 +56,10 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   final _logger = taggedLogger(tag: 'SV:MethodChannelHlsPlayer');
 
   late final Future<int?> _created;
+
+  /// The native player's id, once created; null when it could not be.
+  @visibleForTesting
+  Future<int?> get playerId => _created;
   final _events = StreamController<HlsPlayerEvent>.broadcast();
   StreamSubscription<Object?>? _nativeEvents;
   bool _disposed = false;
@@ -176,6 +184,13 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
 
   @override
   Future<void> setMuted(bool muted) => _call('setMuted', {'muted': muted});
+
+  /// Lets iOS move the video to a picture-in-picture window when the app
+  /// goes to the background. Android's window is the call UI's.
+  Future<void> setPictureInPictureEnabled(bool enabled) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    await _call('setPictureInPictureEnabled', {'enabled': enabled});
+  }
 
   @override
   Widget buildVideo(BoxFit fit) {
