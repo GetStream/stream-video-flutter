@@ -8,6 +8,7 @@ final class FakeStreamVideoPlatform extends StreamVideoPlatform {
     this.battery,
     this.thermal,
     this.environmentInfo = const PlatformEnvironment(),
+    this.thermalChanges = const Stream.empty(),
   });
 
   /// The size [screenDimension] reports.
@@ -25,6 +26,9 @@ final class FakeStreamVideoPlatform extends StreamVideoPlatform {
   /// What [environment] reports.
   PlatformEnvironment environmentInfo;
 
+  /// What [thermalStatusChanges] reports.
+  Stream<DeviceThermalStatus> thermalChanges;
+
   @override
   RtcVideoDimension? screenDimension() => screen;
 
@@ -39,4 +43,7 @@ final class FakeStreamVideoPlatform extends StreamVideoPlatform {
 
   @override
   Future<PlatformEnvironment> environment() async => environmentInfo;
+
+  @override
+  Stream<DeviceThermalStatus> thermalStatusChanges() => thermalChanges;
 }

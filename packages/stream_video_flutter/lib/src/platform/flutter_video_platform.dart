@@ -24,7 +24,10 @@ void registerFlutterVideoPlatform() {
 /// stream_video's platform services on Flutter.
 @internal
 final class FlutterVideoPlatform extends StreamVideoPlatform {
-  FlutterVideoPlatform();
+  FlutterVideoPlatform({@visibleForTesting DeviceInfoPlugin? deviceInfo})
+    : _deviceInfo = deviceInfo ?? DeviceInfoPlugin();
+
+  final DeviceInfoPlugin _deviceInfo;
 
   late final _battery = Battery();
   late final _thermal = Thermal();
@@ -122,7 +125,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().androidInfo;
+    final info = await _deviceInfo.androidInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
@@ -136,7 +139,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().iosInfo;
+    final info = await _deviceInfo.iosInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
@@ -149,7 +152,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().macOsInfo;
+    final info = await _deviceInfo.macOsInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
@@ -165,7 +168,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().windowsInfo;
+    final info = await _deviceInfo.windowsInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
@@ -179,7 +182,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().linuxInfo;
+    final info = await _deviceInfo.linuxInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
@@ -191,7 +194,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appName,
     String? appVersion,
   ) async {
-    final info = await DeviceInfoPlugin().webBrowserInfo;
+    final info = await _deviceInfo.webBrowserInfo;
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
