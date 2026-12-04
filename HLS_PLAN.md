@@ -201,10 +201,46 @@ be built in parallel.
     `requiresLinearPlayback = true`, on a layer kept in the window hierarchy. iOS found an
     `AVPlayerLayer` inside the video-call PiP view stops drawing ~1 s after backgrounding, so prove
     this first.
-  - Web: `video.requestPictureInPicture()`, aligned with the web PiP work in #1763.
+  - Web: waits (decided 2026-12-04), to be aligned with the web PiP work in #1763 later.
 - [ ] **9. macOS** (stretch): enable the darwin player on macOS.
 - [ ] **10. Dogfooding, docs, changelog, size.** Add `stream_video_hls` to dogfooding, register the
   factory and opt the livestream viewer in; test on the
   `livestream-patreon` call type on pronto (`hls_percentage` 50%) against the shared HLS test
   scenarios in Notion; `Upcoming` entries; docs page "HLS playback"; measure the size cost with the
   FLU-899 size job.
+
+## Step details
+
+### 2. HLS join in `stream_video`
+
+- **Contract** (`lib/src/call/hls/hls_player.dart`, exported from `package:stream_video/hls.dart`
+  for `stream_video_hls`; only `HlsPlayerFactory` is in the main barrel):
+  `HlsPlayerFactory { isSupported; create(playlistUrl) }`;
+  `HlsPlayer { events, start(), pause(), resume() (to live), setMuted(), metrics(), dispose() }`;
+  raw events `HlsPlayerStateChanged`, `HlsPlayerFirstFrame`, `HlsPlayerFailed`; `HlsPlayerMetrics`
+  with `playedBits` / `playedDurationMs` (one shape for Android's bytes per segment and iOS's
+  bitrate × watched time), `liveEdgeOffsetMs` and `programDateTime`. `hlsPlayerOf(call)` gives
+  the renderer the current player.
+- **Registration**: `StreamVideoOptions.hlsPlayerFactory`.
+- **State**: `PlaybackType` (sealed, `webRtc` / `hls(playlistUrl)`, URL not in `toString`),
+  `HlsPlaybackState`, `HlsPlaybackError { reason, code, message }` on `CallState`.
+- **Join**: `Call.join(enableHlsPlayback)`. `_performJoinCallRequest` sends
+  `playback_capabilities: [hls]` only on a first join with the flag and a supported factory, and
+  `unified_session_id` on every coordinator join (generated before the first one; the first SFU
+  session takes it as its id). The grant is validated there (`UnsupportedPlaybackException`,
+  never retried); a grant skips `applyJoinSettings` and auto-on noise cancellation.
+  `_doJoin` branches right after the coordinator join into `_joinHls`: no `CallSession`, phase
+  connected.
+- **`CallHlsPlayback`** (owned by the connection coordinator): creates the player, maps its events
+  to the state (error cleared on `playing`), 60 s `load_timeout` from the first `loading` to the
+  first frame, mute follows `PlatformAudioController.audioPlayoutPausedChanges`, pause/resume via
+  `Call.setHlsPlaybackPaused`, `call.session_ended` → disconnected, back to backstage →
+  `sfuLiveEnded()` (leaves unless backstage is enabled and the user has `join-backstage`), egress
+  `running` with a new https URL → new player and `playbackType`. Disposed in `_clear`.
+- **Reconnect** returns early while on HLS.
+- **Counts**: the coordinator participant-count event and session counts apply while on HLS.
+  `call.hls_broadcasting_started` now copies the call and the playlist URL into the egress.
+- **Android service**: an HLS call is an active call, so `StreamLivestreamViewerService` (or the
+  call service, per the audio policy) already runs for it; nothing to change here.
+- Tests: `call_hls_join_test.dart` (harness, fake player) and `call_hls_playback_test.dart`.
+

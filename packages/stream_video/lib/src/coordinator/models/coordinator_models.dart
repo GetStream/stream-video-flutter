@@ -25,16 +25,23 @@ class CoordinatorJoined extends CoordinatorModel {
     required this.duration,
     required this.statsOptions,
     required this.ownCapabilities,
+    this.playback,
   });
 
   final bool wasCreated;
   final CallMetadata metadata;
+
+  /// The SFU to connect to. Blank when [playback] is set.
   final CallCredentials credentials;
   final Map<String, CallMember> members;
   final Map<String, CallUser> users;
   final String duration;
   final StatsOptions statsOptions;
   final List<CallPermission> ownCapabilities;
+
+  /// The playback the coordinator granted instead of an SFU connection, when
+  /// the join declared a playback capability.
+  final PlaybackResponse? playback;
 
   @override
   List<Object?> get props => [
@@ -45,6 +52,7 @@ class CoordinatorJoined extends CoordinatorModel {
     users,
     duration,
     statsOptions,
+    playback,
   ];
 }
 

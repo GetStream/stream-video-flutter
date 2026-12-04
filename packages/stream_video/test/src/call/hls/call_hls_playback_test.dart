@@ -1,0 +1,132 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video/hls.dart';
+import 'package:stream_video/src/call/hls/call_hls_playback.dart';
+import 'package:stream_video/src/call/state/call_state_notifier.dart';
+import 'package:stream_video/stream_video.dart';
+
+import '../fixtures/call_test_helpers.dart';
+import '../fixtures/fake_hls_player.dart';
+
+const _url = 'https://hls.example.com/live/playlist.m3u8';
+
+void main() {
+  late CallStateNotifier stateManager;
+  late FakeHlsPlayerFactory playerFactory;
+  late StreamController<StreamCallEvent> callEvents;
+  late StreamController<bool> playoutPaused;
+
+  CallHlsPlayback createPlayback() => CallHlsPlayback(
+    stateManager: stateManager,
+    playerFactory: playerFactory,
+    playlistUrl: _url,
+    callEvents: callEvents.stream,
+    audioPlayoutPaused: playoutPaused.stream,
+  );
+
+  setUp(() {
+    stateManager = CallStateNotifier(
+      createTestCallState().copyWith(status: CallStatus.connected()),
+    );
+    playerFactory = FakeHlsPlayerFactory();
+    callEvents = StreamController.broadcast(sync: true);
+    playoutPaused = StreamController.broadcast(sync: true);
+  });
+
+  tearDown(() async {
+    await callEvents.close();
+    await playoutPaused.close();
+  });
+
+  group('the load timeout', () {
+    test('fails playback when no frame shows in time', () {
+      fakeAsync((async) {
+        createPlayback().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(seconds: 59));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        async
+          ..elapse(const Duration(seconds: 2))
+          ..flushMicrotasks();
+        expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+        expect(player.disposed, isTrue);
+        expect(stateManager.callState.status, isA<CallStatusConnected>());
+      });
+    });
+
+    test('stops at the first frame', () {
+      fakeAsync((async) {
+        createPlayback().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+
+        player.emit(const HlsPlayerFirstFrame());
+        async.elapse(const Duration(seconds: 61));
+
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+        expect(player.disposed, isFalse);
+      });
+    });
+
+    test('does not start before the player does', () {
+      fakeAsync((async) {
+        createPlayback().start();
+        async.elapse(const Duration(minutes: 2));
+
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+        expect(stateManager.callState.hlsPlaybackState, isNull);
+      });
+    });
+  });
+
+  test('pausing the audio playout mutes the player', () async {
+    createPlayback().start();
+    final player = playerFactory.last;
+
+    playoutPaused.add(true);
+    await pumpEventQueue();
+    expect(player.muted, isTrue);
+
+    playoutPaused.add(false);
+    await pumpEventQueue();
+    expect(player.muted, isFalse);
+  });
+
+  test('a pause asked for before the player starts holds once it '
+      'loads', () async {
+    final playback = createPlayback()..start();
+    await playback.setPaused(true);
+    final player = playerFactory.last..paused = false;
+
+    await player.start();
+    await pumpEventQueue();
+
+    expect(player.paused, isTrue);
+  });
+
+  test('dispose releases the player and goes back to WebRTC', () async {
+    final playback = createPlayback()..start();
+    final player = playerFactory.last;
+    await player.start();
+    expect(stateManager.callState.playbackType.isHls, isTrue);
+
+    await playback.dispose();
+
+    expect(player.disposed, isTrue);
+    expect(stateManager.callState.playbackType, const PlaybackType.webRtc());
+    expect(stateManager.callState.hlsPlaybackState, isNull);
+    expect(playback.player, isNull);
+  });
+
+  test('isHttpsUrl accepts only absolute https URLs', () {
+    expect(isHttpsUrl(_url), isTrue);
+    expect(isHttpsUrl('http://hls.example.com/a.m3u8'), isFalse);
+    expect(isHttpsUrl('/relative.m3u8'), isFalse);
+    expect(isHttpsUrl('https://'), isFalse);
+  });
+}
