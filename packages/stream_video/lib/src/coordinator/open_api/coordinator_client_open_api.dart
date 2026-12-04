@@ -115,7 +115,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
     if (state.isConnecting) {
       _logger.w(() => '[connectUser] wait (already connecting): $_user');
-      return _waitUntilConnected();
+      return _waitUntilConnected(attempt: _connectAttempt);
     }
     _connectionState.value = CoordinatorConnectionState.connecting(
       userId: user.id,
@@ -164,7 +164,9 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     });
   }
 
-  Future<Result<None>> _waitUntilConnected() async {
+  /// Waits until the WS is connected. With [attempt], also stops as soon as
+  /// that connect attempt is cancelled or replaced.
+  Future<Result<None>> _waitUntilConnected({int? attempt}) async {
     if (isAnonymous) {
       _logger.d(
         () => '[waitUntilConnected] anonymous user does not require connection',
@@ -178,13 +180,17 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     );
     return _connectionState
         .firstWhere(
-          (it) => it.isConnected,
+          (it) =>
+              it.isConnected || (attempt != null && attempt != _connectAttempt),
           // TODO
           // replace timeout with config value,
           timeLimit: const Duration(milliseconds: _waitForConnectionTimeout),
         )
         .then((it) {
           _logger.v(() => '[waitUntilConnected] completed: $it');
+          if (!it.isConnected) {
+            return Result<None>.error('User was disconnected while connecting');
+          }
           return const Result.success(none);
         })
         .onError((error, stackTrace) {

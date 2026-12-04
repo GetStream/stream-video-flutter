@@ -11,14 +11,17 @@ import 'video_environment_collector.dart';
 /// Manages the current [VideoEnvironment] and derives the header / proto objects from it.
 class VideoEnvironmentManager {
   VideoEnvironmentManager({VideoEnvironment? environment})
-    : _environment =
+    : _initialEnvironment =
           environment ??
           VideoEnvironment(
             sdkVersion: streamVideoVersion,
             osName: CurrentPlatform.name,
-          );
+          ) {
+    _environment = _initialEnvironment;
+  }
 
-  VideoEnvironment _environment;
+  final VideoEnvironment _initialEnvironment;
+  late VideoEnvironment _environment;
 
   VideoEnvironment get environment => _environment;
 
@@ -75,10 +78,11 @@ class VideoEnvironmentManager {
     }
   }
 
-  /// Forgets the collection, so the next [collectAndUpdate] or
-  /// [ensureCollected] collects again.
+  /// Restores the initial environment and forgets the collection, so the next
+  /// [collectAndUpdate] or [ensureCollected] collects again.
   @visibleForTesting
   void resetCollection() {
+    _environment = _initialEnvironment;
     _collection = null;
     _collectionFinished = false;
   }

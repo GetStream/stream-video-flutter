@@ -136,6 +136,7 @@ void main() {
 
     setUp(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
+      videoEnvironmentManager.resetCollection();
       wsRequest = Completer<Uri>();
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -184,6 +185,25 @@ void main() {
       expect(wsRequest.isCompleted, isFalse);
     });
 
+    test('a disconnect also ends a connect waiting on the first', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+      final client = await createClient();
+      const user = UserInfo(id: 'test-user');
+
+      final first = client.connectUser(user);
+      await pumpEventQueue();
+      final waiter = client.connectUser(user);
+      await pumpEventQueue();
+      await client.disconnectUser();
+
+      final result = await waiter.timeout(const Duration(seconds: 1));
+      expect(result, isA<Failure>());
+
+      collection.complete(_collected);
+      expect(await first, isA<Failure>());
+    });
+
     test('a reconnect during the wait still opens the WS', () async {
       final collection = Completer<VideoEnvironment>();
       VideoEnvironmentCollector.override = () => collection.future;
@@ -195,6 +215,7 @@ void main() {
       await client.disconnectUser();
       unawaited(client.connectUser(user));
       await pumpEventQueue();
+      expect(wsRequest.isCompleted, isFalse);
 
       collection.complete(_collected);
       expect(await staleConnect, isA<Failure>());
