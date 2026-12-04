@@ -254,9 +254,37 @@ void main() {
 
         collection.complete(_collected);
         expect(await connect, isA<Failure>());
+        await pumpEventQueue();
         expect(streamVideo.state.connection.value.isDisconnected, isTrue);
       },
     );
+
+    test('a stale connect keeps a newer connect connecting', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+
+      final streamVideo = StreamVideo.create(
+        'test-api-key',
+        user: User.regular(userId: 'test-user'),
+        userToken: _token,
+        options: StreamVideoOptions(
+          autoConnect: false,
+          coordinatorWsUrl:
+              'ws://${server.address.host}:${server.port}/video/connect',
+        ),
+      );
+
+      unawaited(streamVideo.connect());
+      await pumpEventQueue();
+      await streamVideo.disconnect();
+      unawaited(streamVideo.connect());
+      await pumpEventQueue();
+
+      collection.complete(_collected);
+      // The newer connect reaches the server after the stale one gave up.
+      await wsRequest.future.timeout(const Duration(seconds: 5));
+      expect(streamVideo.state.connection.value.isConnecting, isTrue);
+    });
 
     test('sends the collected environment in X-Stream-Client', () async {
       final collection = Completer<VideoEnvironment>();
