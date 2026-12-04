@@ -43,12 +43,13 @@ void main() {
   test('creates the native player and calls it by its id', () async {
     final player = MethodChannelHlsPlayer(playlistUrl: _url);
     await player.start();
+    await player.start();
     await player.setMuted(true);
     await player.pause();
     await player.resume();
+    expect(player.textureId.value, 42);
     await player.dispose();
 
-    expect(player.textureId.value, 42);
     expect(calls.first.method, 'create');
     expect(calls.first.arguments, {'url': _url});
     expect(calls.skip(1).map((c) => c.method), [
@@ -76,9 +77,58 @@ void main() {
     await player.dispose();
   });
 
-  test('reports a player that cannot be created as failed', () async {
+  group('a player that cannot be created', () {
+    Future<List<HlsPlayerEvent>> createFailing(
+      Future<Object?> Function() onCreate,
+    ) async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'create') return onCreate();
+        return null;
+      });
+      final player = MethodChannelHlsPlayer(playlistUrl: _url);
+      final events = <HlsPlayerEvent>[];
+      player.events.listen(events.add);
+      await player.start();
+      expect(await player.metrics(), const HlsPlayerMetrics());
+      await player.dispose();
+      return events;
+    }
+
+    void expectUnavailable(List<HlsPlayerEvent> events) {
+      expect(events.single, isA<HlsPlayerFailed>());
+      expect(
+        (events.single as HlsPlayerFailed).error.code,
+        'player_unavailable',
+      );
+    }
+
+    test('is reported as failed and never called', () async {
+      final events = await createFailing(
+        () => throw PlatformException(code: 'unavailable'),
+      );
+
+      expectUnavailable(events);
+      expect(calls.map((c) => c.method), ['create']);
+    });
+
+    test('without a player id is reported as failed', () async {
+      expectUnavailable(await createFailing(() async => {'textureId': 1}));
+    });
+
+    test('without a texture is released and reported as failed', () async {
+      final events = await createFailing(() async => {'playerId': 3});
+
+      expectUnavailable(events);
+      expect(calls.map((c) => c.method), ['create', 'dispose']);
+    });
+  });
+
+  test('reports a native start that fails', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
-      throw PlatformException(code: 'unavailable');
+      if (call.method == 'create') return {'playerId': 7, 'textureId': 42};
+      if (call.method == 'start') throw PlatformException(code: 'codec');
+      return null;
     });
     final player = MethodChannelHlsPlayer(playlistUrl: _url);
     final events = <HlsPlayerEvent>[];
@@ -87,11 +137,99 @@ void main() {
     await player.start();
     await pumpEventQueue();
 
-    expect(events.single, isA<HlsPlayerFailed>());
-    expect(
-      (events.single as HlsPlayerFailed).error.code,
-      'player_unavailable',
-    );
+    expect((events.single as HlsPlayerFailed).error.code, 'player_error');
+    await player.dispose();
+  });
+
+  test('disposes once, and calls nothing after', () async {
+    final player = MethodChannelHlsPlayer(playlistUrl: _url);
+    await Future.wait([player.dispose(), player.dispose()]);
+    await player.start();
+    await player.setMuted(true);
+
+    expect(calls.map((c) => c.method), ['create', 'dispose']);
+    expect(await player.metrics(), const HlsPlayerMetrics());
+    expect(player.textureId.value, isNull);
+  });
+
+  group('the native events', () {
+    const events7 = EventChannel('$hlsChannelName/events/7');
+    late MockStreamHandlerEventSink sink;
+
+    setUp(() {
+      messenger.setMockStreamHandler(
+        events7,
+        MockStreamHandler.inline(
+          onListen: (_, events) => sink = events,
+        ),
+      );
+    });
+
+    tearDown(() => messenger.setMockStreamHandler(events7, null));
+
+    Future<(MethodChannelHlsPlayer, List<Object>)> listen() async {
+      final player = MethodChannelHlsPlayer(playlistUrl: _url);
+      final received = <Object>[];
+      player.events.listen(received.add, onError: received.add);
+      await pumpEventQueue();
+      return (player, received);
+    }
+
+    test('reach the events and the video size', () async {
+      final (player, received) = await listen();
+
+      sink
+        ..success({'event': 'state', 'state': 'loading'})
+        ..success({'event': 'videoSize', 'width': 1280, 'height': 720})
+        ..success({'event': 'videoSize', 'width': 0, 'height': 720})
+        ..success({'event': 'firstFrame'});
+      await pumpEventQueue();
+
+      expect(received, [
+        const HlsPlayerStateChanged(HlsPlaybackState.loading),
+        const HlsPlayerFirstFrame(),
+      ]);
+      expect(player.videoSize.value, const Size(1280, 720));
+      await player.dispose();
+    });
+
+    test('pass on a stream error and a malformed event as errors', () async {
+      final (player, received) = await listen();
+
+      sink
+        ..error(code: 'broken')
+        ..success({'event': 'failed', 'code': 404});
+      await pumpEventQueue();
+
+      expect(received, hasLength(2));
+      expect(received.whereType<HlsPlayerEvent>(), isEmpty);
+      await player.dispose();
+    });
+
+    test('stop after dispose', () async {
+      final (player, received) = await listen();
+      await player.dispose();
+
+      sink.success({'event': 'firstFrame'});
+      await pumpEventQueue();
+
+      expect(received, isEmpty);
+    });
+  });
+
+  test('parseHlsPlayerMetrics rounds numbers and keeps missing ones '
+      'unset', () {
+    final metrics = parseHlsPlayerMetrics({
+      'width': 1280.0,
+      'bufferLengthMs': 3999.6,
+    });
+
+    expect(metrics.width, 1280);
+    expect(metrics.bufferLengthMs, 4000);
+    expect(metrics.height, 0);
+    expect(metrics.liveEdgeOffsetMs, isNull);
+    expect(metrics.programDateTime, isNull);
+    expect(parseHlsPlayerMetrics(const {}), const HlsPlayerMetrics());
   });
 
   group('parseHlsPlayerEvent', () {
@@ -123,7 +261,27 @@ void main() {
       );
     });
 
+    test('fills in a failure without its details', () {
+      expect(
+        parseHlsPlayerEvent({'event': 'failed'}),
+        const HlsPlayerFailed(
+          HlsPlaybackError(
+            reason: HlsPlaybackErrorReason.other,
+            code: 'unknown',
+          ),
+        ),
+      );
+      expect(
+        (parseHlsPlayerEvent({'event': 'failed', 'reason': 'drm'})!
+                as HlsPlayerFailed)
+            .error
+            .reason,
+        const HlsPlaybackErrorReason('drm'),
+      );
+    });
+
     test('drops what the call does not take', () {
+      expect(parseHlsPlayerEvent({'event': 'recoverableError'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'videoSize'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'state', 'state': 'x'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'other'}), isNull);

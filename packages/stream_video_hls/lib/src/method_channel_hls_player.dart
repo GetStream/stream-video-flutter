@@ -42,6 +42,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
   final _events = StreamController<HlsPlayerEvent>.broadcast();
   StreamSubscription<Object?>? _nativeEvents;
   bool _disposed = false;
+  bool _started = false;
 
   /// The texture the player draws into, once the native player exists.
   ValueListenable<int?> get textureId => _textureId;
@@ -63,9 +64,11 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       final playerId = result?['playerId'] as int?;
       final textureId = result?['textureId'] as int?;
       if (playerId == null) throw StateError('no player id');
-      if (_disposed) {
+      // Disposed meanwhile: dispose() releases the native player.
+      if (_disposed) return playerId;
+      if (textureId == null) {
         await _channel.invokeMethod<void>('dispose', {'playerId': playerId});
-        return null;
+        throw StateError('no texture id');
       }
       _textureId.value = textureId;
       _nativeEvents = EventChannel('$hlsChannelName/events/$playerId')
@@ -74,6 +77,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       return playerId;
     } catch (error) {
       _logger.e(() => '[create] creating the native player failed: $error');
+      if (_events.isClosed) return null;
       _events.add(
         HlsPlayerFailed(
           HlsPlaybackError(
@@ -89,16 +93,19 @@ class MethodChannelHlsPlayer implements HlsPlayer {
 
   void _onNativeEvent(Object? raw) {
     if (raw is! Map || _events.isClosed) return;
-    final event = parseHlsPlayerEvent(raw);
-    switch (raw['event']) {
-      case 'videoSize':
+    try {
+      if (raw['event'] == 'videoSize') {
         final width = raw['width'] as num?;
         final height = raw['height'] as num?;
         if (width != null && height != null && width > 0 && height > 0) {
           _videoSize.value = Size(width.toDouble(), height.toDouble());
         }
+      }
+      final event = parseHlsPlayerEvent(raw);
+      if (event != null) _events.add(event);
+    } catch (error) {
+      _onNativeError(error);
     }
-    if (event != null) _events.add(event);
   }
 
   void _onNativeError(Object error) {
@@ -115,8 +122,28 @@ class MethodChannelHlsPlayer implements HlsPlayer {
     });
   }
 
+  /// Starts playback; calling it again does nothing. A native failure is
+  /// reported as [HlsPlayerFailed].
   @override
-  Future<void> start() => _call('start');
+  Future<void> start() async {
+    if (_started) return;
+    _started = true;
+    try {
+      await _call('start');
+    } catch (error) {
+      _logger.e(() => '[start] starting the native player failed: $error');
+      if (_events.isClosed) return;
+      _events.add(
+        HlsPlayerFailed(
+          HlsPlaybackError(
+            reason: HlsPlaybackErrorReason.other,
+            code: 'player_error',
+            message: '$error',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Future<void> pause() => _call('pause');
@@ -140,8 +167,11 @@ class MethodChannelHlsPlayer implements HlsPlayer {
   @override
   Future<void> dispose() async {
     if (_disposed) return;
-    final playerId = await _created;
     _disposed = true;
+    final playerId = await _created;
+    // A renderer stops showing the released texture.
+    _textureId.value = null;
+    _videoSize.value = null;
     await _nativeEvents?.cancel();
     await _events.close();
     if (playerId != null) {
