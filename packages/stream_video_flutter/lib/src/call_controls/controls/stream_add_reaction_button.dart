@@ -8,10 +8,10 @@ import '../../l10n/localization_extension.dart';
 
 /// A call control that opens a [StreamCallReactionPicker].
 ///
-/// The picker opens through [StreamAdaptiveMenuAnchor]: a bottom sheet when
-/// the theme's platform is Android or iOS, mobile browsers included, and an
-/// anchored menu elsewhere, unless [StreamAdaptiveMenuAnchorThemeData.useSheet]
-/// says otherwise. On a folded window it stays in the half the button is in.
+/// The picker opens through [StreamAdaptiveMenuAnchor]: a bottom sheet in an
+/// Android or iOS app, and an anchored menu on desktop and the web, mobile
+/// browsers included, unless [StreamAdaptiveMenuAnchorThemeData.useSheet] says
+/// otherwise. On a folded window it stays in the half the button is in.
 class StreamAddReactionButton extends StatelessWidget {
   /// Creates a new instance of [StreamAddReactionButton].
   const StreamAddReactionButton({
