@@ -233,4 +233,74 @@ void main() {
       await secondSubscription.cancel();
     },
   );
+
+  group('durationStream', () {
+    CallState callState({DateTime? startedAt, DateTime? liveEndedAt}) {
+      return CallState(
+        callCid: StreamCallCid.from(
+          type: StreamCallType.defaultType(),
+          id: 'id',
+        ),
+        currentUserId: 'userId',
+        preferences: DefaultCallPreferences(),
+      ).copyWith(startedAt: startedAt, liveEndedAt: liveEndedAt);
+    }
+
+    test(
+      'emits the current duration to a listener that joins mid-call',
+      () async {
+        final notifier = CallStateNotifier(
+          callState(
+            startedAt: DateTime.now().subtract(const Duration(seconds: 5)),
+          ),
+        );
+        addTearDown(notifier.dispose);
+
+        final durations = <Duration>[];
+        final subscription = notifier.durationStream.listen(durations.add);
+        addTearDown(subscription.cancel);
+
+        await Future<void>.delayed(Duration.zero);
+
+        expect(durations, hasLength(1));
+        expect(
+          durations.single,
+          greaterThanOrEqualTo(const Duration(seconds: 5)),
+        );
+        expect(durations.single, lessThan(const Duration(seconds: 6)));
+      },
+    );
+
+    test('emits nothing on listen before the call has started', () async {
+      final notifier = CallStateNotifier(callState());
+      addTearDown(notifier.dispose);
+
+      final durations = <Duration>[];
+      final subscription = notifier.durationStream.listen(durations.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(Duration.zero);
+
+      expect(durations, isEmpty);
+    });
+
+    test('emits nothing on listen after the live has ended', () async {
+      final now = DateTime.now();
+      final notifier = CallStateNotifier(
+        callState(
+          startedAt: now.subtract(const Duration(seconds: 5)),
+          liveEndedAt: now,
+        ),
+      );
+      addTearDown(notifier.dispose);
+
+      final durations = <Duration>[];
+      final subscription = notifier.durationStream.listen(durations.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(Duration.zero);
+
+      expect(durations, isEmpty);
+    });
+  });
 }

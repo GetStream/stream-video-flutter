@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- `Call.callDurationStream` now emits the current duration as soon as it is listened to.
+
 ## 1.8.0
 
 ### ✅ Added
