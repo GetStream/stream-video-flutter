@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:meta/meta.dart';
+
 import '../globals.dart' show streamVideoVersion;
 import '../protobuf/video/sfu/models/models.pb.dart' as sfu_models;
 import 'platform_detector/platform_detector.dart';
@@ -23,6 +27,9 @@ class VideoEnvironmentManager {
     _environment = environment;
   }
 
+  /// How long [ensureCollected] waits for a collection to finish.
+  static const collectionTimeout = Duration(seconds: 2);
+
   Future<void>? _collection;
   bool _collectionFinished = false;
 
@@ -30,15 +37,23 @@ class VideoEnvironmentManager {
   ///
   /// Runs the collection once; later calls return the same future. A failed
   /// collection is retried on the next call.
-  Future<void> collectAndUpdate() => _collection ??= _collectAndUpdate();
+  Future<void> collectAndUpdate() {
+    if (_collection case final collection?) return collection;
+
+    final collection = _collectAndUpdate();
+    _collection = collection;
+    unawaited(
+      collection.catchError((Object _) {
+        if (identical(_collection, collection)) _collection = null;
+      }),
+    );
+    return collection;
+  }
 
   Future<void> _collectAndUpdate() async {
     try {
       final environment = await VideoEnvironmentCollector.collect();
       updateEnvironment(environment);
-    } catch (_) {
-      _collection = null;
-      rethrow;
     } finally {
       _collectionFinished = true;
     }
@@ -46,15 +61,26 @@ class VideoEnvironmentManager {
 
   /// Completes once a collection has finished, starting one if none ran yet.
   ///
-  /// Waits at most once: after the first collection finishes, successful or
-  /// not, it completes right away. Never completes with an error.
+  /// Waits at most once and for at most [collectionTimeout]: after that it
+  /// completes right away, and a collection still running updates the
+  /// environment when it finishes. Never completes with an error.
   Future<void> ensureCollected() async {
     if (_collectionFinished) return;
     try {
-      await collectAndUpdate();
+      await collectAndUpdate().timeout(collectionTimeout);
     } catch (_) {
       // The fallback environment is used.
+    } finally {
+      _collectionFinished = true;
     }
+  }
+
+  /// Forgets the collection, so the next [collectAndUpdate] or
+  /// [ensureCollected] collects again.
+  @visibleForTesting
+  void resetCollection() {
+    _collection = null;
+    _collectionFinished = false;
   }
 
   /// The `X-Stream-Client` header value for the current environment.

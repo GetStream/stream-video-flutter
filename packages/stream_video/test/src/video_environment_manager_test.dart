@@ -3,7 +3,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video/globals.dart';
 import 'package:stream_video/src/video_environment.dart';
 import 'package:stream_video/src/video_environment_collector.dart';
 import 'package:stream_video/src/video_environment_manager.dart';
@@ -81,6 +83,43 @@ void main() {
         expect(calls, 2);
       },
     );
+
+    test('retries a collector that throws synchronously', () async {
+      var calls = 0;
+      VideoEnvironmentCollector.override = () {
+        calls++;
+        throw Exception('collect failed');
+      };
+      final manager = VideoEnvironmentManager();
+
+      await expectLater(manager.collectAndUpdate(), throwsException);
+      await expectLater(manager.collectAndUpdate(), throwsException);
+
+      expect(calls, 2);
+    });
+
+    test('ensureCollected stops waiting after the timeout', () {
+      fakeAsync((async) {
+        final completer = Completer<VideoEnvironment>();
+        VideoEnvironmentCollector.override = () => completer.future;
+        final manager = VideoEnvironmentManager();
+
+        var done = false;
+        unawaited(manager.ensureCollected().then((_) => done = true));
+        async.elapse(VideoEnvironmentManager.collectionTimeout);
+        expect(done, isTrue);
+
+        // Later calls no longer wait, and a late collection still lands.
+        var doneAgain = false;
+        unawaited(manager.ensureCollected().then((_) => doneAgain = true));
+        async.flushMicrotasks();
+        expect(doneAgain, isTrue);
+
+        completer.complete(_collected);
+        async.flushMicrotasks();
+        expect(manager.environment, _collected);
+      });
+    });
   });
 
   group('StreamVideo first connect', () {
@@ -99,6 +138,7 @@ void main() {
     });
 
     tearDown(() async {
+      videoEnvironmentManager.resetCollection();
       await StreamVideo.reset();
       await server.close(force: true);
     });
