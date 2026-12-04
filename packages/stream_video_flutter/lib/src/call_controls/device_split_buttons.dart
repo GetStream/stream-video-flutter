@@ -1,6 +1,5 @@
-// StreamSplitButton is still experimental in stream_core_flutter, and is
-// exported from its video library rather than from core, which this package's
-// barrel re-exports.
+// StreamSplitButton and StreamAdaptiveMenuAnchor are still experimental in
+// stream_core_flutter.
 // ignore_for_file: experimental_member_use
 
 import 'package:flutter/widgets.dart';
@@ -27,7 +26,7 @@ import '../l10n/localization_extension.dart';
 /// StreamMicrophoneSplitButton(
 ///   call: call,
 ///   // A control bar along the bottom of a call opens its menus upwards.
-///   menuDirection: StreamMenuDirection.up,
+///   menuDirection: .up,
 /// )
 /// ```
 /// {@end-tool}
@@ -40,7 +39,7 @@ class StreamMicrophoneSplitButton extends StatelessWidget {
     super.key,
     required Call call,
     this.devices,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
     this.stopTrackOnMute,
     this.onError,
   }) : _call = call,
@@ -59,7 +58,7 @@ class StreamMicrophoneSplitButton extends StatelessWidget {
     required bool enabled,
     VoidCallback? onPressed,
     bool unavailable = false,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
   }) : _call = null,
        _enabled = enabled,
        _onPressed = onPressed,
@@ -85,7 +84,7 @@ class StreamMicrophoneSplitButton extends StatelessWidget {
   ///
   /// A control bar along the bottom of a call opens upwards; the default suits
   /// a control with room below it.
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   /// Whether muting stops and releases the audio track, or keeps it and
   /// sends silence.
@@ -186,7 +185,7 @@ class StreamCameraSplitButton extends StatelessWidget {
     super.key,
     required Call call,
     this.devices,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
     this.onError,
   }) : _call = call,
        _enabled = null,
@@ -201,7 +200,7 @@ class StreamCameraSplitButton extends StatelessWidget {
     required bool enabled,
     VoidCallback? onPressed,
     bool unavailable = false,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
   }) : _call = null,
        _enabled = enabled,
        _onPressed = onPressed,
@@ -219,7 +218,7 @@ class StreamCameraSplitButton extends StatelessWidget {
 
   /// Which way the caret expects its menu to open. See
   /// [StreamMicrophoneSplitButton.menuDirection].
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   /// Called when the call refuses to turn the camera on or off. See
   /// [StreamMicrophoneSplitButton.onError].
@@ -384,22 +383,22 @@ class _DeviceSplitButton extends StatelessWidget {
   final bool enabled;
   final bool unavailable;
   final VoidCallback? onPressed;
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   @override
   Widget build(BuildContext context) {
     final icons = context.streamIcons;
     // Nothing to pick from — a simulator with no camera, or permission not
     // granted yet, so the platform names no devices.
-    final noChoice = sections.hasNoOptions;
+    final noChoice = !sections.hasEntries;
 
     // Closed, the caret points where the menu will appear; open, it points
     // back at the anchor, which is the way to close it again.
     IconData caret({required bool isOpen}) => switch ((menuDirection, isOpen)) {
-      (StreamMenuDirection.down, false) => icons.caretDown,
-      (StreamMenuDirection.down, true) => icons.caretUp,
-      (StreamMenuDirection.up, false) => icons.caretUp,
-      (StreamMenuDirection.up, true) => icons.caretDown,
+      (.down, false) => icons.caretDown,
+      (.down, true) => icons.caretUp,
+      (.up, false) => icons.caretUp,
+      (.up, true) => icons.caretDown,
     };
 
     return StreamAdaptiveMenuAnchor(
@@ -411,16 +410,16 @@ class _DeviceSplitButton extends StatelessWidget {
       // the leading half can be pressed is the caller's to say — a failed
       // open is worth retrying — while the caret follows what it has to
       // offer, which is nothing when the platform named no device.
-      builder: (context, handle) => StreamCallButtonBadge(
+      builder: (context, menu, _) => StreamCallButtonBadge(
         badge: unavailable ? const CallControlErrorBadge() : null,
         child: StreamSplitButton.icon(
           leadingIcon: Icon(icon),
-          trailingIcon: Icon(caret(isOpen: handle.isOpen)),
+          trailingIcon: Icon(caret(isOpen: menu.isOpen)),
           variant: enabled || unavailable ? .regular : .destructive,
           leadingTooltip: tooltip,
           trailingTooltip: trailingTooltip,
           onLeadingPressed: onPressed,
-          onTrailingPressed: noChoice ? null : handle.toggle,
+          onTrailingPressed: noChoice ? null : menu.toggle,
         ),
       ),
     );

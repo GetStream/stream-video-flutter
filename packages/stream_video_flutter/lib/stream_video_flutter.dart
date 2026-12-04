@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 /// Stream Video Flutter UI toolkit and widgets.
 ///
 /// High-level Flutter components, themes, and utilities for building call
@@ -6,7 +9,7 @@
 /// related helpers built on top of `package:stream_video/stream_video.dart`.
 library stream_video_flutter;
 
-export 'package:stream_core_flutter/core.dart' hide StreamTextTheme;
+export 'package:stream_core_flutter/video.dart' hide StreamTextTheme;
 export 'package:stream_video/stream_video.dart';
 export 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart'
     show
@@ -120,15 +123,6 @@ export 'src/utils/device_segmentation.dart' hide isDesktopOrWeb;
 export 'src/utils/display_fold.dart' hide trailingTopAnchorOf;
 export 'src/utils/present_icon.dart';
 export 'src/utils/screen_size.dart';
-export 'src/widgets/design_system_candidates/stream_adaptive_menu_anchor.dart';
-export 'src/widgets/design_system_candidates/stream_context_menu_anchor.dart';
-export 'src/widgets/design_system_candidates/stream_context_menu_heading.dart';
-export 'src/widgets/design_system_candidates/stream_empty_state.dart';
-export 'src/widgets/design_system_candidates/stream_modal_dialog.dart';
-export 'src/widgets/design_system_candidates/stream_modal_window.dart';
-export 'src/widgets/design_system_candidates/stream_radio_indicator.dart';
-export 'src/widgets/design_system_candidates/stream_select_input.dart';
-export 'src/widgets/design_system_candidates/stream_tab_bar.dart';
 export 'src/widgets/floating_view/floating_view_alignment.dart';
 export 'src/widgets/floating_view/floating_view_container.dart';
 export 'src/widgets/partial_call_state_builder.dart';

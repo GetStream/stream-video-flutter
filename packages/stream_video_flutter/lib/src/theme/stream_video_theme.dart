@@ -61,8 +61,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
     StreamFloatingParticipantTileThemeData? floatingParticipantTileTheme,
     StreamParticipantLabelThemeData? participantLabelTheme,
     StreamPictureInPictureThemeData? pictureInPictureTheme,
-    StreamAdaptiveMenuAnchorThemeData? adaptiveMenuAnchorTheme,
-    StreamModalWindowThemeData? modalWindowTheme,
     StreamConnectionQualityIndicatorThemeData? connectionQualityIndicatorTheme,
     StreamCallParticipantsGridThemeData? callParticipantsGridTheme,
     StreamDesktopScreenShareSelectorThemeData? desktopScreenShareSelectorTheme,
@@ -118,8 +116,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
       participantLabelTheme:
           participantLabelTheme ?? legacy?.toParticipantLabelThemeData(),
       pictureInPictureTheme: pictureInPictureTheme,
-      adaptiveMenuAnchorTheme: adaptiveMenuAnchorTheme,
-      modalWindowTheme: modalWindowTheme,
       connectionQualityIndicatorTheme:
           connectionQualityIndicatorTheme ??
           legacy?.toConnectionQualityIndicatorThemeData(),
@@ -193,8 +189,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
         const StreamFloatingParticipantTileThemeData(),
     this.participantLabelTheme = const StreamParticipantLabelThemeData(),
     this.pictureInPictureTheme = const StreamPictureInPictureThemeData(),
-    this.adaptiveMenuAnchorTheme = const StreamAdaptiveMenuAnchorThemeData(),
-    this.modalWindowTheme = const StreamModalWindowThemeData(),
     this.connectionQualityIndicatorTheme =
         const StreamConnectionQualityIndicatorThemeData(),
     this.callParticipantsGridTheme =
@@ -516,13 +510,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
   /// Theme for the picture-in-picture window.
   final StreamPictureInPictureThemeData pictureInPictureTheme;
 
-  /// Theme for the menus that open as an anchored menu on desktop and a sheet
-  /// on mobile.
-  final StreamAdaptiveMenuAnchorThemeData adaptiveMenuAnchorTheme;
-
-  /// Theme for the modal windows with a sidebar of tabs.
-  final StreamModalWindowThemeData modalWindowTheme;
-
   /// Theme for the connection quality indicator.
   final StreamConnectionQualityIndicatorThemeData
   connectionQualityIndicatorTheme;
@@ -605,8 +592,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
     StreamFloatingParticipantTileThemeData? floatingParticipantTileTheme,
     StreamParticipantLabelThemeData? participantLabelTheme,
     StreamPictureInPictureThemeData? pictureInPictureTheme,
-    StreamAdaptiveMenuAnchorThemeData? adaptiveMenuAnchorTheme,
-    StreamModalWindowThemeData? modalWindowTheme,
     StreamConnectionQualityIndicatorThemeData? connectionQualityIndicatorTheme,
     StreamCallParticipantsGridThemeData? callParticipantsGridTheme,
     StreamDesktopScreenShareSelectorThemeData? desktopScreenShareSelectorTheme,
@@ -655,10 +640,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
     pictureInPictureTheme: this.pictureInPictureTheme.merge(
       pictureInPictureTheme,
     ),
-    adaptiveMenuAnchorTheme: this.adaptiveMenuAnchorTheme.merge(
-      adaptiveMenuAnchorTheme,
-    ),
-    modalWindowTheme: this.modalWindowTheme.merge(modalWindowTheme),
     connectionQualityIndicatorTheme: this.connectionQualityIndicatorTheme.merge(
       connectionQualityIndicatorTheme,
     ),
@@ -726,10 +707,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
       pictureInPictureTheme: pictureInPictureTheme.merge(
         other.pictureInPictureTheme,
       ),
-      adaptiveMenuAnchorTheme: adaptiveMenuAnchorTheme.merge(
-        other.adaptiveMenuAnchorTheme,
-      ),
-      modalWindowTheme: modalWindowTheme.merge(other.modalWindowTheme),
       connectionQualityIndicatorTheme: connectionQualityIndicatorTheme.merge(
         other.connectionQualityIndicatorTheme,
       ),
@@ -874,20 +851,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
             t,
           ) ??
           pictureInPictureTheme,
-      adaptiveMenuAnchorTheme:
-          StreamAdaptiveMenuAnchorThemeData.lerp(
-            adaptiveMenuAnchorTheme,
-            other.adaptiveMenuAnchorTheme,
-            t,
-          ) ??
-          adaptiveMenuAnchorTheme,
-      modalWindowTheme:
-          StreamModalWindowThemeData.lerp(
-            modalWindowTheme,
-            other.modalWindowTheme,
-            t,
-          ) ??
-          modalWindowTheme,
       connectionQualityIndicatorTheme:
           StreamConnectionQualityIndicatorThemeData.lerp(
             connectionQualityIndicatorTheme,

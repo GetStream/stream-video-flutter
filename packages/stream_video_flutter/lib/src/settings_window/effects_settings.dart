@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
@@ -39,7 +42,7 @@ class _EffectsTabIcon extends StatelessWidget {
   const _EffectsTabIcon();
 
   @override
-  Widget build(BuildContext context) => Icon(context.streamIcons.effectsFill);
+  Widget build(BuildContext context) => Icon(context.streamIcons.sparkleFill);
 }
 
 class _EffectsTabLabel extends StatelessWidget {

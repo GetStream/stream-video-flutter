@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,7 +18,7 @@ class StreamIncomingVideoQualityButton extends StatefulWidget {
   const StreamIncomingVideoQualityButton({
     super.key,
     required this.call,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
   });
 
   /// The call whose incoming video quality is shown and set.
@@ -23,7 +26,7 @@ class StreamIncomingVideoQualityButton extends StatefulWidget {
 
   /// Which way the menu opens. A button along the bottom of the screen opens
   /// it upwards.
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   @override
   State<StreamIncomingVideoQualityButton> createState() =>
@@ -57,10 +60,10 @@ class _StreamIncomingVideoQualityButtonState
     // Points where the menu will appear, and back at the button while it is
     // open.
     return switch ((widget.menuDirection, isOpen)) {
-      (StreamMenuDirection.down, false) => icons.caretDown,
-      (StreamMenuDirection.down, true) => icons.caretUp,
-      (StreamMenuDirection.up, false) => icons.caretUp,
-      (StreamMenuDirection.up, true) => icons.caretDown,
+      (.down, false) => icons.caretDown,
+      (.down, true) => icons.caretUp,
+      (.up, false) => icons.caretUp,
+      (.up, true) => icons.caretDown,
     };
   }
 
@@ -92,9 +95,9 @@ class _StreamIncomingVideoQualityButtonState
           direction: widget.menuDirection,
           sections: [
             StreamMenuSection(
-              options: [
+              entries: [
                 for (final value in IncomingVideoQuality.values)
-                  StreamMenuOption(
+                  StreamMenuEntry(
                     label: value.label(context),
                     selected: value == quality,
                     onSelected: () => _setQuality(value),
@@ -102,16 +105,16 @@ class _StreamIncomingVideoQualityButtonState
               ],
             ),
           ],
-          builder: (context, handle) => Padding(
+          builder: (context, menu, _) => Padding(
             padding: _tapTargetInset(context),
             child: Tooltip(
               message: translations.deviceSettingsIncomingVideoQuality,
               child: StreamButton(
                 style: StreamButtonStyle.secondary,
                 iconLeft: Icon(context.streamIcons.slidersFill),
-                iconRight: Icon(_caret(context, isOpen: handle.isOpen)),
-                isSelected: handle.isOpen,
-                onPressed: handle.toggle,
+                iconRight: Icon(_caret(context, isOpen: menu.isOpen)),
+                isSelected: menu.isOpen,
+                onPressed: menu.toggle,
                 child: Text(quality.shortLabel(context)),
               ),
             ),
