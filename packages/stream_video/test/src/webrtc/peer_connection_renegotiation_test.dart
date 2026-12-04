@@ -971,7 +971,7 @@ void main() {
     });
 
     const gracePeriod = StreamPeerConnection.noLocalCandidatesGracePeriod;
-    const justBeforeGrace = Duration(milliseconds: 1999);
+    final justBeforeGrace = gracePeriod - const Duration(milliseconds: 1);
 
     test('gathering that completes without a local candidate asks for a '
         'rejoin after the grace period', () {
@@ -1061,6 +1061,116 @@ void main() {
       });
     });
 
+    test('a new round that completes empty rejoins once, a grace period '
+        'after its own completion', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
+
+        var calls = 0;
+        sp.onReconnectionNeeded = (_, _, _) => calls++;
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(justBeforeGrace);
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(justBeforeGrace);
+        expect(calls, 0);
+
+        async.elapse(gracePeriod);
+        expect(calls, 1);
+      });
+    });
+
+    test('a second completion without a new round rejoins once', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
+
+        var calls = 0;
+        sp.onReconnectionNeeded = (_, _, _) => calls++;
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(gracePeriod * 2);
+
+        expect(calls, 1);
+      });
+    });
+
+    test('an end-of-candidates marker after completion still rejoins', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
+
+        var calls = 0;
+        sp.onReconnectionNeeded = (_, _, _) => calls++;
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        pc.capturedOnIceCandidate!(rtc.RTCIceCandidate('', '0', 0));
+        async.elapse(gracePeriod);
+
+        expect(calls, 1);
+      });
+    });
+
+    test('dispose during the grace period cancels the pending rejoin', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.publisher,
+          iceConnected: false,
+        );
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        expect(async.pendingTimers, isNotEmpty);
+
+        sp.dispose();
+        async.flushMicrotasks();
+
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
     test('leaving during the grace period asks for nothing', () {
       fakeAsync((async) {
         final pc = _FakeRtcPeerConnection();
@@ -1136,7 +1246,7 @@ void main() {
       });
     });
 
-    test('a new gathering round restarts the grace period', () {
+    test('a new gathering round cancels the pending rejoin', () {
       fakeAsync((async) {
         final pc = _FakeRtcPeerConnection();
         final sp = _build(
