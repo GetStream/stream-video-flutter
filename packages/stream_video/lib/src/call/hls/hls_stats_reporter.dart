@@ -1,0 +1,260 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:meta/meta.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../open_api/video/coordinator/api.dart';
+import '../../errors/stream_video_exception.dart';
+import '../../logger/impl/tagged_logger.dart';
+import '../../utils/none.dart';
+import '../../utils/result.dart';
+import 'hls_player.dart';
+import 'hls_stats_tracer.dart';
+
+/// Sends one `hls_stats` report.
+@internal
+typedef HlsStatsSender =
+    Future<Result<None>> Function(ReportHLSStatsRequest request);
+
+/// Who sends the HLS stats: the SDK, the OS and the browser.
+@internal
+typedef HlsStatsClient = ({
+  String sdk,
+  String sdkVersion,
+  String? os,
+  String? osVersion,
+  String? browser,
+  String? browserVersion,
+});
+
+/// Reports one HLS playback session to `hls_stats`: `started` when the
+/// player starts loading, `stats` every interval, and `ended`.
+///
+/// `started` and `ended` are retried after 1, 2 and 4 s on a network error,
+/// 408, 429 or 5xx. A refused stats token (403) stops the reports. Events
+/// stay buffered until a report carrying them reaches the server.
+@internal
+class HlsStatsReporter {
+  HlsStatsReporter({
+    required HlsStatsSender send,
+    required this._player,
+    required this._tracer,
+    required String statsToken,
+    required String callSessionId,
+    required String unifiedSessionId,
+    required HlsStatsClient client,
+    required this.interval,
+  }) : _sendRequest = send,
+       _request = ReportHLSStatsRequest(
+         statsToken: statsToken,
+         callSessionId: callSessionId,
+         unifiedSessionId: unifiedSessionId,
+         userSessionId: const Uuid().v4(),
+         sdk: client.sdk,
+         sdkVersion: client.sdkVersion,
+         os: client.os,
+         osVersion: client.osVersion,
+         browser: client.browser,
+         browserVersion: client.browserVersion,
+         // ignore: deprecated_member_use_from_same_package, required field
+         timestamp: 0,
+         type: ReportHLSStatsRequestType.started,
+       );
+
+  /// Creates a reporter for a player, or returns null when the call has the
+  /// HLS stats turned off or the server sent no stats token.
+  static HlsStatsReporter? create({
+    required HlsStatsSender send,
+    required HlsPlayer player,
+    required HlsStatsTracer tracer,
+    required StatsOptions statsOptions,
+    required String? statsToken,
+    required String callSessionId,
+    required String unifiedSessionId,
+    required HlsStatsClient client,
+  }) {
+    if (statsOptions.enableHlsStats == false ||
+        statsToken == null ||
+        statsToken.isEmpty ||
+        callSessionId.isEmpty) {
+      return null;
+    }
+
+    return HlsStatsReporter(
+      send: send,
+      player: player,
+      tracer: tracer,
+      statsToken: statsToken,
+      callSessionId: callSessionId,
+      unifiedSessionId: unifiedSessionId,
+      client: client,
+      interval: intervalOf(statsOptions),
+    );
+  }
+
+  /// The interval of the `stats` reports: `reporting_hls_interval_ms`, else
+  /// `reporting_interval_ms`, else 10 s, kept between 1 and 60 s. The server
+  /// ends a session that sends nothing for twice its longest interval plus
+  /// 30 s.
+  static Duration intervalOf(StatsOptions options) {
+    final hlsMs = options.reportingHlsIntervalMs ?? 0;
+    final ms = hlsMs > 0
+        ? hlsMs
+        : options.reportingIntervalMs > 0
+        ? options.reportingIntervalMs
+        : 10000;
+    return Duration(milliseconds: ms.clamp(1000, 60000));
+  }
+
+  static const retryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
+
+  final HlsStatsSender _sendRequest;
+  final HlsPlayer _player;
+  final HlsStatsTracer _tracer;
+  final ReportHLSStatsRequest _request;
+  final _logger = taggedLogger(tag: 'SV:HlsStatsReporter');
+
+  /// How often a `stats` report goes out.
+  final Duration interval;
+
+  Timer? _timer;
+  Future<void> _sending = Future.value();
+  bool _isStarted = false;
+  bool _isStopped = false;
+  bool _isTokenRefused = false;
+
+  /// Sends `started` and starts the `stats` reports.
+  void start() {
+    if (_isStarted || _isStopped) return;
+    _isStarted = true;
+
+    unawaited(_enqueue(ReportHLSStatsRequestType.started, retry: true));
+    _timer = Timer.periodic(interval, (_) => unawaited(_sendStats()));
+  }
+
+  /// Sends `ended`, with `end_reason` `error` when the tracer holds an error
+  /// code, else `left`.
+  ///
+  /// Returns once the final stats are read from the player, so the player
+  /// can be released then; the report itself goes out after that.
+  Future<void> stop() async {
+    if (_isStopped) return;
+    _isStopped = true;
+    _timer?.cancel();
+    _timer = null;
+    if (!_isStarted) {
+      _tracer.stop();
+      return;
+    }
+
+    final stats = await _sample();
+    _tracer.stop();
+    final errorCode = _tracer.errorCode;
+    unawaited(
+      _enqueue(
+        ReportHLSStatsRequestType.ended,
+        stats: stats,
+        endReason: errorCode == null
+            ? ReportHLSStatsRequestEndReason.left
+            : ReportHLSStatsRequestEndReason.error,
+        errorCode: errorCode,
+        retry: true,
+      ),
+    );
+  }
+
+  /// The reports still going out, for tests.
+  @visibleForTesting
+  Future<void> get idle => _sending;
+
+  Future<void> _sendStats() async {
+    final stats = await _sample();
+    if (_isStopped) return;
+    await _enqueue(ReportHLSStatsRequestType.stats, stats: stats);
+  }
+
+  /// Sends reports one after another, so their events stay in order.
+  Future<void> _enqueue(
+    ReportHLSStatsRequestType type, {
+    HLSPlaybackStats? stats,
+    ReportHLSStatsRequestEndReason? endReason,
+    String? errorCode,
+    bool retry = false,
+  }) {
+    return _sending = _sending.then(
+      (_) =>
+          _send(
+            type,
+            stats: stats,
+            endReason: endReason,
+            errorCode: errorCode,
+            retry: retry,
+          ).catchError(
+            (Object e, StackTrace stk) =>
+                _logger.w(() => '[send] $type failed: $e\n$stk'),
+          ),
+    );
+  }
+
+  Future<void> _send(
+    ReportHLSStatsRequestType type, {
+    required HLSPlaybackStats? stats,
+    required ReportHLSStatsRequestEndReason? endReason,
+    required String? errorCode,
+    required bool retry,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      if (_isTokenRefused) return;
+
+      final events = _tracer.take();
+      final result = await _sendRequest(
+        _request.copyWith(
+          type: type,
+          stats: stats,
+          events: events,
+          endReason: endReason,
+          errorCode: errorCode,
+          // ignore: deprecated_member_use_from_same_package, required field
+          timestamp: clock.now().millisecondsSinceEpoch,
+        ),
+      );
+      if (result is! Failure) return;
+
+      final status = result.videoError.apiStatusCode;
+      if (status == 403) {
+        _logger.w(() => '[send] stats token refused, stopping the reports');
+        _isTokenRefused = true;
+        _timer?.cancel();
+        _timer = null;
+      }
+      final retryable =
+          status == null || status == 408 || status == 429 || status >= 500;
+      if (retryable) _tracer.rollback(events);
+
+      if (!retry || !retryable || attempt >= retryDelays.length) {
+        _logger.w(() => '[send] $type failed: ${result.error}');
+        return;
+      }
+      await Future<void>.delayed(retryDelays[attempt]);
+    }
+  }
+
+  Future<HLSPlaybackStats> _sample() async {
+    var metrics = const HlsPlayerMetrics();
+    try {
+      metrics = await _player.metrics();
+    } catch (e) {
+      _logger.w(() => '[sample] reading the player metrics failed: $e');
+    }
+    return hlsPlaybackStats(
+      metrics: metrics,
+      totals: _tracer.sample(),
+      now: clock.now(),
+    );
+  }
+}

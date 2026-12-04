@@ -727,6 +727,31 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
   }
 
+  @override
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  }) async {
+    try {
+      _logger.v(() => '[reportHlsStats] cid: $callCid, type: ${request.type}');
+      final result = await _defaultApi.reportHLSStats(
+        type: callCid.type.value,
+        id: callCid.id,
+        reportHLSStatsRequest: request,
+      );
+      return result.fold<Result<None>>(
+        onSuccess: (_) => const Result.success(none),
+        onFailure: (error, stackTrace) => Result.failure(
+          StreamVideoExceptions.compose(error, stackTrace),
+          stackTrace,
+        ),
+      );
+    } catch (e, stk) {
+      _logger.w(() => '[reportHlsStats] failed: $e');
+      return Result.failure(StreamVideoExceptions.compose(e, stk), stk);
+    }
+  }
+
   /// Attempts to join a Call. If successful, gives us more information
   /// about the user and the call itself.
   @override
