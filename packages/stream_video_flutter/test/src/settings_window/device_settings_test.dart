@@ -377,7 +377,7 @@ void main() {
         'StreamDeviceSettings renders the device fields',
         fileName: 'stream_device_settings',
         brightness: brightness,
-        constraints: const BoxConstraints.tightFor(width: 520, height: 720),
+        constraints: const BoxConstraints.tightFor(width: 520, height: 728),
         pumpBeforeTest: (tester) async {
           deviceChanges.add(const [_camera, _microphone, _speaker]);
           await tester.pumpAndSettle();
