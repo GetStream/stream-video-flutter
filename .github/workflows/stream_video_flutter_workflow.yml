@@ -228,6 +228,7 @@ jobs:
             packages/stream_video/lib/stream_video.dart
             packages/stream_video_filters/lib
             packages/stream_video_flutter/lib
+            packages/stream_video_hls/lib
             packages/stream_video_noise_cancellation/lib
             packages/stream_video_push_notification/lib
             packages/stream_video_screen_sharing/lib
