@@ -8,17 +8,17 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
   dynamic_color
   file_selector_windows
-  firebase_core
   firebase_auth
+  firebase_core
   gal
   pasteboard
   permission_handler_windows
   record_windows
   screen_retriever_windows
+  share_plus
   stream_thumbnail
   stream_webrtc_flutter
   url_launcher_windows
-  share_plus
   window_manager
 )
 
