@@ -26,6 +26,13 @@ bool get kIsProd => (kIsWeb ? _kWebFlavor : appFlavor) == 'prod';
 bool get kFirebaseSupported =>
     kIsWeb || defaultTargetPlatform != TargetPlatform.linux;
 
+/// Google sign-in is supported on web, Android, iOS and macOS.
+bool get kGoogleSignInSupported =>
+    kIsWeb ||
+    defaultTargetPlatform == TargetPlatform.android ||
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.macOS;
+
 /// Returns the chat channel type to use for [environment].
 ///
 /// Custom environments use the type configured on [CustomEnvironmentLoader]
