@@ -181,7 +181,7 @@ be built in parallel.
   (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
   `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
   (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
-- [ ] **5. iOS player** (darwin sources). AVPlayer + `AVPlayerItemVideoOutput` texture; reload with
+- [x] **5. iOS player** (darwin sources). #1793 AVPlayer + `AVPlayerItemVideoOutput` texture; reload with
   1/2/4/8 s backoff for recoverable errors, terminal for 401/403/404 and malformed playlists; empty
   master playlist check; live-edge seek on stall recovery and foreground; `.playback` /
   `.moviePlayback` audio session that hands back to WebRTC only while HLS owns it; keep playing in the
@@ -331,7 +331,7 @@ be built in parallel.
   checks that a 404 playlist fails with `IO_BAD_HTTP_STATUS`. Run locally; CI has no device.
 
 
-### 5. iOS player
+### 5. iOS player (#1793)
 
 - `HlsTexturePlayer` (Swift, in the package's `ios/` Swift package; shared with macOS in step 9):
   `AVPlayer` + `AVPlayerItemVideoOutput` (BGRA) → `FlutterTexture.copyPixelBuffer`, pulled by a
