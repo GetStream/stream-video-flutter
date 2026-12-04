@@ -58,7 +58,7 @@ class MethodChannelHlsPlayer implements HlsPlayer, HlsVideoView {
   ValueListenable<int?> get textureId => _textureId;
   final _textureId = ValueNotifier<int?>(null);
 
-  /// The size of the video, once the first frame is known.
+  @override
   ValueListenable<Size?> get videoSize => _videoSize;
   final _videoSize = ValueNotifier<Size?>(null);
 

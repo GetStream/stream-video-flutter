@@ -329,6 +329,12 @@ abstract class StreamVideoFlutterLocalizations {
   /// **'The livestream could not be played.'**
   String get livestreamPlaybackFailed;
 
+  /// Shown over a livestream the browser did not let play on its own, above the tap to play button.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser waits for a tap to play the livestream.'**
+  String get livestreamAutoplayBlocked;
+
   /// Button that starts a livestream the browser did not let play on its own.
   ///
   /// In en, this message translates to:

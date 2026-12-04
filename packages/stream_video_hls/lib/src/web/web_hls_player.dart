@@ -4,6 +4,7 @@ import 'dart:js_interop_unsafe';
 import 'dart:ui' as ui;
 import 'dart:ui_web' as ui_web;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:stream_video/hls.dart';
@@ -74,6 +75,10 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   final _logger = taggedLogger(tag: 'SV:WebHlsPlayer');
   final _events = StreamController<HlsPlayerEvent>.broadcast();
   final _frame = ValueNotifier<ui.Image?>(null);
+  final _videoSize = ValueNotifier<Size?>(null);
+
+  @override
+  ValueListenable<Size?> get videoSize => _videoSize;
   final _listeners = <(String, JSFunction)>[];
 
   web.HTMLVideoElement? _video;
@@ -532,6 +537,8 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
         return;
       }
       _frameCopyFailures = 0;
+      final size = Size(width.toDouble(), height.toDouble());
+      if (_videoSize.value != size) _videoSize.value = size;
       final previous = _frame.value;
       _frame.value = image;
       previous?.dispose();

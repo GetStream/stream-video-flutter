@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
 
 import '../../test_utils/test_wrapper.dart';
+import '../mocks.dart';
 import 'fake_livestream_call.dart';
 
 void main() {
@@ -29,26 +30,38 @@ void main() {
       .copyWithHlsPlayback(state: state, error: error);
 
   late FakeLivestreamCall call;
+  late List<LivestreamHlsVideoProperties> built;
 
   setUp(() {
+    built = [];
     call = FakeLivestreamCall(withPlayback(HlsPlaybackState.playing));
     when(
       () => call.setHlsPlaybackPaused(any()),
     ).thenAnswer((_) async {});
   });
 
-  Widget video(BuildContext context, Call call) =>
-      const ColoredBox(key: ValueKey('hls-video'), color: Colors.black);
+  Widget video(BuildContext context, LivestreamHlsVideoProperties properties) {
+    built.add(properties);
+    return const ColoredBox(key: ValueKey('hls-video'), color: Colors.black);
+  }
 
   Future<void> pumpContent(
     WidgetTester tester, {
-    LivestreamHlsVideoBuilder? videoBuilder = _defaultVideo,
+    bool withVideo = true,
+    VideoFit videoFit = VideoFit.adaptive,
+    WidgetBuilder? backButtonBuilder,
+    TextDirection textDirection = TextDirection.ltr,
   }) async {
     await tester.pumpWidget(
       TestWrapper(
-        child: LivestreamContent(
-          call: call,
-          hlsVideoBuilder: videoBuilder == _defaultVideo ? video : videoBuilder,
+        child: Directionality(
+          textDirection: textDirection,
+          child: LivestreamContent(
+            call: call,
+            hlsVideoBuilder: withVideo ? video : null,
+            videoFit: videoFit,
+            backButtonBuilder: backButtonBuilder,
+          ),
         ),
       ),
     );
@@ -65,7 +78,7 @@ void main() {
   testWidgets('says the livestream cannot play without a video builder', (
     tester,
   ) async {
-    await pumpContent(tester, videoBuilder: null);
+    await pumpContent(tester, withVideo: false);
 
     expect(find.text('The livestream could not be played.'), findsOneWidget);
   });
@@ -127,6 +140,100 @@ void main() {
     expect(find.widgetWithText(StreamButton, 'Tap to play'), findsOneWidget);
   });
 
+  testWidgets('hands the call and the video fit to the builder', (
+    tester,
+  ) async {
+    await pumpContent(tester, videoFit: VideoFit.cover);
+
+    expect(built.last.call, same(call));
+    expect(built.last.videoFit, VideoFit.cover);
+  });
+
+  testWidgets('shows a spinner before the player reports a state', (
+    tester,
+  ) async {
+    call.callState = withPlayback(null);
+    await pumpContent(tester);
+
+    expect(find.byType(StreamLoadingSpinner), findsOneWidget);
+  });
+
+  testWidgets('a failure wins over a blocked stream', (tester) async {
+    call.callState = withPlayback(
+      HlsPlaybackState.paused,
+      blocked: true,
+      error: const HlsPlaybackError(
+        reason: HlsPlaybackErrorReason.source,
+        code: 'IO_BAD_HTTP_STATUS',
+      ),
+    );
+    await pumpContent(tester);
+
+    expect(find.text('The livestream could not be played.'), findsOneWidget);
+    expect(find.text('Tap to play'), findsNothing);
+  });
+
+  testWidgets('tap to play resumes the web audio, and the video ignores '
+      'taps meanwhile', (tester) async {
+    final audio = MockPlatformAudioController();
+    when(audio.resumeWebAudioPlayback).thenAnswer((_) async {});
+    PlatformAudioController.instance = audio;
+    addTearDown(() => PlatformAudioController.instance = null);
+    call.callState = withPlayback(HlsPlaybackState.paused, blocked: true);
+    await pumpContent(tester);
+
+    await tester.tap(find.widgetWithText(StreamButton, 'Tap to play'));
+    verify(audio.resumeWebAudioPlayback).called(1);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verifyNever(() => call.setHlsPlaybackPaused(any()));
+  });
+
+  testWidgets('switches between the HLS video and the hosts', (tester) async {
+    await pumpContent(tester);
+    expect(find.byKey(const ValueKey('hls-video')), findsOneWidget);
+
+    call.callState = call.callState.copyWith(
+      playbackType: const PlaybackType.webRtc(),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('hls-video')), findsNothing);
+    expect(find.text("The host's video is not available."), findsOneWidget);
+
+    call.callState = call.callState.copyWith(
+      playbackType: const PlaybackType.hls(playlistUrl: playlistUrl),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('hls-video')), findsOneWidget);
+  });
+
+  testWidgets('shows the connection status instead while not connected', (
+    tester,
+  ) async {
+    call.callState = call.callState.copyWith(status: CallStatus.connecting());
+    await pumpContent(tester);
+
+    expect(find.byKey(const ValueKey('hls-video')), findsNothing);
+  });
+
+  testWidgets('keeps the back button at the start, right to left too', (
+    tester,
+  ) async {
+    Widget back(BuildContext context) =>
+        const SizedBox.square(key: ValueKey('back'), dimension: 40);
+
+    await pumpContent(
+      tester,
+      backButtonBuilder: back,
+      textDirection: TextDirection.rtl,
+    );
+
+    final content = tester.getRect(find.byType(LivestreamContent));
+    final button = tester.getRect(find.byKey(const ValueKey('back')));
+    expect(button.right, content.right);
+  });
+
   testWidgets('LivestreamPlayer hands its HLS video builder to the content', (
     tester,
   ) async {
@@ -144,5 +251,3 @@ void main() {
     expect(find.byKey(const ValueKey('hls-video')), findsOneWidget);
   });
 }
-
-Widget _defaultVideo(BuildContext context, Call call) => const SizedBox();
