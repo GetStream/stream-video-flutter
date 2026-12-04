@@ -39,6 +39,7 @@ jobs:
       android_tests: ${{ steps.filter.outputs.android_tests }}
       ios_tests: ${{ steps.filter.outputs.ios_tests }}
       macos_tests: ${{ steps.filter.outputs.macos_tests }}
+      cpp_tests: ${{ steps.filter.outputs.cpp_tests }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,6 +78,9 @@ jobs:
               - 'webrtc/stream_webrtc_flutter/macos/**'
               - 'webrtc/stream_webrtc_flutter/example/macos/**'
               - 'webrtc/stream_webrtc_flutter/example/ios/RunnerTests/**'
+            # The C++ shared by Linux, Windows and Embedded Linux.
+            cpp_tests:
+              - 'webrtc/stream_webrtc_flutter/common/cpp/**'
 
   # No `name:`: the ruleset requires `analyze` by job ID, which this job shares.
   analyze:
@@ -226,6 +230,10 @@ jobs:
       - name: 🏗️ Build
         working-directory: ${{ env.example }}
         run: flutter build linux
+
+      - name: 🧪 C++ Unit Tests
+        if: needs.gate.outputs.cpp_tests == 'true'
+        run: .github/workflows/scripts/native-tests.sh cpp "$package"
 
   build-elinux:
     needs: gate
