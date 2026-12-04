@@ -297,6 +297,9 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     expect(const StreamHlsPlayerFactory().isSupported, isTrue);
 
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    expect(const StreamHlsPlayerFactory().isSupported, isTrue);
+
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     expect(const StreamHlsPlayerFactory().isSupported, isFalse);
   });

@@ -1,14 +1,16 @@
 import AVFoundation
 import AVKit
+#if os(iOS)
 import Flutter
 import UIKit
+#else
+import FlutterMacOS
+#endif
 
 /// Plays one HLS playlist with AVPlayer into a Flutter texture, and reports
 /// what happens on its event channel. Main thread only, except
 /// `copyPixelBuffer`, which Flutter calls on its raster thread.
-final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
-    AVPictureInPictureControllerDelegate
-{
+final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private static let reloadTimeout: TimeInterval = 6
     private static let maxReloadDelay: TimeInterval = 8
     private static let defaultHoldBack: TimeInterval = 6
@@ -33,7 +35,11 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     private var itemObservations: [NSKeyValueObservation] = []
     private var playerObservation: NSKeyValueObservation?
     private var notificationTokens: [NSObjectProtocol] = []
+    #if os(iOS)
     private var displayLink: CADisplayLink?
+    #else
+    private var frameTimer: Timer?
+    #endif
 
     private let bufferLock = NSLock()
     private var latestBuffer: CVPixelBuffer?
@@ -53,8 +59,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     private var reloadCount = 0
     private var reloadWork: DispatchWorkItem?
     private var lastVideoSize: CGSize = .zero
+    #if os(iOS)
     private var pipLayer: AVPlayerLayer?
     private var pipController: AVPictureInPictureController?
+    #endif
 
     init(url: URL, textures: FlutterTextureRegistry, eventChannel: FlutterEventChannel) {
         self.url = url
@@ -99,6 +107,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         player.isMuted = muted
     }
 
+    #if os(iOS)
     /// Renderers that asked for picture in picture and still want it.
     private var pipRequests = 0
     private var keyWindowObserver: NSObjectProtocol?
@@ -115,7 +124,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
             stopPictureInPicture()
             return true
         }
-        guard AVPictureInPictureController.isPictureInPictureSupported() else {
+        guard Self.isPictureInPictureSupported else {
             return false
         }
         setUpPictureInPicture()
@@ -183,19 +192,22 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
             .first(where: \.isKeyWindow)
     }
 
-    func pictureInPictureController(
-        _ pictureInPictureController: AVPictureInPictureController,
-        restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
-    ) {
-        // The app's own view still shows the video.
-        completionHandler(true)
-    }
+    #else
+    /// Picture in picture is not set up on macOS.
+    func setPictureInPictureEnabled(_ enabled: Bool) -> Bool { !enabled }
 
-    func pictureInPictureController(
-        _ pictureInPictureController: AVPictureInPictureController,
-        failedToStartPictureInPictureWithError error: Error
-    ) {
-        NSLog("[stream_video_hls] picture in picture did not start: \(error)")
+    var isPictureInPicturePossible: Bool { false }
+
+    private func stopPictureInPicture() {}
+    #endif
+
+    /// Whether this device can show picture in picture.
+    static var isPictureInPictureSupported: Bool {
+        #if os(iOS)
+        return AVPictureInPictureController.isPictureInPictureSupported()
+        #else
+        return false
+        #endif
     }
 
     func metrics() -> [String: Any?] {
@@ -228,15 +240,22 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         guard !released else { return }
         released = true
         reloadWork?.cancel()
+        #if os(iOS)
         displayLink?.invalidate()
         displayLink = nil
+        #else
+        frameTimer?.invalidate()
+        frameTimer = nil
+        #endif
         itemObservations.forEach { $0.invalidate() }
         itemObservations.removeAll()
         playerObservation?.invalidate()
         playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
+        #if os(iOS)
         pipRequests = 0
+        #endif
         stopPictureInPicture()
         player.pause()
         player.replaceCurrentItem(with: nil)
@@ -534,6 +553,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     /// interruption, and nothing resumes it. Resumes it unless the viewer
     /// paused it.
     private func observeApp() {
+        #if os(iOS)
         let center = NotificationCenter.default
         notificationTokens.append(center.addObserver(
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
@@ -549,6 +569,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
             guard type == .ended, options?.contains(.shouldResume) == true else { return }
             self?.resumeAfterSystemPause()
         })
+        #endif
     }
 
     private func resumeAfterSystemPause() {
@@ -564,9 +585,17 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     // MARK: - Frames
 
     private func startDisplayLink() {
+        #if os(iOS)
         let link = CADisplayLink(target: DisplayLinkTarget(self), selector: #selector(DisplayLinkTarget.tick))
         link.add(to: .main, forMode: .common)
         displayLink = link
+        #else
+        // Polls for new frames at the display rate a Mac commonly has.
+        let target = DisplayLinkTarget(self)
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { _ in target.tick() }
+        RunLoop.main.add(timer, forMode: .common)
+        frameTimer = timer
+        #endif
     }
 
     fileprivate func onDisplayLink() {
@@ -620,3 +649,22 @@ private final class DisplayLinkTarget {
         player?.onDisplayLink()
     }
 }
+
+#if os(iOS)
+extension HlsTexturePlayer: AVPictureInPictureControllerDelegate {
+    func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
+    ) {
+        // The app's own view still shows the video.
+        completionHandler(true)
+    }
+
+    func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        failedToStartPictureInPictureWithError error: Error
+    ) {
+        NSLog("[stream_video_hls] picture in picture did not start: \(error)")
+    }
+}
+#endif
