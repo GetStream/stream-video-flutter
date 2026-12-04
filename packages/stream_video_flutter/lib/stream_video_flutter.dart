@@ -100,6 +100,7 @@ export 'src/components/stream_video_component_builders.dart';
 export 'src/livestream/livestream_backstage_content.dart';
 export 'src/livestream/livestream_content.dart';
 export 'src/livestream/livestream_ended_content.dart';
+export 'src/livestream/livestream_hls_content.dart';
 export 'src/livestream/livestream_info.dart';
 export 'src/livestream/livestream_player.dart';
 export 'src/livestream/livestream_speakerphone_option.dart';

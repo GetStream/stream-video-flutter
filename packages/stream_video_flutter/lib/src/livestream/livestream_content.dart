@@ -116,10 +116,16 @@ class LivestreamContent extends StatefulWidget {
     this.layoutMode = ParticipantLayoutMode.grid,
     this.screenShareMode = LivestreamScreenShareMode.spotlight,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hlsVideoBuilder,
   });
 
   /// Represents a call.
   final Call call;
+
+  /// Builds the video while the call plays the livestream over HLS, such as
+  /// `StreamHlsVideoRenderer(call: call)` from the `stream_video_hls`
+  /// package. On HLS the call has no participants to show.
+  final LivestreamHlsVideoBuilder? hlsVideoBuilder;
 
   /// [WidgetBuilder] used to build an action button over the top start
   /// corner.
@@ -254,44 +260,66 @@ class _LivestreamContentState extends State<LivestreamContent> {
 
   static CallStatus _status(CallState state) => state.status;
 
+  static bool _isHls(CallState state) => state.playbackType.isHls;
+
   @override
   Widget build(BuildContext context) {
-    final backButtonBuilder = widget.backButtonBuilder;
-
     // Status stays on the raw state so a disconnect is acted on at once; the
     // participants come through the throttled stream.
     return PartialCallStateBuilder(
       call: call,
       selector: _status,
       builder: (context, status) {
-        return CallParticipantsBuilder(
-          call: call,
-          builder: (context, participants) {
-            final isLive =
-                status.isConnected ||
-                status.isFastReconnecting ||
-                status.isMigrating;
+        final isLive =
+            status.isConnected ||
+            status.isFastReconnecting ||
+            status.isMigrating;
 
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                if (isLive)
-                  _liveBody(context, status, participants)
-                else
-                  _notConnectedBody(context, status),
-                if (backButtonBuilder != null)
-                  PositionedDirectional(
-                    top: 0,
-                    start: 0,
-                    child: SafeArea(child: backButtonBuilder(context)),
-                  ),
-                if (widget.displayDiagnostics)
-                  CallDiagnosticsContent(call: call),
-              ],
+        return PartialCallStateBuilder(
+          call: call,
+          selector: _isHls,
+          builder: (context, isHls) {
+            if (isHls) {
+              return _framed(
+                context,
+                isLive
+                    ? LivestreamHlsContent(
+                        call: call,
+                        videoBuilder: widget.hlsVideoBuilder,
+                      )
+                    : _notConnectedBody(context, status),
+              );
+            }
+            return CallParticipantsBuilder(
+              call: call,
+              builder: (context, participants) => _framed(
+                context,
+                isLive
+                    ? _liveBody(context, status, participants)
+                    : _notConnectedBody(context, status),
+              ),
             );
           },
         );
       },
+    );
+  }
+
+  /// [body] with the back button and the diagnostics over it.
+  Widget _framed(BuildContext context, Widget body) {
+    final backButtonBuilder = widget.backButtonBuilder;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        if (backButtonBuilder != null)
+          PositionedDirectional(
+            top: 0,
+            start: 0,
+            child: SafeArea(child: backButtonBuilder(context)),
+          ),
+        if (widget.displayDiagnostics) CallDiagnosticsContent(call: call),
+      ],
     );
   }
 
