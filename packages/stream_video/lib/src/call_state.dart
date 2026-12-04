@@ -243,8 +243,9 @@ class CallState extends Equatable {
   /// value: check [hlsPlaybackError] first.
   final HlsPlaybackState? hlsPlaybackState;
 
-  /// The failure that stopped HLS playback. Cleared when playback reaches
-  /// [HlsPlaybackState.playing] again, and null while the call is not on HLS.
+  /// The failure that stopped HLS playback, and null while the call is not
+  /// on HLS. The failed player is released; a broadcast restart clears the
+  /// error and plays again.
   ///
   /// The call stays joined after a failure; leaving is up to the app.
   final HlsPlaybackError? hlsPlaybackError;

@@ -123,6 +123,117 @@ void main() {
     expect(playback.player, isNull);
   });
 
+  group('the broadcast restart', () {
+    test('ignores an egress URL the call already had at the grant', () async {
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/unsigned.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      createPlayback().start();
+      stateManager.state = stateManager.callState.copyWith(isRecording: true);
+      await pumpEventQueue();
+
+      expect(playerFactory.players, hasLength(1));
+      expect(
+        stateManager.callState.playbackType,
+        const PlaybackType.hls(playlistUrl: _url),
+      );
+    });
+
+    test('ignores an egress URL that is not https', () async {
+      createPlayback().start();
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'http://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(playerFactory.players, hasLength(1));
+    });
+
+    test('keeps the new player muted and not started without a '
+        'renderer', () async {
+      createPlayback().start();
+      playoutPaused.add(true);
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(playerFactory.players, hasLength(2));
+      expect(playerFactory.last.muted, isTrue);
+      expect(playerFactory.last.started, isFalse);
+    });
+
+    test('two quick restarts leave one live player', () async {
+      createPlayback().start();
+      await playerFactory.last.start();
+      for (final name in ['a', 'b']) {
+        stateManager.state = stateManager.callState.copyWith(
+          egress: CallEgress(
+            hlsPlaylistUrl: 'https://hls.example.com/$name.m3u8',
+            hlsStatus: 'running',
+          ),
+        );
+      }
+      await pumpEventQueue();
+
+      final live = playerFactory.players.where((p) => !p.disposed).toList();
+      expect(live, hasLength(1));
+      expect(live.single.playlistUrl, 'https://hls.example.com/b.m3u8');
+    });
+
+    test('reports a player that cannot be created', () async {
+      createPlayback().start();
+      playerFactory.createError = StateError('no player');
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
+    });
+  });
+
+  test('a failure releases the player and later events are '
+      'ignored', () async {
+    createPlayback().start();
+    final player = playerFactory.last;
+    await player.start();
+    const error = HlsPlaybackError(
+      reason: HlsPlaybackErrorReason.network,
+      code: 'http_404',
+    );
+
+    player.emit(const HlsPlayerFailed(error));
+    await pumpEventQueue();
+
+    expect(stateManager.callState.hlsPlaybackError, error);
+    expect(player.disposed, isTrue);
+  });
+
+  test('an error on the player events fails playback', () async {
+    createPlayback().start();
+    final player = playerFactory.last;
+    await player.start();
+
+    player.emitError(StateError('channel closed'));
+    await pumpEventQueue();
+
+    expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
+    expect(player.disposed, isTrue);
+  });
+
   test('isHttpsUrl accepts only absolute https URLs', () {
     expect(isHttpsUrl(_url), isTrue);
     expect(isHttpsUrl('http://hls.example.com/a.m3u8'), isFalse);
