@@ -184,8 +184,8 @@ Shadows come from `StreamElevation` through a `Material`, not a hand-painted
 `BoxShadow`. Material clips with `PhysicalShape`, so draw borders in a
 `DecoratedBox` outside it.
 
-`src/widgets/design_system_candidates/` holds components that implement a design
-the core package does not ship yet, staged to graduate to core later.
+Components from the design system come from `stream_core_flutter`; the
+experimental ones are exported through its `video.dart` library.
 
 ## Reading call state in widgets
 

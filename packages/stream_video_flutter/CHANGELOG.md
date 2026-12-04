@@ -29,17 +29,14 @@
 - Added `anchorPoint` to `showStreamModalDialog`, which picks the half of a folded window the dialog goes to.
 - Added `StreamCallConnectionBanner`, which says what the call's connection is doing while it reconnects.
 - Added `callConnectionConnecting`, `callConnectionReconnecting`, `callConnectionReconnectingAttempt`, `callConnectionJoining`, `callConnectionJoiningAttempt`, `callConnectionOffline`, `callConnectionMigrating` and `callConnectionReconnectFailed` to the localizations, in English and Dutch.
-- Added `StreamAdaptiveMenuAnchorThemeData` on `StreamVideoTheme`, and `StreamAdaptiveMenuAnchorTheme` to restyle the menu's sheet and anchored rows over a subtree.
 - Added `DesktopScreenSharePickerType` and `StreamScreenShareButton.desktopScreenPickerType` to share with the macOS system picker instead of the built-in selector.
 - Added `isDesktopSystemContentPickerSupported`, true on macOS 14 or newer.
 - Added `solveParticipantGrid`, the rule the participants grid arranges a page by, and `StreamCallParticipantsGridThemeData.columnResolver` to override it.
 - Added `StreamCallParticipantsGridThemeData.maxTileAspectRatio`, `compactPageSize` and `pageSize`.
 - Added `StreamCallParticipantsSpotlightThemeData` on `StreamVideoTheme`, and `StreamCallParticipantsSpotlightTheme` to restyle the speaker layouts over a subtree.
-- Added `StreamMenuOption.trailing`, the value a menu row reports at its far end.
+- Added `StreamMenuEntry.trailing`, the value a menu row reports at its far end.
 - Added `StreamMenuSection.content`, which draws arbitrary content in place of a section's rows.
-- Added `StreamAdaptiveMenuAnchorThemeData.useSheet`, which picks a menu's presentation for a subtree; `StreamModalWindow` sets it to false for its tabs.
 - Added `StreamMenuSection.collapsible`, whose heading folds the section away, and `initiallyCollapsed` for how it starts.
-- Added `StreamMenuOption.closesMenu`, so a row reporting state the menu shows can leave it up.
 - `StreamContextMenuHeading` takes a `trailing` and an `onTap`.
 - Added `toggleScreenShare`, the action `StreamScreenShareButton` performs, so another control can offer the same one.
 - Added `StreamParticipantTileChrome`, the levels of chrome a participant tile draws, and `StreamParticipantTileChromePolicy` to choose between them — `bySize` (the default), `always`, `none` or `custom`.
@@ -49,11 +46,8 @@
 - Added `StreamPictureInPictureThemeData` on `StreamVideoTheme`, whose `StreamPictureInPictureStyle.tileStyle` restyles the participant tile the Android picture-in-picture window draws.
 - Added `StreamParticipantLabelStyle.showVideoOffIcon`, to leave the camera-off icon out of the name pill.
 - Added `StreamModalDialog` and `showStreamModalDialog`, a centered modal surface with a title, header actions and a footer, over a blurred `StreamBlurScrim`.
-- Added `StreamTabBar`, a row of equal-width tabs whose selected index the caller owns. It, `StreamModalDialog` and `StreamBlurScrim` are design-system candidates, living in `src/widgets/design_system_candidates` until they graduate to core.
-- Added `StreamModalWindow`, a modal window with a sidebar of `StreamModalWindowTab`s that shows one tab at a time. It is a design-system candidate.
-- Added `StreamModalWindowThemeData` on `StreamVideoTheme`, and `StreamModalWindowTheme` to restyle the window over a subtree.
+- Exported `StreamTabBar`, `StreamModalDialog`, `StreamModalHeader`, `StreamBlurScrim`, `StreamModalWindow` and `StreamEmptyState` from `stream_core_flutter`.
 - Added `StreamRecordingsSettingsTab`, a ready-made `StreamModalWindowTab` with the call's recordings, `StreamRecordingsSettings`, its content, which loads them and follows new ones, and `StreamCallRecordingList`, a table of recordings with a download button each, and an error with a retry button when listing them failed.
-- Added `StreamEmptyState`, an icon over a title, description and optional action for a place with nothing in it. It is a design-system candidate.
 - Added `StreamCaptionsSettingsTab`, a ready-made `StreamModalWindowTab` with a switch for closed captions and the language spoken in the call, and `StreamCaptionsSettings`, its content.
 - Added `TranscriptionSettingsLanguage.label`, the language's name in the app's language.
 - Added `StreamDeviceSettingsTab`, a ready-made `StreamModalWindowTab` with the call's device settings, and `StreamDeviceSettings`, its content: a local preview, the camera, microphone and speaker, noise cancellation and the incoming video quality.
@@ -96,8 +90,6 @@
 - Added `CallParticipantState.trackEnabled`, null for a track nothing has reported, and `TrackOption.wantsOn` for the intent a call was joined with.
 - Added `StreamCallButtonBadge`, the badge on the call control buttons, with `StreamCallButtonBadgeTheme`, `StreamCallButtonBadgeThemeData` and `StreamCallButtonBadgeStyle` served from `StreamVideoTheme.callButtonBadgeTheme`.
 - `CallControlButton` no longer overrides `StreamButtonTheme` for every tone. Only `positive` repaints the primary background — there is no success button style in the design system — and wrapping the other two overrode an app's own primary style for buttons that never use it.
-- `StreamMenuHandle` is an `abstract interface class`, so it cannot be accidentally extended.
-- Added `hasNoOptions` on an `Iterable<StreamMenuSection>`, and `StreamAdaptiveMenuAnchor` now drops a heading with no rows under it. Every caller had to know both — "is there anything to open" was recomputed at each of two call sites, and an empty section drew a label over nothing.
 - `StreamLobbyScope.of` throws a `FlutterError` instead of asserting and then force-unwrapping. In a release build the assert is compiled out, so the old code failed as a bare null-check with none of the explanation.
 - Added `liveDuration` to `StreamCallDurationBadge`, to show how long the call has been live.
 
@@ -146,7 +138,7 @@
   `StreamMicrophoneSplitButton(call: call)` and `StreamCameraSplitButton(call: call)` read the call's own microphone or camera state, toggle it, build and dispose a `StreamMediaDevicesController` for it, and disable themselves when the platform names no such device. `StreamParticipantsButton(call: call)` badges and lists the call's participants, falling back to a user's id where the call has no name for them. All three still take the optional extras that matter at a call site: `menuDirection` — a control bar along the bottom of a call opens its menus upwards, and the caret should say so — `onError`, and `onTap`.
 
   ```dart
-  StreamMicrophoneSplitButton(call: call, menuDirection: StreamMenuDirection.up)
+  StreamMicrophoneSplitButton(call: call, menuDirection: .up)
   StreamParticipantsButton(call: call, onTap: openParticipantsPanel)
   ```
 
@@ -162,7 +154,7 @@
 
 - Added golden coverage for the lobby: each of the three `StreamLobbyActions` presets swept across all three breakpoints, in both brightnesses. The sweep is what proves the two axes are independent — the preset decides which widgets exist, the width decides where the control row sits and how big the preview is.
 
-- Added `StreamAdaptiveMenuAnchor`, which presents a list of `StreamMenuSection`s as an anchored context menu on desktop and web and as a bottom sheet on Android and iOS. A popup pinned to a 32px caret is awkward to hit with a thumb and out of place next to the rest of a phone's chrome, so the presentation follows the platform rather than the call site — nothing that uses it has to branch. Its builder receives a `StreamMenuHandle` with `isOpen`, `open()`, `close()` and `toggle()`, so the same builder drives both presentations. `menuItemStyle` widens the anchored menu's rows, which are otherwise sized for the design's 16px icon beside a caption. A row is a choice when `StreamMenuOption.selected` is set and pickable when `onSelected` is, so a list that only shows something — the people already in a call — carries neither, takes its own `leading`, and a section with no `heading` draws none. Pass `menuElevation` to change how high the anchored menu floats — 0 for one separated from the page by its border alone — `useSheet` to force a presentation, and `matchAnchorWidth` to make the anchored menu exactly as wide as its anchor — which the lobby's device fields do, since a narrow popup under a wide field reads as belonging to something else.
+- Added `StreamAdaptiveMenuAnchor`, which presents a list of `StreamMenuSection`s as an anchored context menu on desktop and web and as a bottom sheet on Android and iOS. A popup pinned to a 32px caret is awkward to hit with a thumb and out of place next to the rest of a phone's chrome, so the presentation follows the platform rather than the call site — nothing that uses it has to branch. Its builder receives a `StreamAdaptiveMenuController` with `isOpen`, `open()`, `close()` and `toggle()`, so the same builder drives both presentations. `menuItemStyle` widens the anchored menu's rows, which are otherwise sized for the design's 16px icon beside a caption. A row is a choice when `StreamMenuEntry.selected` is set and pickable when `onSelected` is, so a list that only shows something — the people already in a call — carries neither, takes its own `leading`, and a section with no `heading` draws none. Pass `menuElevation` to change how high the anchored menu floats — 0 for one separated from the page by its border alone — `useSheet` to force a presentation, and `matchAnchorWidth` to make the anchored menu exactly as wide as its anchor — which the lobby's device fields do, since a narrow popup under a wide field reads as belonging to something else.
 
 - `StreamIcons` from the design system is now exported. It used to be hidden from the barrel because this package shipped a three-icon class of the same name; that class is gone, so `context.streamIcons` finally has a nameable type.
 
@@ -451,7 +443,7 @@
 
 ### ✅ Added
 
-- Added `StreamSelectInput`, `StreamContextMenuAnchor`, `StreamContextMenuHeading` and `StreamRadioIndicator`. These are design-system candidates: they implement components from the Stream design system that `stream_core_flutter` does not ship yet, and live in `src/widgets/design_system_candidates` until they graduate to core. `StreamSelectInput` is the select field (label, leading widget, value or placeholder, caret) with the design's hover/focus rings and disabled, error and active states; `StreamContextMenuAnchor` anchors a `StreamContextMenu` to a widget and sizes its items like the design's menu; `StreamContextMenuHeading` labels a section inside such a menu; `StreamRadioIndicator` marks the selected entry of a group.
+- Exported `StreamSelectInput`, `StreamContextMenuAnchor`, `StreamContextMenuHeading` and `StreamRadioIndicator` from `stream_core_flutter`.
 
 ### 🔄 Changed
 
