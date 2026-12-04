@@ -1,3 +1,4 @@
+import AVKit
 import Flutter
 
 /// Plays HLS playlists into Flutter textures for `stream_video_hls`.
@@ -33,6 +34,10 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
             create(arguments, result: result)
             return
         }
+        if call.method == "isPictureInPictureSupported" {
+            result(AVPictureInPictureController.isPictureInPictureSupported())
+            return
+        }
         guard let playerId = (arguments?["playerId"] as? NSNumber)?.int64Value,
               let player = players[playerId]
         else {
@@ -44,8 +49,13 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         case "pause": player.pause()
         case "resume": player.resume()
         case "setMuted": player.setMuted(arguments?["muted"] as? Bool ?? false)
+        case "setPictureInPictureEnabled":
+            player.setPictureInPictureEnabled(arguments?["enabled"] as? Bool ?? false)
         case "metrics":
             result(player.metrics())
+            return
+        case "isPictureInPicturePossible":
+            result(player.isPictureInPicturePossible)
             return
         case "dispose":
             players.removeValue(forKey: playerId)

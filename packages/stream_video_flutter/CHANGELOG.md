@@ -3,6 +3,7 @@
 ### ✅ Added
 
 - Added HLS playback to the livestream UI: `LivestreamPlayer(enableHlsPlayback: true, hlsVideoBuilder: ...)` joins with HLS allowed and shows the HLS video in the player's video fit, with tap to pause, a loading spinner, a failure message and a tap-to-play prompt on web; `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent` do the same for custom layouts.
+- On HLS, the livestream UI's picture-in-picture window shows the HLS video in the stream's shape.
 - `resolveVideoFit` is public, so other renderers can resolve `VideoFit.adaptive` the same way.
 - A `LivestreamPlayer` without `allowDiagnostics` no longer waits for a possible double tap before handling a tap.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.

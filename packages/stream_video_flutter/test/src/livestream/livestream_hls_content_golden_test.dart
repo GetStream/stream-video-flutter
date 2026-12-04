@@ -8,16 +8,17 @@ import '../../test_utils/goldens.dart';
 import 'fake_livestream_call.dart';
 
 void main() {
-  final base = CallState(
-    currentUserId: 'viewer',
-    callCid: StreamCallCid(cid: 'livestream:test'),
-    preferences: DefaultCallPreferences(),
-  ).copyWith(
-    status: CallStatus.connected(),
-    playbackType: const PlaybackType.hls(
-      playlistUrl: 'https://hls.example.com/live.m3u8',
-    ),
-  );
+  final base =
+      CallState(
+        currentUserId: 'viewer',
+        callCid: StreamCallCid(cid: 'livestream:test'),
+        preferences: DefaultCallPreferences(),
+      ).copyWith(
+        status: CallStatus.connected(),
+        playbackType: const PlaybackType.hls(
+          playlistUrl: 'https://hls.example.com/live.m3u8',
+        ),
+      );
 
   CallState playback(
     HlsPlaybackState? state, {
