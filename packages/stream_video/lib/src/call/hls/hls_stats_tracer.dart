@@ -8,9 +8,9 @@ import 'hls_player.dart';
 /// Counts one HLS playback session's watch time and stalls, and buffers its
 /// events until a report takes them.
 ///
-/// A stall is waiting for data after playing: [HlsPlaybackState.playing]
-/// followed by [HlsPlaybackState.buffering]. It ends on the next state, so
-/// the initial load, seeks and pauses are not stalls.
+/// A stall is [HlsPlaybackState.playing] followed by
+/// [HlsPlaybackState.buffering], and ends on the next state; buffering after
+/// loading, seeking or pausing is not a stall.
 @internal
 class HlsStatsTracer {
   HlsStatsTracer() {
@@ -43,6 +43,9 @@ class HlsStatsTracer {
   /// not recovered from, if any.
   String? get errorCode => _errorCode;
 
+  /// The events waiting for a report.
+  int get pendingEvents => _events.length;
+
   /// The player moved to [next].
   void onState(HlsPlaybackState next) {
     if (_isStopped || next == _state) return;
@@ -67,7 +70,7 @@ class HlsStatsTracer {
   }
 
   /// An error the player still retries. The session ends with it unless
-  /// playback recovers; a repeat of the same code is not traced again.
+  /// playback recovers; a repeat of the current code is not traced again.
   void onError(String code) {
     if (_isStopped) return;
     if (code != _errorCode) _trace('error', {'code': code});

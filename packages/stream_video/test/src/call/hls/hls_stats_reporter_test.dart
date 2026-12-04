@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/hls.dart';
@@ -181,11 +183,151 @@ void main() {
       async.elapse(const Duration(milliseconds: 1));
       expect(sent, hasLength(greaterThanOrEqualTo(4)));
 
-      // The stats reports queue behind the retries.
+      // Three retries, then it gives up; the stats reports queue behind.
+      async.elapse(const Duration(seconds: 30));
       expect(
-        sent.take(4).every((r) => r.type == ReportHLSStatsRequestType.started),
-        isTrue,
+        sent.where((r) => r.type == ReportHLSStatsRequestType.started),
+        hasLength(4),
       );
+    });
+  });
+
+  test('retries ended, keeping its reason and events', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+      tracer
+        ..onFirstFrame()
+        ..fail('http_404');
+      answers = [_failure(503), _failure(503)];
+      reporter.stop();
+      async
+        ..flushMicrotasks()
+        ..elapse(const Duration(seconds: 3));
+
+      final ended = sent.where(
+        (r) => r.type == ReportHLSStatsRequestType.ended,
+      );
+      expect(ended, hasLength(3));
+      expect(ended.map((r) => r.errorCode).toSet(), {'http_404'});
+      expect(ended.last.events?.map((e) => e.type), ['first_frame']);
+    });
+  });
+
+  test('ends with the tracer totals when the metrics fail', () {
+    fakeAsync((async) {
+      player.onMetrics = () => throw StateError('gone');
+      final reporter = create()..start();
+      tracer.onState(HlsPlaybackState.playing);
+      async.elapse(const Duration(seconds: 1));
+      reporter.stop();
+      async.flushMicrotasks();
+
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+      expect(sent.last.stats?.watchDurationMs, 1000);
+      expect(sent.last.stats?.width, 0);
+    });
+  });
+
+  test('ends without waiting for metrics that never come', () {
+    fakeAsync((async) {
+      player.onMetrics = () => Completer<HlsPlayerMetrics>().future;
+      final reporter = create()..start();
+      var stopped = false;
+      reporter.stop().then((_) => stopped = true);
+      async.elapse(HlsStatsReporter.metricsTimeout);
+
+      expect(stopped, isTrue);
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+    });
+  });
+
+  test('a stats report sampled while it stops is dropped', () {
+    fakeAsync((async) {
+      final metrics = Completer<HlsPlayerMetrics>();
+      final reporter = create()..start();
+      async.flushMicrotasks();
+      player.onMetrics = () => metrics.future;
+      async.elapse(const Duration(seconds: 2)); // a stats tick waits
+      player.onMetrics = null;
+      reporter.stop();
+      async.flushMicrotasks();
+      metrics.complete(const HlsPlayerMetrics());
+      async.flushMicrotasks();
+
+      expect(sent.map((r) => r.type).last, ReportHLSStatsRequestType.ended);
+      expect(
+        sent.where((r) => r.type == ReportHLSStatsRequestType.stats),
+        isEmpty,
+      );
+    });
+  });
+
+  test('ended counts a stall still open', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+      tracer
+        ..onState(HlsPlaybackState.playing)
+        ..onState(HlsPlaybackState.buffering);
+      async.elapse(const Duration(milliseconds: 1500));
+      reporter.stop();
+      async.flushMicrotasks();
+
+      final ended = sent.last;
+      expect(ended.stats?.stallDurationMs, 1500);
+      expect(ended.stats?.maxStallDurationMs, 1500);
+      expect(ended.events?.map((e) => e.type), ['stall_start', 'stall_end']);
+    });
+  });
+
+  test('a token refused mid-session stops the reports, ended '
+      'included', () {
+    fakeAsync((async) {
+      answers = [const Result.success(none), _failure(403)];
+      final reporter = create()..start();
+      async.elapse(const Duration(seconds: 6));
+      reporter.stop();
+      async.flushMicrotasks();
+
+      expect(sent.map((r) => r.type), [
+        ReportHLSStatsRequestType.started,
+        ReportHLSStatsRequestType.stats,
+      ]);
+    });
+  });
+
+  test('ends a recovered session as left', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      tracer
+        ..onError('http_503')
+        ..onState(HlsPlaybackState.playing);
+      reporter.stop();
+      async.flushMicrotasks();
+
+      expect(sent.last.endReason, ReportHLSStatsRequestEndReason.left);
+      expect(sent.last.errorCode, isNull);
+    });
+  });
+
+  test('sends the events that do not fit in ended before it', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+      for (var i = 0; i < 250; i++) {
+        tracer.onError('code_$i');
+      }
+      reporter.stop();
+      async.flushMicrotasks();
+
+      final last = sent.sublist(sent.length - 3);
+      expect(last.map((r) => r.type), [
+        ReportHLSStatsRequestType.stats,
+        ReportHLSStatsRequestType.stats,
+        ReportHLSStatsRequestType.ended,
+      ]);
+      expect(last.map((r) => r.events?.length), [100, 100, 50]);
     });
   });
 

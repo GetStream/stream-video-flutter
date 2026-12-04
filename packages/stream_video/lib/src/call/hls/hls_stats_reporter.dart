@@ -32,8 +32,9 @@ typedef HlsStatsClient = ({
 /// player starts loading, `stats` every interval, and `ended`.
 ///
 /// `started` and `ended` are retried after 1, 2 and 4 s on a network error,
-/// 408, 429 or 5xx. A refused stats token (403) stops the reports. Events
-/// stay buffered until a report carrying them reaches the server.
+/// 408, 429 or 5xx. A refused stats token (403) stops the reports. Events a
+/// report fails to deliver go back in the buffer when the failure is
+/// retryable.
 @internal
 class HlsStatsReporter {
   HlsStatsReporter({
@@ -63,7 +64,8 @@ class HlsStatsReporter {
        );
 
   /// Creates a reporter for a player, or returns null when the call has the
-  /// HLS stats turned off or the server sent no stats token.
+  /// HLS stats turned off, the server sent no stats token, or there is no
+  /// call session id.
   static HlsStatsReporter? create({
     required HlsStatsSender send,
     required HlsPlayer player,
@@ -74,10 +76,13 @@ class HlsStatsReporter {
     required String unifiedSessionId,
     required HlsStatsClient client,
   }) {
-    if (statsOptions.enableHlsStats == false ||
-        statsToken == null ||
-        statsToken.isEmpty ||
-        callSessionId.isEmpty) {
+    if (statsOptions.enableHlsStats == false) return null;
+    if (statsToken == null || statsToken.isEmpty || callSessionId.isEmpty) {
+      _createLogger.w(
+        () =>
+            '[create] no stats token or call session id, '
+            'not reporting HLS stats',
+      );
       return null;
     }
 
@@ -96,7 +101,7 @@ class HlsStatsReporter {
   /// The interval of the `stats` reports: `reporting_hls_interval_ms`, else
   /// `reporting_interval_ms`, else 10 s, kept between 1 and 60 s. The server
   /// ends a session that sends nothing for twice its longest interval plus
-  /// 30 s.
+  /// 30 s, so twice the interval plus 30 s.
   static Duration intervalOf(StatsOptions options) {
     final hlsMs = options.reportingHlsIntervalMs ?? 0;
     final ms = hlsMs > 0
@@ -106,6 +111,11 @@ class HlsStatsReporter {
         : 10000;
     return Duration(milliseconds: ms.clamp(1000, 60000));
   }
+
+  static final _createLogger = taggedLogger(tag: 'SV:HlsStatsReporter');
+
+  /// How long the final read of the player's metrics may take.
+  static const metricsTimeout = Duration(seconds: 2);
 
   static const retryDelays = [
     Duration(seconds: 1),
@@ -137,8 +147,9 @@ class HlsStatsReporter {
     _timer = Timer.periodic(interval, (_) => unawaited(_sendStats()));
   }
 
-  /// Sends `ended`, with `end_reason` `error` when the tracer holds an error
-  /// code, else `left`.
+  /// Sends `ended` if the session started, with `end_reason` `error` when
+  /// the tracer holds an error code, else `left`. Events that do not fit in
+  /// it go out in `stats` reports before it.
   ///
   /// Returns once the final stats are read from the player, so the player
   /// can be released then; the report itself goes out after that.
@@ -155,6 +166,11 @@ class HlsStatsReporter {
     final stats = await _sample();
     _tracer.stop();
     final errorCode = _tracer.errorCode;
+    final extraReports =
+        (_tracer.pendingEvents - 1) ~/ HlsStatsTracer.maxEventsPerReport;
+    for (var i = 0; i < extraReports; i++) {
+      unawaited(_enqueue(ReportHLSStatsRequestType.stats, stats: stats));
+    }
     unawaited(
       _enqueue(
         ReportHLSStatsRequestType.ended,
@@ -247,9 +263,9 @@ class HlsStatsReporter {
   Future<HLSPlaybackStats> _sample() async {
     var metrics = const HlsPlayerMetrics();
     try {
-      metrics = await _player.metrics();
-    } catch (e) {
-      _logger.w(() => '[sample] reading the player metrics failed: $e');
+      metrics = await _player.metrics().timeout(metricsTimeout);
+    } catch (e, stk) {
+      _logger.w(() => '[sample] reading the player metrics failed: $e\n$stk');
     }
     return hlsPlaybackStats(
       metrics: metrics,
