@@ -55,8 +55,11 @@ export 'background/background_push_router.dart'
 ///
 /// The `@pragma('vm:entry-point')` function remains your responsibility on
 /// purpose. It is the only thing the background isolate can reach, so the
-/// factory must be reachable from inside it—a factory registered at app launch
-/// would simply not be there.
+/// factory must be reachable from inside it.
+///
+/// On Android, an app can instead register the factory with
+/// [registerBackgroundHandler], and the plugin delivers Stream's pushes itself,
+/// without `firebase_messaging` or a background message handler.
 class StreamVideoPushHandler {
   const StreamVideoPushHandler._();
 
