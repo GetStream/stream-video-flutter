@@ -44,8 +44,9 @@ abstract class EncryptionManager {
 
   /// Whether the running platform can attach encoded transforms.
   ///
-  /// `true` on Android, iOS and macOS; `false` on web, Windows and Linux,
-  /// where [EncryptionManager.create] throws [UnsupportedError], and while no
+  /// `true` on Android, iOS and macOS, and in browsers with encoded
+  /// transforms; `false` on Windows and Linux, where
+  /// [EncryptionManager.create] throws [UnsupportedError], and while no
   /// [WebRtcEngine] is registered.
   static bool get isSupported =>
       WebRtcEngine.isRegistered &&
@@ -90,7 +91,9 @@ abstract class EncryptionManager {
   /// encoded, otherwise the opening frames leave in cleartext.
   ///
   /// [codec] is an exact lowercase pin — `opus`, `vp8`, `vp9` or `h264`.
-  /// Passing `null` reads the codec from each frame instead.
+  /// Passing `null` reads the codec from each frame instead, except in the
+  /// browser, which needs the codec of a video sender and throws an
+  /// [ArgumentError] without one.
   ///
   /// [trackType] groups replay windows. Pass
   /// [E2eeTrackType.screenShare] explicitly so a screen share and a camera

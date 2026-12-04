@@ -23,6 +23,7 @@ final class WebRtcCapabilities {
     this.needsRemoteAudioReattach = false,
     this.supportsEncryption = false,
     this.supportsAudioModuleMicrophoneMute = false,
+    this.needsEncodedInsertableStreams = false,
     this.supportsVideoEffects = false,
     this.supportsAudioProcessingModule = false,
   });
@@ -82,12 +83,17 @@ final class WebRtcCapabilities {
   final bool needsRemoteAudioReattach;
 
   /// Whether outgoing and incoming frames can be end-to-end encrypted, see
-  /// `EncryptionManager`. Android, iOS and macOS.
+  /// `EncryptionManager`. Android, iOS, macOS, and browsers with encoded
+  /// transforms.
   final bool supportsEncryption;
 
   /// Whether the microphone can be muted in the audio device module, see
   /// `PeerConnectionFactory.setMicrophoneMuted`. iOS and macOS.
   final bool supportsAudioModuleMicrophoneMute;
+
+  /// Whether a peer connection that carries end-to-end encrypted media has
+  /// to be created with `encodedInsertableStreams: true`. Chrome.
+  final bool needsEncodedInsertableStreams;
 
   /// Whether frame processors registered by name in the plugin's
   /// `ProcessorProvider` can be attached to a local video track through
@@ -115,6 +121,7 @@ final class WebRtcCapabilities {
     bool? needsRemoteAudioReattach,
     bool? supportsEncryption,
     bool? supportsAudioModuleMicrophoneMute,
+    bool? needsEncodedInsertableStreams,
     bool? supportsVideoEffects,
     bool? supportsAudioProcessingModule,
   }) {
@@ -150,6 +157,8 @@ final class WebRtcCapabilities {
       supportsAudioModuleMicrophoneMute:
           supportsAudioModuleMicrophoneMute ??
           this.supportsAudioModuleMicrophoneMute,
+      needsEncodedInsertableStreams:
+          needsEncodedInsertableStreams ?? this.needsEncodedInsertableStreams,
       supportsVideoEffects: supportsVideoEffects ?? this.supportsVideoEffects,
       supportsAudioProcessingModule:
           supportsAudioProcessingModule ?? this.supportsAudioProcessingModule,
@@ -174,6 +183,7 @@ final class WebRtcCapabilities {
       'needsRemoteAudioReattach': needsRemoteAudioReattach,
       'supportsEncryption': supportsEncryption,
       'supportsAudioModuleMicrophoneMute': supportsAudioModuleMicrophoneMute,
+      'needsEncodedInsertableStreams': needsEncodedInsertableStreams,
       'supportsVideoEffects': supportsVideoEffects,
       'supportsAudioProcessingModule': supportsAudioProcessingModule,
     };
@@ -206,6 +216,8 @@ final class WebRtcCapabilities {
           other.supportsEncryption == supportsEncryption &&
           other.supportsAudioModuleMicrophoneMute ==
               supportsAudioModuleMicrophoneMute &&
+          other.needsEncodedInsertableStreams ==
+              needsEncodedInsertableStreams &&
           other.supportsVideoEffects == supportsVideoEffects &&
           other.supportsAudioProcessingModule == supportsAudioProcessingModule;
 
@@ -226,6 +238,7 @@ final class WebRtcCapabilities {
     needsRemoteAudioReattach,
     supportsEncryption,
     supportsAudioModuleMicrophoneMute,
+    needsEncodedInsertableStreams,
     supportsVideoEffects,
     supportsAudioProcessingModule,
   );

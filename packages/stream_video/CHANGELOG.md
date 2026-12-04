@@ -110,6 +110,7 @@
 
 ### ✅ Added
 
+- End-to-end encryption works on web, in browsers with encoded transforms.
 - `CallMetrics.subscriber.latency` holds the round-trip time of the connection this client subscribes on.
 - Added `AudioProcessor.toFilter`, a microphone filter the call runs after the app's own.
 - Added `Call.setVideoFilter` and `Call.setAudioFilter`, which filter the camera and microphone before they are sent, and keep the previous filter when a new one fails.
