@@ -202,7 +202,7 @@ be built in parallel.
     `AVPlayerLayer` inside the video-call PiP view stops drawing ~1 s after backgrounding, so prove
     this first.
   - Web: waits (decided 2026-12-04), to be aligned with the web PiP work in #1763 later.
-- [ ] **9. macOS** (stretch): enable the darwin player on macOS.
+- [x] **9. macOS** (stretch): enable the darwin player on macOS. #1797
 - [ ] **10. Dogfooding, docs, changelog, size.** Add `stream_video_hls` to dogfooding, register the
   factory and opt the livestream viewer in; test on the
   `livestream-patreon` call type on pronto (`hls_percentage` 50%) against the shared HLS test
@@ -457,7 +457,7 @@ be built in parallel.
   backgrounding, which is why the layer sits in the key window here.
 - Web: waits (decided 2026-12-04), to be aligned with #1763.
 
-### 9. macOS
+### 9. macOS (#1797)
 
 - The Swift package moves from `ios/` to `darwin/` and the pubspec declares
   `sharedDarwinSource: true` for `ios` and a new `macos` platform, so both build from one package
