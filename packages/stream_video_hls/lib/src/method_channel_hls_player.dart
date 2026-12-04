@@ -169,8 +169,10 @@ class MethodChannelHlsPlayer implements HlsPlayer, HlsVideoView {
   @override
   Future<void> setAudioOutput(String? deviceId) async {}
 
-  /// Lets iOS move the video to a picture-in-picture window when the app
-  /// goes to the background. Android's window is the call UI's.
+  /// Asks iOS to move the video to a picture-in-picture window when the app
+  /// goes to the background, or withdraws one such request: the window stays
+  /// set up while any renderer asks for it. Throws when the device has no
+  /// picture in picture. Android's window is the call UI's.
   Future<void> setPictureInPictureEnabled(bool enabled) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return;
     await _call('setPictureInPictureEnabled', {'enabled': enabled});

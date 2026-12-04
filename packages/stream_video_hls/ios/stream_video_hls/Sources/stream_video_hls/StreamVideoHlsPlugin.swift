@@ -50,7 +50,15 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         case "resume": player.resume()
         case "setMuted": player.setMuted(arguments?["muted"] as? Bool ?? false)
         case "setPictureInPictureEnabled":
-            player.setPictureInPictureEnabled(arguments?["enabled"] as? Bool ?? false)
+            let enabled = arguments?["enabled"] as? Bool ?? false
+            guard player.setPictureInPictureEnabled(enabled) else {
+                result(FlutterError(
+                    code: "pip_unsupported",
+                    message: "This device does not support picture in picture",
+                    details: nil
+                ))
+                return
+            }
         case "metrics":
             result(player.metrics())
             return
