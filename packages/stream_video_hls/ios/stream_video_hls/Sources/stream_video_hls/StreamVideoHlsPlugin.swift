@@ -4,15 +4,75 @@ import Flutter
 public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
     static let channelName = "io.getstream.video.flutter/stream_video_hls"
 
+    private let registrar: FlutterPluginRegistrar
+    private var players: [Int64: HlsTexturePlayer] = [:]
+    private var nextPlayerId: Int64 = 0
+
+    init(registrar: FlutterPluginRegistrar) {
+        self.registrar = registrar
+    }
+
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(
             name: channelName,
             binaryMessenger: registrar.messenger()
         )
-        registrar.addMethodCallDelegate(StreamVideoHlsPlugin(), channel: channel)
+        let plugin = StreamVideoHlsPlugin(registrar: registrar)
+        registrar.addMethodCallDelegate(plugin, channel: channel)
+        registrar.publish(plugin)
+    }
+
+    public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+        players.values.forEach { $0.release() }
+        players.removeAll()
     }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        result(FlutterMethodNotImplemented)
+        let arguments = call.arguments as? [String: Any]
+        if call.method == "create" {
+            create(arguments, result: result)
+            return
+        }
+        guard let playerId = (arguments?["playerId"] as? NSNumber)?.int64Value,
+              let player = players[playerId]
+        else {
+            result(FlutterError(code: "unknown_player", message: "No HLS player", details: nil))
+            return
+        }
+        switch call.method {
+        case "start": player.start()
+        case "pause": player.pause()
+        case "resume": player.resume()
+        case "setMuted": player.setMuted(arguments?["muted"] as? Bool ?? false)
+        case "metrics":
+            result(player.metrics())
+            return
+        case "dispose":
+            players.removeValue(forKey: playerId)
+            player.release()
+        default:
+            result(FlutterMethodNotImplemented)
+            return
+        }
+        result(nil)
+    }
+
+    private func create(_ arguments: [String: Any]?, result: @escaping FlutterResult) {
+        guard let urlString = arguments?["url"] as? String, let url = URL(string: urlString) else {
+            result(FlutterError(code: "bad_arguments", message: "No playlist url", details: nil))
+            return
+        }
+        let playerId = nextPlayerId
+        nextPlayerId += 1
+        let player = HlsTexturePlayer(
+            url: url,
+            textures: registrar.textures(),
+            eventChannel: FlutterEventChannel(
+                name: "\(Self.channelName)/events/\(playerId)",
+                binaryMessenger: registrar.messenger()
+            )
+        )
+        players[playerId] = player
+        result(["playerId": playerId, "textureId": player.textureId])
     }
 }
