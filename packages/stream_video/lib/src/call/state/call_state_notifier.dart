@@ -51,8 +51,35 @@ class CallStateNotifier extends StateNotifier<CallState>
         .distinct(isSameCallStateSelection);
   }
 
-  Stream<Duration> get durationStream =>
-      _durationTimerController.stream.distinct();
+  /// Time since `startedAt`, once a second until `liveEndedAt` is set.
+  ///
+  /// A new listener gets the current duration right away while the call is
+  /// running.
+  Stream<Duration> get durationStream {
+    return Stream<Duration>.multi((controller) {
+      final current = _currentDuration();
+      if (current != null) controller.add(current);
+      final subscription = _durationTimerController.stream.listen(
+        controller.addSync,
+        onDone: controller.closeSync,
+      );
+      controller
+        ..onPause = subscription.pause
+        ..onResume = subscription.resume
+        // Cancelling must not delay the done event.
+        ..onCancel = () => unawaited(subscription.cancel());
+    }, isBroadcast: true).distinct();
+  }
+
+  Duration? _currentDuration() {
+    if (_durationTimerController.isClosed) return null;
+
+    // Read from the emitter: `state` asserts the notifier isn't disposed.
+    final current = callState;
+    final startedAt = current.startedAt;
+    if (startedAt == null || current.liveEndedAt != null) return null;
+    return DateTime.now().difference(startedAt);
+  }
 
   late final StreamController<Duration> _durationTimerController;
   Timer? _durationTimer;
