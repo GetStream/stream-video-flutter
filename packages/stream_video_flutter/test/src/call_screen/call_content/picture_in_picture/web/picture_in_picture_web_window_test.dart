@@ -1,6 +1,44 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:stream_video_flutter/src/call_screen/call_content/picture_in_picture/web/picture_in_picture_web_window.dart';
+import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
+import 'package:visibility_detector/visibility_detector.dart';
+
+import '../../../../../test_utils/test_wrapper.dart';
+import '../../../../mocks.dart';
+
+// A call whose state the window reads, with no tracks behind it.
+class _FakeCall extends Mock implements Call {
+  _FakeCall(CallState callState)
+    : _changes = BehaviorSubject.seeded(callState, sync: true) {
+    when(() => _emitter.value).thenAnswer((_) => _changes.value);
+    when(() => viewportVisibility).thenReturn(
+      ViewportVisibilityRegistry(onAggregate: (_) async => true),
+    );
+  }
+
+  final BehaviorSubject<CallState> _changes;
+  final _emitter = MockStateEmitter<CallState>();
+
+  @override
+  StateEmitter<CallState> get state => _emitter;
+
+  @override
+  Stream<T> partialState<T>(CallStateSelector<T> selector) =>
+      _changes.stream.map(selector).distinct();
+
+  @override
+  Stream<List<CallParticipantState>> get participantsStream =>
+      _changes.stream.map((state) => state.callParticipants);
+
+  @override
+  RtcTrack? getTrack(String trackIdPrefix, SfuTrackType trackType) => null;
+
+  @override
+  CallConnectOptions get connectOptions => const CallConnectOptions();
+}
 
 void main() {
   group('pictureInPictureGrid', () {
@@ -43,6 +81,103 @@ void main() {
 
     test('shows one tile even when the window is smaller than a tile', () {
       expect(grid(const Size(80, 60), 3), (columns: 1, rows: 1));
+    });
+  });
+  group('PictureInPictureWebWindow', () {
+    // Process-wide, so it goes back to what it was for whatever runs next.
+    late Duration updateInterval;
+
+    setUp(() {
+      updateInterval = VisibilityDetectorController.instance.updateInterval;
+      VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    });
+
+    tearDown(() {
+      VisibilityDetectorController.instance.updateInterval = updateInterval;
+    });
+
+    CallParticipantState participant(String userId, {bool isLocal = false}) =>
+        CallParticipantState(
+          name: userId,
+          userId: userId,
+          sessionId: '$userId-session',
+          custom: const {},
+          roles: const [],
+          trackIdPrefix: userId,
+          isLocal: isLocal,
+        );
+
+    Future<void> pump(WidgetTester tester, TextDirection textDirection) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(640, 320);
+      addTearDown(tester.view.reset);
+
+      final call = _FakeCall(
+        CallState(
+          currentUserId: 'bob',
+          callCid: StreamCallCid(cid: 'default:test'),
+          preferences: DefaultCallPreferences(),
+        ).copyWith(
+          callParticipants: [
+            participant('alice'),
+            participant('bob', isLocal: true),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        TestWrapper(
+          child: Directionality(
+            textDirection: textDirection,
+            child: PictureInPictureWebWindow(
+              call: call,
+              configuration: const PictureInPictureConfiguration(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Rect tile(WidgetTester tester, String userId) => tester.getRect(
+      find.byKey(ValueKey(participant(userId).uniqueParticipantKey)),
+    );
+
+    // The tiles release their viewports a moment after they go.
+    Future<void> unmount(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Rect button<T extends Widget>(WidgetTester tester) =>
+        tester.getRect(find.byType(T));
+
+    testWidgets('lays the tiles and buttons out from the left', (
+      tester,
+    ) async {
+      await pump(tester, TextDirection.ltr);
+
+      expect(tile(tester, 'alice').left, lessThan(tile(tester, 'bob').left));
+      expect(
+        button<StreamMicrophoneButton>(tester).left,
+        lessThan(button<StreamCameraButton>(tester).left),
+      );
+
+      await unmount(tester);
+    });
+
+    testWidgets('lays the tiles and buttons out from the right in RTL', (
+      tester,
+    ) async {
+      await pump(tester, TextDirection.rtl);
+
+      expect(tile(tester, 'alice').left, greaterThan(tile(tester, 'bob').left));
+      expect(
+        button<StreamMicrophoneButton>(tester).left,
+        greaterThan(button<StreamCameraButton>(tester).left),
+      );
+
+      await unmount(tester);
     });
   });
 }

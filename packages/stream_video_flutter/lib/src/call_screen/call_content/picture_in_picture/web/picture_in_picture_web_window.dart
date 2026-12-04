@@ -66,9 +66,8 @@ class _DefaultWindowContent extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: PartialCallStateBuilder(
+            child: CallParticipantsBuilder(
               call: call,
-              selector: _participants,
               builder: (context, participants) => _ParticipantGrid(
                 call: call,
                 participants: _sorted(participants),
@@ -102,9 +101,6 @@ class _DefaultWindowContent extends StatelessWidget {
       ),
     );
   }
-
-  static List<CallParticipantState> _participants(CallState state) =>
-      state.callParticipants;
 
   static CallParticipantState? _localParticipant(CallState state) =>
       state.localParticipant;
