@@ -6,6 +6,8 @@ import 'package:meta/meta.dart';
 /// The coordinator picks it once, when the call is joined: a join passes
 /// `enableHlsPlayback` to allow HLS. The call never switches between WebRTC
 /// and HLS while it is joined.
+///
+/// More types may be added; keep a default branch when switching on it.
 @immutable
 sealed class PlaybackType extends Equatable {
   const PlaybackType();
@@ -38,7 +40,8 @@ final class PlaybackTypeWebRtc extends PlaybackType {
 final class PlaybackTypeHls extends PlaybackType {
   const PlaybackTypeHls({required this.playlistUrl});
 
-  /// The playlist the call plays. It changes when the broadcast restarts.
+  /// The playlist the call plays, always https. It changes when the
+  /// broadcast restarts.
   ///
   /// It may carry a signature, so it is left out of [toString].
   final String playlistUrl;
@@ -51,6 +54,8 @@ final class PlaybackTypeHls extends PlaybackType {
 }
 
 /// What the HLS player of a call is doing.
+///
+/// More states may be added; keep a default branch when switching on it.
 enum HlsPlaybackState {
   /// Loading the stream, before the first frame plays.
   loading,
@@ -72,24 +77,26 @@ enum HlsPlaybackState {
   ended,
 }
 
-/// What kind of failure stopped HLS playback.
-enum HlsPlaybackErrorReason {
+/// What kind of failure stopped HLS playback. Players may report reasons
+/// not listed here.
+extension type const HlsPlaybackErrorReason(String value) implements String {
   /// The playlist or its segments could not be loaded.
-  network,
+  static const network = HlsPlaybackErrorReason('network');
 
   /// The playlist or its media is invalid or unsupported.
-  source,
+  static const source = HlsPlaybackErrorReason('source');
 
   /// The media could not be decoded.
-  decoder,
+  static const decoder = HlsPlaybackErrorReason('decoder');
 
   /// Any other failure.
-  other,
+  static const other = HlsPlaybackErrorReason('other');
 }
 
-/// The failure that stopped HLS playback. The player has given up retrying.
+/// The failure that stopped HLS playback. The player has given up retrying
+/// and is released; a broadcast restart starts a new one.
 @immutable
-class HlsPlaybackError extends Equatable {
+final class HlsPlaybackError extends Equatable {
   const HlsPlaybackError({
     required this.reason,
     required this.code,
@@ -111,6 +118,6 @@ class HlsPlaybackError extends Equatable {
 
   @override
   String toString() =>
-      'HlsPlaybackError(reason: ${reason.name}, code: $code'
+      'HlsPlaybackError(reason: $reason, code: $code'
       '${message == null ? '' : ', message: $message'})';
 }
