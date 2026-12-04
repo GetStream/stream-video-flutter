@@ -132,6 +132,19 @@ class StreamVideoFlutterLocalizationsEn
       'The host\'s video is not available.';
 
   @override
+  String get livestreamPlaybackFailed => 'The livestream could not be played.';
+
+  @override
+  String get livestreamAutoplayBlocked =>
+      'The browser waits for a tap to play the livestream.';
+
+  @override
+  String get livestreamTapToPlay => 'Tap to play';
+
+  @override
+  String get livestreamPlay => 'Play';
+
+  @override
   String get livestreamBackstage => 'Backstage';
 
   @override

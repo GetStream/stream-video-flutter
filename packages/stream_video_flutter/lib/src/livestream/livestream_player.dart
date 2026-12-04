@@ -97,8 +97,13 @@ class LivestreamPlayer extends StatefulWidget {
     this.videoFit = VideoFit.adaptive,
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.enableHlsPlayback = false,
+    this.hlsVideoBuilder,
     this.leaveCallOnDispose = true,
-  });
+  }) : assert(
+         !enableHlsPlayback || hlsVideoBuilder != null,
+         'enableHlsPlayback needs an hlsVideoBuilder to show the HLS video.',
+       );
 
   /// The livestream call to display.
   final Call call;
@@ -270,6 +275,18 @@ class LivestreamPlayer extends StatefulWidget {
 
   /// Configuration for picture-in-picture mode.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
+
+  /// Whether the backend may send this viewer to HLS instead of WebRTC when
+  /// the player joins the call. Takes effect only with a
+  /// `StreamVideoOptions.hlsPlayerFactory`, such as `StreamHlsPlayerFactory`
+  /// from the `stream_video_hls` package, and with [hlsVideoBuilder] to show
+  /// the stream.
+  final bool enableHlsPlayback;
+
+  /// Builds the video while the call plays the livestream over HLS, such as
+  /// `StreamHlsVideoRenderer(call: call)` from the `stream_video_hls`
+  /// package.
+  final LivestreamHlsVideoBuilder? hlsVideoBuilder;
 
   @override
   State<LivestreamPlayer> createState() => _LivestreamPlayerState();
@@ -550,6 +567,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       layoutMode: widget.layoutMode,
       screenShareMode: widget.screenShareMode,
       pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
+      hlsVideoBuilder: widget.hlsVideoBuilder,
     );
 
     // Wrapped in both modes, so toggling fullscreen keeps the video's
@@ -571,13 +589,11 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
     );
 
     return GestureDetector(
-      onDoubleTap: () {
-        if (widget.allowDiagnostics) {
-          setState(() {
-            _isStatsVisible = !_isStatsVisible;
-          });
-        }
-      },
+      // Only when it toggles something: a double-tap recognizer holds every
+      // single tap, such as tap-to-pause on HLS, for the double-tap timeout.
+      onDoubleTap: widget.allowDiagnostics
+          ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+          : null,
       child: controls != null
           // Custom controls take the toolbar's place over the video.
           ? Stack(
@@ -709,7 +725,10 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
           );
 
       _joinedCall = call;
-      final result = await call.join(connectOptions: connectOptions);
+      final result = await call.join(
+        connectOptions: connectOptions,
+        enableHlsPlayback: widget.enableHlsPlayback,
+      );
       if (result case Failure(:final error)) {
         _logger.w(() => '[connect] failed: $error');
       } else {

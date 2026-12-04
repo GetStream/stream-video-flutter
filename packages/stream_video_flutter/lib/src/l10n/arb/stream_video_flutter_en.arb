@@ -147,6 +147,22 @@
   "@livestreamHostNotAvailable": {
     "description": "Label shown when the host of the livestream is not available."
   },
+  "livestreamPlaybackFailed": "The livestream could not be played.",
+  "@livestreamPlaybackFailed": {
+    "description": "Shown over the livestream when its HLS playback failed."
+  },
+  "livestreamAutoplayBlocked": "The browser waits for a tap to play the livestream.",
+  "@livestreamAutoplayBlocked": {
+    "description": "Shown over a livestream the browser did not let play on its own, above the tap to play button."
+  },
+  "livestreamTapToPlay": "Tap to play",
+  "@livestreamTapToPlay": {
+    "description": "Button that starts a livestream the browser did not let play on its own."
+  },
+  "livestreamPlay": "Play",
+  "@livestreamPlay": {
+    "description": "Label of the icon shown over a paused livestream; tapping the video plays it."
+  },
   "livestreamBackstage": "Backstage",
   "@livestreamBackstage": {
     "description": "The badge text shown when the call mode is backstage"

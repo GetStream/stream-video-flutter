@@ -323,6 +323,30 @@ abstract class StreamVideoFlutterLocalizations {
   /// **'The host\'s video is not available.'**
   String get livestreamHostNotAvailable;
 
+  /// Shown over the livestream when its HLS playback failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The livestream could not be played.'**
+  String get livestreamPlaybackFailed;
+
+  /// Shown over a livestream the browser did not let play on its own, above the tap to play button.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser waits for a tap to play the livestream.'**
+  String get livestreamAutoplayBlocked;
+
+  /// Button that starts a livestream the browser did not let play on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to play'**
+  String get livestreamTapToPlay;
+
+  /// Label of the icon shown over a paused livestream; tapping the video plays it.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get livestreamPlay;
+
   /// The badge text shown when the call mode is backstage
   ///
   /// In en, this message translates to:
