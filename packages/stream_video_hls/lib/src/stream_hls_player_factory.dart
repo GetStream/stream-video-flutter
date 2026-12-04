@@ -18,6 +18,7 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   @internal
   static Set<TargetPlatform> supportedPlatforms = const {
     TargetPlatform.android,
+    TargetPlatform.iOS,
   };
 
   @override
