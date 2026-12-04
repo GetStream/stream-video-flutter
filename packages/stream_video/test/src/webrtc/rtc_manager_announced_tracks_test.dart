@@ -12,6 +12,7 @@ import 'package:stream_video/src/sfu/data/models/sfu_track_type.dart';
 import 'package:stream_video/src/webrtc/media/media_constraints.dart';
 import 'package:stream_video/src/webrtc/model/rtc_tracks_info.dart';
 import 'package:stream_video/src/webrtc/model/rtc_video_dimension.dart';
+import 'package:stream_video/src/platform/stream_video_platform.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
 import 'package:stream_video/src/webrtc/rtc_manager.dart';
 import 'package:stream_video/src/webrtc/rtc_track/rtc_local_track.dart';
@@ -21,6 +22,7 @@ import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
 import '../call/fixtures/call_test_helpers.dart';
 import '../call/fixtures/data.dart';
+import '../fixtures/fake_stream_video_platform.dart';
 
 class _MockTracedStreamPeerConnection extends Mock
     implements TracedStreamPeerConnection {}
@@ -780,10 +782,15 @@ void main() {
       const sensorSettings = {'width': 2560, 'height': 1280};
 
       void setScreen(Size size) {
-        final view =
-            TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-        view.physicalSize = size;
-        addTearDown(view.resetPhysicalSize);
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          screen: size.isEmpty
+              ? null
+              : RtcVideoDimension(
+                  width: size.width.toInt(),
+                  height: size.height.toInt(),
+                ),
+        );
+        addTearDown(StreamVideoPlatform.reset);
       }
 
       void setPlatform(PlatformType platform) {

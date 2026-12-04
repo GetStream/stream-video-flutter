@@ -69,6 +69,7 @@ export 'src/logger/stream_log.dart';
 export 'src/models/audio_configuration_policy.dart';
 export 'src/models/models.dart';
 export 'src/network_monitor_settings.dart';
+export 'src/platform/stream_video_platform.dart';
 export 'src/push_notification/push_notification_manager.dart';
 export 'src/retry/retry_policy.dart';
 export 'src/ring_state_polling_settings.dart';

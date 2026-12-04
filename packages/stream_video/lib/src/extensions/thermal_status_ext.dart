@@ -1,41 +1,41 @@
-import 'package:thermal/thermal.dart';
+import '../platform/stream_video_platform.dart';
 import '../../../protobuf/video/sfu/models/models.pb.dart' as sfu_models;
 
-extension TherlalStatusExt on ThermalStatus {
+extension ThermalStatusExt on DeviceThermalStatus {
   sfu_models.AndroidThermalState toAndroidThermalState() {
     return switch (this) {
-      ThermalStatus.none =>
+      DeviceThermalStatus.none =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_NONE,
-      ThermalStatus.light =>
+      DeviceThermalStatus.light =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_LIGHT,
-      ThermalStatus.moderate =>
+      DeviceThermalStatus.moderate =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_MODERATE,
-      ThermalStatus.severe =>
+      DeviceThermalStatus.severe =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_SEVERE,
-      ThermalStatus.critical =>
+      DeviceThermalStatus.critical =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_CRITICAL,
-      ThermalStatus.emergency =>
+      DeviceThermalStatus.emergency =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_EMERGENCY,
-      ThermalStatus.shutdown =>
+      DeviceThermalStatus.shutdown =>
         sfu_models.AndroidThermalState.ANDROID_THERMAL_STATE_SHUTDOWN,
     };
   }
 
   sfu_models.AppleThermalState toAppleThermalState() {
     return switch (this) {
-      ThermalStatus.none =>
+      DeviceThermalStatus.none =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_NOMINAL,
-      ThermalStatus.light =>
+      DeviceThermalStatus.light =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_FAIR,
-      ThermalStatus.moderate =>
+      DeviceThermalStatus.moderate =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_FAIR,
-      ThermalStatus.severe =>
+      DeviceThermalStatus.severe =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_SERIOUS,
-      ThermalStatus.critical =>
+      DeviceThermalStatus.critical =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_CRITICAL,
-      ThermalStatus.emergency =>
+      DeviceThermalStatus.emergency =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_CRITICAL,
-      ThermalStatus.shutdown =>
+      DeviceThermalStatus.shutdown =>
         sfu_models.AppleThermalState.APPLE_THERMAL_STATE_CRITICAL,
     };
   }
