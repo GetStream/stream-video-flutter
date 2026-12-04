@@ -405,3 +405,23 @@ be built in parallel.
 - Checked in Chrome (built-in browser) with a public stream: frames drawn in Flutter, `loading` →
   `playing` → `firstFrame`, metrics, pause, resume (seek to live). Safari is not checked yet.
 
+### 7. UI
+
+- `LivestreamPlayer` gains `enableHlsPlayback` (passed to its own `call.join`) and
+  `hlsVideoBuilder`; `LivestreamContent` gains `hlsVideoBuilder`. `stream_video_flutter` does not
+  depend on `stream_video_hls`: apps pass `(context, call) => StreamHlsVideoRenderer(call: call)`.
+- `LivestreamContent` branches on `playbackType` before the participants: on HLS it shows
+  `LivestreamHlsContent` (exported) while connected, so an HLS join no longer shows "host not
+  available". The back button and diagnostics frame both branches.
+- `LivestreamHlsContent`: the video from the builder (a "could not be played" card without one),
+  a spinner while `hlsPlaybackState` is null/loading/buffering/seeking, a play icon while paused,
+  tap to pause and resume (`Call.setHlsPlaybackPaused`; resume jumps to live), a failure card
+  while `hlsPlaybackError` is set (the player's back button stays), and on web a "Tap to play"
+  button calling `PlatformAudioController.resumeWebAudioPlayback()` while
+  `isWebAudioPlaybackBlocked`.
+- The speaker toggle (`LivestreamSpeakerphoneOption`) pauses the audio playout, which the HLS
+  player follows as mute (step 2). The viewer count comes from the coordinator on HLS (step 2);
+  the hosts filter is not used on HLS.
+- New strings: `livestreamPlaybackFailed`, `livestreamTapToPlay`, `livestreamPlay` (en, nl).
+- Picture in picture stays WebRTC-only until step 8.
+

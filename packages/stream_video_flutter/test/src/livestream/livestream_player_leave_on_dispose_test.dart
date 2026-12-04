@@ -31,7 +31,10 @@ void main() {
     when(() => call.state).thenAnswer((_) => state);
     when(() => call.callCid).thenReturn(StreamCallCid(cid: 'livestream:test'));
     when(
-      () => call.join(connectOptions: any(named: 'connectOptions')),
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      ),
     ).thenAnswer((_) async => const Result.success(none));
     when(
       () => call.leave(reason: any(named: 'reason')),
@@ -113,7 +116,10 @@ void main() {
   ) async {
     await pumpPlayerRoute(tester);
     verify(
-      () => call.join(connectOptions: any(named: 'connectOptions')),
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      ),
     ).called(1);
 
     await popPlayer(tester);
@@ -140,7 +146,10 @@ void main() {
     await popPlayer(tester);
 
     verifyNever(
-      () => call.join(connectOptions: any(named: 'connectOptions')),
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      ),
     );
     verifyNever(() => call.leave(reason: any(named: 'reason')));
   });
@@ -154,7 +163,10 @@ void main() {
     await popPlayer(tester);
 
     verifyNever(
-      () => call.join(connectOptions: any(named: 'connectOptions')),
+      () => call.join(
+        connectOptions: any(named: 'connectOptions'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      ),
     );
     verifyNever(() => call.leave(reason: any(named: 'reason')));
   });
@@ -172,7 +184,10 @@ void main() {
       await popPlayer(tester);
 
       verifyNever(
-        () => call.join(connectOptions: any(named: 'connectOptions')),
+        () => call.join(
+          connectOptions: any(named: 'connectOptions'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+        ),
       );
       verifyNever(() => call.leave(reason: any(named: 'reason')));
     });
