@@ -1143,11 +1143,14 @@ class CallConnectionCoordinator {
       return failureWithError('call was left');
     }
 
-    // Only a first join may move the viewer to HLS; a rejoin or migration
-    // stays on WebRTC.
+    // Only a first join may move the viewer to HLS, and only before it set up
+    // an SFU session: a retry after a failed SFU connection, a rejoin and a
+    // migration stay on WebRTC.
     final hlsPlayerFactory = _call._host.options.hlsPlayerFactory;
     final allowHlsPlayback =
         _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
+        _session == null &&
+        _supersededSessions.isEmpty &&
         _enableHlsPlayback &&
         (hlsPlayerFactory?.isSupported ?? false);
     _unifiedSessionId ??= const Uuid().v4();
@@ -1310,8 +1313,23 @@ class CallConnectionCoordinator {
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
     );
+    try {
+      hls.start();
+    } catch (error, stackTrace) {
+      _call._logger.e(() => '[join] creating the HLS player failed: $error');
+      unawaited(hls.dispose());
+      // The grant comes without SFU credentials, so there is nothing to
+      // retry with.
+      return JoinGiveUp(
+        StreamVideoExceptionWithCause(
+          message: 'creating the HLS player failed: $error',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+        stackTrace,
+      );
+    }
     _hls = hls;
-    hls.start();
 
     _setPhase(const ConnectionConnected());
     _publishStatus();
@@ -1319,14 +1337,12 @@ class CallConnectionCoordinator {
   }
 
   /// Makes [session] the call's session; the one it replaces is superseded.
-  /// The first session's id becomes the unified session id.
   void _replaceSession(CallSession session) {
     final replaced = _session;
     if (replaced != null && !identical(replaced, session)) {
       _supersededSessions.add(replaced);
     }
     _session = session;
-    _unifiedSessionId ??= session.sessionId;
   }
 
   /// Disposes the superseded sessions, after sending each a leave with

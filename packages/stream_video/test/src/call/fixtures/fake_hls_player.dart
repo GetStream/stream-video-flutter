@@ -4,8 +4,12 @@ import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 
 /// An [HlsPlayerFactory] that hands out [FakeHlsPlayer]s and keeps them.
+// ignore: subtype_of_sealed_class
 class FakeHlsPlayerFactory implements HlsPlayerFactory {
   FakeHlsPlayerFactory({this.isSupported = true});
+
+  /// Thrown by [create] when set.
+  Error? createError;
 
   @override
   final bool isSupported;
@@ -16,6 +20,7 @@ class FakeHlsPlayerFactory implements HlsPlayerFactory {
 
   @override
   HlsPlayer create({required String playlistUrl}) {
+    if (createError case final error?) throw error;
     final player = FakeHlsPlayer(playlistUrl);
     players.add(player);
     return player;
@@ -24,6 +29,7 @@ class FakeHlsPlayerFactory implements HlsPlayerFactory {
 
 /// An [HlsPlayer] that records the calls made on it and reports whatever a
 /// test [emit]s.
+// ignore: subtype_of_sealed_class
 class FakeHlsPlayer implements HlsPlayer {
   FakeHlsPlayer(this.playlistUrl);
 
@@ -37,7 +43,11 @@ class FakeHlsPlayer implements HlsPlayer {
   bool disposed = false;
   HlsPlayerMetrics nextMetrics = const HlsPlayerMetrics();
 
-  void emit(HlsPlayerEvent event) => _events.add(event);
+  void emit(HlsPlayerEvent event) {
+    if (!_events.isClosed) _events.add(event);
+  }
+
+  void emitError(Object error) => _events.addError(error);
 
   void emitState(HlsPlaybackState state) => emit(HlsPlayerStateChanged(state));
 

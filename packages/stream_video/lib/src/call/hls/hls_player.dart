@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
 import '../../models/playback_type.dart';
@@ -7,6 +8,9 @@ import '../../models/playback_type.dart';
 /// `stream_video_hls` provides the implementation, `StreamHlsPlayerFactory`;
 /// pass it as `StreamVideoOptions.hlsPlayerFactory`. Without a factory, a
 /// join never asks for HLS.
+///
+/// Only `stream_video_hls` implements it, so members may be added.
+@sealed
 abstract interface class HlsPlayerFactory {
   /// Whether HLS can be played on this platform. When false, a join never
   /// asks for HLS.
@@ -20,12 +24,19 @@ abstract interface class HlsPlayerFactory {
 /// Plays one HLS playlist.
 ///
 /// A call owns one player at a time: it creates it on the HLS grant and
-/// disposes of it when the call leaves or the broadcast restarts.
+/// disposes of it when the call leaves, the broadcast restarts or playback
+/// fails.
 ///
 /// The player only reports what happens; the call turns that into its state
-/// and the playback stats.
+/// and the playback stats. Only `stream_video_hls` implements it, so members
+/// may be added.
+@sealed
 abstract interface class HlsPlayer {
-  /// What happens to playback, from [start] on.
+  /// What happens to playback, from [start] on. Listened to once, right
+  /// after the player is created.
+  ///
+  /// [HlsPlayerStateChanged] with [HlsPlaybackState.loading] comes first.
+  /// [HlsPlayerFailed] is final: nothing follows it.
   Stream<HlsPlayerEvent> get events;
 
   /// Starts loading and playing the playlist, and reports
@@ -34,13 +45,13 @@ abstract interface class HlsPlayer {
   /// The first renderer of the player calls it.
   Future<void> start();
 
-  /// Pauses playback.
+  /// Pauses playback. May be called before [start] has loaded anything.
   Future<void> pause();
 
   /// Resumes playback at the live edge.
   Future<void> resume();
 
-  /// Mutes or unmutes the player's audio.
+  /// Mutes or unmutes the player's audio. May be called before [start].
   Future<void> setMuted(bool muted);
 
   /// The numbers for the playback stats, as they are now.
@@ -52,7 +63,7 @@ abstract interface class HlsPlayer {
 
 /// Something that happened to an [HlsPlayer]'s playback.
 @immutable
-sealed class HlsPlayerEvent {
+sealed class HlsPlayerEvent extends Equatable {
   const HlsPlayerEvent();
 }
 
@@ -63,11 +74,7 @@ final class HlsPlayerStateChanged extends HlsPlayerEvent {
   final HlsPlaybackState state;
 
   @override
-  bool operator ==(Object other) =>
-      other is HlsPlayerStateChanged && other.state == state;
-
-  @override
-  int get hashCode => state.hashCode;
+  List<Object?> get props => [state];
 
   @override
   String toString() => 'HlsPlayerStateChanged(${state.name})';
@@ -78,10 +85,7 @@ final class HlsPlayerFirstFrame extends HlsPlayerEvent {
   const HlsPlayerFirstFrame();
 
   @override
-  bool operator ==(Object other) => other is HlsPlayerFirstFrame;
-
-  @override
-  int get hashCode => (HlsPlayerFirstFrame).hashCode;
+  List<Object?> get props => const [];
 
   @override
   String toString() => 'HlsPlayerFirstFrame()';
@@ -94,19 +98,17 @@ final class HlsPlayerFailed extends HlsPlayerEvent {
   final HlsPlaybackError error;
 
   @override
-  bool operator ==(Object other) =>
-      other is HlsPlayerFailed && other.error == error;
-
-  @override
-  int get hashCode => error.hashCode;
+  List<Object?> get props => [error];
 
   @override
   String toString() => 'HlsPlayerFailed($error)';
 }
 
-/// The raw numbers an [HlsPlayer] reports for the playback stats.
+/// The raw numbers an [HlsPlayer] reports for the playback stats. The
+/// counters are cumulative since the player started; a new player starts
+/// from zero.
 @immutable
-class HlsPlayerMetrics {
+final class HlsPlayerMetrics {
   const HlsPlayerMetrics({
     this.width = 0,
     this.height = 0,

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/hls.dart';
+import 'package:stream_video/src/call/call.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -27,6 +28,34 @@ CoordinatorJoined _joined({
     statsOptions: joined.statsOptions,
     ownCapabilities: ownCapabilities,
     playback: playback,
+  );
+}
+
+CallMetadata _metadataWithEgress(CallEgress egress) {
+  final metadata = SampleCallData.defaultCallMetadata;
+  final details = metadata.details;
+  return CallMetadata(
+    cid: metadata.cid,
+    details: CallDetails(
+      createdAt: details.createdAt,
+      updatedAt: details.updatedAt,
+      createdBy: details.createdBy,
+      team: details.team,
+      ownCapabilities: details.ownCapabilities,
+      blockedUserIds: details.blockedUserIds,
+      broadcasting: true,
+      recording: false,
+      backstage: false,
+      transcribing: false,
+      captioning: false,
+      custom: const {},
+      egress: egress,
+      rtmpIngress: '',
+    ),
+    settings: metadata.settings,
+    session: metadata.session,
+    users: metadata.users,
+    members: metadata.members,
   );
 }
 
@@ -84,7 +113,7 @@ void main() {
   }
 
   setUp(() {
-    harness = ConnectionHarness();
+    harness = ConnectionHarness(sessionCount: 2);
     playerFactory = FakeHlsPlayerFactory();
     joinRequests = [];
     answer = () => _joined(playback: _hlsGrant);
@@ -132,6 +161,30 @@ void main() {
       await call.join(enableHlsPlayback: true);
 
       expect(joinRequests.single.allowHlsPlayback, isFalse);
+    });
+
+    test('is not declared on a rejoin, which keeps the unified session '
+        'id', () async {
+      final stabilityWindow = CallConnectionCoordinator.rejoinStabilityWindow;
+      CallConnectionCoordinator.rejoinStabilityWindow = Duration.zero;
+      addTearDown(
+        () => CallConnectionCoordinator.rejoinStabilityWindow = stabilityWindow,
+      );
+      answer = _joined;
+      final call = harness.buildCall();
+      await call.join(enableHlsPlayback: true);
+
+      harness.requestReconnect(0, SfuReconnectionStrategy.rejoin);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await pumpEventQueue();
+
+      expect(joinRequests, hasLength(2));
+      expect(joinRequests.last.allowHlsPlayback, isFalse);
+      expect(
+        joinRequests.last.unifiedSessionId,
+        joinRequests.first.unifiedSessionId,
+      );
+      expect(call.state.value.status, isA<CallStatusConnected>());
     });
 
     test('sends the unified session id, which the first session '
@@ -240,6 +293,27 @@ void main() {
       expect(joinRequests, hasLength(1));
     });
 
+    test('clears the participants the coordinator listed', () async {
+      final call = harness.buildCall();
+
+      await call.join(enableHlsPlayback: true);
+
+      expect(call.state.value.callParticipants, isEmpty);
+    });
+
+    test('fails the join without retries when the player cannot be '
+        'created', () async {
+      playerFactory.createError = StateError('no player');
+      final call = harness.buildCall();
+
+      final result = await call.join(enableHlsPlayback: true);
+
+      expect(result.isFailure, isTrue);
+      expect(joinRequests, hasLength(1));
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(call.state.value.playbackType, const PlaybackType.webRtc());
+    });
+
     test('is released on leave, back to WebRTC', () async {
       final call = harness.buildCall();
       await call.join(enableHlsPlayback: true);
@@ -274,20 +348,21 @@ void main() {
       expect(call.state.value.hlsPlaybackState, HlsPlaybackState.buffering);
     });
 
-    test('an error is kept until playback plays again', () async {
+    test('a failure is kept through other state updates', () async {
       await player.start();
+      player.emitState(HlsPlaybackState.playing);
       const error = HlsPlaybackError(
         reason: HlsPlaybackErrorReason.network,
         code: 'http_503',
       );
       player.emit(const HlsPlayerFailed(error));
-      expect(call.state.value.hlsPlaybackError, error);
 
-      player.emitState(HlsPlaybackState.buffering);
-      expect(call.state.value.hlsPlaybackError, error);
+      harness.stateManager.state = harness.stateManager.callState.copyWith(
+        isRecording: true,
+      );
 
-      player.emitState(HlsPlaybackState.playing);
-      expect(call.state.value.hlsPlaybackError, isNull);
+      expect(call.state.value.hlsPlaybackError, error);
+      expect(call.state.value.hlsPlaybackState, HlsPlaybackState.playing);
       expect(call.state.value.status, isA<CallStatusConnected>());
     });
 
@@ -360,6 +435,43 @@ void main() {
         call.state.value.playbackType,
         const PlaybackType.hls(playlistUrl: newUrl),
       );
+    });
+
+    test('the broadcasting-started event restarts the player on its '
+        'URL once the egress runs', () async {
+      await player.start();
+      const newUrl = 'https://hls.example.com/live/restarted.m3u8';
+      harness.coordinatorEvents.emit(
+        StreamCallBroadcastingStartedEvent(
+          SampleCallData.defaultCid,
+          hlsPlaylistUrl: newUrl,
+          createdAt: DateTime.now(),
+          metadata: _metadataWithEgress(
+            const CallEgress(broadcasting: true, hlsStatus: 'running'),
+          ),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(call.state.value.egress.hlsPlaylistUrl, newUrl);
+      expect(playerFactory.last.playlistUrl, newUrl);
+      expect(player.disposed, isTrue);
+    });
+
+    test('a leave while the player restarts releases every player', () async {
+      await player.start();
+      harness.stateManager.state = harness.stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/live/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+
+      await call.leave();
+      await pumpEventQueue();
+
+      expect(playerFactory.players.every((p) => p.disposed), isTrue);
+      expect(call.state.value.playbackType, const PlaybackType.webRtc());
     });
 
     test('a broadcast that has not started running does not restart the '
