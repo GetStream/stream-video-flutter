@@ -12,6 +12,7 @@ workspace:
   - packages/stream_video_flutter
   - packages/stream_video_flutter/example
   - packages/stream_video_hls
+  - packages/stream_video_hls/example
   - packages/stream_video_noise_cancellation
   - packages/stream_video_noise_cancellation/example
   - packages/stream_video_push_notification
