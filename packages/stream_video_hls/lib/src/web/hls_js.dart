@@ -1,16 +1,20 @@
-import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
-/// The parts of hls.js 1.x the web player uses.
-@JS('Hls')
+/// The `Hls` class of hls.js 1.x, the default export of its module.
+extension type HlsJsClass._(JSFunction _) implements JSFunction {
+  /// Whether the browser has the Media Source Extensions hls.js needs.
+  bool isSupported() =>
+      (this as JSObject).callMethod<JSBoolean>('isSupported'.toJS).toDart;
+
+  /// A new player with [config].
+  HlsJs create(JSObject config) => callAsConstructor<HlsJs>(config);
+}
+
+/// The parts of an hls.js player the web player uses.
 extension type HlsJs._(JSObject _) implements JSObject {
-  external factory HlsJs(JSObject config);
-
-  external static bool isSupported();
-
   external void loadSource(String url);
   external void attachMedia(web.HTMLMediaElement media);
   external void on(String event, JSFunction listener);
@@ -78,23 +82,21 @@ JSObject hlsJsConfig() {
 bool isPermanentHttpError(int status) =>
     status >= 400 && status < 500 && status != 408 && status != 429;
 
-Future<void>? _loading;
+Future<HlsJsClass>? _loading;
 
-/// Loads hls.js from [url] once, by adding a script element to the page.
-Future<void> loadHlsJs(String url) {
-  if (globalContext.has('Hls')) return Future.value();
+/// Imports the hls.js module at [url] once. A failed import is tried again
+/// on the next call.
+Future<HlsJsClass> loadHlsJs(String url) {
   return _loading ??= () async {
-    final loaded = Completer<void>();
-    final script = web.HTMLScriptElement()
-      ..src = url
-      ..async = true;
-    script
-      ..onload = ((web.Event _) => loaded.complete()).toJS
-      ..onerror = ((web.Event _) {
-        _loading = null;
-        loaded.completeError(StateError('hls.js did not load from $url'));
-      }).toJS;
-    web.document.head!.append(script);
-    await loaded.future;
+    try {
+      // Resolved against the page, as `import()` treats a bare path as a
+      // package name.
+      final absolute = web.URL(url, web.document.baseURI).href;
+      final module = await importModule(absolute.toJS).toDart;
+      return HlsJsClass._(module['default']! as JSFunction);
+    } catch (_) {
+      _loading = null;
+      rethrow;
+    }
   }();
 }
