@@ -33,6 +33,14 @@ int main() {
   Expect("missing continuation", "\xC3" "a", "?a");
   Expect("garbage then text", "\xC3\x28\x9F" "abc", "?(?abc");
   Expect("embedded null", std::string("a\0b", 3), std::string("a\0b", 3));
+  Expect("boundaries", "\xC2\x80\xEF\xBF\xBF\xF4\x8F\xBF\xBF",
+         "\xC2\x80\xEF\xBF\xBF\xF4\x8F\xBF\xBF");
+  Expect("overlong two-byte", "\xC0\xAF\xC1\xBF", "????");
+  Expect("overlong three-byte", "\xE0\x80\xAF", "???");
+  Expect("overlong four-byte", "\xF0\x80\x80\xAF", "????");
+  Expect("surrogate", "\xED\xA0\x80", "???");
+  Expect("above U+10FFFF", "\xF4\x90\x80\x80", "????");
+  Expect("lead above F4", "\xF5\x80\x80\x80", "????");
 
   if (failures > 0) {
     std::fprintf(stderr, "%d test(s) failed\n", failures);
