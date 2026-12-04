@@ -1,0 +1,12 @@
+{
+  "name": "stream-video-hls-web-bundle",
+  "private": true,
+  "description": "Copies the hls.js build that stream_video_hls loads on web.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "hls.js": "1.6.19"
+  }
+}

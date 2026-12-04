@@ -62,6 +62,11 @@ abstract base class HlsPlayer {
   /// Mutes or unmutes the player's audio. May be called before [start].
   Future<void> setMuted(bool muted);
 
+  /// Plays the audio on the output device [deviceId], or the default one
+  /// when null. Only the web player chooses its output; the native players
+  /// follow the system's route.
+  Future<void> setAudioOutput(String? deviceId);
+
   /// The numbers for the playback stats, as they are now.
   Future<HlsPlayerMetrics> metrics();
 
@@ -113,6 +118,19 @@ final class HlsPlayerRecoverableError extends HlsPlayerEvent {
 
   @override
   String toString() => 'HlsPlayerRecoverableError($code)';
+}
+
+/// The platform did not let playback start without a user gesture, such as
+/// a browser's autoplay policy. The player reports `paused`, and plays once
+/// [HlsPlayer.resume] is called from a gesture.
+final class HlsPlayerAutoplayBlocked extends HlsPlayerEvent {
+  const HlsPlayerAutoplayBlocked();
+
+  @override
+  List<Object?> get props => const [];
+
+  @override
+  String toString() => 'HlsPlayerAutoplayBlocked()';
 }
 
 /// Playback failed, and the player stopped retrying.
