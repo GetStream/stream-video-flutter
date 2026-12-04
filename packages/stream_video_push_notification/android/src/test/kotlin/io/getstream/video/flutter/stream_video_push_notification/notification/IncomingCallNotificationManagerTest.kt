@@ -9,9 +9,14 @@ import androidx.test.core.app.ApplicationProvider
 import coil.target.Target
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallConstants
 import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationManager
+import io.getstream.video.flutter.stream_video_push_notification.IncomingCallNotificationService
 import io.getstream.video.flutter.stream_video_push_notification.core.CallPayloadMapper
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
@@ -35,10 +40,12 @@ class IncomingCallNotificationManagerTest {
     /** The avatar loads started so far, by URL, oldest first. */
     private val loads = mutableMapOf<String, MutableList<Target>>()
 
+    private val ringtone = mockk<RingtonePlayer>(relaxed = true)
+
     private val manager by lazy {
         IncomingCallNotificationManager(
             context,
-            ringtone = mockk(relaxed = true),
+            ringtone = ringtone,
             incomingBuilder = IncomingCallNotificationBuilder(
                 context,
                 Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
@@ -91,7 +98,7 @@ class IncomingCallNotificationManagerTest {
         assertNotNull(posted("b").getLargeIcon())
         assertEquals("b", callIdOf("b"))
         assertEquals("a", callIdOf("a"))
-        // The ringing service adopts the current notification, which now shows the avatar.
+        // The ringing service posts the current notification, which now shows the avatar.
         assertNotNull(manager.currentIncomingNotification?.notification?.getLargeIcon())
     }
 
@@ -125,6 +132,65 @@ class IncomingCallNotificationManagerTest {
         loadAvatar("a")
 
         assertEquals(emptyList<Int>(), notifications.activeNotifications.map { it.id })
+    }
+
+    /** Runs [block] with the ringing service taking every ring over, as it does on API 37. */
+    private fun withRingingService(block: () -> Unit) {
+        mockkObject(IncomingCallNotificationService.Companion)
+        every { IncomingCallNotificationService.startRinging(any(), any()) } returns true
+        try {
+            block()
+        } finally {
+            unmockkObject(IncomingCallNotificationService.Companion)
+        }
+    }
+
+    @Test
+    fun `a call the ringing service rings is posted by the service alone`() = withRingingService {
+        manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+
+        // A second post while the heads-up slides in makes it blink: the service posts the
+        // notification as it moves to the foreground, and rings from there.
+        assertEquals(emptyList<Int>(), notifications.activeNotifications.map { it.id })
+        assertEquals("a".hashCode(), manager.currentIncomingNotification?.id)
+        verify(exactly = 0) { ringtone.play(any()) }
+
+        // Unless the service cannot move to the foreground.
+        manager.postCurrentIncomingNotification()
+
+        assertEquals("a", callIdOf("a"))
+    }
+
+    @Test
+    fun `an avatar that loads before the ringing service posts is left to the service`() =
+        withRingingService {
+            manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+
+            // A cached avatar loads at once, before the service has posted anything.
+            loadAvatar("a")
+
+            assertEquals(emptyList<Int>(), notifications.activeNotifications.map { it.id })
+            assertNotNull(manager.currentIncomingNotification?.notification?.getLargeIcon())
+        }
+
+    @Test
+    fun `an avatar that loads after the ringing service posted is posted here`() =
+        withRingingService {
+            manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+            manager.onIncomingNotificationPostedByService()
+
+            loadAvatar("a")
+
+            assertNotNull(posted("a").getLargeIcon())
+            assertEquals("a", callIdOf("a"))
+        }
+
+    @Test
+    fun `a call rung without the ringing service is posted and rung here`() {
+        manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+
+        assertEquals("a", callIdOf("a"))
+        verify(exactly = 1) { ringtone.play(any()) }
     }
 
     private fun missedCall(id: String) = call(id).copy(missedNotificationId = MISSED_ID)
