@@ -480,7 +480,6 @@ StreamVideoEvent? coordinatorEventFromJson(
         StreamCallCid(cid: event.callCid),
         createdAt: event.createdAt,
         sessionId: event.sessionId,
-        isTrimmed: event.isTrimmed,
       );
     case EventType.ingressStarted:
       final event = open.IngressStartedEvent.fromJson(json);

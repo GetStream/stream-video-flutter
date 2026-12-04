@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'join_call_request.dart';
@@ -9,22 +9,11 @@ part of 'join_call_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$JoinCallRequest {
-  bool? get create;
-  CallRequest? get data;
-  bool? get e2ee;
-  bool? get hintHighScaleLivestreamPublisher;
-  String get location;
-  int? get membersLimit;
-  String? get migratingFrom;
-  List<String>? get migratingFromList;
-  bool? get notify;
-  bool? get ring;
-  bool? get video;
-
   /// Create a copy of JoinCallRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,52 +26,71 @@ mixin _$JoinCallRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as JoinCallRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is JoinCallRequest &&
-            (identical(other.create, create) || other.create == create) &&
-            (identical(other.data, data) || other.data == data) &&
-            (identical(other.e2ee, e2ee) || other.e2ee == e2ee) &&
+            (identical(other.create, _this.create) ||
+                other.create == _this.create) &&
+            (identical(other.data, _this.data) || other.data == _this.data) &&
+            (identical(other.e2ee, _this.e2ee) || other.e2ee == _this.e2ee) &&
             (identical(
                   other.hintHighScaleLivestreamPublisher,
-                  hintHighScaleLivestreamPublisher,
+                  _this.hintHighScaleLivestreamPublisher,
                 ) ||
                 other.hintHighScaleLivestreamPublisher ==
-                    hintHighScaleLivestreamPublisher) &&
-            (identical(other.location, location) ||
-                other.location == location) &&
-            (identical(other.membersLimit, membersLimit) ||
-                other.membersLimit == membersLimit) &&
-            (identical(other.migratingFrom, migratingFrom) ||
-                other.migratingFrom == migratingFrom) &&
+                    _this.hintHighScaleLivestreamPublisher) &&
+            (identical(other.location, _this.location) ||
+                other.location == _this.location) &&
+            (identical(other.membersLimit, _this.membersLimit) ||
+                other.membersLimit == _this.membersLimit) &&
+            (identical(other.migratingFrom, _this.migratingFrom) ||
+                other.migratingFrom == _this.migratingFrom) &&
             const DeepCollectionEquality().equals(
               other.migratingFromList,
-              migratingFromList,
+              _this.migratingFromList,
             ) &&
-            (identical(other.notify, notify) || other.notify == notify) &&
-            (identical(other.ring, ring) || other.ring == ring) &&
-            (identical(other.video, video) || other.video == video));
+            (identical(other.notify, _this.notify) ||
+                other.notify == _this.notify) &&
+            const DeepCollectionEquality().equals(
+              other.playbackCapabilities,
+              _this.playbackCapabilities,
+            ) &&
+            (identical(other.prefer, _this.prefer) ||
+                other.prefer == _this.prefer) &&
+            (identical(other.ring, _this.ring) || other.ring == _this.ring) &&
+            (identical(other.unifiedSessionId, _this.unifiedSessionId) ||
+                other.unifiedSessionId == _this.unifiedSessionId) &&
+            (identical(other.video, _this.video) ||
+                other.video == _this.video));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    create,
-    data,
-    e2ee,
-    hintHighScaleLivestreamPublisher,
-    location,
-    membersLimit,
-    migratingFrom,
-    const DeepCollectionEquality().hash(migratingFromList),
-    notify,
-    ring,
-    video,
-  );
+  int get hashCode {
+    final _this = this as JoinCallRequest;
+    return Object.hash(
+      runtimeType,
+      _this.create,
+      _this.data,
+      _this.e2ee,
+      _this.hintHighScaleLivestreamPublisher,
+      _this.location,
+      _this.membersLimit,
+      _this.migratingFrom,
+      const DeepCollectionEquality().hash(_this.migratingFromList),
+      _this.notify,
+      const DeepCollectionEquality().hash(_this.playbackCapabilities),
+      _this.prefer,
+      _this.ring,
+      _this.unifiedSessionId,
+      _this.video,
+    );
+  }
 
   @override
   String toString() {
-    return 'JoinCallRequest(create: $create, data: $data, e2ee: $e2ee, hintHighScaleLivestreamPublisher: $hintHighScaleLivestreamPublisher, location: $location, membersLimit: $membersLimit, migratingFrom: $migratingFrom, migratingFromList: $migratingFromList, notify: $notify, ring: $ring, video: $video)';
+    final _this = this as JoinCallRequest;
+    return 'JoinCallRequest(create: ${_this.create}, data: ${_this.data}, e2ee: ${_this.e2ee}, hintHighScaleLivestreamPublisher: ${_this.hintHighScaleLivestreamPublisher}, location: ${_this.location}, membersLimit: ${_this.membersLimit}, migratingFrom: ${_this.migratingFrom}, migratingFromList: ${_this.migratingFromList}, notify: ${_this.notify}, playbackCapabilities: ${_this.playbackCapabilities}, prefer: ${_this.prefer}, ring: ${_this.ring}, unifiedSessionId: ${_this.unifiedSessionId}, video: ${_this.video})';
   }
 }
 
@@ -103,7 +111,10 @@ abstract mixin class $JoinCallRequestCopyWith<$Res> {
     String? migratingFrom,
     List<String>? migratingFromList,
     bool? notify,
+    List<JoinCallRequestPlaybackCapabilities>? playbackCapabilities,
+    JoinCallRequestPrefer? prefer,
     bool? ring,
+    String? unifiedSessionId,
     bool? video,
   });
 }
@@ -130,7 +141,10 @@ class _$JoinCallRequestCopyWithImpl<$Res>
     Object? migratingFrom = freezed,
     Object? migratingFromList = freezed,
     Object? notify = freezed,
+    Object? playbackCapabilities = freezed,
+    Object? prefer = freezed,
     Object? ring = freezed,
+    Object? unifiedSessionId = freezed,
     Object? video = freezed,
   }) {
     return _then(
@@ -172,10 +186,22 @@ class _$JoinCallRequestCopyWithImpl<$Res>
             ? _self.notify
             : notify // ignore: cast_nullable_to_non_nullable
                   as bool?,
+        playbackCapabilities: freezed == playbackCapabilities
+            ? _self.playbackCapabilities
+            : playbackCapabilities // ignore: cast_nullable_to_non_nullable
+                  as List<JoinCallRequestPlaybackCapabilities>?,
+        prefer: freezed == prefer
+            ? _self.prefer
+            : prefer // ignore: cast_nullable_to_non_nullable
+                  as JoinCallRequestPrefer?,
         ring: freezed == ring
             ? _self.ring
             : ring // ignore: cast_nullable_to_non_nullable
                   as bool?,
+        unifiedSessionId: freezed == unifiedSessionId
+            ? _self.unifiedSessionId
+            : unifiedSessionId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         video: freezed == video
             ? _self.video
             : video // ignore: cast_nullable_to_non_nullable

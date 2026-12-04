@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'participant_series_subscription_track_metrics.dart';
@@ -9,15 +9,11 @@ part of 'participant_series_subscription_track_metrics.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSeriesSubscriptionTrackMetrics {
-  String? get publisherName;
-  String get publisherUserId;
-  String? get publisherUserSessionId;
-  Map<String, List<ParticipantSeriesTrackMetrics>>? get tracks;
-
   /// Create a copy of ParticipantSeriesSubscriptionTrackMetrics
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,30 +28,38 @@ mixin _$ParticipantSeriesSubscriptionTrackMetrics {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ParticipantSeriesSubscriptionTrackMetrics;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ParticipantSeriesSubscriptionTrackMetrics &&
-            (identical(other.publisherName, publisherName) ||
-                other.publisherName == publisherName) &&
-            (identical(other.publisherUserId, publisherUserId) ||
-                other.publisherUserId == publisherUserId) &&
-            (identical(other.publisherUserSessionId, publisherUserSessionId) ||
-                other.publisherUserSessionId == publisherUserSessionId) &&
-            const DeepCollectionEquality().equals(other.tracks, tracks));
+            (identical(other.publisherName, _this.publisherName) ||
+                other.publisherName == _this.publisherName) &&
+            (identical(other.publisherUserId, _this.publisherUserId) ||
+                other.publisherUserId == _this.publisherUserId) &&
+            (identical(
+                  other.publisherUserSessionId,
+                  _this.publisherUserSessionId,
+                ) ||
+                other.publisherUserSessionId == _this.publisherUserSessionId) &&
+            const DeepCollectionEquality().equals(other.tracks, _this.tracks));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    publisherName,
-    publisherUserId,
-    publisherUserSessionId,
-    const DeepCollectionEquality().hash(tracks),
-  );
+  int get hashCode {
+    final _this = this as ParticipantSeriesSubscriptionTrackMetrics;
+    return Object.hash(
+      runtimeType,
+      _this.publisherName,
+      _this.publisherUserId,
+      _this.publisherUserSessionId,
+      const DeepCollectionEquality().hash(_this.tracks),
+    );
+  }
 
   @override
   String toString() {
-    return 'ParticipantSeriesSubscriptionTrackMetrics(publisherName: $publisherName, publisherUserId: $publisherUserId, publisherUserSessionId: $publisherUserSessionId, tracks: $tracks)';
+    final _this = this as ParticipantSeriesSubscriptionTrackMetrics;
+    return 'ParticipantSeriesSubscriptionTrackMetrics(publisherName: ${_this.publisherName}, publisherUserId: ${_this.publisherUserId}, publisherUserSessionId: ${_this.publisherUserSessionId}, tracks: ${_this.tracks})';
   }
 }
 

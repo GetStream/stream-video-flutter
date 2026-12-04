@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'raw_recording_settings_request.dart';
@@ -9,13 +9,11 @@ part of 'raw_recording_settings_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RawRecordingSettingsRequest {
-  bool? get audioOnly;
-  FeatureActivationMode get mode;
-
   /// Create a copy of RawRecordingSettingsRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +27,25 @@ mixin _$RawRecordingSettingsRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as RawRecordingSettingsRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is RawRecordingSettingsRequest &&
-            (identical(other.audioOnly, audioOnly) ||
-                other.audioOnly == audioOnly) &&
-            (identical(other.mode, mode) || other.mode == mode));
+            (identical(other.audioOnly, _this.audioOnly) ||
+                other.audioOnly == _this.audioOnly) &&
+            (identical(other.mode, _this.mode) || other.mode == _this.mode));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, audioOnly, mode);
+  int get hashCode {
+    final _this = this as RawRecordingSettingsRequest;
+    return Object.hash(runtimeType, _this.audioOnly, _this.mode);
+  }
 
   @override
   String toString() {
-    return 'RawRecordingSettingsRequest(audioOnly: $audioOnly, mode: $mode)';
+    final _this = this as RawRecordingSettingsRequest;
+    return 'RawRecordingSettingsRequest(audioOnly: ${_this.audioOnly}, mode: ${_this.mode})';
   }
 }
 

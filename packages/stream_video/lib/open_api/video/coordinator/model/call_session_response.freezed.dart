@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'call_session_response.dart';
@@ -9,23 +9,11 @@ part of 'call_session_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallSessionResponse {
-  Map<String, DateTime> get acceptedBy;
-  int get anonymousParticipantCount;
-  DateTime? get endedAt;
-  String get id;
-  DateTime? get liveEndedAt;
-  DateTime? get liveStartedAt;
-  Map<String, DateTime> get missedBy;
-  List<CallParticipantResponse> get participants;
-  Map<String, int> get participantsCountByRole;
-  Map<String, DateTime> get rejectedBy;
-  DateTime? get startedAt;
-  DateTime? get timerEndsAt;
-
   /// Create a copy of CallSessionResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -38,63 +26,73 @@ mixin _$CallSessionResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionResponse &&
             const DeepCollectionEquality().equals(
               other.acceptedBy,
-              acceptedBy,
+              _this.acceptedBy,
             ) &&
             (identical(
                   other.anonymousParticipantCount,
-                  anonymousParticipantCount,
+                  _this.anonymousParticipantCount,
                 ) ||
-                other.anonymousParticipantCount == anonymousParticipantCount) &&
-            (identical(other.endedAt, endedAt) || other.endedAt == endedAt) &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.liveEndedAt, liveEndedAt) ||
-                other.liveEndedAt == liveEndedAt) &&
-            (identical(other.liveStartedAt, liveStartedAt) ||
-                other.liveStartedAt == liveStartedAt) &&
-            const DeepCollectionEquality().equals(other.missedBy, missedBy) &&
+                other.anonymousParticipantCount ==
+                    _this.anonymousParticipantCount) &&
+            (identical(other.endedAt, _this.endedAt) ||
+                other.endedAt == _this.endedAt) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.liveEndedAt, _this.liveEndedAt) ||
+                other.liveEndedAt == _this.liveEndedAt) &&
+            (identical(other.liveStartedAt, _this.liveStartedAt) ||
+                other.liveStartedAt == _this.liveStartedAt) &&
+            const DeepCollectionEquality().equals(
+              other.missedBy,
+              _this.missedBy,
+            ) &&
             const DeepCollectionEquality().equals(
               other.participants,
-              participants,
+              _this.participants,
             ) &&
             const DeepCollectionEquality().equals(
               other.participantsCountByRole,
-              participantsCountByRole,
+              _this.participantsCountByRole,
             ) &&
             const DeepCollectionEquality().equals(
               other.rejectedBy,
-              rejectedBy,
+              _this.rejectedBy,
             ) &&
-            (identical(other.startedAt, startedAt) ||
-                other.startedAt == startedAt) &&
-            (identical(other.timerEndsAt, timerEndsAt) ||
-                other.timerEndsAt == timerEndsAt));
+            (identical(other.startedAt, _this.startedAt) ||
+                other.startedAt == _this.startedAt) &&
+            (identical(other.timerEndsAt, _this.timerEndsAt) ||
+                other.timerEndsAt == _this.timerEndsAt));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(acceptedBy),
-    anonymousParticipantCount,
-    endedAt,
-    id,
-    liveEndedAt,
-    liveStartedAt,
-    const DeepCollectionEquality().hash(missedBy),
-    const DeepCollectionEquality().hash(participants),
-    const DeepCollectionEquality().hash(participantsCountByRole),
-    const DeepCollectionEquality().hash(rejectedBy),
-    startedAt,
-    timerEndsAt,
-  );
+  int get hashCode {
+    final _this = this as CallSessionResponse;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.acceptedBy),
+      _this.anonymousParticipantCount,
+      _this.endedAt,
+      _this.id,
+      _this.liveEndedAt,
+      _this.liveStartedAt,
+      const DeepCollectionEquality().hash(_this.missedBy),
+      const DeepCollectionEquality().hash(_this.participants),
+      const DeepCollectionEquality().hash(_this.participantsCountByRole),
+      const DeepCollectionEquality().hash(_this.rejectedBy),
+      _this.startedAt,
+      _this.timerEndsAt,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionResponse(acceptedBy: $acceptedBy, anonymousParticipantCount: $anonymousParticipantCount, endedAt: $endedAt, id: $id, liveEndedAt: $liveEndedAt, liveStartedAt: $liveStartedAt, missedBy: $missedBy, participants: $participants, participantsCountByRole: $participantsCountByRole, rejectedBy: $rejectedBy, startedAt: $startedAt, timerEndsAt: $timerEndsAt)';
+    final _this = this as CallSessionResponse;
+    return 'CallSessionResponse(acceptedBy: ${_this.acceptedBy}, anonymousParticipantCount: ${_this.anonymousParticipantCount}, endedAt: ${_this.endedAt}, id: ${_this.id}, liveEndedAt: ${_this.liveEndedAt}, liveStartedAt: ${_this.liveStartedAt}, missedBy: ${_this.missedBy}, participants: ${_this.participants}, participantsCountByRole: ${_this.participantsCountByRole}, rejectedBy: ${_this.rejectedBy}, startedAt: ${_this.startedAt}, timerEndsAt: ${_this.timerEndsAt})';
   }
 }
 

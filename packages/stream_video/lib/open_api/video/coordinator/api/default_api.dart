@@ -43,18 +43,6 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/appeal')
-  Future<Result<AppealResponse>> appeal({
-    @Body() required AppealRequest appealRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/ban')
-  Future<Result<ModerationBanResponse>> ban({
-    @Body() required BanRequest banRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/video/call/{type}/{id}/block')
   Future<Result<BlockUserResponse>> blockUser({
     @Path('type') required String type,
@@ -66,26 +54,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/users/block')
   Future<Result<BlockUsersResponse>> blockUsers({
     @Body() required BlockUsersRequest blockUsersRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/appeals/bulk_action')
-  Future<Result<BulkActionAppealsResponse>> bulkActionAppeals({
-    @Body() required BulkActionAppealsRequest bulkActionAppealsRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/action_config/bulk_delete')
-  Future<Result<BulkDeleteActionConfigResponse>> bulkDeleteActionConfig({
-    @Body()
-    required BulkDeleteActionConfigRequest bulkDeleteActionConfigRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/action_config/bulk')
-  Future<Result<BulkUpsertActionConfigResponse>> bulkUpsertActionConfig({
-    @Body()
-    required BulkUpsertActionConfigRequest bulkUpsertActionConfigRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -128,21 +96,9 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/queues')
-  Future<Result<QueueResponse>> createQueue({
-    @Body() required CreateQueueRequest createQueueRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/usergroups')
   Future<Result<CreateUserGroupResponse>> createUserGroup({
     @Body() required CreateUserGroupRequest createUserGroupRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @DELETE('/api/v2/moderation/action_config/{id}')
-  Future<Result<DeleteActionConfigResponse>> deleteActionConfig({
-    @Path('id') required String id,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -158,13 +114,6 @@ abstract interface class DefaultApi {
     @Path('type') required String type,
     @Path('id') required String id,
     @Body() DeleteCallRequest? deleteCallRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @DELETE('/api/v2/moderation/config/{key}')
-  Future<Result<DeleteModerationConfigResponse>> deleteConfig({
-    @Path('key') required String key,
-    @Query('team') String? team,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -196,12 +145,6 @@ abstract interface class DefaultApi {
   Future<Result<DurationResponse>> deletePollOption({
     @Path('poll_id') required String pollId,
     @Path('option_id') required String optionId,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/queues/{id}/delete')
-  Future<Result<QueueResponse>> deleteQueue({
-    @Path('id') required String id,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -237,33 +180,15 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/flag')
-  Future<Result<FlagItemResponse>> flag({
-    @Body() required FlagRequest flagRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @GET('/api/v2/moderation/action_config')
-  Future<Result<GetActionConfigResponse>> getActionConfig({
-    @Query('queue_type') String? queueType,
-    @Query('entity_type') String? entityType,
-    @Query('exclude_defaults') bool? excludeDefaults,
-    @Query('only_defaults') bool? onlyDefaults,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/app')
   Future<Result<GetApplicationResponse>> getApp();
 
   @UseCallAdapter(_ResultCallAdapter)
-  @GET('/api/v2/moderation/appeal/{id}')
-  Future<Result<GetAppealResponse>> getAppeal({
-    @Path('id') required String id,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/users/block')
-  Future<Result<GetBlockedUsersResponse>> getBlockedUsers();
+  Future<Result<GetBlockedUsersResponse>> getBlockedUsers({
+    @Query('limit') int? limit,
+    @Query('next') String? next,
+  });
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/video/call/{type}/{id}')
@@ -353,15 +278,14 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @GET('/api/v2/moderation/config/{key}')
-  Future<Result<GetConfigResponse>> getConfig({
-    @Path('key') required String key,
-    @Query('team') String? team,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/video/edges')
   Future<Result<GetEdgesResponse>> getEdges();
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/hook/events')
+  Future<Result<GetHookEventsResponse>> getHookEvents({
+    @Query('product') List<String>? product,
+  });
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/og')
@@ -388,12 +312,6 @@ abstract interface class DefaultApi {
   Future<Result<PollOptionResponse>> getPollOption({
     @Path('poll_id') required String pollId,
     @Path('option_id') required String optionId,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @GET('/api/v2/moderation/queues/{id}')
-  Future<Result<QueueResponse>> getQueue({
-    @Path('id') required String id,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -444,10 +362,6 @@ abstract interface class DefaultApi {
   Future<Result<ListDevicesResponse>> listDevices();
 
   @UseCallAdapter(_ResultCallAdapter)
-  @GET('/api/v2/moderation/queues')
-  Future<Result<ListQueuesResponse>> listQueues();
-
-  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/video/call/{type}/{id}/recordings')
   Future<Result<ListRecordingsResponse>> listRecordings({
     @Path('type') required String type,
@@ -486,12 +400,6 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/mute')
-  Future<Result<MuteResponse>> mute({
-    @Body() required MuteRequest muteRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/video/call/{type}/{id}/mute_users')
   Future<Result<MuteUsersResponse>> muteUsers({
     @Path('type') required String type,
@@ -503,12 +411,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/video/stats')
   Future<Result<QueryAggregateCallStatsResponse>> queryAggregateCallStats({
     @Body() QueryAggregateCallStatsRequest? queryAggregateCallStatsRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/appeals')
-  Future<Result<QueryAppealsResponse>> queryAppeals({
-    @Body() QueryAppealsRequest? queryAppealsRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -612,12 +514,6 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/configs')
-  Future<Result<QueryModerationConfigsResponse>> queryModerationConfigs({
-    @Body() QueryModerationConfigsRequest? queryModerationConfigsRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/polls/{poll_id}/votes')
   Future<Result<PollVotesResponse>> queryPollVotes({
     @Path('poll_id') required String pollId,
@@ -628,12 +524,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/polls/query')
   Future<Result<QueryPollsResponse>> queryPolls({
     @Body() QueryPollsRequest? queryPollsRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/review_queue')
-  Future<Result<QueryReviewQueueResponse>> queryReviewQueue({
-    @Body() QueryReviewQueueRequest? queryReviewQueueRequest,
   });
 
   Future<Result<QueryUsersResponse>> queryUsers({
@@ -671,6 +561,14 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/video/call/{type}/{id}/hls_stats')
+  Future<Result<ReportHLSStatsResponse>> reportHLSStats({
+    @Path('type') required String type,
+    @Path('id') required String id,
+    @Body() required ReportHLSStatsRequest reportHLSStatsRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/video/call/{type}/{id}/request_permission')
   Future<Result<RequestPermissionResponse>> requestPermission({
     @Path('type') required String type,
@@ -688,12 +586,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/video/sip/resolve')
   Future<Result<ResolveSipInboundResponse>> resolveSipInbound({
     @Body() required ResolveSipInboundRequest resolveSipInboundRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/reveal_media')
-  Future<Result<RevealMediaResponse>> revealMedia({
-    @Body() required RevealMediaRequest revealMediaRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -722,6 +614,14 @@ abstract interface class DefaultApi {
     @Query('name_gt') String? nameGt,
     @Query('id_gt') String? idGt,
     @Query('team_id') String? teamId,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/video/call/{type}/{id}/data')
+  Future<Result<SendCallDataResponse>> sendCallData({
+    @Path('type') required String type,
+    @Path('id') required String id,
+    @Body() required SendCallDataRequest sendCallDataRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -850,19 +750,6 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/submit_action')
-  Future<Result<SubmitActionResponse>> submitAction({
-    @Body() required SubmitActionRequest submitActionRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/unban')
-  Future<Result<UnbanResponse>> unban({
-    @Query('target_user_id') required String targetUserId,
-    @Query('channel_cid') String? channelCid,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/video/call/{type}/{id}/unblock')
   Future<Result<UnblockUserResponse>> unblockUser({
     @Path('type') required String type,
@@ -874,12 +761,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/users/unblock')
   Future<Result<UnblockUsersResponse>> unblockUsers({
     @Body() required UnblockUsersRequest unblockUsersRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/unmute')
-  Future<Result<UnmuteResponse>> unmute({
-    @Body() required UnmuteRequest unmuteRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -939,13 +820,6 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
-  @PATCH('/api/v2/moderation/queues/{id}')
-  Future<Result<QueueResponse>> updateQueue({
-    @Path('id') required String id,
-    @Body() UpdateQueueRequest? updateQueueRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
   @PUT('/api/v2/usergroups/{id}')
   Future<Result<UpdateUserGroupResponse>> updateUserGroup({
     @Path('id') required String id,
@@ -982,18 +856,6 @@ abstract interface class DefaultApi {
   @POST('/api/v2/uploads/image')
   Future<Result<ImageUploadResponse>> uploadImage({
     @Body() ImageUploadRequest? imageUploadRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/action_config')
-  Future<Result<UpsertActionConfigResponse>> upsertActionConfig({
-    @Body() required UpsertActionConfigRequest upsertActionConfigRequest,
-  });
-
-  @UseCallAdapter(_ResultCallAdapter)
-  @POST('/api/v2/moderation/config')
-  Future<Result<UpsertConfigResponse>> upsertConfig({
-    @Body() required UpsertConfigRequest upsertConfigRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)

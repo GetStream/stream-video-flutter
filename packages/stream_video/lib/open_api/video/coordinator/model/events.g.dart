@@ -162,6 +162,32 @@ Map<String, dynamic> _$CallCreatedEventToJson(CallCreatedEvent instance) =>
       'type': instance.type,
     };
 
+CallDataEvent _$CallDataEventFromJson(Map<String, dynamic> json) =>
+    CallDataEvent(
+      callCid: json['call_cid'] as String,
+      createdAt: const StreamDateTimeConverter().fromJson(
+        json['created_at'] as Object,
+      ),
+      data: json['data'] as Map<String, dynamic>,
+      seq: (json['seq'] as num).toInt(),
+      topic: json['topic'] as String,
+      type: json['type'] as String,
+      userId: json['user_id'] as String,
+      userSessionId: json['user_session_id'] as String,
+    );
+
+Map<String, dynamic> _$CallDataEventToJson(CallDataEvent instance) =>
+    <String, dynamic>{
+      'call_cid': instance.callCid,
+      'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
+      'data': instance.data,
+      'seq': instance.seq,
+      'topic': instance.topic,
+      'type': instance.type,
+      'user_id': instance.userId,
+      'user_session_id': instance.userSessionId,
+    };
+
 CallDeletedEvent _$CallDeletedEventFromJson(Map<String, dynamic> json) =>
     CallDeletedEvent(
       call: CallResponse.fromJson(json['call'] as Map<String, dynamic>),
@@ -971,10 +997,6 @@ CallStatsReportReadyEvent _$CallStatsReportReadyEventFromJson(
   createdAt: const StreamDateTimeConverter().fromJson(
     json['created_at'] as Object,
   ),
-  isTrimmed: json['is_trimmed'] as bool?,
-  participantsOverview: (json['participants_overview'] as List<dynamic>?)
-      ?.map((e) => CallStatsParticipant.fromJson(e as Map<String, dynamic>))
-      .toList(),
   sessionId: json['session_id'] as String,
   type: json['type'] as String,
 );
@@ -985,10 +1007,6 @@ Map<String, dynamic> _$CallStatsReportReadyEventToJson(
   'call_cid': instance.callCid,
   'counts': instance.counts.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'is_trimmed': instance.isTrimmed,
-  'participants_overview': instance.participantsOverview
-      ?.map((e) => e.toJson())
-      .toList(),
   'session_id': instance.sessionId,
   'type': instance.type,
 };
@@ -1295,106 +1313,6 @@ Map<String, dynamic> _$KickedUserEventToJson(KickedUserEvent instance) =>
       'user': instance.user.toJson(),
     };
 
-ModerationCustomActionEvent _$ModerationCustomActionEventFromJson(
-  Map<String, dynamic> json,
-) => ModerationCustomActionEvent(
-  actionId: json['action_id'] as String,
-  actionOptions: json['action_options'] as Map<String, dynamic>?,
-  createdAt: const StreamDateTimeConverter().fromJson(
-    json['created_at'] as Object,
-  ),
-  custom: json['custom'] as Map<String, dynamic>,
-  message: json['message'] == null
-      ? null
-      : MessageResponse.fromJson(json['message'] as Map<String, dynamic>),
-  receivedAt: _$JsonConverterFromJson<Object, DateTime>(
-    json['received_at'],
-    const StreamDateTimeConverter().fromJson,
-  ),
-  reviewQueueItem: ReviewQueueItemResponse.fromJson(
-    json['review_queue_item'] as Map<String, dynamic>,
-  ),
-  type: json['type'] as String,
-);
-
-Map<String, dynamic> _$ModerationCustomActionEventToJson(
-  ModerationCustomActionEvent instance,
-) => <String, dynamic>{
-  'action_id': instance.actionId,
-  'action_options': instance.actionOptions,
-  'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
-  'message': instance.message?.toJson(),
-  'received_at': _$JsonConverterToJson<Object, DateTime>(
-    instance.receivedAt,
-    const StreamDateTimeConverter().toJson,
-  ),
-  'review_queue_item': instance.reviewQueueItem.toJson(),
-  'type': instance.type,
-};
-
-ModerationFlaggedEvent _$ModerationFlaggedEventFromJson(
-  Map<String, dynamic> json,
-) => ModerationFlaggedEvent(
-  contentType: json['content_type'] as String,
-  createdAt: const StreamDateTimeConverter().fromJson(
-    json['created_at'] as Object,
-  ),
-  custom: json['custom'] as Map<String, dynamic>,
-  objectId: json['object_id'] as String,
-  receivedAt: _$JsonConverterFromJson<Object, DateTime>(
-    json['received_at'],
-    const StreamDateTimeConverter().fromJson,
-  ),
-  type: json['type'] as String,
-);
-
-Map<String, dynamic> _$ModerationFlaggedEventToJson(
-  ModerationFlaggedEvent instance,
-) => <String, dynamic>{
-  'content_type': instance.contentType,
-  'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
-  'object_id': instance.objectId,
-  'received_at': _$JsonConverterToJson<Object, DateTime>(
-    instance.receivedAt,
-    const StreamDateTimeConverter().toJson,
-  ),
-  'type': instance.type,
-};
-
-ModerationMarkReviewedEvent _$ModerationMarkReviewedEventFromJson(
-  Map<String, dynamic> json,
-) => ModerationMarkReviewedEvent(
-  createdAt: const StreamDateTimeConverter().fromJson(
-    json['created_at'] as Object,
-  ),
-  custom: json['custom'] as Map<String, dynamic>,
-  item: ReviewQueueItemResponse.fromJson(json['item'] as Map<String, dynamic>),
-  message: json['message'] == null
-      ? null
-      : MessageResponse.fromJson(json['message'] as Map<String, dynamic>),
-  receivedAt: _$JsonConverterFromJson<Object, DateTime>(
-    json['received_at'],
-    const StreamDateTimeConverter().fromJson,
-  ),
-  type: json['type'] as String,
-);
-
-Map<String, dynamic> _$ModerationMarkReviewedEventToJson(
-  ModerationMarkReviewedEvent instance,
-) => <String, dynamic>{
-  'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
-  'item': instance.item.toJson(),
-  'message': instance.message?.toJson(),
-  'received_at': _$JsonConverterToJson<Object, DateTime>(
-    instance.receivedAt,
-    const StreamDateTimeConverter().toJson,
-  ),
-  'type': instance.type,
-};
-
 PermissionRequestEvent _$PermissionRequestEventFromJson(
   Map<String, dynamic> json,
 ) => PermissionRequestEvent(
@@ -1463,6 +1381,7 @@ Map<String, dynamic> _$UpdatedCallPermissionsEventToJson(
 
 UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) =>
     UserBannedEvent(
+      banFromFutureChannels: json['ban_from_future_channels'] as bool?,
       channelCustom: json['channel_custom'] as Map<String, dynamic>?,
       channelId: json['channel_id'] as String?,
       channelMemberCount: (json['channel_member_count'] as num?)?.toInt(),
@@ -1499,6 +1418,7 @@ UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UserBannedEventToJson(UserBannedEvent instance) =>
     <String, dynamic>{
+      'ban_from_future_channels': instance.banFromFutureChannels,
       'channel_custom': instance.channelCustom,
       'channel_id': instance.channelId,
       'channel_member_count': instance.channelMemberCount,

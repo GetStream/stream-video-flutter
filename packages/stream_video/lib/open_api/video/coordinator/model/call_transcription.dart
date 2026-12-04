@@ -20,8 +20,10 @@ class CallTranscription with _$CallTranscription {
   const CallTranscription({
     required this.endTime,
     required this.filename,
+    this.language,
     required this.sessionId,
     required this.startTime,
+    this.translated,
     required this.url,
   });
 
@@ -35,6 +37,10 @@ class CallTranscription with _$CallTranscription {
   final String filename;
 
   @override
+  @JsonKey(name: 'language')
+  final String? language;
+
+  @override
   @JsonKey(name: 'session_id')
   final String sessionId;
 
@@ -42,6 +48,10 @@ class CallTranscription with _$CallTranscription {
   @StreamDateTimeConverter()
   @JsonKey(name: 'start_time')
   final DateTime startTime;
+
+  @override
+  @JsonKey(name: 'translated')
+  final bool? translated;
 
   @override
   @JsonKey(name: 'url')

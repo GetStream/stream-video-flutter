@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'events.dart';
@@ -9,16 +9,11 @@ part of 'events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AppUpdatedEvent {
-  AppEventResponse get app;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  String get type;
-
   /// Create a copy of AppUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,31 +26,36 @@ mixin _$AppUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AppUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AppUpdatedEvent &&
-            (identical(other.app, app) || other.app == app) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.app, _this.app) || other.app == _this.app) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    app,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    type,
-  );
+  int get hashCode {
+    final _this = this as AppUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.app,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'AppUpdatedEvent(app: $app, createdAt: $createdAt, custom: $custom, receivedAt: $receivedAt, type: $type)';
+    final _this = this as AppUpdatedEvent;
+    return 'AppUpdatedEvent(app: ${_this.app}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, type: ${_this.type})';
   }
 }
 
@@ -123,12 +123,6 @@ class _$AppUpdatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$BlockedUserEvent {
-  UserResponse? get blockedByUser;
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of BlockedUserEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -141,25 +135,37 @@ mixin _$BlockedUserEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as BlockedUserEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is BlockedUserEvent &&
-            (identical(other.blockedByUser, blockedByUser) ||
-                other.blockedByUser == blockedByUser) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.blockedByUser, _this.blockedByUser) ||
+                other.blockedByUser == _this.blockedByUser) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, blockedByUser, callCid, createdAt, type, user);
+  int get hashCode {
+    final _this = this as BlockedUserEvent;
+    return Object.hash(
+      runtimeType,
+      _this.blockedByUser,
+      _this.callCid,
+      _this.createdAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'BlockedUserEvent(blockedByUser: $blockedByUser, callCid: $callCid, createdAt: $createdAt, type: $type, user: $user)';
+    final _this = this as BlockedUserEvent;
+    return 'BlockedUserEvent(blockedByUser: ${_this.blockedByUser}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -227,12 +233,6 @@ class _$BlockedUserEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallAcceptedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallAcceptedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -245,24 +245,36 @@ mixin _$CallAcceptedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallAcceptedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallAcceptedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, type, user);
+  int get hashCode {
+    final _this = this as CallAcceptedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallAcceptedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, type: $type, user: $user)';
+    final _this = this as CallAcceptedEvent;
+    return 'CallAcceptedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -330,10 +342,6 @@ class _$CallAcceptedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallClosedCaptionsFailedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallClosedCaptionsFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -346,21 +354,27 @@ mixin _$CallClosedCaptionsFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallClosedCaptionsFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallClosedCaptionsFailedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallClosedCaptionsFailedEvent;
+    return Object.hash(runtimeType, _this.callCid, _this.createdAt, _this.type);
+  }
 
   @override
   String toString() {
-    return 'CallClosedCaptionsFailedEvent(callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallClosedCaptionsFailedEvent;
+    return 'CallClosedCaptionsFailedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -412,10 +426,6 @@ class _$CallClosedCaptionsFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallClosedCaptionsStartedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallClosedCaptionsStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -428,21 +438,27 @@ mixin _$CallClosedCaptionsStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallClosedCaptionsStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallClosedCaptionsStartedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallClosedCaptionsStartedEvent;
+    return Object.hash(runtimeType, _this.callCid, _this.createdAt, _this.type);
+  }
 
   @override
   String toString() {
-    return 'CallClosedCaptionsStartedEvent(callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallClosedCaptionsStartedEvent;
+    return 'CallClosedCaptionsStartedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -494,10 +510,6 @@ class _$CallClosedCaptionsStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallClosedCaptionsStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallClosedCaptionsStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -510,21 +522,27 @@ mixin _$CallClosedCaptionsStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallClosedCaptionsStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallClosedCaptionsStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallClosedCaptionsStoppedEvent;
+    return Object.hash(runtimeType, _this.callCid, _this.createdAt, _this.type);
+  }
 
   @override
   String toString() {
-    return 'CallClosedCaptionsStoppedEvent(callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallClosedCaptionsStoppedEvent;
+    return 'CallClosedCaptionsStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -576,12 +594,6 @@ class _$CallClosedCaptionsStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallCreatedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String get type;
-
   /// Create a copy of CallCreatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -594,30 +606,39 @@ mixin _$CallCreatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallCreatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallCreatedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallCreatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallCreatedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, type: $type)';
+    final _this = this as CallCreatedEvent;
+    return 'CallCreatedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, type: ${_this.type})';
   }
 }
 
@@ -684,12 +705,143 @@ class _$CallCreatedEventCopyWithImpl<$Res>
 }
 
 /// @nodoc
-mixin _$CallDeletedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
+mixin _$CallDataEvent {
+  /// Create a copy of CallDataEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $CallDataEventCopyWith<CallDataEvent> get copyWith =>
+      _$CallDataEventCopyWithImpl<CallDataEvent>(
+        this as CallDataEvent,
+        _$identity,
+      );
 
+  @override
+  bool operator ==(Object other) {
+    final _this = this as CallDataEvent;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is CallDataEvent &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.data, _this.data) &&
+            (identical(other.seq, _this.seq) || other.seq == _this.seq) &&
+            (identical(other.topic, _this.topic) ||
+                other.topic == _this.topic) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.userSessionId, _this.userSessionId) ||
+                other.userSessionId == _this.userSessionId));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as CallDataEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.data),
+      _this.seq,
+      _this.topic,
+      _this.type,
+      _this.userId,
+      _this.userSessionId,
+    );
+  }
+
+  @override
+  String toString() {
+    final _this = this as CallDataEvent;
+    return 'CallDataEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, data: ${_this.data}, seq: ${_this.seq}, topic: ${_this.topic}, type: ${_this.type}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $CallDataEventCopyWith<$Res> {
+  factory $CallDataEventCopyWith(
+    CallDataEvent value,
+    $Res Function(CallDataEvent) _then,
+  ) = _$CallDataEventCopyWithImpl;
+  @useResult
+  $Res call({
+    String callCid,
+    DateTime createdAt,
+    Map<String, Object?> data,
+    int seq,
+    String topic,
+    String type,
+    String userId,
+    String userSessionId,
+  });
+}
+
+/// @nodoc
+class _$CallDataEventCopyWithImpl<$Res>
+    implements $CallDataEventCopyWith<$Res> {
+  _$CallDataEventCopyWithImpl(this._self, this._then);
+
+  final CallDataEvent _self;
+  final $Res Function(CallDataEvent) _then;
+
+  /// Create a copy of CallDataEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? callCid = null,
+    Object? createdAt = null,
+    Object? data = null,
+    Object? seq = null,
+    Object? topic = null,
+    Object? type = null,
+    Object? userId = null,
+    Object? userSessionId = null,
+  }) {
+    return _then(
+      CallDataEvent(
+        callCid: null == callCid
+            ? _self.callCid
+            : callCid // ignore: cast_nullable_to_non_nullable
+                  as String,
+        createdAt: null == createdAt
+            ? _self.createdAt
+            : createdAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime,
+        data: null == data
+            ? _self.data
+            : data // ignore: cast_nullable_to_non_nullable
+                  as Map<String, Object?>,
+        seq: null == seq
+            ? _self.seq
+            : seq // ignore: cast_nullable_to_non_nullable
+                  as int,
+        topic: null == topic
+            ? _self.topic
+            : topic // ignore: cast_nullable_to_non_nullable
+                  as String,
+        type: null == type
+            ? _self.type
+            : type // ignore: cast_nullable_to_non_nullable
+                  as String,
+        userId: null == userId
+            ? _self.userId
+            : userId // ignore: cast_nullable_to_non_nullable
+                  as String,
+        userSessionId: null == userSessionId
+            ? _self.userSessionId
+            : userSessionId // ignore: cast_nullable_to_non_nullable
+                  as String,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+mixin _$CallDeletedEvent {
   /// Create a copy of CallDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -702,22 +854,34 @@ mixin _$CallDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallDeletedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, call, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallDeletedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallDeletedEvent;
+    return 'CallDeletedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -779,15 +943,6 @@ class _$CallDeletedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallDTMFEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get digit;
-  int get durationMs;
-  int get seqNumber;
-  DateTime get timestamp;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallDTMFEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -800,39 +955,46 @@ mixin _$CallDTMFEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallDTMFEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallDTMFEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.digit, digit) || other.digit == digit) &&
-            (identical(other.durationMs, durationMs) ||
-                other.durationMs == durationMs) &&
-            (identical(other.seqNumber, seqNumber) ||
-                other.seqNumber == seqNumber) &&
-            (identical(other.timestamp, timestamp) ||
-                other.timestamp == timestamp) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.digit, _this.digit) ||
+                other.digit == _this.digit) &&
+            (identical(other.durationMs, _this.durationMs) ||
+                other.durationMs == _this.durationMs) &&
+            (identical(other.seqNumber, _this.seqNumber) ||
+                other.seqNumber == _this.seqNumber) &&
+            (identical(other.timestamp, _this.timestamp) ||
+                other.timestamp == _this.timestamp) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    digit,
-    durationMs,
-    seqNumber,
-    timestamp,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CallDTMFEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.digit,
+      _this.durationMs,
+      _this.seqNumber,
+      _this.timestamp,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallDTMFEvent(callCid: $callCid, createdAt: $createdAt, digit: $digit, durationMs: $durationMs, seqNumber: $seqNumber, timestamp: $timestamp, type: $type, user: $user)';
+    final _this = this as CallDTMFEvent;
+    return 'CallDTMFEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, digit: ${_this.digit}, durationMs: ${_this.durationMs}, seqNumber: ${_this.seqNumber}, timestamp: ${_this.timestamp}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -918,14 +1080,6 @@ class _$CallDTMFEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallEndedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse>? get members;
-  String? get reason;
-  String get type;
-  UserResponse? get user;
-
   /// Create a copy of CallEndedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -938,34 +1092,44 @@ mixin _$CallEndedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallEndedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallEndedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    reason,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CallEndedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.reason,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallEndedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, reason: $reason, type: $type, user: $user)';
+    final _this = this as CallEndedEvent;
+    return 'CallEndedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, reason: ${_this.reason}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -1045,12 +1209,6 @@ class _$CallEndedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallFrameRecordingFailedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallFrameRecordingFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1063,25 +1221,37 @@ mixin _$CallFrameRecordingFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallFrameRecordingFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallFrameRecordingFailedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, egressId, type);
+  int get hashCode {
+    final _this = this as CallFrameRecordingFailedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallFrameRecordingFailedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallFrameRecordingFailedEvent;
+    return 'CallFrameRecordingFailedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -1149,16 +1319,6 @@ class _$CallFrameRecordingFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallFrameRecordingFrameReadyEvent {
-  String get callCid;
-  DateTime get capturedAt;
-  DateTime get createdAt;
-  String get egressId;
-  String get sessionId;
-  String get trackType;
-  String get type;
-  String get url;
-  Map<String, UserResponse> get users;
-
   /// Create a copy of CallFrameRecordingFrameReadyEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1171,42 +1331,48 @@ mixin _$CallFrameRecordingFrameReadyEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallFrameRecordingFrameReadyEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallFrameRecordingFrameReadyEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.capturedAt, capturedAt) ||
-                other.capturedAt == capturedAt) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.trackType, trackType) ||
-                other.trackType == trackType) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.url, url) || other.url == url) &&
-            const DeepCollectionEquality().equals(other.users, users));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.capturedAt, _this.capturedAt) ||
+                other.capturedAt == _this.capturedAt) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.trackType, _this.trackType) ||
+                other.trackType == _this.trackType) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.url, _this.url) || other.url == _this.url) &&
+            const DeepCollectionEquality().equals(other.users, _this.users));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    capturedAt,
-    createdAt,
-    egressId,
-    sessionId,
-    trackType,
-    type,
-    url,
-    const DeepCollectionEquality().hash(users),
-  );
+  int get hashCode {
+    final _this = this as CallFrameRecordingFrameReadyEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.capturedAt,
+      _this.createdAt,
+      _this.egressId,
+      _this.sessionId,
+      _this.trackType,
+      _this.type,
+      _this.url,
+      const DeepCollectionEquality().hash(_this.users),
+    );
+  }
 
   @override
   String toString() {
-    return 'CallFrameRecordingFrameReadyEvent(callCid: $callCid, capturedAt: $capturedAt, createdAt: $createdAt, egressId: $egressId, sessionId: $sessionId, trackType: $trackType, type: $type, url: $url, users: $users)';
+    final _this = this as CallFrameRecordingFrameReadyEvent;
+    return 'CallFrameRecordingFrameReadyEvent(callCid: ${_this.callCid}, capturedAt: ${_this.capturedAt}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, sessionId: ${_this.sessionId}, trackType: ${_this.trackType}, type: ${_this.type}, url: ${_this.url}, users: ${_this.users})';
   }
 }
 
@@ -1298,12 +1464,6 @@ class _$CallFrameRecordingFrameReadyEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallFrameRecordingStartedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallFrameRecordingStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1316,25 +1476,37 @@ mixin _$CallFrameRecordingStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallFrameRecordingStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallFrameRecordingStartedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, egressId, type);
+  int get hashCode {
+    final _this = this as CallFrameRecordingStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallFrameRecordingStartedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallFrameRecordingStartedEvent;
+    return 'CallFrameRecordingStartedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -1402,12 +1574,6 @@ class _$CallFrameRecordingStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallFrameRecordingStoppedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallFrameRecordingStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1420,25 +1586,37 @@ mixin _$CallFrameRecordingStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallFrameRecordingStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallFrameRecordingStoppedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, egressId, type);
+  int get hashCode {
+    final _this = this as CallFrameRecordingStoppedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallFrameRecordingStoppedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallFrameRecordingStoppedEvent;
+    return 'CallFrameRecordingStoppedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -1506,10 +1684,6 @@ class _$CallFrameRecordingStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallHLSBroadcastingFailedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallHLSBroadcastingFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1522,21 +1696,27 @@ mixin _$CallHLSBroadcastingFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallHLSBroadcastingFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallHLSBroadcastingFailedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallHLSBroadcastingFailedEvent;
+    return Object.hash(runtimeType, _this.callCid, _this.createdAt, _this.type);
+  }
 
   @override
   String toString() {
-    return 'CallHLSBroadcastingFailedEvent(callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallHLSBroadcastingFailedEvent;
+    return 'CallHLSBroadcastingFailedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -1588,12 +1768,6 @@ class _$CallHLSBroadcastingFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallHLSBroadcastingStartedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get hlsPlaylistUrl;
-  String get type;
-
   /// Create a copy of CallHLSBroadcastingStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1606,25 +1780,37 @@ mixin _$CallHLSBroadcastingStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallHLSBroadcastingStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallHLSBroadcastingStartedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.hlsPlaylistUrl, hlsPlaylistUrl) ||
-                other.hlsPlaylistUrl == hlsPlaylistUrl) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.hlsPlaylistUrl, _this.hlsPlaylistUrl) ||
+                other.hlsPlaylistUrl == _this.hlsPlaylistUrl) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, hlsPlaylistUrl, type);
+  int get hashCode {
+    final _this = this as CallHLSBroadcastingStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.hlsPlaylistUrl,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallHLSBroadcastingStartedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, hlsPlaylistUrl: $hlsPlaylistUrl, type: $type)';
+    final _this = this as CallHLSBroadcastingStartedEvent;
+    return 'CallHLSBroadcastingStartedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, hlsPlaylistUrl: ${_this.hlsPlaylistUrl}, type: ${_this.type})';
   }
 }
 
@@ -1692,10 +1878,6 @@ class _$CallHLSBroadcastingStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallHLSBroadcastingStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallHLSBroadcastingStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1708,21 +1890,27 @@ mixin _$CallHLSBroadcastingStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallHLSBroadcastingStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallHLSBroadcastingStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallHLSBroadcastingStoppedEvent;
+    return Object.hash(runtimeType, _this.callCid, _this.createdAt, _this.type);
+  }
 
   @override
   String toString() {
-    return 'CallHLSBroadcastingStoppedEvent(callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallHLSBroadcastingStoppedEvent;
+    return 'CallHLSBroadcastingStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -1774,11 +1962,6 @@ class _$CallHLSBroadcastingStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallLiveStartedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallLiveStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1791,22 +1974,34 @@ mixin _$CallLiveStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallLiveStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallLiveStartedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, call, callCid, createdAt, type);
+  int get hashCode {
+    final _this = this as CallLiveStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallLiveStartedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, type: $type)';
+    final _this = this as CallLiveStartedEvent;
+    return 'CallLiveStartedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -1868,12 +2063,6 @@ class _$CallLiveStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallMemberAddedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String get type;
-
   /// Create a copy of CallMemberAddedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1886,30 +2075,39 @@ mixin _$CallMemberAddedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallMemberAddedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallMemberAddedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallMemberAddedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallMemberAddedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, type: $type)';
+    final _this = this as CallMemberAddedEvent;
+    return 'CallMemberAddedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, type: ${_this.type})';
   }
 }
 
@@ -1977,12 +2175,6 @@ class _$CallMemberAddedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallMemberRemovedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<String> get members;
-  String get type;
-
   /// Create a copy of CallMemberRemovedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1995,30 +2187,39 @@ mixin _$CallMemberRemovedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallMemberRemovedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallMemberRemovedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallMemberRemovedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallMemberRemovedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, type: $type)';
+    final _this = this as CallMemberRemovedEvent;
+    return 'CallMemberRemovedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, type: ${_this.type})';
   }
 }
 
@@ -2086,12 +2287,6 @@ class _$CallMemberRemovedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallMemberUpdatedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String get type;
-
   /// Create a copy of CallMemberUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2104,30 +2299,39 @@ mixin _$CallMemberUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallMemberUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallMemberUpdatedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallMemberUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallMemberUpdatedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, type: $type)';
+    final _this = this as CallMemberUpdatedEvent;
+    return 'CallMemberUpdatedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, type: ${_this.type})';
   }
 }
 
@@ -2195,13 +2399,6 @@ class _$CallMemberUpdatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallMemberUpdatedPermissionEvent {
-  CallResponse get call;
-  String get callCid;
-  Map<String, List<String>> get capabilitiesByRole;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String get type;
-
   /// Create a copy of CallMemberUpdatedPermissionEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2214,35 +2411,44 @@ mixin _$CallMemberUpdatedPermissionEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallMemberUpdatedPermissionEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallMemberUpdatedPermissionEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
             const DeepCollectionEquality().equals(
               other.capabilitiesByRole,
-              capabilitiesByRole,
+              _this.capabilitiesByRole,
             ) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    const DeepCollectionEquality().hash(capabilitiesByRole),
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallMemberUpdatedPermissionEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      const DeepCollectionEquality().hash(_this.capabilitiesByRole),
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallMemberUpdatedPermissionEvent(call: $call, callCid: $callCid, capabilitiesByRole: $capabilitiesByRole, createdAt: $createdAt, members: $members, type: $type)';
+    final _this = this as CallMemberUpdatedPermissionEvent;
+    return 'CallMemberUpdatedPermissionEvent(call: ${_this.call}, callCid: ${_this.callCid}, capabilitiesByRole: ${_this.capabilitiesByRole}, createdAt: ${_this.createdAt}, members: ${_this.members}, type: ${_this.type})';
   }
 }
 
@@ -2316,15 +2522,6 @@ class _$CallMemberUpdatedPermissionEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallMissedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  bool get notifyUser;
-  String get sessionId;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallMissedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2337,38 +2534,47 @@ mixin _$CallMissedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallMissedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallMissedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.notifyUser, notifyUser) ||
-                other.notifyUser == notifyUser) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.notifyUser, _this.notifyUser) ||
+                other.notifyUser == _this.notifyUser) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    notifyUser,
-    sessionId,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CallMissedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.notifyUser,
+      _this.sessionId,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallMissedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, notifyUser: $notifyUser, sessionId: $sessionId, type: $type, user: $user)';
+    final _this = this as CallMissedEvent;
+    return 'CallMissedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, notifyUser: ${_this.notifyUser}, sessionId: ${_this.sessionId}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -2454,12 +2660,6 @@ class _$CallMissedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallModerationBlurEvent {
-  String get callCid;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  String get type;
-  String get userId;
-
   /// Create a copy of CallModerationBlurEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2472,30 +2672,37 @@ mixin _$CallModerationBlurEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallModerationBlurEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallModerationBlurEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    type,
-    userId,
-  );
+  int get hashCode {
+    final _this = this as CallModerationBlurEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.type,
+      _this.userId,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallModerationBlurEvent(callCid: $callCid, createdAt: $createdAt, custom: $custom, type: $type, userId: $userId)';
+    final _this = this as CallModerationBlurEvent;
+    return 'CallModerationBlurEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, type: ${_this.type}, userId: ${_this.userId})';
   }
 }
 
@@ -2563,13 +2770,6 @@ class _$CallModerationBlurEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallModerationWarningEvent {
-  String get callCid;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  String get message;
-  String get type;
-  String get userId;
-
   /// Create a copy of CallModerationWarningEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2583,32 +2783,40 @@ mixin _$CallModerationWarningEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallModerationWarningEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallModerationWarningEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    message,
-    type,
-    userId,
-  );
+  int get hashCode {
+    final _this = this as CallModerationWarningEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.message,
+      _this.type,
+      _this.userId,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallModerationWarningEvent(callCid: $callCid, createdAt: $createdAt, custom: $custom, message: $message, type: $type, userId: $userId)';
+    final _this = this as CallModerationWarningEvent;
+    return 'CallModerationWarningEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, message: ${_this.message}, type: ${_this.type}, userId: ${_this.userId})';
   }
 }
 
@@ -2682,14 +2890,6 @@ class _$CallModerationWarningEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallNotificationEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String get sessionId;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallNotificationEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2702,35 +2902,44 @@ mixin _$CallNotificationEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallNotificationEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallNotificationEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    sessionId,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CallNotificationEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.sessionId,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallNotificationEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, sessionId: $sessionId, type: $type, user: $user)';
+    final _this = this as CallNotificationEvent;
+    return 'CallNotificationEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, sessionId: ${_this.sessionId}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -2810,11 +3019,6 @@ class _$CallNotificationEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallReactionEvent {
-  String get callCid;
-  DateTime get createdAt;
-  VideoReactionResponse get reaction;
-  String get type;
-
   /// Create a copy of CallReactionEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2827,24 +3031,35 @@ mixin _$CallReactionEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallReactionEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallReactionEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.reaction, reaction) ||
-                other.reaction == reaction) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.reaction, _this.reaction) ||
+                other.reaction == _this.reaction) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, createdAt, reaction, type);
+  int get hashCode {
+    final _this = this as CallReactionEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.reaction,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallReactionEvent(callCid: $callCid, createdAt: $createdAt, reaction: $reaction, type: $type)';
+    final _this = this as CallReactionEvent;
+    return 'CallReactionEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, reaction: ${_this.reaction}, type: ${_this.type})';
   }
 }
 
@@ -2906,12 +3121,6 @@ class _$CallReactionEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRecordingFailedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  RecordingType get recordingType;
-  String get type;
-
   /// Create a copy of CallRecordingFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2924,32 +3133,38 @@ mixin _$CallRecordingFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRecordingFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRecordingFailedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.recordingType, recordingType) ||
-                other.recordingType == recordingType) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.recordingType, _this.recordingType) ||
+                other.recordingType == _this.recordingType) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    egressId,
-    recordingType,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallRecordingFailedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.recordingType,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRecordingFailedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, recordingType: $recordingType, type: $type)';
+    final _this = this as CallRecordingFailedEvent;
+    return 'CallRecordingFailedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, recordingType: ${_this.recordingType}, type: ${_this.type})';
   }
 }
 
@@ -3017,13 +3232,6 @@ class _$CallRecordingFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRecordingReadyEvent {
-  String get callCid;
-  CallRecording get callRecording;
-  DateTime get createdAt;
-  String get egressId;
-  RecordingType get recordingType;
-  String get type;
-
   /// Create a copy of CallRecordingReadyEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3036,35 +3244,41 @@ mixin _$CallRecordingReadyEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRecordingReadyEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRecordingReadyEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.callRecording, callRecording) ||
-                other.callRecording == callRecording) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.recordingType, recordingType) ||
-                other.recordingType == recordingType) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.callRecording, _this.callRecording) ||
+                other.callRecording == _this.callRecording) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.recordingType, _this.recordingType) ||
+                other.recordingType == _this.recordingType) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    callRecording,
-    createdAt,
-    egressId,
-    recordingType,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallRecordingReadyEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.callRecording,
+      _this.createdAt,
+      _this.egressId,
+      _this.recordingType,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRecordingReadyEvent(callCid: $callCid, callRecording: $callRecording, createdAt: $createdAt, egressId: $egressId, recordingType: $recordingType, type: $type)';
+    final _this = this as CallRecordingReadyEvent;
+    return 'CallRecordingReadyEvent(callCid: ${_this.callCid}, callRecording: ${_this.callRecording}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, recordingType: ${_this.recordingType}, type: ${_this.type})';
   }
 }
 
@@ -3138,12 +3352,6 @@ class _$CallRecordingReadyEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRecordingStartedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  RecordingType get recordingType;
-  String get type;
-
   /// Create a copy of CallRecordingStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3156,32 +3364,38 @@ mixin _$CallRecordingStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRecordingStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRecordingStartedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.recordingType, recordingType) ||
-                other.recordingType == recordingType) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.recordingType, _this.recordingType) ||
+                other.recordingType == _this.recordingType) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    egressId,
-    recordingType,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallRecordingStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.recordingType,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRecordingStartedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, recordingType: $recordingType, type: $type)';
+    final _this = this as CallRecordingStartedEvent;
+    return 'CallRecordingStartedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, recordingType: ${_this.recordingType}, type: ${_this.type})';
   }
 }
 
@@ -3249,12 +3463,6 @@ class _$CallRecordingStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRecordingStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  RecordingType get recordingType;
-  String get type;
-
   /// Create a copy of CallRecordingStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3267,32 +3475,38 @@ mixin _$CallRecordingStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRecordingStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRecordingStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.recordingType, recordingType) ||
-                other.recordingType == recordingType) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.recordingType, _this.recordingType) ||
+                other.recordingType == _this.recordingType) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    egressId,
-    recordingType,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallRecordingStoppedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.recordingType,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRecordingStoppedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, recordingType: $recordingType, type: $type)';
+    final _this = this as CallRecordingStoppedEvent;
+    return 'CallRecordingStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, recordingType: ${_this.recordingType}, type: ${_this.type})';
   }
 }
 
@@ -3360,13 +3574,6 @@ class _$CallRecordingStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRejectedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String? get reason;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallRejectedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3379,25 +3586,39 @@ mixin _$CallRejectedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRejectedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRejectedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, reason, type, user);
+  int get hashCode {
+    final _this = this as CallRejectedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.reason,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRejectedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, reason: $reason, type: $type, user: $user)';
+    final _this = this as CallRejectedEvent;
+    return 'CallRejectedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, reason: ${_this.reason}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -3471,16 +3692,6 @@ class _$CallRejectedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRingEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  List<MemberResponse> get members;
-  String? get ringId;
-  String get sessionId;
-  String get type;
-  UserResponse get user;
-  bool get video;
-
   /// Create a copy of CallRingEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3493,39 +3704,50 @@ mixin _$CallRingEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRingEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRingEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.ringId, ringId) || other.ringId == ringId) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.video, video) || other.video == video));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.ringId, _this.ringId) ||
+                other.ringId == _this.ringId) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.video, _this.video) ||
+                other.video == _this.video));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(members),
-    ringId,
-    sessionId,
-    type,
-    user,
-    video,
-  );
+  int get hashCode {
+    final _this = this as CallRingEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.ringId,
+      _this.sessionId,
+      _this.type,
+      _this.user,
+      _this.video,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRingEvent(call: $call, callCid: $callCid, createdAt: $createdAt, members: $members, ringId: $ringId, sessionId: $sessionId, type: $type, user: $user, video: $video)';
+    final _this = this as CallRingEvent;
+    return 'CallRingEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, members: ${_this.members}, ringId: ${_this.ringId}, sessionId: ${_this.sessionId}, type: ${_this.type}, user: ${_this.user}, video: ${_this.video})';
   }
 }
 
@@ -3617,11 +3839,6 @@ class _$CallRingEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRtmpBroadcastFailedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get name;
-  String get type;
-
   /// Create a copy of CallRtmpBroadcastFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3635,22 +3852,34 @@ mixin _$CallRtmpBroadcastFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRtmpBroadcastFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRtmpBroadcastFailedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, name, type);
+  int get hashCode {
+    final _this = this as CallRtmpBroadcastFailedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.name,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRtmpBroadcastFailedEvent(callCid: $callCid, createdAt: $createdAt, name: $name, type: $type)';
+    final _this = this as CallRtmpBroadcastFailedEvent;
+    return 'CallRtmpBroadcastFailedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, name: ${_this.name}, type: ${_this.type})';
   }
 }
 
@@ -3707,11 +3936,6 @@ class _$CallRtmpBroadcastFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRtmpBroadcastStartedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get name;
-  String get type;
-
   /// Create a copy of CallRtmpBroadcastStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3724,22 +3948,34 @@ mixin _$CallRtmpBroadcastStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRtmpBroadcastStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRtmpBroadcastStartedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, name, type);
+  int get hashCode {
+    final _this = this as CallRtmpBroadcastStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.name,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRtmpBroadcastStartedEvent(callCid: $callCid, createdAt: $createdAt, name: $name, type: $type)';
+    final _this = this as CallRtmpBroadcastStartedEvent;
+    return 'CallRtmpBroadcastStartedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, name: ${_this.name}, type: ${_this.type})';
   }
 }
 
@@ -3796,11 +4032,6 @@ class _$CallRtmpBroadcastStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallRtmpBroadcastStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get name;
-  String get type;
-
   /// Create a copy of CallRtmpBroadcastStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3813,22 +4044,34 @@ mixin _$CallRtmpBroadcastStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallRtmpBroadcastStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallRtmpBroadcastStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, name, type);
+  int get hashCode {
+    final _this = this as CallRtmpBroadcastStoppedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.name,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallRtmpBroadcastStoppedEvent(callCid: $callCid, createdAt: $createdAt, name: $name, type: $type)';
+    final _this = this as CallRtmpBroadcastStoppedEvent;
+    return 'CallRtmpBroadcastStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, name: ${_this.name}, type: ${_this.type})';
   }
 }
 
@@ -3885,12 +4128,6 @@ class _$CallRtmpBroadcastStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallSessionEndedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallSessionEndedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3903,25 +4140,37 @@ mixin _$CallSessionEndedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionEndedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionEndedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, sessionId, type);
+  int get hashCode {
+    final _this = this as CallSessionEndedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionEndedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, sessionId: $sessionId, type: $type)';
+    final _this = this as CallSessionEndedEvent;
+    return 'CallSessionEndedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -3989,13 +4238,6 @@ class _$CallSessionEndedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallSessionParticipantCountsUpdatedEvent {
-  int get anonymousParticipantCount;
-  String get callCid;
-  DateTime get createdAt;
-  Map<String, int> get participantsCountByRole;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallSessionParticipantCountsUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4010,40 +4252,47 @@ mixin _$CallSessionParticipantCountsUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionParticipantCountsUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionParticipantCountsUpdatedEvent &&
             (identical(
                   other.anonymousParticipantCount,
-                  anonymousParticipantCount,
+                  _this.anonymousParticipantCount,
                 ) ||
-                other.anonymousParticipantCount == anonymousParticipantCount) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
+                other.anonymousParticipantCount ==
+                    _this.anonymousParticipantCount) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
             const DeepCollectionEquality().equals(
               other.participantsCountByRole,
-              participantsCountByRole,
+              _this.participantsCountByRole,
             ) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    anonymousParticipantCount,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(participantsCountByRole),
-    sessionId,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallSessionParticipantCountsUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.anonymousParticipantCount,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.participantsCountByRole),
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionParticipantCountsUpdatedEvent(anonymousParticipantCount: $anonymousParticipantCount, callCid: $callCid, createdAt: $createdAt, participantsCountByRole: $participantsCountByRole, sessionId: $sessionId, type: $type)';
+    final _this = this as CallSessionParticipantCountsUpdatedEvent;
+    return 'CallSessionParticipantCountsUpdatedEvent(anonymousParticipantCount: ${_this.anonymousParticipantCount}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, participantsCountByRole: ${_this.participantsCountByRole}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -4120,12 +4369,6 @@ class _$CallSessionParticipantCountsUpdatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallSessionParticipantJoinedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  CallParticipantResponse get participant;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallSessionParticipantJoinedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4138,32 +4381,38 @@ mixin _$CallSessionParticipantJoinedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionParticipantJoinedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionParticipantJoinedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.participant, participant) ||
-                other.participant == participant) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.participant, _this.participant) ||
+                other.participant == _this.participant) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    participant,
-    sessionId,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallSessionParticipantJoinedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.participant,
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionParticipantJoinedEvent(callCid: $callCid, createdAt: $createdAt, participant: $participant, sessionId: $sessionId, type: $type)';
+    final _this = this as CallSessionParticipantJoinedEvent;
+    return 'CallSessionParticipantJoinedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, participant: ${_this.participant}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -4231,14 +4480,6 @@ class _$CallSessionParticipantJoinedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallSessionParticipantLeftEvent {
-  String get callCid;
-  DateTime get createdAt;
-  int get durationSeconds;
-  CallParticipantResponse get participant;
-  String? get reason;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallSessionParticipantLeftEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4251,37 +4492,44 @@ mixin _$CallSessionParticipantLeftEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionParticipantLeftEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionParticipantLeftEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.durationSeconds, durationSeconds) ||
-                other.durationSeconds == durationSeconds) &&
-            (identical(other.participant, participant) ||
-                other.participant == participant) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.durationSeconds, _this.durationSeconds) ||
+                other.durationSeconds == _this.durationSeconds) &&
+            (identical(other.participant, _this.participant) ||
+                other.participant == _this.participant) &&
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    durationSeconds,
-    participant,
-    reason,
-    sessionId,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallSessionParticipantLeftEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.durationSeconds,
+      _this.participant,
+      _this.reason,
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionParticipantLeftEvent(callCid: $callCid, createdAt: $createdAt, durationSeconds: $durationSeconds, participant: $participant, reason: $reason, sessionId: $sessionId, type: $type)';
+    final _this = this as CallSessionParticipantLeftEvent;
+    return 'CallSessionParticipantLeftEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, durationSeconds: ${_this.durationSeconds}, participant: ${_this.participant}, reason: ${_this.reason}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -4361,12 +4609,6 @@ class _$CallSessionParticipantLeftEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallSessionStartedEvent {
-  CallResponse get call;
-  String get callCid;
-  DateTime get createdAt;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallSessionStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4379,25 +4621,37 @@ mixin _$CallSessionStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallSessionStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallSessionStartedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, call, callCid, createdAt, sessionId, type);
+  int get hashCode {
+    final _this = this as CallSessionStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      _this.createdAt,
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallSessionStartedEvent(call: $call, callCid: $callCid, createdAt: $createdAt, sessionId: $sessionId, type: $type)';
+    final _this = this as CallSessionStartedEvent;
+    return 'CallSessionStartedEvent(call: ${_this.call}, callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -4465,14 +4719,6 @@ class _$CallSessionStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallStatsReportReadyEvent {
-  String get callCid;
-  CallStatsParticipantCounts get counts;
-  DateTime get createdAt;
-  bool? get isTrimmed;
-  List<CallStatsParticipant>? get participantsOverview;
-  String get sessionId;
-  String get type;
-
   /// Create a copy of CallStatsReportReadyEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4485,39 +4731,38 @@ mixin _$CallStatsReportReadyEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallStatsReportReadyEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallStatsReportReadyEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.counts, counts) || other.counts == counts) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.isTrimmed, isTrimmed) ||
-                other.isTrimmed == isTrimmed) &&
-            const DeepCollectionEquality().equals(
-              other.participantsOverview,
-              participantsOverview,
-            ) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.counts, _this.counts) ||
+                other.counts == _this.counts) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    counts,
-    createdAt,
-    isTrimmed,
-    const DeepCollectionEquality().hash(participantsOverview),
-    sessionId,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallStatsReportReadyEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.counts,
+      _this.createdAt,
+      _this.sessionId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallStatsReportReadyEvent(callCid: $callCid, counts: $counts, createdAt: $createdAt, isTrimmed: $isTrimmed, participantsOverview: $participantsOverview, sessionId: $sessionId, type: $type)';
+    final _this = this as CallStatsReportReadyEvent;
+    return 'CallStatsReportReadyEvent(callCid: ${_this.callCid}, counts: ${_this.counts}, createdAt: ${_this.createdAt}, sessionId: ${_this.sessionId}, type: ${_this.type})';
   }
 }
 
@@ -4532,8 +4777,6 @@ abstract mixin class $CallStatsReportReadyEventCopyWith<$Res> {
     String callCid,
     CallStatsParticipantCounts counts,
     DateTime createdAt,
-    bool? isTrimmed,
-    List<CallStatsParticipant>? participantsOverview,
     String sessionId,
     String type,
   });
@@ -4555,8 +4798,6 @@ class _$CallStatsReportReadyEventCopyWithImpl<$Res>
     Object? callCid = null,
     Object? counts = null,
     Object? createdAt = null,
-    Object? isTrimmed = freezed,
-    Object? participantsOverview = freezed,
     Object? sessionId = null,
     Object? type = null,
   }) {
@@ -4574,14 +4815,6 @@ class _$CallStatsReportReadyEventCopyWithImpl<$Res>
             ? _self.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime,
-        isTrimmed: freezed == isTrimmed
-            ? _self.isTrimmed
-            : isTrimmed // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        participantsOverview: freezed == participantsOverview
-            ? _self.participantsOverview
-            : participantsOverview // ignore: cast_nullable_to_non_nullable
-                  as List<CallStatsParticipant>?,
         sessionId: null == sessionId
             ? _self.sessionId
             : sessionId // ignore: cast_nullable_to_non_nullable
@@ -4597,12 +4830,6 @@ class _$CallStatsReportReadyEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallTranscriptionFailedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String? get error;
-  String get type;
-
   /// Create a copy of CallTranscriptionFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4616,25 +4843,38 @@ mixin _$CallTranscriptionFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallTranscriptionFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallTranscriptionFailedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.error, error) || other.error == error) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, createdAt, egressId, error, type);
+  int get hashCode {
+    final _this = this as CallTranscriptionFailedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.error,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallTranscriptionFailedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, error: $error, type: $type)';
+    final _this = this as CallTranscriptionFailedEvent;
+    return 'CallTranscriptionFailedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, error: ${_this.error}, type: ${_this.type})';
   }
 }
 
@@ -4702,12 +4942,6 @@ class _$CallTranscriptionFailedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallTranscriptionReadyEvent {
-  String get callCid;
-  CallTranscription get callTranscription;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallTranscriptionReadyEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4721,32 +4955,38 @@ mixin _$CallTranscriptionReadyEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallTranscriptionReadyEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallTranscriptionReadyEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.callTranscription, callTranscription) ||
-                other.callTranscription == callTranscription) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.callTranscription, _this.callTranscription) ||
+                other.callTranscription == _this.callTranscription) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    callTranscription,
-    createdAt,
-    egressId,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallTranscriptionReadyEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.callTranscription,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallTranscriptionReadyEvent(callCid: $callCid, callTranscription: $callTranscription, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallTranscriptionReadyEvent;
+    return 'CallTranscriptionReadyEvent(callCid: ${_this.callCid}, callTranscription: ${_this.callTranscription}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -4814,11 +5054,6 @@ class _$CallTranscriptionReadyEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallTranscriptionStartedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallTranscriptionStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4831,24 +5066,35 @@ mixin _$CallTranscriptionStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallTranscriptionStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallTranscriptionStartedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, createdAt, egressId, type);
+  int get hashCode {
+    final _this = this as CallTranscriptionStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallTranscriptionStartedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallTranscriptionStartedEvent;
+    return 'CallTranscriptionStartedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -4905,11 +5151,6 @@ class _$CallTranscriptionStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallTranscriptionStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get egressId;
-  String get type;
-
   /// Create a copy of CallTranscriptionStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4922,24 +5163,35 @@ mixin _$CallTranscriptionStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallTranscriptionStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallTranscriptionStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.egressId, egressId) ||
-                other.egressId == egressId) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.egressId, _this.egressId) ||
+                other.egressId == _this.egressId) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, createdAt, egressId, type);
+  int get hashCode {
+    final _this = this as CallTranscriptionStoppedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.egressId,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallTranscriptionStoppedEvent(callCid: $callCid, createdAt: $createdAt, egressId: $egressId, type: $type)';
+    final _this = this as CallTranscriptionStoppedEvent;
+    return 'CallTranscriptionStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, egressId: ${_this.egressId}, type: ${_this.type})';
   }
 }
 
@@ -4996,12 +5248,6 @@ class _$CallTranscriptionStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallUpdatedEvent {
-  CallResponse get call;
-  String get callCid;
-  Map<String, List<String>> get capabilitiesByRole;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of CallUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5014,33 +5260,39 @@ mixin _$CallUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallUpdatedEvent &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
             const DeepCollectionEquality().equals(
               other.capabilitiesByRole,
-              capabilitiesByRole,
+              _this.capabilitiesByRole,
             ) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    call,
-    callCid,
-    const DeepCollectionEquality().hash(capabilitiesByRole),
-    createdAt,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.call,
+      _this.callCid,
+      const DeepCollectionEquality().hash(_this.capabilitiesByRole),
+      _this.createdAt,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallUpdatedEvent(call: $call, callCid: $callCid, capabilitiesByRole: $capabilitiesByRole, createdAt: $createdAt, type: $type)';
+    final _this = this as CallUpdatedEvent;
+    return 'CallUpdatedEvent(call: ${_this.call}, callCid: ${_this.callCid}, capabilitiesByRole: ${_this.capabilitiesByRole}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -5108,17 +5360,6 @@ class _$CallUpdatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallUserFeedbackSubmittedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  Map<String, Object?>? get custom;
-  int get rating;
-  String? get reason;
-  String? get sdk;
-  String? get sdkVersion;
-  String get sessionId;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CallUserFeedbackSubmittedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5131,42 +5372,50 @@ mixin _$CallUserFeedbackSubmittedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallUserFeedbackSubmittedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallUserFeedbackSubmittedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.rating, rating) || other.rating == rating) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.sdk, sdk) || other.sdk == sdk) &&
-            (identical(other.sdkVersion, sdkVersion) ||
-                other.sdkVersion == sdkVersion) &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.rating, _this.rating) ||
+                other.rating == _this.rating) &&
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.sdk, _this.sdk) || other.sdk == _this.sdk) &&
+            (identical(other.sdkVersion, _this.sdkVersion) ||
+                other.sdkVersion == _this.sdkVersion) &&
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    rating,
-    reason,
-    sdk,
-    sdkVersion,
-    sessionId,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CallUserFeedbackSubmittedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.rating,
+      _this.reason,
+      _this.sdk,
+      _this.sdkVersion,
+      _this.sessionId,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallUserFeedbackSubmittedEvent(callCid: $callCid, createdAt: $createdAt, custom: $custom, rating: $rating, reason: $reason, sdk: $sdk, sdkVersion: $sdkVersion, sessionId: $sessionId, type: $type, user: $user)';
+    final _this = this as CallUserFeedbackSubmittedEvent;
+    return 'CallUserFeedbackSubmittedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, rating: ${_this.rating}, reason: ${_this.reason}, sdk: ${_this.sdk}, sdkVersion: ${_this.sdkVersion}, sessionId: ${_this.sessionId}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -5264,13 +5513,6 @@ class _$CallUserFeedbackSubmittedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CallUserMutedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get fromUserId;
-  List<String> get mutedUserIds;
-  String get reason;
-  String get type;
-
   /// Create a copy of CallUserMutedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5283,36 +5525,43 @@ mixin _$CallUserMutedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallUserMutedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallUserMutedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.fromUserId, fromUserId) ||
-                other.fromUserId == fromUserId) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.fromUserId, _this.fromUserId) ||
+                other.fromUserId == _this.fromUserId) &&
             const DeepCollectionEquality().equals(
               other.mutedUserIds,
-              mutedUserIds,
+              _this.mutedUserIds,
             ) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    fromUserId,
-    const DeepCollectionEquality().hash(mutedUserIds),
-    reason,
-    type,
-  );
+  int get hashCode {
+    final _this = this as CallUserMutedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.fromUserId,
+      const DeepCollectionEquality().hash(_this.mutedUserIds),
+      _this.reason,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallUserMutedEvent(callCid: $callCid, createdAt: $createdAt, fromUserId: $fromUserId, mutedUserIds: $mutedUserIds, reason: $reason, type: $type)';
+    final _this = this as CallUserMutedEvent;
+    return 'CallUserMutedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, fromUserId: ${_this.fromUserId}, mutedUserIds: ${_this.mutedUserIds}, reason: ${_this.reason}, type: ${_this.type})';
   }
 }
 
@@ -5386,11 +5635,6 @@ class _$CallUserMutedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$ClosedCaptionEvent {
-  String get callCid;
-  CallClosedCaption get closedCaption;
-  DateTime get createdAt;
-  String get type;
-
   /// Create a copy of ClosedCaptionEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5403,24 +5647,35 @@ mixin _$ClosedCaptionEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ClosedCaptionEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ClosedCaptionEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.closedCaption, closedCaption) ||
-                other.closedCaption == closedCaption) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.closedCaption, _this.closedCaption) ||
+                other.closedCaption == _this.closedCaption) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, closedCaption, createdAt, type);
+  int get hashCode {
+    final _this = this as ClosedCaptionEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.closedCaption,
+      _this.createdAt,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'ClosedCaptionEvent(callCid: $callCid, closedCaption: $closedCaption, createdAt: $createdAt, type: $type)';
+    final _this = this as ClosedCaptionEvent;
+    return 'ClosedCaptionEvent(callCid: ${_this.callCid}, closedCaption: ${_this.closedCaption}, createdAt: ${_this.createdAt}, type: ${_this.type})';
   }
 }
 
@@ -5482,12 +5737,6 @@ class _$ClosedCaptionEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$CustomVideoEvent {
-  String get callCid;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of CustomVideoEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5500,30 +5749,36 @@ mixin _$CustomVideoEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CustomVideoEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CustomVideoEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as CustomVideoEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'CustomVideoEvent(callCid: $callCid, createdAt: $createdAt, custom: $custom, type: $type, user: $user)';
+    final _this = this as CustomVideoEvent;
+    return 'CustomVideoEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -5591,14 +5846,6 @@ class _$CustomVideoEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$IngressErrorEvent {
-  String get callCid;
-  String? get code;
-  DateTime get createdAt;
-  String get error;
-  String get ingressStreamId;
-  String get type;
-  String get userId;
-
   /// Create a copy of IngressErrorEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5611,35 +5858,43 @@ mixin _$IngressErrorEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as IngressErrorEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is IngressErrorEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.code, code) || other.code == code) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.error, error) || other.error == error) &&
-            (identical(other.ingressStreamId, ingressStreamId) ||
-                other.ingressStreamId == ingressStreamId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.code, _this.code) || other.code == _this.code) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error) &&
+            (identical(other.ingressStreamId, _this.ingressStreamId) ||
+                other.ingressStreamId == _this.ingressStreamId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    code,
-    createdAt,
-    error,
-    ingressStreamId,
-    type,
-    userId,
-  );
+  int get hashCode {
+    final _this = this as IngressErrorEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.code,
+      _this.createdAt,
+      _this.error,
+      _this.ingressStreamId,
+      _this.type,
+      _this.userId,
+    );
+  }
 
   @override
   String toString() {
-    return 'IngressErrorEvent(callCid: $callCid, code: $code, createdAt: $createdAt, error: $error, ingressStreamId: $ingressStreamId, type: $type, userId: $userId)';
+    final _this = this as IngressErrorEvent;
+    return 'IngressErrorEvent(callCid: ${_this.callCid}, code: ${_this.code}, createdAt: ${_this.createdAt}, error: ${_this.error}, ingressStreamId: ${_this.ingressStreamId}, type: ${_this.type}, userId: ${_this.userId})';
   }
 }
 
@@ -5719,16 +5974,6 @@ class _$IngressErrorEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$IngressStartedEvent {
-  String get callCid;
-  String? get clientIp;
-  String? get clientName;
-  DateTime get createdAt;
-  String get ingressStreamId;
-  String get publisherType;
-  String get type;
-  String get userId;
-  String? get version;
-
   /// Create a copy of IngressStartedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5741,42 +5986,50 @@ mixin _$IngressStartedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as IngressStartedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is IngressStartedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.clientIp, clientIp) ||
-                other.clientIp == clientIp) &&
-            (identical(other.clientName, clientName) ||
-                other.clientName == clientName) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.ingressStreamId, ingressStreamId) ||
-                other.ingressStreamId == ingressStreamId) &&
-            (identical(other.publisherType, publisherType) ||
-                other.publisherType == publisherType) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.version, version) || other.version == version));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.clientIp, _this.clientIp) ||
+                other.clientIp == _this.clientIp) &&
+            (identical(other.clientName, _this.clientName) ||
+                other.clientName == _this.clientName) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.ingressStreamId, _this.ingressStreamId) ||
+                other.ingressStreamId == _this.ingressStreamId) &&
+            (identical(other.publisherType, _this.publisherType) ||
+                other.publisherType == _this.publisherType) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.version, _this.version) ||
+                other.version == _this.version));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    clientIp,
-    clientName,
-    createdAt,
-    ingressStreamId,
-    publisherType,
-    type,
-    userId,
-    version,
-  );
+  int get hashCode {
+    final _this = this as IngressStartedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.clientIp,
+      _this.clientName,
+      _this.createdAt,
+      _this.ingressStreamId,
+      _this.publisherType,
+      _this.type,
+      _this.userId,
+      _this.version,
+    );
+  }
 
   @override
   String toString() {
-    return 'IngressStartedEvent(callCid: $callCid, clientIp: $clientIp, clientName: $clientName, createdAt: $createdAt, ingressStreamId: $ingressStreamId, publisherType: $publisherType, type: $type, userId: $userId, version: $version)';
+    final _this = this as IngressStartedEvent;
+    return 'IngressStartedEvent(callCid: ${_this.callCid}, clientIp: ${_this.clientIp}, clientName: ${_this.clientName}, createdAt: ${_this.createdAt}, ingressStreamId: ${_this.ingressStreamId}, publisherType: ${_this.publisherType}, type: ${_this.type}, userId: ${_this.userId}, version: ${_this.version})';
   }
 }
 
@@ -5868,12 +6121,6 @@ class _$IngressStartedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$IngressStoppedEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get ingressStreamId;
-  String get type;
-  String get userId;
-
   /// Create a copy of IngressStoppedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5886,31 +6133,38 @@ mixin _$IngressStoppedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as IngressStoppedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is IngressStoppedEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.ingressStreamId, ingressStreamId) ||
-                other.ingressStreamId == ingressStreamId) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.ingressStreamId, _this.ingressStreamId) ||
+                other.ingressStreamId == _this.ingressStreamId) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    ingressStreamId,
-    type,
-    userId,
-  );
+  int get hashCode {
+    final _this = this as IngressStoppedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.ingressStreamId,
+      _this.type,
+      _this.userId,
+    );
+  }
 
   @override
   String toString() {
-    return 'IngressStoppedEvent(callCid: $callCid, createdAt: $createdAt, ingressStreamId: $ingressStreamId, type: $type, userId: $userId)';
+    final _this = this as IngressStoppedEvent;
+    return 'IngressStoppedEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, ingressStreamId: ${_this.ingressStreamId}, type: ${_this.type}, userId: ${_this.userId})';
   }
 }
 
@@ -5978,12 +6232,6 @@ class _$IngressStoppedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$KickedUserEvent {
-  String get callCid;
-  DateTime get createdAt;
-  UserResponse? get kickedByUser;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of KickedUserEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5996,25 +6244,37 @@ mixin _$KickedUserEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as KickedUserEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is KickedUserEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.kickedByUser, kickedByUser) ||
-                other.kickedByUser == kickedByUser) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.kickedByUser, _this.kickedByUser) ||
+                other.kickedByUser == _this.kickedByUser) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, callCid, createdAt, kickedByUser, type, user);
+  int get hashCode {
+    final _this = this as KickedUserEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.kickedByUser,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'KickedUserEvent(callCid: $callCid, createdAt: $createdAt, kickedByUser: $kickedByUser, type: $type, user: $user)';
+    final _this = this as KickedUserEvent;
+    return 'KickedUserEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, kickedByUser: ${_this.kickedByUser}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -6081,397 +6341,7 @@ class _$KickedUserEventCopyWithImpl<$Res>
 }
 
 /// @nodoc
-mixin _$ModerationCustomActionEvent {
-  String get actionId;
-  Map<String, Object?>? get actionOptions;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  MessageResponse? get message;
-  DateTime? get receivedAt;
-  ReviewQueueItemResponse get reviewQueueItem;
-  String get type;
-
-  /// Create a copy of ModerationCustomActionEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ModerationCustomActionEventCopyWith<ModerationCustomActionEvent>
-  get copyWith =>
-      _$ModerationCustomActionEventCopyWithImpl<ModerationCustomActionEvent>(
-        this as ModerationCustomActionEvent,
-        _$identity,
-      );
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is ModerationCustomActionEvent &&
-            (identical(other.actionId, actionId) ||
-                other.actionId == actionId) &&
-            const DeepCollectionEquality().equals(
-              other.actionOptions,
-              actionOptions,
-            ) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.reviewQueueItem, reviewQueueItem) ||
-                other.reviewQueueItem == reviewQueueItem) &&
-            (identical(other.type, type) || other.type == type));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    actionId,
-    const DeepCollectionEquality().hash(actionOptions),
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    message,
-    receivedAt,
-    reviewQueueItem,
-    type,
-  );
-
-  @override
-  String toString() {
-    return 'ModerationCustomActionEvent(actionId: $actionId, actionOptions: $actionOptions, createdAt: $createdAt, custom: $custom, message: $message, receivedAt: $receivedAt, reviewQueueItem: $reviewQueueItem, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ModerationCustomActionEventCopyWith<$Res> {
-  factory $ModerationCustomActionEventCopyWith(
-    ModerationCustomActionEvent value,
-    $Res Function(ModerationCustomActionEvent) _then,
-  ) = _$ModerationCustomActionEventCopyWithImpl;
-  @useResult
-  $Res call({
-    String actionId,
-    Map<String, Object?>? actionOptions,
-    DateTime createdAt,
-    Map<String, Object?> custom,
-    MessageResponse? message,
-    DateTime? receivedAt,
-    ReviewQueueItemResponse reviewQueueItem,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$ModerationCustomActionEventCopyWithImpl<$Res>
-    implements $ModerationCustomActionEventCopyWith<$Res> {
-  _$ModerationCustomActionEventCopyWithImpl(this._self, this._then);
-
-  final ModerationCustomActionEvent _self;
-  final $Res Function(ModerationCustomActionEvent) _then;
-
-  /// Create a copy of ModerationCustomActionEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? actionId = null,
-    Object? actionOptions = freezed,
-    Object? createdAt = null,
-    Object? custom = null,
-    Object? message = freezed,
-    Object? receivedAt = freezed,
-    Object? reviewQueueItem = null,
-    Object? type = null,
-  }) {
-    return _then(
-      ModerationCustomActionEvent(
-        actionId: null == actionId
-            ? _self.actionId
-            : actionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        actionOptions: freezed == actionOptions
-            ? _self.actionOptions
-            : actionOptions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-        receivedAt: freezed == receivedAt
-            ? _self.receivedAt
-            : receivedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        reviewQueueItem: null == reviewQueueItem
-            ? _self.reviewQueueItem
-            : reviewQueueItem // ignore: cast_nullable_to_non_nullable
-                  as ReviewQueueItemResponse,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
-}
-
-/// @nodoc
-mixin _$ModerationFlaggedEvent {
-  String get contentType;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  String get objectId;
-  DateTime? get receivedAt;
-  String get type;
-
-  /// Create a copy of ModerationFlaggedEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ModerationFlaggedEventCopyWith<ModerationFlaggedEvent> get copyWith =>
-      _$ModerationFlaggedEventCopyWithImpl<ModerationFlaggedEvent>(
-        this as ModerationFlaggedEvent,
-        _$identity,
-      );
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is ModerationFlaggedEvent &&
-            (identical(other.contentType, contentType) ||
-                other.contentType == contentType) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.objectId, objectId) ||
-                other.objectId == objectId) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    contentType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    objectId,
-    receivedAt,
-    type,
-  );
-
-  @override
-  String toString() {
-    return 'ModerationFlaggedEvent(contentType: $contentType, createdAt: $createdAt, custom: $custom, objectId: $objectId, receivedAt: $receivedAt, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ModerationFlaggedEventCopyWith<$Res> {
-  factory $ModerationFlaggedEventCopyWith(
-    ModerationFlaggedEvent value,
-    $Res Function(ModerationFlaggedEvent) _then,
-  ) = _$ModerationFlaggedEventCopyWithImpl;
-  @useResult
-  $Res call({
-    String contentType,
-    DateTime createdAt,
-    Map<String, Object?> custom,
-    String objectId,
-    DateTime? receivedAt,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$ModerationFlaggedEventCopyWithImpl<$Res>
-    implements $ModerationFlaggedEventCopyWith<$Res> {
-  _$ModerationFlaggedEventCopyWithImpl(this._self, this._then);
-
-  final ModerationFlaggedEvent _self;
-  final $Res Function(ModerationFlaggedEvent) _then;
-
-  /// Create a copy of ModerationFlaggedEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? contentType = null,
-    Object? createdAt = null,
-    Object? custom = null,
-    Object? objectId = null,
-    Object? receivedAt = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      ModerationFlaggedEvent(
-        contentType: null == contentType
-            ? _self.contentType
-            : contentType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        objectId: null == objectId
-            ? _self.objectId
-            : objectId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        receivedAt: freezed == receivedAt
-            ? _self.receivedAt
-            : receivedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
-}
-
-/// @nodoc
-mixin _$ModerationMarkReviewedEvent {
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  ReviewQueueItemResponse get item;
-  MessageResponse? get message;
-  DateTime? get receivedAt;
-  String get type;
-
-  /// Create a copy of ModerationMarkReviewedEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ModerationMarkReviewedEventCopyWith<ModerationMarkReviewedEvent>
-  get copyWith =>
-      _$ModerationMarkReviewedEventCopyWithImpl<ModerationMarkReviewedEvent>(
-        this as ModerationMarkReviewedEvent,
-        _$identity,
-      );
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is ModerationMarkReviewedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.item, item) || other.item == item) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    item,
-    message,
-    receivedAt,
-    type,
-  );
-
-  @override
-  String toString() {
-    return 'ModerationMarkReviewedEvent(createdAt: $createdAt, custom: $custom, item: $item, message: $message, receivedAt: $receivedAt, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ModerationMarkReviewedEventCopyWith<$Res> {
-  factory $ModerationMarkReviewedEventCopyWith(
-    ModerationMarkReviewedEvent value,
-    $Res Function(ModerationMarkReviewedEvent) _then,
-  ) = _$ModerationMarkReviewedEventCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime createdAt,
-    Map<String, Object?> custom,
-    ReviewQueueItemResponse item,
-    MessageResponse? message,
-    DateTime? receivedAt,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$ModerationMarkReviewedEventCopyWithImpl<$Res>
-    implements $ModerationMarkReviewedEventCopyWith<$Res> {
-  _$ModerationMarkReviewedEventCopyWithImpl(this._self, this._then);
-
-  final ModerationMarkReviewedEvent _self;
-  final $Res Function(ModerationMarkReviewedEvent) _then;
-
-  /// Create a copy of ModerationMarkReviewedEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? custom = null,
-    Object? item = null,
-    Object? message = freezed,
-    Object? receivedAt = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      ModerationMarkReviewedEvent(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        item: null == item
-            ? _self.item
-            : item // ignore: cast_nullable_to_non_nullable
-                  as ReviewQueueItemResponse,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-        receivedAt: freezed == receivedAt
-            ? _self.receivedAt
-            : receivedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
-}
-
-/// @nodoc
 mixin _$PermissionRequestEvent {
-  String get callCid;
-  DateTime get createdAt;
-  List<String> get permissions;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of PermissionRequestEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6484,33 +6354,39 @@ mixin _$PermissionRequestEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PermissionRequestEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PermissionRequestEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
             const DeepCollectionEquality().equals(
               other.permissions,
-              permissions,
+              _this.permissions,
             ) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(permissions),
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as PermissionRequestEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.permissions),
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'PermissionRequestEvent(callCid: $callCid, createdAt: $createdAt, permissions: $permissions, type: $type, user: $user)';
+    final _this = this as PermissionRequestEvent;
+    return 'PermissionRequestEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, permissions: ${_this.permissions}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -6578,11 +6454,6 @@ class _$PermissionRequestEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UnblockedUserEvent {
-  String get callCid;
-  DateTime get createdAt;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of UnblockedUserEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6595,22 +6466,34 @@ mixin _$UnblockedUserEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UnblockedUserEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UnblockedUserEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, callCid, createdAt, type, user);
+  int get hashCode {
+    final _this = this as UnblockedUserEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UnblockedUserEvent(callCid: $callCid, createdAt: $createdAt, type: $type, user: $user)';
+    final _this = this as UnblockedUserEvent;
+    return 'UnblockedUserEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -6672,12 +6555,6 @@ class _$UnblockedUserEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UpdatedCallPermissionsEvent {
-  String get callCid;
-  DateTime get createdAt;
-  List<OwnCapability> get ownCapabilities;
-  String get type;
-  UserResponse get user;
-
   /// Create a copy of UpdatedCallPermissionsEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6691,33 +6568,39 @@ mixin _$UpdatedCallPermissionsEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UpdatedCallPermissionsEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UpdatedCallPermissionsEvent &&
-            (identical(other.callCid, callCid) || other.callCid == callCid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
+            (identical(other.callCid, _this.callCid) ||
+                other.callCid == _this.callCid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
             const DeepCollectionEquality().equals(
               other.ownCapabilities,
-              ownCapabilities,
+              _this.ownCapabilities,
             ) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    callCid,
-    createdAt,
-    const DeepCollectionEquality().hash(ownCapabilities),
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UpdatedCallPermissionsEvent;
+    return Object.hash(
+      runtimeType,
+      _this.callCid,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.ownCapabilities),
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UpdatedCallPermissionsEvent(callCid: $callCid, createdAt: $createdAt, ownCapabilities: $ownCapabilities, type: $type, user: $user)';
+    final _this = this as UpdatedCallPermissionsEvent;
+    return 'UpdatedCallPermissionsEvent(callCid: ${_this.callCid}, createdAt: ${_this.createdAt}, ownCapabilities: ${_this.ownCapabilities}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -6785,25 +6668,6 @@ class _$UpdatedCallPermissionsEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserBannedEvent {
-  Map<String, Object?>? get channelCustom;
-  String? get channelId;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  String? get channelType;
-  String? get cid;
-  DateTime get createdAt;
-  UserResponseCommonFields? get createdBy;
-  Map<String, Object?> get custom;
-  DateTime? get expiration;
-  String? get reason;
-  DateTime? get receivedAt;
-  String? get reviewQueueItemId;
-  bool? get shadow;
-  String? get team;
-  int? get totalBans;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserBannedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6816,68 +6680,81 @@ mixin _$UserBannedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserBannedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserBannedEvent &&
+            (identical(
+                  other.banFromFutureChannels,
+                  _this.banFromFutureChannels,
+                ) ||
+                other.banFromFutureChannels == _this.banFromFutureChannels) &&
             const DeepCollectionEquality().equals(
               other.channelCustom,
-              channelCustom,
+              _this.channelCustom,
             ) &&
-            (identical(other.channelId, channelId) ||
-                other.channelId == channelId) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.channelType, channelType) ||
-                other.channelType == channelType) &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.expiration, expiration) ||
-                other.expiration == expiration) &&
-            (identical(other.reason, reason) || other.reason == reason) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.reviewQueueItemId, reviewQueueItemId) ||
-                other.reviewQueueItemId == reviewQueueItemId) &&
-            (identical(other.shadow, shadow) || other.shadow == shadow) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.totalBans, totalBans) ||
-                other.totalBans == totalBans) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.channelId, _this.channelId) ||
+                other.channelId == _this.channelId) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.channelType, _this.channelType) ||
+                other.channelType == _this.channelType) &&
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) ||
+                other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.expiration, _this.expiration) ||
+                other.expiration == _this.expiration) &&
+            (identical(other.reason, _this.reason) ||
+                other.reason == _this.reason) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.reviewQueueItemId, _this.reviewQueueItemId) ||
+                other.reviewQueueItemId == _this.reviewQueueItemId) &&
+            (identical(other.shadow, _this.shadow) ||
+                other.shadow == _this.shadow) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.totalBans, _this.totalBans) ||
+                other.totalBans == _this.totalBans) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(channelCustom),
-    channelId,
-    channelMemberCount,
-    channelMessageCount,
-    channelType,
-    cid,
-    createdAt,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    expiration,
-    reason,
-    receivedAt,
-    reviewQueueItemId,
-    shadow,
-    team,
-    totalBans,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserBannedEvent;
+    return Object.hashAll([
+      runtimeType,
+      _this.banFromFutureChannels,
+      const DeepCollectionEquality().hash(_this.channelCustom),
+      _this.channelId,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.channelType,
+      _this.cid,
+      _this.createdAt,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.expiration,
+      _this.reason,
+      _this.receivedAt,
+      _this.reviewQueueItemId,
+      _this.shadow,
+      _this.team,
+      _this.totalBans,
+      _this.type,
+      _this.user,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'UserBannedEvent(channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, createdBy: $createdBy, custom: $custom, expiration: $expiration, reason: $reason, receivedAt: $receivedAt, reviewQueueItemId: $reviewQueueItemId, shadow: $shadow, team: $team, totalBans: $totalBans, type: $type, user: $user)';
+    final _this = this as UserBannedEvent;
+    return 'UserBannedEvent(banFromFutureChannels: ${_this.banFromFutureChannels}, channelCustom: ${_this.channelCustom}, channelId: ${_this.channelId}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, channelType: ${_this.channelType}, cid: ${_this.cid}, createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, expiration: ${_this.expiration}, reason: ${_this.reason}, receivedAt: ${_this.receivedAt}, reviewQueueItemId: ${_this.reviewQueueItemId}, shadow: ${_this.shadow}, team: ${_this.team}, totalBans: ${_this.totalBans}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -6889,6 +6766,7 @@ abstract mixin class $UserBannedEventCopyWith<$Res> {
   ) = _$UserBannedEventCopyWithImpl;
   @useResult
   $Res call({
+    bool? banFromFutureChannels,
     Map<String, Object?>? channelCustom,
     String? channelId,
     int? channelMemberCount,
@@ -6923,6 +6801,7 @@ class _$UserBannedEventCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? banFromFutureChannels = freezed,
     Object? channelCustom = freezed,
     Object? channelId = freezed,
     Object? channelMemberCount = freezed,
@@ -6944,6 +6823,10 @@ class _$UserBannedEventCopyWithImpl<$Res>
   }) {
     return _then(
       UserBannedEvent(
+        banFromFutureChannels: freezed == banFromFutureChannels
+            ? _self.banFromFutureChannels
+            : banFromFutureChannels // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         channelCustom: freezed == channelCustom
             ? _self.channelCustom
             : channelCustom // ignore: cast_nullable_to_non_nullable
@@ -7023,13 +6906,6 @@ class _$UserBannedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserDeactivatedEvent {
-  DateTime get createdAt;
-  UserResponseCommonFields? get createdBy;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserDeactivatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7042,34 +6918,39 @@ mixin _$UserDeactivatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserDeactivatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserDeactivatedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) ||
+                other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserDeactivatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserDeactivatedEvent(createdAt: $createdAt, createdBy: $createdBy, custom: $custom, receivedAt: $receivedAt, type: $type, user: $user)';
+    final _this = this as UserDeactivatedEvent;
+    return 'UserDeactivatedEvent(createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -7143,18 +7024,6 @@ class _$UserDeactivatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserDeletedEvent {
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  String get deleteConversation;
-  bool get deleteConversationChannels;
-  String get deleteMessages;
-  String get deleteUser;
-  bool get hardDelete;
-  bool get markMessagesDeleted;
-  DateTime? get receivedAt;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7167,53 +7036,58 @@ mixin _$UserDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserDeletedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.deleteConversation, deleteConversation) ||
-                other.deleteConversation == deleteConversation) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.deleteConversation, _this.deleteConversation) ||
+                other.deleteConversation == _this.deleteConversation) &&
             (identical(
                   other.deleteConversationChannels,
-                  deleteConversationChannels,
+                  _this.deleteConversationChannels,
                 ) ||
                 other.deleteConversationChannels ==
-                    deleteConversationChannels) &&
-            (identical(other.deleteMessages, deleteMessages) ||
-                other.deleteMessages == deleteMessages) &&
-            (identical(other.deleteUser, deleteUser) ||
-                other.deleteUser == deleteUser) &&
-            (identical(other.hardDelete, hardDelete) ||
-                other.hardDelete == hardDelete) &&
-            (identical(other.markMessagesDeleted, markMessagesDeleted) ||
-                other.markMessagesDeleted == markMessagesDeleted) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+                    _this.deleteConversationChannels) &&
+            (identical(other.deleteMessages, _this.deleteMessages) ||
+                other.deleteMessages == _this.deleteMessages) &&
+            (identical(other.deleteUser, _this.deleteUser) ||
+                other.deleteUser == _this.deleteUser) &&
+            (identical(other.hardDelete, _this.hardDelete) ||
+                other.hardDelete == _this.hardDelete) &&
+            (identical(other.markMessagesDeleted, _this.markMessagesDeleted) ||
+                other.markMessagesDeleted == _this.markMessagesDeleted) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    deleteConversation,
-    deleteConversationChannels,
-    deleteMessages,
-    deleteUser,
-    hardDelete,
-    markMessagesDeleted,
-    receivedAt,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.deleteConversation,
+      _this.deleteConversationChannels,
+      _this.deleteMessages,
+      _this.deleteUser,
+      _this.hardDelete,
+      _this.markMessagesDeleted,
+      _this.receivedAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserDeletedEvent(createdAt: $createdAt, custom: $custom, deleteConversation: $deleteConversation, deleteConversationChannels: $deleteConversationChannels, deleteMessages: $deleteMessages, deleteUser: $deleteUser, hardDelete: $hardDelete, markMessagesDeleted: $markMessagesDeleted, receivedAt: $receivedAt, type: $type, user: $user)';
+    final _this = this as UserDeletedEvent;
+    return 'UserDeletedEvent(createdAt: ${_this.createdAt}, custom: ${_this.custom}, deleteConversation: ${_this.deleteConversation}, deleteConversationChannels: ${_this.deleteConversationChannels}, deleteMessages: ${_this.deleteMessages}, deleteUser: ${_this.deleteUser}, hardDelete: ${_this.hardDelete}, markMessagesDeleted: ${_this.markMessagesDeleted}, receivedAt: ${_this.receivedAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -7317,12 +7191,6 @@ class _$UserDeletedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserPresenceChangedEvent {
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserPresenceChangedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7335,31 +7203,36 @@ mixin _$UserPresenceChangedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserPresenceChangedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserPresenceChangedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserPresenceChangedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserPresenceChangedEvent(createdAt: $createdAt, custom: $custom, receivedAt: $receivedAt, type: $type, user: $user)';
+    final _this = this as UserPresenceChangedEvent;
+    return 'UserPresenceChangedEvent(createdAt: ${_this.createdAt}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -7427,13 +7300,6 @@ class _$UserPresenceChangedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserReactivatedEvent {
-  DateTime get createdAt;
-  UserResponseCommonFields? get createdBy;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserReactivatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7446,34 +7312,39 @@ mixin _$UserReactivatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserReactivatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserReactivatedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) ||
+                other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserReactivatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserReactivatedEvent(createdAt: $createdAt, createdBy: $createdBy, custom: $custom, receivedAt: $receivedAt, type: $type, user: $user)';
+    final _this = this as UserReactivatedEvent;
+    return 'UserReactivatedEvent(createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -7547,21 +7418,6 @@ class _$UserReactivatedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserUnbannedEvent {
-  Map<String, Object?>? get channelCustom;
-  String? get channelId;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  String? get channelType;
-  String? get cid;
-  DateTime get createdAt;
-  UserResponseCommonFields? get createdBy;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  bool? get shadow;
-  String? get team;
-  String get type;
-  UserResponseCommonFields get user;
-
   /// Create a copy of UserUnbannedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7574,57 +7430,63 @@ mixin _$UserUnbannedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserUnbannedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserUnbannedEvent &&
             const DeepCollectionEquality().equals(
               other.channelCustom,
-              channelCustom,
+              _this.channelCustom,
             ) &&
-            (identical(other.channelId, channelId) ||
-                other.channelId == channelId) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.channelType, channelType) ||
-                other.channelType == channelType) &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) ||
-                other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.shadow, shadow) || other.shadow == shadow) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.channelId, _this.channelId) ||
+                other.channelId == _this.channelId) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.channelType, _this.channelType) ||
+                other.channelType == _this.channelType) &&
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) ||
+                other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.shadow, _this.shadow) ||
+                other.shadow == _this.shadow) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(channelCustom),
-    channelId,
-    channelMemberCount,
-    channelMessageCount,
-    channelType,
-    cid,
-    createdAt,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    shadow,
-    team,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserUnbannedEvent;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.channelCustom),
+      _this.channelId,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.channelType,
+      _this.cid,
+      _this.createdAt,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.shadow,
+      _this.team,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserUnbannedEvent(channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, createdBy: $createdBy, custom: $custom, receivedAt: $receivedAt, shadow: $shadow, team: $team, type: $type, user: $user)';
+    final _this = this as UserUnbannedEvent;
+    return 'UserUnbannedEvent(channelCustom: ${_this.channelCustom}, channelId: ${_this.channelId}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, channelType: ${_this.channelType}, cid: ${_this.cid}, createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, shadow: ${_this.shadow}, team: ${_this.team}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 
@@ -7746,12 +7608,6 @@ class _$UserUnbannedEventCopyWithImpl<$Res>
 
 /// @nodoc
 mixin _$UserUpdatedEvent {
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  DateTime? get receivedAt;
-  String get type;
-  UserResponsePrivacyFields get user;
-
   /// Create a copy of UserUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7764,31 +7620,36 @@ mixin _$UserUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UserUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserUpdatedEvent &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.receivedAt, receivedAt) ||
-                other.receivedAt == receivedAt) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.receivedAt, _this.receivedAt) ||
+                other.receivedAt == _this.receivedAt) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    receivedAt,
-    type,
-    user,
-  );
+  int get hashCode {
+    final _this = this as UserUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.receivedAt,
+      _this.type,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'UserUpdatedEvent(createdAt: $createdAt, custom: $custom, receivedAt: $receivedAt, type: $type, user: $user)';
+    final _this = this as UserUpdatedEvent;
+    return 'UserUpdatedEvent(createdAt: ${_this.createdAt}, custom: ${_this.custom}, receivedAt: ${_this.receivedAt}, type: ${_this.type}, user: ${_this.user})';
   }
 }
 

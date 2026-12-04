@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ingress_video_layer_request.dart';
@@ -9,16 +9,11 @@ part of 'ingress_video_layer_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressVideoLayerRequest {
-  int get bitrate;
-  VideoCodec get codec;
-  int get frameRateLimit;
-  int get maxDimension;
-  int get minDimension;
-
   /// Create a copy of IngressVideoLayerRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,32 +26,39 @@ mixin _$IngressVideoLayerRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as IngressVideoLayerRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is IngressVideoLayerRequest &&
-            (identical(other.bitrate, bitrate) || other.bitrate == bitrate) &&
-            (identical(other.codec, codec) || other.codec == codec) &&
-            (identical(other.frameRateLimit, frameRateLimit) ||
-                other.frameRateLimit == frameRateLimit) &&
-            (identical(other.maxDimension, maxDimension) ||
-                other.maxDimension == maxDimension) &&
-            (identical(other.minDimension, minDimension) ||
-                other.minDimension == minDimension));
+            (identical(other.bitrate, _this.bitrate) ||
+                other.bitrate == _this.bitrate) &&
+            (identical(other.codec, _this.codec) ||
+                other.codec == _this.codec) &&
+            (identical(other.frameRateLimit, _this.frameRateLimit) ||
+                other.frameRateLimit == _this.frameRateLimit) &&
+            (identical(other.maxDimension, _this.maxDimension) ||
+                other.maxDimension == _this.maxDimension) &&
+            (identical(other.minDimension, _this.minDimension) ||
+                other.minDimension == _this.minDimension));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    bitrate,
-    codec,
-    frameRateLimit,
-    maxDimension,
-    minDimension,
-  );
+  int get hashCode {
+    final _this = this as IngressVideoLayerRequest;
+    return Object.hash(
+      runtimeType,
+      _this.bitrate,
+      _this.codec,
+      _this.frameRateLimit,
+      _this.maxDimension,
+      _this.minDimension,
+    );
+  }
 
   @override
   String toString() {
-    return 'IngressVideoLayerRequest(bitrate: $bitrate, codec: $codec, frameRateLimit: $frameRateLimit, maxDimension: $maxDimension, minDimension: $minDimension)';
+    final _this = this as IngressVideoLayerRequest;
+    return 'IngressVideoLayerRequest(bitrate: ${_this.bitrate}, codec: ${_this.codec}, frameRateLimit: ${_this.frameRateLimit}, maxDimension: ${_this.maxDimension}, minDimension: ${_this.minDimension})';
   }
 }
 

@@ -12,6 +12,7 @@ class UserBannedEvent extends core.WsEvent
     with _$UserBannedEvent
     implements WSClientEvent, WSEvent {
   const UserBannedEvent({
+    this.banFromFutureChannels,
     this.channelCustom,
     this.channelId,
     this.channelMemberCount,
@@ -31,6 +32,10 @@ class UserBannedEvent extends core.WsEvent
     required this.type,
     required this.user,
   });
+
+  @override
+  @JsonKey(name: 'ban_from_future_channels')
+  final bool? banFromFutureChannels;
 
   @override
   @JsonKey(name: 'channel_custom')

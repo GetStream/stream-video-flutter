@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'metric_descriptor.dart';
@@ -9,14 +9,11 @@ part of 'metric_descriptor.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MetricDescriptor {
-  String? get description;
-  String get label;
-  String? get unit;
-
   /// Create a copy of MetricDescriptor
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,21 +26,27 @@ mixin _$MetricDescriptor {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MetricDescriptor;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MetricDescriptor &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            (identical(other.label, label) || other.label == label) &&
-            (identical(other.unit, unit) || other.unit == unit));
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.label, _this.label) ||
+                other.label == _this.label) &&
+            (identical(other.unit, _this.unit) || other.unit == _this.unit));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, description, label, unit);
+  int get hashCode {
+    final _this = this as MetricDescriptor;
+    return Object.hash(runtimeType, _this.description, _this.label, _this.unit);
+  }
 
   @override
   String toString() {
-    return 'MetricDescriptor(description: $description, label: $label, unit: $unit)';
+    final _this = this as MetricDescriptor;
+    return 'MetricDescriptor(description: ${_this.description}, label: ${_this.label}, unit: ${_this.unit})';
   }
 }
 

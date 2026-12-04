@@ -1287,7 +1287,6 @@ class StreamCallStatsReportReadyEvent extends StreamCallEvent {
     super.callCid, {
     required this.createdAt,
     required this.sessionId,
-    this.isTrimmed,
   });
 
   /// When the backend sent the event.
@@ -1296,15 +1295,11 @@ class StreamCallStatsReportReadyEvent extends StreamCallEvent {
   /// The session the report is for.
   final String sessionId;
 
-  /// Whether the report was trimmed to fit, when the backend says.
-  final bool? isTrimmed;
-
   @override
   List<Object?> get props => [
     ...super.props,
     createdAt,
     sessionId,
-    isTrimmed,
   ];
 }
 

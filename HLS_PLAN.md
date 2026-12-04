@@ -1,0 +1,210 @@
+# HLS playback for livestream viewers (FLU-1266)
+
+Branch base: `v2`. Linear: [FLU-1266](https://linear.app/stream/issue/FLU-1266/add-hls-fallback-support-for-flutter-livestreaming).
+
+A viewer who opts in can get an HLS playlist from the coordinator join instead of SFU credentials.
+The backend picks the route at join (`hls_percentage`, becoming a min/max range). There is no
+mid-call switch between WebRTC and HLS.
+
+Platforms: Android and iOS in v1, web in v1 if it stays on schedule, macOS as a stretch.
+Windows and Linux never declare the capability, so they always get WebRTC.
+
+## Where the other SDKs are (2026-12-03)
+
+| | Android | iOS | JS / React |
+| -- | -- | -- | -- |
+| State | All merged on `develop` (#1908, #1909, #1917, #1925, #1930–#1944, #1950, #1954). No open HLS PRs. | Six open PRs, stacked on #1422: #1408 → #1409 → #1445 → #1448 → #1463 → #1465. All approved except #1465. | #2656 (v2 line) and #2657 (v1) merged 2026-12-02. #2635 (backstage, WebRTC only) open. |
+| Release | None yet (latest v1.38.0) | None yet (1.57.0); release planned for 2026-12-04 | None yet (client 1.67.2) |
+| Docs | getstream.io#1279 (draft) | getstream.io#1271 | getstream.io#1276 |
+| Opt-in | `Call.join(enableHlsPlayback)` + a registered `ExoHlsPlayerFactory` | `Call.join(enableHLSPlayback:)` | `call.join({ enableHlsPlayback })`; never on React Native |
+| Player | Separate `stream-video-android-hls` artifact, Media3 1.6.1 (~0.4–0.5 MB), `SurfaceView` | `HLSPlayer` (an `AVPlayer` subclass) in core, `AVPlayerLayer` | hls.js (lazy `import`, also on Safari via MMS), native `<video>` only as fallback |
+| PiP | None | `ContentSource(playerLayer:)` (#1463) | None |
+
+What all three agree on, and what we copy:
+
+- **Join.** Only the first join sends `playback_capabilities: ["hls"]`; rejoin and migrate never do.
+  `prefer` is never sent. `unified_session_id` goes into the coordinator join.
+- **Grant validation.** A grant the join did not ask for, an unknown type, or a playlist URL that is
+  not https fails the join, without retries (JS: `UnsupportedPlaybackError`).
+- **On a grant.** No SFU, no peer connections, no local media, no RTC stats. The call goes to joined
+  and connected. Reconnect returns early; the player's own retries cover network loss.
+- **State.** `playbackType` (`webRtc` / `hls(playlistUrl)`, URL kept out of `toString`),
+  `hlsPlaybackState` (loading, playing, buffering, seeking, paused, ended),
+  `hlsPlaybackError` (`reason`: network, source, decoder, other, plus a string `code`).
+  The error clears when playback reaches playing again.
+- **Failure.** Loads retry with a 1–5 s backoff; a 4xx other than 408/429 is terminal; no first frame
+  after 60 s gives `load_timeout`. The SDK does not leave the call; the app decides.
+- **Ending.** Leave when `session.ended_at` is set. When the live goes back to backstage, leave if the
+  user lacks `join-backstage`. `call.hls_broadcasting_started` (or a running egress) with a new URL
+  restarts the player and its stats session.
+- **Live edge.** On resume after a stall, pause or background, jump to the live edge when behind by
+  more than the playlist hold-back (6 s fallback). Resume after a user pause seeks to live.
+- **Telemetry.** `POST /video/call/{type}/{id}/hls_stats` with `stats_token` (from `playback`),
+  `unified_session_id` and a per-player `user_session_id`. Gated on `enable_hls_stats` and a token.
+  Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s. `started` at player start
+  (before the first frame), `stats` after the first frame, `ended` with `end_reason` `left` or `error`.
+  Events: `first_frame`, `stall_start`, `stall_end {duration_ms}`, `error {code}`, `stream_ended`.
+  `started` and `ended` retry at 1, 2, 4 s on network/408/429/5xx; 403 stops reporting. 100 events per
+  report, 1000 buffered, kept until a 2xx.
+- **Metrics.** Stall = playing → buffering. `bitrate_kbps` = measured average of what was played
+  (iOS access log `averageVideoBitrate` weighted by `durationWatched`; Android and web: loaded bytes ÷
+  media duration of main-playlist segments). `live_latency_ms` from `EXT-X-PROGRAM-DATE-TIME`, else
+  distance to the end of the seekable range.
+
+Where they differ, and the Flutter choice:
+
+- **Packaging.** Android splits the player into an opt-in artifact; iOS keeps it in core; JS keeps
+  hls.js a lazy-loaded dependency. → A separate `stream_video_hls` package, like Android.
+- **`first_frame`.** Android and JS send it as an event; the iOS PR does not. → Event, like Android/JS.
+- **Mute.** Android reuses `setIncomingAudioEnabled`; iOS uses the speaker output. → Reuse the
+  existing call audio-output/mute API; no HLS-only mute.
+- **Pause.** Android `setHlsPlaybackPaused`; iOS the player's own `pause()`. → A call-level API, so the
+  player type can stay internal.
+- **Ringing/CallKit.** iOS does not support joining HLS through CallKit. → Out of scope.
+
+## Flutter design
+
+**Layers.**
+
+| Package | Owns |
+| -- | -- |
+| `stream_video` | Join branch, `CallState` fields, grant validation, ending/backstage/restart watchers, the `HlsPlayer` contract and its registration, the 60 s load timeout, the state/stall mapping, and the `hls_stats` reporter. |
+| `stream_video_hls` (new) | Android ExoPlayer, iOS/macOS AVPlayer, web hls.js, the player factory, `StreamHlsVideoRenderer`. |
+| `stream_video_flutter` | `LivestreamPlayer` / `LivestreamContent` branch, pause/error/mute UI, PiP wiring. Takes the HLS video as a slot, so it does not depend on `stream_video_hls`. |
+
+Telemetry, state mapping and stall counting live once in Dart. The natives (and web) only report raw
+samples: state changes, video size, errors with a native code, loaded bytes/durations or access-log
+entries, dropped frames, buffer length and the program-date-time position. This is the main gain over
+the native SDKs: one reporter instead of three.
+
+**Rendering.** The video is drawn inside Flutter on every platform, never as a platform view: the
+livestream UI always draws controls over it. This matches the WebRTC renderer: `SurfaceProducer` on
+Android, `FlutterTexture` on iOS, and frames copied from a hidden `<video>` on web.
+- Android: ExoPlayer into `SurfaceProducer.getSurface()`; re-set the surface in
+  `onSurfaceAvailable`, because the producer drops it in the background.
+- iOS/macOS: `AVPlayerItemVideoOutput` → `copyPixelBuffer`, driven by a display link. Keep an
+  `AVPlayerLayer` on the same player for PiP.
+- Web: the same frame copy the WebRTC web renderer uses by default
+  (`webrtc/stream_webrtc_flutter/lib/src/third_party/flutter_webrtc/web/rtc_video_view_impl.dart`).
+  hls.js plays into a hidden `<video playsinline>`. Each new frame (`requestVideoFrameCallback`, with
+  a fallback) goes through `ui_web.createImageFromTextureSource` into a `ui.Image`, which a
+  `CustomPaint` draws. Overlays, clipping, fit and fullscreen then work as on mobile, with no platform
+  view. `stream_video_hls` keeps its own small copy of this loop rather than reaching into the WebRTC
+  plugin's third-party code.
+  - The copy needs frames that aren't cross-origin tainted. Under hls.js the element plays a `blob:`
+    MediaSource URL, so that's fine. The native `<video src>` fallback needs `crossOrigin =
+    'anonymous'` and CORS headers on the playlist and segments; check the HLS CDN sends them.
+  - Safari: #1744 found that copying a `<video>` that plays a worker's track returns its first frame
+    forever. hls.js on Safari plays through Managed Media Source, not a worker track, so it should not
+    hit this, but verify it early.
+- A new `StreamHlsVideoRenderer(call)` widget. It shares only the fit logic with `VideoTrackRenderer`;
+  `RTCVideoRenderer` is bound to a `MediaStream` and stays WebRTC-only.
+
+**Ownership.** One player per call, created on the grant and owned by the call. It starts loading when
+the first renderer attaches (as on Android); detaching keeps it playing, so rotation, fullscreen and the
+Android PiP overlay need no re-attach. Leave sends `ended` and releases it.
+
+**Web player.** Follow JS: hls.js wherever `Hls.isSupported()` (Safari included), native `<video>`
+HLS as fallback. Ship hls.js as a package asset and inject it lazily on the first HLS grant, so apps
+add nothing to `index.html`. Use JS's config (`liveSyncDurationCount: 3`,
+`liveMaxLatencyDurationCount: 6`, `initialLiveManifestSize: 1`, retry policy as above). Autoplay may be
+blocked: surface it through the existing blocked-audio handling rather than muting.
+
+## Packaging: a separate `stream_video_hls` package (decided 2026-12-03)
+
+Like Android's `stream-video-android-hls` artifact. An app that wants HLS:
+
+1. adds `stream_video_hls` to its `pubspec.yaml`;
+2. registers the player once, e.g. `StreamVideo(..., hlsPlayerFactory: StreamHlsPlayerFactory())`;
+3. joins with `call.join(enableHlsPlayback: true)`;
+4. passes `StreamHlsVideoRenderer` to the livestream UI's HLS slot, or branches on `playbackType` in
+   a custom UI.
+
+- The capability is declared only when a factory is registered **and** the join passes
+  `enableHlsPlayback`. Without the package the join silently stays on WebRTC.
+- `stream_video` keeps the contract (`HlsPlayer`, `HlsPlayerFactory`, raw-sample types). They are
+  `@internal` to apps; only the factory class from `stream_video_hls` is public, so apps cannot plug in
+  their own player (same as Android).
+- `stream_video_hls` is a Flutter plugin with `android`, `ios` (and later `macos`) implementations and
+  a Dart-only web implementation. It depends on `stream_video` and `stream_video_flutter`.
+- Apps without it never compile Media3 (~0.5 MB on Android) and never ship the hls.js asset. iOS saves
+  nothing, since AVFoundation is already linked.
+- Versioned and released with the other packages through melos, like
+  `stream_video_noise_cancellation` and `stream_video_screen_sharing`. Add it to the melos package
+  list, CI (analyze, tests), the release workflow, the pana check and the SDK size job (FLU-899).
+
+## Decisions to confirm
+
+1. **Web in v1 or a follow-up.** Recommendation: in v1 (JS has a tested reference, and the web player
+   is mostly Dart + JS interop), but last in the order, so it can slip without blocking mobile.
+2. **macOS.** Recommendation: share the iOS Swift sources (darwin) once iOS works; needs a `macos`
+   `pluginClass`. Windows/Linux: no capability.
+
+## Unresolved upstream (track, don't block)
+
+- Viewer count: coordinator-only HLS viewers may not be counted by the SFU-based count.
+- Whether to let delayed viewers play the last 10–13 s using `EXT-X-ENDLIST` before leaving (proposal).
+- `browser` / `browser_version` values for native SDKs.
+- `hls_stats` error codes are still a TODO in VID-1546.
+- Server ends an HLS session after 150 s without `hls_stats`; keep the interval clamp well below that.
+
+## Todo
+
+Each item is one PR on `v2`, stacked in this order. Items 4, 5 and 6 depend only on 2 and 3b and can
+be built in parallel.
+
+- [x] **1. OpenAPI models.** Regenerate: `playback_capabilities`, `prefer`, `unified_session_id` on
+  `JoinCallRequest`; `playback { type, playlist_url, reason, stats_token }` on `JoinCallResponse`;
+  `enable_hls_stats`, `reporting_hls_interval_ms` on `StatsOptions`; the `hls_stats` endpoint and its
+  request. Test that blank credentials decode.
+- [ ] **2. HLS join in `stream_video`.**
+  - `Call.join(enableHlsPlayback: false)`; `CallState.playbackType`, `hlsPlaybackState`,
+    `hlsPlaybackError`; the `@internal` `HlsPlayer` / `HlsPlayerFactory` contract and the
+    `hlsPlayerFactory` registration on `StreamVideo`; a fake player for tests.
+  - The capability is sent only with a registered factory and `enableHlsPlayback`.
+  - Branch in `_doJoin` after the coordinator join, before `makeCallSession`: no `CallSession`, no RTC
+    stats, local audio/video forced off, no permission prompts. Connected state.
+  - Grant validation; `unified_session_id` on every coordinator join.
+  - Reconnect returns early in HLS mode; leave releases the player and resets `playbackType`.
+  - Watchers: `ended_at` → leave; backstage without `join-backstage` → leave;
+    `hls_broadcasting_started` / running egress with a new URL → restart. Also copy the playlist URL
+    in `coordinatorCallBroadcastingStarted`, which drops it today.
+  - Apply the coordinator participant-count event while joined over HLS (ignored once joined today).
+  - Call-level pause/resume and audio mute that drive the player.
+  - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
+- [ ] **3. `hls_stats` reporter** (Dart, in `stream_video`): sessions, cumulative stats, stall
+  definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
+- [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
+  `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
+  `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
+- [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
+  (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
+  `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
+  (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
+- [ ] **5. iOS player** (darwin sources). AVPlayer + `AVPlayerItemVideoOutput` texture; reload with
+  1/2/4/8 s backoff for recoverable errors, terminal for 401/403/404 and malformed playlists; empty
+  master playlist check; live-edge seek on stall recovery and foreground; `.playback` /
+  `.moviePlayback` audio session that hands back to WebRTC only while HLS owns it; keep playing in the
+  background; metrics from the access log and `currentDate()`.
+- [ ] **6. Web player.** Hidden `<video>` + lazily injected hls.js asset, frames copied into a
+  `ui.Image` like the WebRTC web renderer, native fallback (with `crossOrigin`), JS's config and
+  retry policy, autoplay-blocked handling, `setSinkId`/volume from the call's speaker, metrics from
+  `FRAG_BUFFERED`, `playingDate` and `getVideoPlaybackQuality()`.
+- [ ] **7. UI.** `StreamHlsVideoRenderer` (in `stream_video_hls`); an HLS video slot on
+  `LivestreamPlayer` / `LivestreamContent` (in `stream_video_flutter`); `LivestreamContent` branches on `playbackType` before the
+  hosts check (an HLS join shows "host not available" today, because hosts come from participants);
+  tap-to-pause; an error view that keeps the leave button; the speaker toggle drives the player;
+  participant-dependent UI handles an empty list.
+- [ ] **8. Picture in picture.**
+  - Android: a `RenderedVideoSizes` key for the HLS texture; the overlay renders the HLS widget.
+  - iOS: `AVPictureInPictureController.ContentSource(playerLayer:)` with
+    `requiresLinearPlayback = true`, on a layer kept in the window hierarchy. iOS found an
+    `AVPlayerLayer` inside the video-call PiP view stops drawing ~1 s after backgrounding, so prove
+    this first.
+  - Web: `video.requestPictureInPicture()`, aligned with the web PiP work in #1763.
+- [ ] **9. macOS** (stretch): enable the darwin player on macOS.
+- [ ] **10. Dogfooding, docs, changelog, size.** Add `stream_video_hls` to dogfooding, register the
+  factory and opt the livestream viewer in; test on the
+  `livestream-patreon` call type on pronto (`hls_percentage` 50%) against the shared HLS test
+  scenarios in Notion; `Upcoming` entries; docs page "HLS playback"; measure the size cost with the
+  FLU-899 size job.

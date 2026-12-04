@@ -22,6 +22,7 @@ class CallSettingsResponse with _$CallSettingsResponse {
     required this.backstage,
     required this.broadcasting,
     required this.encryption,
+    this.extraOpts,
     required this.frameRecording,
     required this.geofencing,
     required this.individualRecording,
@@ -53,6 +54,10 @@ class CallSettingsResponse with _$CallSettingsResponse {
   @override
   @JsonKey(name: 'encryption')
   final EncryptionSettingsResponse encryption;
+
+  @override
+  @JsonKey(name: 'extra_opts')
+  final Map<String, Object?>? extraOpts;
 
   @override
   @JsonKey(name: 'frame_recording')

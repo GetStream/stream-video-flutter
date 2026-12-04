@@ -18,13 +18,23 @@ part 'stats_options.freezed.dart';
 @JsonSerializable()
 class StatsOptions with _$StatsOptions {
   const StatsOptions({
+    this.enableHlsStats,
     required this.enableRtcStats,
+    this.reportingHlsIntervalMs,
     required this.reportingIntervalMs,
   });
 
   @override
+  @JsonKey(name: 'enable_hls_stats')
+  final bool? enableHlsStats;
+
+  @override
   @JsonKey(name: 'enable_rtc_stats')
   final bool enableRtcStats;
+
+  @override
+  @JsonKey(name: 'reporting_hls_interval_ms')
+  final int? reportingHlsIntervalMs;
 
   @override
   @JsonKey(name: 'reporting_interval_ms')

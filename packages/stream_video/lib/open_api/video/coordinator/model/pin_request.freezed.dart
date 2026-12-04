@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pin_request.dart';
@@ -9,13 +9,11 @@ part of 'pin_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PinRequest {
-  String get sessionId;
-  String get userId;
-
   /// Create a copy of PinRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,20 +23,26 @@ mixin _$PinRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PinRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PinRequest &&
-            (identical(other.sessionId, sessionId) ||
-                other.sessionId == sessionId) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.sessionId, _this.sessionId) ||
+                other.sessionId == _this.sessionId) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, sessionId, userId);
+  int get hashCode {
+    final _this = this as PinRequest;
+    return Object.hash(runtimeType, _this.sessionId, _this.userId);
+  }
 
   @override
   String toString() {
-    return 'PinRequest(sessionId: $sessionId, userId: $userId)';
+    final _this = this as PinRequest;
+    return 'PinRequest(sessionId: ${_this.sessionId}, userId: ${_this.userId})';
   }
 }
 

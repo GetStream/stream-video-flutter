@@ -25,6 +25,7 @@ class JoinCallResponse with _$JoinCallResponse {
     required this.members,
     this.membership,
     required this.ownCapabilities,
+    this.playback,
     required this.statsOptions,
   });
 
@@ -55,6 +56,10 @@ class JoinCallResponse with _$JoinCallResponse {
   @override
   @JsonKey(name: 'own_capabilities')
   final List<OwnCapability> ownCapabilities;
+
+  @override
+  @JsonKey(name: 'playback')
+  final PlaybackResponse? playback;
 
   @override
   @JsonKey(name: 'stats_options')

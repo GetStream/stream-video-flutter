@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'call_level_event_payload.dart';
@@ -9,15 +9,11 @@ part of 'call_level_event_payload.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallLevelEventPayload {
-  String get eventType;
-  Map<String, Object?>? get payload;
-  int get timestamp;
-  String get userId;
-
   /// Create a copy of CallLevelEventPayload
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,29 +26,38 @@ mixin _$CallLevelEventPayload {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as CallLevelEventPayload;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallLevelEventPayload &&
-            (identical(other.eventType, eventType) ||
-                other.eventType == eventType) &&
-            const DeepCollectionEquality().equals(other.payload, payload) &&
-            (identical(other.timestamp, timestamp) ||
-                other.timestamp == timestamp) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.eventType, _this.eventType) ||
+                other.eventType == _this.eventType) &&
+            const DeepCollectionEquality().equals(
+              other.payload,
+              _this.payload,
+            ) &&
+            (identical(other.timestamp, _this.timestamp) ||
+                other.timestamp == _this.timestamp) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    eventType,
-    const DeepCollectionEquality().hash(payload),
-    timestamp,
-    userId,
-  );
+  int get hashCode {
+    final _this = this as CallLevelEventPayload;
+    return Object.hash(
+      runtimeType,
+      _this.eventType,
+      const DeepCollectionEquality().hash(_this.payload),
+      _this.timestamp,
+      _this.userId,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallLevelEventPayload(eventType: $eventType, payload: $payload, timestamp: $timestamp, userId: $userId)';
+    final _this = this as CallLevelEventPayload;
+    return 'CallLevelEventPayload(eventType: ${_this.eventType}, payload: ${_this.payload}, timestamp: ${_this.timestamp}, userId: ${_this.userId})';
   }
 }
 

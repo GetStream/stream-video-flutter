@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'participant_series_publisher_stats.dart';
@@ -9,16 +9,11 @@ part of 'participant_series_publisher_stats.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSeriesPublisherStats {
-  Map<String, List<List<double>>>? get global;
-  Map<String, MetricDescriptor>? get globalMeta;
-  List<String>? get globalMetricsOrder;
-  Map<String, List<MetricThreshold>>? get globalThresholds;
-  Map<String, List<ParticipantSeriesTrackMetrics>>? get tracks;
-
   /// Create a copy of ParticipantSeriesPublisherStats
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,38 +26,43 @@ mixin _$ParticipantSeriesPublisherStats {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ParticipantSeriesPublisherStats;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ParticipantSeriesPublisherStats &&
-            const DeepCollectionEquality().equals(other.global, global) &&
+            const DeepCollectionEquality().equals(other.global, _this.global) &&
             const DeepCollectionEquality().equals(
               other.globalMeta,
-              globalMeta,
+              _this.globalMeta,
             ) &&
             const DeepCollectionEquality().equals(
               other.globalMetricsOrder,
-              globalMetricsOrder,
+              _this.globalMetricsOrder,
             ) &&
             const DeepCollectionEquality().equals(
               other.globalThresholds,
-              globalThresholds,
+              _this.globalThresholds,
             ) &&
-            const DeepCollectionEquality().equals(other.tracks, tracks));
+            const DeepCollectionEquality().equals(other.tracks, _this.tracks));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(global),
-    const DeepCollectionEquality().hash(globalMeta),
-    const DeepCollectionEquality().hash(globalMetricsOrder),
-    const DeepCollectionEquality().hash(globalThresholds),
-    const DeepCollectionEquality().hash(tracks),
-  );
+  int get hashCode {
+    final _this = this as ParticipantSeriesPublisherStats;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.global),
+      const DeepCollectionEquality().hash(_this.globalMeta),
+      const DeepCollectionEquality().hash(_this.globalMetricsOrder),
+      const DeepCollectionEquality().hash(_this.globalThresholds),
+      const DeepCollectionEquality().hash(_this.tracks),
+    );
+  }
 
   @override
   String toString() {
-    return 'ParticipantSeriesPublisherStats(global: $global, globalMeta: $globalMeta, globalMetricsOrder: $globalMetricsOrder, globalThresholds: $globalThresholds, tracks: $tracks)';
+    final _this = this as ParticipantSeriesPublisherStats;
+    return 'ParticipantSeriesPublisherStats(global: ${_this.global}, globalMeta: ${_this.globalMeta}, globalMetricsOrder: ${_this.globalMetricsOrder}, globalThresholds: ${_this.globalThresholds}, tracks: ${_this.tracks})';
   }
 }
 

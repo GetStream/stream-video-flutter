@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'update_block_list_request.dart';
@@ -9,17 +9,11 @@ part of 'update_block_list_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateBlockListRequest {
-  bool? get isConfusableFoldingEnabled;
-  bool? get isLeetCheckEnabled;
-  bool? get isPluralCheckEnabled;
-  bool? get isSubstringMatchingEnabled;
-  String? get team;
-  List<String>? get words;
-
   /// Create a copy of UpdateBlockListRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,43 +26,54 @@ mixin _$UpdateBlockListRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as UpdateBlockListRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UpdateBlockListRequest &&
             (identical(
                   other.isConfusableFoldingEnabled,
-                  isConfusableFoldingEnabled,
+                  _this.isConfusableFoldingEnabled,
                 ) ||
                 other.isConfusableFoldingEnabled ==
-                    isConfusableFoldingEnabled) &&
-            (identical(other.isLeetCheckEnabled, isLeetCheckEnabled) ||
-                other.isLeetCheckEnabled == isLeetCheckEnabled) &&
-            (identical(other.isPluralCheckEnabled, isPluralCheckEnabled) ||
-                other.isPluralCheckEnabled == isPluralCheckEnabled) &&
+                    _this.isConfusableFoldingEnabled) &&
+            (identical(other.isLeetCheckEnabled, _this.isLeetCheckEnabled) ||
+                other.isLeetCheckEnabled == _this.isLeetCheckEnabled) &&
+            (identical(
+                  other.isPluralCheckEnabled,
+                  _this.isPluralCheckEnabled,
+                ) ||
+                other.isPluralCheckEnabled == _this.isPluralCheckEnabled) &&
             (identical(
                   other.isSubstringMatchingEnabled,
-                  isSubstringMatchingEnabled,
+                  _this.isSubstringMatchingEnabled,
                 ) ||
                 other.isSubstringMatchingEnabled ==
-                    isSubstringMatchingEnabled) &&
-            (identical(other.team, team) || other.team == team) &&
-            const DeepCollectionEquality().equals(other.words, words));
+                    _this.isSubstringMatchingEnabled) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.validate, _this.validate) ||
+                other.validate == _this.validate) &&
+            const DeepCollectionEquality().equals(other.words, _this.words));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    isConfusableFoldingEnabled,
-    isLeetCheckEnabled,
-    isPluralCheckEnabled,
-    isSubstringMatchingEnabled,
-    team,
-    const DeepCollectionEquality().hash(words),
-  );
+  int get hashCode {
+    final _this = this as UpdateBlockListRequest;
+    return Object.hash(
+      runtimeType,
+      _this.isConfusableFoldingEnabled,
+      _this.isLeetCheckEnabled,
+      _this.isPluralCheckEnabled,
+      _this.isSubstringMatchingEnabled,
+      _this.team,
+      _this.validate,
+      const DeepCollectionEquality().hash(_this.words),
+    );
+  }
 
   @override
   String toString() {
-    return 'UpdateBlockListRequest(isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, team: $team, words: $words)';
+    final _this = this as UpdateBlockListRequest;
+    return 'UpdateBlockListRequest(isConfusableFoldingEnabled: ${_this.isConfusableFoldingEnabled}, isLeetCheckEnabled: ${_this.isLeetCheckEnabled}, isPluralCheckEnabled: ${_this.isPluralCheckEnabled}, isSubstringMatchingEnabled: ${_this.isSubstringMatchingEnabled}, team: ${_this.team}, validate: ${_this.validate}, words: ${_this.words})';
   }
 }
 
@@ -85,6 +90,7 @@ abstract mixin class $UpdateBlockListRequestCopyWith<$Res> {
     bool? isPluralCheckEnabled,
     bool? isSubstringMatchingEnabled,
     String? team,
+    bool? validate,
     List<String>? words,
   });
 }
@@ -107,6 +113,7 @@ class _$UpdateBlockListRequestCopyWithImpl<$Res>
     Object? isPluralCheckEnabled = freezed,
     Object? isSubstringMatchingEnabled = freezed,
     Object? team = freezed,
+    Object? validate = freezed,
     Object? words = freezed,
   }) {
     return _then(
@@ -131,6 +138,10 @@ class _$UpdateBlockListRequestCopyWithImpl<$Res>
             ? _self.team
             : team // ignore: cast_nullable_to_non_nullable
                   as String?,
+        validate: freezed == validate
+            ? _self.validate
+            : validate // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         words: freezed == words
             ? _self.words
             : words // ignore: cast_nullable_to_non_nullable

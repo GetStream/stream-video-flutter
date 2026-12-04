@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'go_live_request.dart';
@@ -9,20 +9,11 @@ part of 'go_live_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GoLiveRequest {
-  String? get recordingStorageName;
-  bool? get startClosedCaption;
-  bool? get startCompositeRecording;
-  bool? get startHls;
-  bool? get startIndividualRecording;
-  bool? get startRawRecording;
-  bool? get startRecording;
-  bool? get startTranscription;
-  String? get transcriptionStorageName;
-
   /// Create a copy of GoLiveRequest
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,55 +26,66 @@ mixin _$GoLiveRequest {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as GoLiveRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is GoLiveRequest &&
-            (identical(other.recordingStorageName, recordingStorageName) ||
-                other.recordingStorageName == recordingStorageName) &&
-            (identical(other.startClosedCaption, startClosedCaption) ||
-                other.startClosedCaption == startClosedCaption) &&
+            (identical(
+                  other.recordingStorageName,
+                  _this.recordingStorageName,
+                ) ||
+                other.recordingStorageName == _this.recordingStorageName) &&
+            (identical(other.startClosedCaption, _this.startClosedCaption) ||
+                other.startClosedCaption == _this.startClosedCaption) &&
             (identical(
                   other.startCompositeRecording,
-                  startCompositeRecording,
+                  _this.startCompositeRecording,
                 ) ||
-                other.startCompositeRecording == startCompositeRecording) &&
-            (identical(other.startHls, startHls) ||
-                other.startHls == startHls) &&
+                other.startCompositeRecording ==
+                    _this.startCompositeRecording) &&
+            (identical(other.startHls, _this.startHls) ||
+                other.startHls == _this.startHls) &&
             (identical(
                   other.startIndividualRecording,
-                  startIndividualRecording,
+                  _this.startIndividualRecording,
                 ) ||
-                other.startIndividualRecording == startIndividualRecording) &&
-            (identical(other.startRawRecording, startRawRecording) ||
-                other.startRawRecording == startRawRecording) &&
-            (identical(other.startRecording, startRecording) ||
-                other.startRecording == startRecording) &&
-            (identical(other.startTranscription, startTranscription) ||
-                other.startTranscription == startTranscription) &&
+                other.startIndividualRecording ==
+                    _this.startIndividualRecording) &&
+            (identical(other.startRawRecording, _this.startRawRecording) ||
+                other.startRawRecording == _this.startRawRecording) &&
+            (identical(other.startRecording, _this.startRecording) ||
+                other.startRecording == _this.startRecording) &&
+            (identical(other.startTranscription, _this.startTranscription) ||
+                other.startTranscription == _this.startTranscription) &&
             (identical(
                   other.transcriptionStorageName,
-                  transcriptionStorageName,
+                  _this.transcriptionStorageName,
                 ) ||
-                other.transcriptionStorageName == transcriptionStorageName));
+                other.transcriptionStorageName ==
+                    _this.transcriptionStorageName));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    recordingStorageName,
-    startClosedCaption,
-    startCompositeRecording,
-    startHls,
-    startIndividualRecording,
-    startRawRecording,
-    startRecording,
-    startTranscription,
-    transcriptionStorageName,
-  );
+  int get hashCode {
+    final _this = this as GoLiveRequest;
+    return Object.hash(
+      runtimeType,
+      _this.recordingStorageName,
+      _this.startClosedCaption,
+      _this.startCompositeRecording,
+      _this.startHls,
+      _this.startIndividualRecording,
+      _this.startRawRecording,
+      _this.startRecording,
+      _this.startTranscription,
+      _this.transcriptionStorageName,
+    );
+  }
 
   @override
   String toString() {
-    return 'GoLiveRequest(recordingStorageName: $recordingStorageName, startClosedCaption: $startClosedCaption, startCompositeRecording: $startCompositeRecording, startHls: $startHls, startIndividualRecording: $startIndividualRecording, startRawRecording: $startRawRecording, startRecording: $startRecording, startTranscription: $startTranscription, transcriptionStorageName: $transcriptionStorageName)';
+    final _this = this as GoLiveRequest;
+    return 'GoLiveRequest(recordingStorageName: ${_this.recordingStorageName}, startClosedCaption: ${_this.startClosedCaption}, startCompositeRecording: ${_this.startCompositeRecording}, startHls: ${_this.startHls}, startIndividualRecording: ${_this.startIndividualRecording}, startRawRecording: ${_this.startRawRecording}, startRecording: ${_this.startRecording}, startTranscription: ${_this.startTranscription}, transcriptionStorageName: ${_this.transcriptionStorageName})';
   }
 }
 
