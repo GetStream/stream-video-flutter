@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
@@ -79,17 +81,26 @@ void main() {
         SfuAudioBitrateProfile.musicHighQuality,
       );
     });
+
     test('reports the new profile before the switch is done', () async {
-      final call = makeCall(settings: _hifiSettings);
+      final stopping = Completer<Result<None>>();
+      when(streamVideo.isAudioProcessorConfigured).thenReturn(true);
+      when(
+        () => streamVideo.setAudioProcessingEnabled(false),
+      ).thenAnswer((_) => stopping.future);
+      final call = makeCall(settings: _hifiSettings, isAudioProcessing: true);
 
       final switching = call.setAudioBitrateProfile(
         SfuAudioBitrateProfile.musicHighQuality,
       );
+      await pumpEventQueue();
 
+      verify(() => streamVideo.setAudioProcessingEnabled(false)).called(1);
       expect(
         call.state.value.audioBitrateProfile,
         SfuAudioBitrateProfile.musicHighQuality,
       );
+      stopping.complete(const Result.success(none));
       await switching;
     });
   });
