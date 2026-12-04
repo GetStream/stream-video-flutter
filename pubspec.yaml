@@ -11,6 +11,7 @@ workspace:
   - packages/stream_video_filters
   - packages/stream_video_flutter
   - packages/stream_video_flutter/example
+  - packages/stream_video_hls
   - packages/stream_video_noise_cancellation
   - packages/stream_video_noise_cancellation/example
   - packages/stream_video_push_notification
@@ -74,6 +75,7 @@ melos:
         stream_video: ^2.0.0-alpha
         stream_video_filters: ^2.0.0-alpha
         stream_video_flutter: ^2.0.0-alpha
+        stream_video_hls: ^2.0.0-alpha
         stream_video_noise_cancellation: ^2.0.0-alpha
         stream_video_push_notification: ^2.0.0-alpha
         stream_video_screen_sharing: ^2.0.0-alpha
