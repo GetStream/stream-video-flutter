@@ -473,10 +473,13 @@ class StreamVideo extends Disposable {
       );
       _logger.v(() => '[connect] completed: $result');
       if (result is Failure) {
-        _connectionState = ConnectionState.failed(
-          _state.currentUser.id,
-          error: result.error,
-        );
+        // A disconnect during the connect keeps the disconnected state.
+        if (!_connectionState.isDisconnected) {
+          _connectionState = ConnectionState.failed(
+            _state.currentUser.id,
+            error: result.error,
+          );
+        }
         return result;
       }
       _connectionState = ConnectionState.connected(_state.currentUser.id);

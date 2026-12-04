@@ -152,6 +152,10 @@ void main() {
       await server.close(force: true);
     });
 
+    // A WS request over loopback can take longer than the event queue.
+    Future<void> waitForStrayRequest() =>
+        Future<void>.delayed(const Duration(milliseconds: 200));
+
     Future<CoordinatorClientOpenApi> createClient() async {
       final tokenManager = TokenManager();
       await tokenManager.setTokenProvider(
@@ -182,6 +186,7 @@ void main() {
       expect(await connect, isA<Failure>());
       expect(client.isConnected, isFalse);
       await pumpEventQueue();
+      await waitForStrayRequest();
       expect(wsRequest.isCompleted, isFalse);
     });
 
@@ -215,6 +220,7 @@ void main() {
       await client.disconnectUser();
       unawaited(client.connectUser(user));
       await pumpEventQueue();
+      await waitForStrayRequest();
       expect(wsRequest.isCompleted, isFalse);
 
       collection.complete(_collected);
@@ -224,6 +230,33 @@ void main() {
 
       await client.disconnectUser();
     });
+
+    test(
+      'a disconnect during the wait leaves StreamVideo disconnected',
+      () async {
+        final collection = Completer<VideoEnvironment>();
+        VideoEnvironmentCollector.override = () => collection.future;
+
+        final streamVideo = StreamVideo.create(
+          'test-api-key',
+          user: User.regular(userId: 'test-user'),
+          userToken: _token,
+          options: StreamVideoOptions(
+            autoConnect: false,
+            coordinatorWsUrl:
+                'ws://${server.address.host}:${server.port}/video/connect',
+          ),
+        );
+
+        final connect = streamVideo.connect();
+        await pumpEventQueue();
+        await streamVideo.disconnect();
+
+        collection.complete(_collected);
+        expect(await connect, isA<Failure>());
+        expect(streamVideo.state.connection.value.isDisconnected, isTrue);
+      },
+    );
 
     test('sends the collected environment in X-Stream-Client', () async {
       final collection = Completer<VideoEnvironment>();
@@ -243,6 +276,7 @@ void main() {
       // Connect before the collection finishes.
       unawaited(streamVideo.connect());
       await pumpEventQueue();
+      await waitForStrayRequest();
       expect(wsRequest.isCompleted, isFalse);
 
       collection.complete(_collected);
