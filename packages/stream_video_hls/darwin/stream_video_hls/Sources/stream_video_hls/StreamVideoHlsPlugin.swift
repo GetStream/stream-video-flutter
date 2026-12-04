@@ -1,5 +1,8 @@
-import AVKit
+#if os(iOS)
 import Flutter
+#else
+import FlutterMacOS
+#endif
 
 /// Plays HLS playlists into Flutter textures for `stream_video_hls`.
 public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
@@ -18,11 +21,29 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(
             name: channelName,
-            binaryMessenger: registrar.messenger()
+            binaryMessenger: messenger(of: registrar)
         )
         let plugin = StreamVideoHlsPlugin(registrar: registrar)
         registrar.addMethodCallDelegate(plugin, channel: channel)
+        #if os(iOS)
         registrar.publish(plugin)
+        #endif
+    }
+
+    private static func messenger(of registrar: FlutterPluginRegistrar) -> FlutterBinaryMessenger {
+        #if os(iOS)
+        return registrar.messenger()
+        #else
+        return registrar.messenger
+        #endif
+    }
+
+    private static func textures(of registrar: FlutterPluginRegistrar) -> FlutterTextureRegistry {
+        #if os(iOS)
+        return registrar.textures()
+        #else
+        return registrar.textures
+        #endif
     }
 
     public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
@@ -37,7 +58,11 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
             return
         }
         if call.method == "isPictureInPictureSupported" {
-            result(AVPictureInPictureController.isPictureInPictureSupported())
+            #if os(iOS)
+            result(HlsPictureInPicture.isSupported)
+            #else
+            result(false)
+            #endif
             return
         }
         guard let playerId = (arguments?["playerId"] as? NSNumber)?.int64Value,
@@ -51,6 +76,7 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         case "pause": player.pause()
         case "resume": player.resume()
         case "setMuted": player.setMuted(arguments?["muted"] as? Bool ?? false)
+        #if os(iOS)
         case "setPictureInPictureEnabled":
             let enabled = arguments?["enabled"] as? Bool ?? false
             guard player.setPictureInPictureEnabled(enabled) else {
@@ -69,11 +95,12 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
                 CGRect(x: value("x"), y: value("y"), width: value("width"), height: value("height")),
                 fill: arguments?["fill"] as? Bool ?? false
             )
-        case "metrics":
-            result(player.metrics())
-            return
         case "isPictureInPicturePossible":
             result(player.isPictureInPicturePossible)
+            return
+        #endif
+        case "metrics":
+            result(player.metrics())
             return
         case "dispose":
             players.removeValue(forKey: playerId)
@@ -102,10 +129,10 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         nextPlayerId += 1
         let player = HlsTexturePlayer(
             url: url,
-            textures: registrar.textures(),
+            textures: Self.textures(of: registrar),
             eventChannel: FlutterEventChannel(
                 name: "\(Self.channelName)/events/\(playerId)",
-                binaryMessenger: registrar.messenger()
+                binaryMessenger: Self.messenger(of: registrar)
             )
         )
         players[playerId] = player

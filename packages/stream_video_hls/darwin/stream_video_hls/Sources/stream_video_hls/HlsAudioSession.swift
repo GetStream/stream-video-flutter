@@ -1,5 +1,6 @@
 import AVFoundation
 
+#if os(iOS)
 /// Configures the shared audio session for playback while any HLS player
 /// plays, and puts back the configuration it found once the last one is
 /// done. Main thread only.
@@ -53,3 +54,14 @@ final class HlsAudioSession {
         }
     }
 }
+#else
+/// macOS has no audio session to configure.
+final class HlsAudioSession {
+    static let shared = HlsAudioSession()
+
+    private init() {}
+
+    func acquire() {}
+    func release() {}
+}
+#endif

@@ -18,6 +18,7 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   static const _supportedPlatforms = {
     TargetPlatform.android,
     TargetPlatform.iOS,
+    TargetPlatform.macOS,
   };
 
   /// Downloads what the player needs ahead of its first use, so an HLS
