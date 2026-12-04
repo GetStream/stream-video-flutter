@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
-import 'method_channel_hls_player.dart';
+import 'hls_video_view.dart';
 
 /// Shows the HLS stream of a call the backend sent to HLS.
 ///
@@ -34,24 +34,26 @@ class StreamHlsVideoRenderer extends StatelessWidget {
       selector: _playbackType,
       builder: (context, playbackType) {
         final player = playbackType.isHls ? hlsPlayerOf(call) : null;
-        if (player is! MethodChannelHlsPlayer) return const SizedBox.shrink();
-        return _HlsTexture(key: ObjectKey(player), player: player, fit: fit);
+        if (player == null || player is! HlsVideoView) {
+          return const SizedBox.shrink();
+        }
+        return _HlsVideo(key: ObjectKey(player), player: player, fit: fit);
       },
     );
   }
 }
 
-class _HlsTexture extends StatefulWidget {
-  const _HlsTexture({super.key, required this.player, required this.fit});
+class _HlsVideo extends StatefulWidget {
+  const _HlsVideo({super.key, required this.player, required this.fit});
 
-  final MethodChannelHlsPlayer player;
+  final HlsPlayer player;
   final BoxFit fit;
 
   @override
-  State<_HlsTexture> createState() => _HlsTextureState();
+  State<_HlsVideo> createState() => _HlsVideoState();
 }
 
-class _HlsTextureState extends State<_HlsTexture> {
+class _HlsVideoState extends State<_HlsVideo> {
   @override
   void initState() {
     super.initState();
@@ -60,26 +62,6 @@ class _HlsTextureState extends State<_HlsTexture> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<int?>(
-      valueListenable: widget.player.textureId,
-      builder: (context, textureId, _) {
-        if (textureId == null) return const SizedBox.shrink();
-        return ValueListenableBuilder<Size?>(
-          valueListenable: widget.player.videoSize,
-          builder: (context, size, _) {
-            final texture = Texture(textureId: textureId);
-            if (size == null) return const SizedBox.expand();
-            return ClipRect(
-              child: SizedBox.expand(
-                child: FittedBox(
-                  fit: widget.fit,
-                  child: SizedBox.fromSize(size: size, child: texture),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+    return (widget.player as HlsVideoView).buildVideo(widget.fit);
   }
 }

@@ -430,6 +430,29 @@ void main() {
     onWebKit();
     expect(playback.needsReattach, isTrue);
   });
+
+  group('a blocked source outside the renderers', () {
+    test('counts as blocked until it is cleared', () async {
+      final blocked = <bool>[];
+      playback.blockedChanges.listen(blocked.add);
+
+      playback.setSourceBlocked('hls', resume: () async {});
+      await pumpEventQueue();
+      playback.setSourceBlocked('hls');
+      await pumpEventQueue();
+
+      expect(blocked, [false, true, false]);
+    });
+
+    test('is retried by resume', () async {
+      var resumed = 0;
+      playback.setSourceBlocked('hls', resume: () async => resumed++);
+
+      await playback.resume();
+
+      expect(resumed, 1);
+    });
+  });
 }
 
 // ignore: subtype_of_sealed_class, a fake for the tests

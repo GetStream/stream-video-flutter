@@ -1349,6 +1349,8 @@ class CallConnectionCoordinator {
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
       createStatsReporter: (source) => _createHlsStatsReporter(grant, source),
+      setPlaybackBlocked: (resume) => RemoteAudioPlayback.instance
+          .setSourceBlocked('hls:${_call.callCid}', resume: resume),
     );
     try {
       hls.start();
