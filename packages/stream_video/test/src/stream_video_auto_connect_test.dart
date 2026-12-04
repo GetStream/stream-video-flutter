@@ -26,6 +26,7 @@ void main() {
 
     tearDown(() async {
       VideoEnvironmentCollector.override = null;
+      videoEnvironmentManager.resetCollection();
       await StreamVideo.reset();
     });
 

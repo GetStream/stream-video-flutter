@@ -379,6 +379,10 @@ class StreamVideo extends Disposable {
   Stream<CoordinatorEvent> get events => _client.events.asStream();
 
   async.CancelableOperation<Result<UserToken>>? _connectOperation;
+
+  /// Incremented by each [_connect], so a stale connect can tell it was
+  /// replaced.
+  int _connectAttempt = 0;
   async.CancelableOperation<Result<None>>? _disconnectOperation;
 
   set _connectionState(ConnectionState newState) {
@@ -451,6 +455,7 @@ class StreamVideo extends Disposable {
     }
 
     _connectionState = ConnectionState.connecting(_state.currentUser.id);
+    final attempt = ++_connectAttempt;
 
     // guest user will be updated when token gets fetched
     final tokenResult = await _tokenManager.getToken();
@@ -473,10 +478,13 @@ class StreamVideo extends Disposable {
       );
       _logger.v(() => '[connect] completed: $result');
       if (result is Failure) {
-        _connectionState = ConnectionState.failed(
-          _state.currentUser.id,
-          error: result.error,
-        );
+        // A disconnect or a newer connect keeps its own state.
+        if (attempt == _connectAttempt && !_connectionState.isDisconnected) {
+          _connectionState = ConnectionState.failed(
+            _state.currentUser.id,
+            error: result.error,
+          );
+        }
         return result;
       }
       _connectionState = ConnectionState.connected(_state.currentUser.id);

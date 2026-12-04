@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- The first coordinator connect now sends the full device and app info in the `X-Stream-Client` header.
+
 ## 1.8.0
 
 ### ✅ Added
