@@ -1390,6 +1390,8 @@ class CallConnectionCoordinator {
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
       createStatsReporter: _hlsStatsReporterFactory(grant),
+      setPlaybackBlocked: (resume) => RemoteAudioPlayback.instance
+          .setSourceBlocked('hls:${_call.callCid}', resume: resume),
     );
     // Set before starting: the state stream is synchronous, so a listener
     // that reacts to the first status reads the player through `_hls`.
