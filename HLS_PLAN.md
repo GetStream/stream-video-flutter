@@ -186,7 +186,7 @@ be built in parallel.
   master playlist check; live-edge seek on stall recovery and foreground; `.playback` /
   `.moviePlayback` audio session that hands back to WebRTC only while HLS owns it; keep playing in the
   background; metrics from the access log and `currentDate()`.
-- [ ] **6. Web player.** Hidden `<video>` + lazily injected hls.js asset, frames copied into a
+- [x] **6. Web player.** #1794 Hidden `<video>` + lazily injected hls.js asset, frames copied into a
   `ui.Image` like the WebRTC web renderer, native fallback (with `crossOrigin`), JS's config and
   retry policy, autoplay-blocked handling, `setSinkId`/volume from the call's speaker, metrics from
   `FRAG_BUFFERED`, `playingDate` and `getVideoPlaybackQuality()`.
@@ -360,7 +360,7 @@ be built in parallel.
   `currentDate()` for the program date time.
 - `StreamHlsPlayerFactory` supports iOS. The example's integration test runs on the simulator too.
 
-### 6. Web player
+### 6. Web player (#1794)
 
 - `WebHlsPlayer` (Dart, `package:web` + `dart:js_interop`): a hidden 1 px `<video playsinline>` in
   the page, played by hls.js where Media Source Extensions (or Safari's Managed Media Source) exist,
