@@ -739,13 +739,15 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     int? membersLimit,
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
+    bool allowHlsPlayback = false,
+    String? unifiedSessionId,
   }) async {
     try {
       _logger.d(
         () =>
             '[joinCall] cid: $callCid'
             ', ringing: $ringing, create: $create , migratingFrom: $migratingFrom'
-            ', video: $video',
+            ', video: $video, allowHlsPlayback: $allowHlsPlayback',
       );
       final location = await _locationService.getLocation();
       _logger.v(() => '[joinCall] location: $location');
@@ -763,6 +765,10 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           video: video,
           hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
           e2ee: e2ee,
+          playbackCapabilities: allowHlsPlayback
+              ? const [open.JoinCallRequestPlaybackCapabilities.hls]
+              : null,
+          unifiedSessionId: unifiedSessionId,
         ),
       );
 
@@ -785,6 +791,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
             ownCapabilities: data.ownCapabilities
                 .map(CallPermission.fromAlias)
                 .toList(),
+            playback: data.playback,
           ),
         ),
         onFailure: (error, stackTrace) => Result.failure(

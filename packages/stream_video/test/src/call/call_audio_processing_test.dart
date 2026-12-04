@@ -647,6 +647,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -719,6 +721,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -806,6 +810,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -880,6 +886,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
             timeout: const Duration(seconds: 5),
           );
@@ -933,6 +941,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -978,6 +988,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -1286,6 +1298,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -1373,6 +1387,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -1461,6 +1477,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -1518,6 +1536,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(
@@ -1589,6 +1609,8 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
+              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
             (_) async => Result.success(

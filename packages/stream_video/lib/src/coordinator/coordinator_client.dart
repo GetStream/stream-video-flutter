@@ -89,6 +89,12 @@ abstract class CoordinatorClient {
     /// The server rejects the join when it does not match the call's
     /// encryption configuration.
     bool? e2ee,
+
+    /// Whether the coordinator may grant HLS playback instead of an SFU.
+    bool allowHlsPlayback = false,
+
+    /// The id that ties this join to the call's other sessions and stats.
+    String? unifiedSessionId,
   });
 
   Future<Result<List<String>>> ringCall({
