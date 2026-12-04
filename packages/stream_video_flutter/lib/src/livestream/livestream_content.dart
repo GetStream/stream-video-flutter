@@ -286,6 +286,7 @@ class _LivestreamContentState extends State<LivestreamContent> {
                     ? LivestreamHlsContent(
                         call: call,
                         videoBuilder: widget.hlsVideoBuilder,
+                        videoFit: widget.videoFit,
                       )
                     : _notConnectedBody(context, status),
               );

@@ -100,7 +100,10 @@ class LivestreamPlayer extends StatefulWidget {
     this.enableHlsPlayback = false,
     this.hlsVideoBuilder,
     this.leaveCallOnDispose = true,
-  });
+  }) : assert(
+         !enableHlsPlayback || hlsVideoBuilder != null,
+         'enableHlsPlayback needs an hlsVideoBuilder to show the HLS video.',
+       );
 
   /// The livestream call to display.
   final Call call;
@@ -586,13 +589,11 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
     );
 
     return GestureDetector(
-      onDoubleTap: () {
-        if (widget.allowDiagnostics) {
-          setState(() {
-            _isStatsVisible = !_isStatsVisible;
-          });
-        }
-      },
+      // Only when it toggles something: a double-tap recognizer holds every
+      // single tap, such as tap-to-pause on HLS, for the double-tap timeout.
+      onDoubleTap: widget.allowDiagnostics
+          ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+          : null,
       child: controls != null
           // Custom controls take the toolbar's place over the video.
           ? Stack(

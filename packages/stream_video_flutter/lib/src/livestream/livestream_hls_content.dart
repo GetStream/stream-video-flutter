@@ -7,7 +7,26 @@ import 'livestream_status_card.dart';
 /// Builds the video of a livestream the call plays over HLS, such as
 /// `StreamHlsVideoRenderer` from the `stream_video_hls` package.
 typedef LivestreamHlsVideoBuilder =
-    Widget Function(BuildContext context, Call call);
+    Widget Function(
+      BuildContext context,
+      LivestreamHlsVideoProperties properties,
+    );
+
+/// What a [LivestreamHlsVideoBuilder] builds the HLS video of.
+final class LivestreamHlsVideoProperties {
+  /// Creates the properties of [call]'s HLS video.
+  const LivestreamHlsVideoProperties({
+    required this.call,
+    this.videoFit = VideoFit.adaptive,
+  });
+
+  /// The call playing over HLS.
+  final Call call;
+
+  /// How the video fills its space, such as the player's `videoFit` or, in
+  /// fullscreen, its `fullscreenVideoFit`.
+  final VideoFit videoFit;
+}
 
 /// The livestream of a call the backend sent to HLS: the video from
 /// [videoBuilder], a spinner while it loads, a play icon while it is paused,
@@ -20,6 +39,7 @@ class LivestreamHlsContent extends StatelessWidget {
     super.key,
     required this.call,
     this.videoBuilder,
+    this.videoFit = VideoFit.adaptive,
   });
 
   /// The call playing over HLS.
@@ -28,6 +48,9 @@ class LivestreamHlsContent extends StatelessWidget {
   /// Builds the HLS video. Without it, the livestream shows that it cannot be
   /// played.
   final LivestreamHlsVideoBuilder? videoBuilder;
+
+  /// How the video fills its space.
+  final VideoFit videoFit;
 
   static ({HlsPlaybackState? state, bool failed, bool blocked}) _playback(
     CallState state,
@@ -40,8 +63,15 @@ class LivestreamHlsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.translations;
-    final video = videoBuilder?.call(context, call);
+    final video = videoBuilder?.call(
+      context,
+      LivestreamHlsVideoProperties(call: call, videoFit: videoFit),
+    );
     if (video == null) {
+      streamLog.w(
+        'SV:LivestreamHlsContent',
+        () => 'The call plays over HLS but no hlsVideoBuilder shows it',
+      );
       return LivestreamStatusCard(title: translations.livestreamPlaybackFailed);
     }
 
@@ -75,13 +105,15 @@ class LivestreamHlsContent extends StatelessWidget {
               )
             else if (playback.blocked)
               LivestreamStatusCard(
-                title: translations.livestreamTapToPlay,
+                title: translations.livestreamAutoplayBlocked,
                 children: [
                   StreamButton(
                     type: StreamButtonType.ghost,
                     size: StreamButtonSize.small,
-                    onPressed:
-                        PlatformAudioController.instance.resumeWebAudioPlayback,
+                    // Read on the tap, so building the button starts no
+                    // audio controller.
+                    onPressed: () => PlatformAudioController.instance
+                        .resumeWebAudioPlayback(),
                     child: Text(translations.livestreamTapToPlay),
                   ),
                 ],
@@ -92,6 +124,7 @@ class LivestreamHlsContent extends StatelessWidget {
                   child: Icon(
                     context.streamIcons.playFill,
                     size: 64,
+                    color: context.streamColorScheme.textOnAccent,
                     semanticLabel: translations.livestreamPlay,
                   ),
                 ),

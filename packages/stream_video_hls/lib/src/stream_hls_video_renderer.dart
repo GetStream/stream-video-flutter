@@ -11,19 +11,32 @@ import 'stream_hls_player.dart';
 /// Its player starts loading when the renderer first shows it, and keeps
 /// playing when the renderer goes away; leaving the call stops it. Shows
 /// nothing while the call is not on HLS.
+///
+/// In the livestream UI, pass it as the HLS video builder:
+///
+/// ```dart
+/// LivestreamPlayer(
+///   call: call,
+///   enableHlsPlayback: true,
+///   hlsVideoBuilder: (context, properties) => StreamHlsVideoRenderer(
+///     call: properties.call,
+///     videoFit: properties.videoFit,
+///   ),
+/// )
+/// ```
 class StreamHlsVideoRenderer extends StatelessWidget {
   /// Creates a renderer for the HLS stream of [call].
   const StreamHlsVideoRenderer({
     super.key,
     required this.call,
-    this.fit = BoxFit.contain,
+    this.videoFit = VideoFit.adaptive,
   });
 
   /// The call whose stream is shown.
   final Call call;
 
   /// How the video fills the renderer.
-  final BoxFit fit;
+  final VideoFit videoFit;
 
   static PlaybackType _playbackType(CallState state) => state.playbackType;
 
@@ -37,17 +50,25 @@ class StreamHlsVideoRenderer extends StatelessWidget {
         // this package; one from another factory shows nothing.
         final player = playbackType.isHls ? hlsPlayerOf(call) : null;
         if (player is! StreamHlsPlayer) return const SizedBox.shrink();
-        return _HlsVideo(key: ObjectKey(player), player: player, fit: fit);
+        return _HlsVideo(
+          key: ObjectKey(player),
+          player: player,
+          videoFit: videoFit,
+        );
       },
     );
   }
 }
 
 class _HlsVideo extends StatefulWidget {
-  const _HlsVideo({super.key, required this.player, required this.fit});
+  const _HlsVideo({
+    super.key,
+    required this.player,
+    required this.videoFit,
+  });
 
   final StreamHlsPlayer player;
-  final BoxFit fit;
+  final VideoFit videoFit;
 
   @override
   State<_HlsVideo> createState() => _HlsVideoState();
@@ -62,6 +83,22 @@ class _HlsVideoState extends State<_HlsVideo> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.player.buildVideo(widget.fit);
+    return ValueListenableBuilder<Size?>(
+      valueListenable: widget.player.videoSize,
+      builder: (context, videoSize, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final fit = videoSize == null || videoSize.isEmpty
+              ? widget.videoFit
+              : resolveVideoFit(
+                  widget.videoFit,
+                  videoAspectRatio: videoSize.aspectRatio,
+                  viewSize: constraints.biggest,
+                );
+          return widget.player.buildVideo(
+            fit == VideoFit.cover ? BoxFit.cover : BoxFit.contain,
+          );
+        },
+      ),
+    );
   }
 }
