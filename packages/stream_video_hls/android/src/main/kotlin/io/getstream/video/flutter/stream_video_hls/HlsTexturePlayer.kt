@@ -9,6 +9,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -40,6 +41,7 @@ internal class HlsTexturePlayer(
 
     private val events = QueuingEventSink()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var behindLiveWindowRecoveries = 0
     private val timelineWindow = Timeline.Window()
     private val bitrate = PlayedBitrate()
 
@@ -139,10 +141,14 @@ internal class HlsTexturePlayer(
     }
 
     private fun buildPlayer(): ExoPlayer {
+        val loadErrorPolicy = HlsLoadErrorHandlingPolicy { error ->
+            val code = loadErrorCodeOf(error)
+            mainHandler.post { onRetriedLoadError(code) }
+        }
         val player = ExoPlayer.Builder(context)
             .setMediaSourceFactory(
                 DefaultMediaSourceFactory(context)
-                    .setLoadErrorHandlingPolicy(HlsLoadErrorHandlingPolicy()),
+                    .setLoadErrorHandlingPolicy(loadErrorPolicy),
             )
             // An HLS viewer has no WebRTC audio, so the stream takes media audio focus: it pauses
             // for a phone call and resumes after, and pauses when headphones are unplugged.
@@ -157,21 +163,33 @@ internal class HlsTexturePlayer(
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
-        player.addListener(PlayerListener(player))
-        player.addAnalyticsListener(StatsListener())
-        player.volume = if (muted) 0f else 1f
-        surfaceProducer.surface?.let {
-            player.setVideoSurface(it)
-            needsSurface = false
+        try {
+            player.addListener(PlayerListener(player))
+            player.addAnalyticsListener(StatsListener())
+            player.volume = if (muted) 0f else 1f
+            surfaceProducer.surface?.let {
+                player.setVideoSurface(it)
+                needsSurface = false
+            }
+            // The MIME type lets playlist URLs without an .m3u8 extension play as HLS.
+            player.setMediaItem(
+                MediaItem.Builder()
+                    .setUri(playlistUrl)
+                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                    .build(),
+            )
+        } catch (error: Throwable) {
+            player.release()
+            throw error
         }
-        // The MIME type lets playlist URLs without an .m3u8 extension play as HLS.
-        player.setMediaItem(
-            MediaItem.Builder()
-                .setUri(playlistUrl)
-                .setMimeType(MimeTypes.APPLICATION_M3U8)
-                .build(),
-        )
         return player
+    }
+
+    /** Reports a load error that is retried, once per code until playback plays again. */
+    private fun onRetriedLoadError(code: String) {
+        if (released || code == lastLoadError) return
+        lastLoadError = code
+        events.success(mapOf("event" to "recoverableError", "code" to code))
     }
 
     private fun reportState(player: Player) {
@@ -186,6 +204,7 @@ internal class HlsTexturePlayer(
             hasPlayed = true
             seeking = false
             lastLoadError = null
+            behindLiveWindowRecoveries = 0
         }
         if (state == reportedState) return
         reportedState = state
@@ -262,7 +281,11 @@ internal class HlsTexturePlayer(
 
         override fun onPlayerError(error: PlaybackException) {
             // The live window moved past the playback position, after a long stall or pause.
-            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW &&
+                behindLiveWindowRecoveries < MAX_BEHIND_LIVE_WINDOW_RECOVERIES
+            ) {
+                behindLiveWindowRecoveries++
+                onRetriedLoadError(hlsErrorCodeOf(error))
                 player.seekToDefaultPosition()
                 player.prepare()
                 return
@@ -299,25 +322,14 @@ internal class HlsTexturePlayer(
             if (startMs == C.TIME_UNSET || endMs == C.TIME_UNSET) return
             bitrate.add(loadEventInfo.bytesLoaded, endMs - startMs)
         }
-
-        override fun onLoadError(
-            eventTime: AnalyticsListener.EventTime,
-            loadEventInfo: LoadEventInfo,
-            mediaLoadData: MediaLoadData,
-            error: IOException,
-            wasCanceled: Boolean,
-        ) {
-            if (wasCanceled) return
-            val code = loadErrorCodeOf(error)
-            if (code == lastLoadError) return
-            lastLoadError = code
-            events.success(mapOf("event" to "recoverableError", "code" to code))
-        }
     }
 
     private companion object {
         const val STATE_LOADING = "loading"
         const val STATE_PLAYING = "playing"
+
+        /** Recoveries from falling behind the live window before playback fails. */
+        const val MAX_BEHIND_LIVE_WINDOW_RECOVERIES = 3
     }
 }
 
@@ -396,29 +408,24 @@ internal fun hlsPlaybackErrorReasonOf(errorCode: Int): String = when (errorCode)
     else -> "other"
 }
 
-/** The code of a playback error: `http_<status>` for a refused HTTP load, else ExoPlayer's name. */
-@OptIn(UnstableApi::class)
-internal fun hlsErrorCodeOf(error: PlaybackException): String =
-    httpStatusOf(error)?.let { "http_$it" } ?: PlaybackException.getErrorCodeName(error.errorCode)
+/** The code of a playback error: ExoPlayer's error name without its `ERROR_CODE_` prefix. */
+internal fun hlsErrorCodeOf(error: PlaybackException): String = errorCodeName(error.errorCode)
 
-/** The code of a load error that is retried. */
+/** The code of a load error, named as the playback error it would become. */
 @OptIn(UnstableApi::class)
 internal fun loadErrorCodeOf(error: IOException): String {
-    httpStatusOf(error)?.let { return "http_$it" }
-    val reason = generateSequence<Throwable>(error, Throwable::cause)
+    val causes = generateSequence<Throwable>(error, Throwable::cause)
+    if (causes.any { it is ParserException }) return "PARSING_MANIFEST_MALFORMED"
+    val reason = causes
         .filterIsInstance<DataSourceException>()
         .firstOrNull()
         ?.reason
         ?: PlaybackException.ERROR_CODE_IO_UNSPECIFIED
-    return PlaybackException.getErrorCodeName(reason)
+    return errorCodeName(reason)
 }
 
-@OptIn(UnstableApi::class)
-private fun httpStatusOf(error: Throwable): Int? =
-    generateSequence(error, Throwable::cause)
-        .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
-        .firstOrNull()
-        ?.responseCode
+private fun errorCodeName(errorCode: Int): String =
+    PlaybackException.getErrorCodeName(errorCode).removePrefix("ERROR_CODE_")
 
 /** Whether the playback position is further behind the live position than the hold-back. */
 internal fun isBehindLiveEdge(positionMs: Long, livePositionMs: Long, holdBackMs: Long): Boolean {
