@@ -42,6 +42,7 @@ void main() {
             LivestreamHlsVideoProperties(
               call: call,
               videoFit: VideoFit.cover,
+              enablePictureInPicture: true,
             ),
           );
           return const SizedBox.shrink();
@@ -53,7 +54,12 @@ void main() {
       built,
       isA<StreamHlsVideoRenderer>()
           .having((r) => r.call, 'call', call)
-          .having((r) => r.videoFit, 'videoFit', VideoFit.cover),
+          .having((r) => r.videoFit, 'videoFit', VideoFit.cover)
+          .having(
+            (r) => r.enablePictureInPicture,
+            'enablePictureInPicture',
+            isTrue,
+          ),
     );
   });
 

@@ -53,6 +53,29 @@ class PictureInPictureConfiguration {
 
   /// Configuration for picture-in-picture mode on the web.
   final WebPictureInPictureConfiguration webPiPConfiguration;
+
+  /// A copy with the given fields replaced.
+  PictureInPictureConfiguration copyWith({
+    bool? enablePictureInPicture,
+    bool? disablePictureInPictureWhenScreenSharing,
+    PipTrackPriority? pipTrackPriority,
+    CallParticipantSort<CallParticipantState>? sort,
+    AndroidPictureInPictureConfiguration? androidPiPConfiguration,
+    IOSPictureInPictureConfiguration? iOSPiPConfiguration,
+    WebPictureInPictureConfiguration? webPiPConfiguration,
+  }) => PictureInPictureConfiguration(
+    enablePictureInPicture:
+        enablePictureInPicture ?? this.enablePictureInPicture,
+    disablePictureInPictureWhenScreenSharing:
+        disablePictureInPictureWhenScreenSharing ??
+        this.disablePictureInPictureWhenScreenSharing,
+    pipTrackPriority: pipTrackPriority ?? this.pipTrackPriority,
+    sort: sort ?? this.sort,
+    androidPiPConfiguration:
+        androidPiPConfiguration ?? this.androidPiPConfiguration,
+    iOSPiPConfiguration: iOSPiPConfiguration ?? this.iOSPiPConfiguration,
+    webPiPConfiguration: webPiPConfiguration ?? this.webPiPConfiguration,
+  );
 }
 
 /// Configuration for picture-in-picture mode on the web.
@@ -123,6 +146,15 @@ class AndroidPictureInPictureConfiguration {
 
   /// Builder used to create a custom picture in picture mode. (available only on Android)
   final CallWidgetBuilder? callPictureInPictureWidgetBuilder;
+
+  /// A copy with the given fields replaced.
+  AndroidPictureInPictureConfiguration copyWith({
+    CallWidgetBuilder? callPictureInPictureWidgetBuilder,
+  }) => AndroidPictureInPictureConfiguration(
+    callPictureInPictureWidgetBuilder:
+        callPictureInPictureWidgetBuilder ??
+        this.callPictureInPictureWidgetBuilder,
+  );
 }
 
 /// Configuration options for enabling Picture-in-Picture (PiP) mode on iOS.
