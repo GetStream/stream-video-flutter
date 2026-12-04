@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:battery_plus/battery_plus.dart';
-import 'package:flutter/services.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:thermal/thermal.dart';
 
@@ -156,7 +155,7 @@ class SfuStatsReporter {
               _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
               _lastLowPowerMode = lowPowerMode;
             }
-          } on PlatformException {
+          } on Exception {
             _logger.d(() => 'Failed to get battery save mode from the device');
           }
         }
