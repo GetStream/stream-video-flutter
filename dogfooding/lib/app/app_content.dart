@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fluent_ui/fluent_ui.dart' as fluent show FluentLocalizations;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -12,6 +11,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
+import 'package:stream_video_push_notification/stream_video_push_notification.dart';
 
 import '../di/injector.dart';
 import '../l10n/localizations/app_localizations.dart';
@@ -24,7 +24,7 @@ import 'app_design.dart';
 import 'app_display_settings.dart';
 import 'app_theme.dart';
 import 'custom_video_localizations.dart';
-import 'firebase_messaging_handler.dart';
+import 'push_background_handler.dart';
 import 'user_auth_controller.dart';
 
 class StreamDogFoodingAppContent extends StatefulWidget {
@@ -105,8 +105,19 @@ class _StreamDogFoodingAppContentState
 
     // Observe call kit events.
     _observeRingingEvents();
-    // Observe FCM messages.
-    _observeFcmMessages();
+    // Stream's ring pushes: the push plugin delivers them itself on Android,
+    // to the running client when the app is on screen and otherwise through
+    // createPushStreamVideo in a background engine of its own. Does nothing
+    // on other platforms; on iOS, PushKit and CallKit ring.
+    unawaited(
+      StreamVideoPushHandler.registerBackgroundHandler(
+        createPushStreamVideo,
+        onDispose: disposePushStreamVideo,
+      ).catchError(
+        (Object e) =>
+            debugPrint('[push] registering the push handler failed: $e'),
+      ),
+    );
 
     _isInitialized = true;
   }
@@ -178,19 +189,6 @@ class _StreamDogFoodingAppContentState
 
         _showCallScreen(call);
       }),
-    );
-  }
-
-  void _observeFcmMessages() {
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    _compositeSubscription.add(
-      FirebaseMessaging.onMessage.listen(
-        (message) => unawaited(
-          StreamVideo.instance.ringing.handleRingingFlowNotifications(
-            message.data,
-          ),
-        ),
-      ),
     );
   }
 

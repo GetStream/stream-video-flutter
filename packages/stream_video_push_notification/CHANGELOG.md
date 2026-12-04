@@ -3,7 +3,7 @@
 ### ⚠️ Breaking
 
 - The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; an app that relied on it for them adds them to its own `pubspec.yaml`.
-- An app that receives Stream's pushes through Firebase, as every Android app that rings does, keeps initialising Firebase and registering its background message handler as before.
+- [Android] An app that rings either registers `StreamVideoPushHandler.registerBackgroundHandler`, so the plugin delivers Stream's pushes itself and the app can drop `firebase_messaging`, or keeps `firebase_messaging`, initialising Firebase and registering its background message handler as before. An app that drops `firebase_messaging` without registering the handler rings only while it is open. The registration is made by the app at start-up, so an update that switches over rings in the background only once the updated app has run.
 - `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
 - `StreamVideoPushProvider.firebase` registers the FCM token on Android only; an iOS app that registers one passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
 - A custom `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, which the SDK reads the VoIP, APNs and FCM tokens from.
