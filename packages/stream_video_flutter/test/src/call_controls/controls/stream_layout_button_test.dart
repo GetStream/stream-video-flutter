@@ -99,8 +99,8 @@ void main() {
       tester,
     ) async {
       for (final (direction, offset) in <(VerticalDirection, Offset)>[
-        (VerticalDirection.up, const Offset(0, -8)),
-        (VerticalDirection.down, const Offset(0, 8)),
+        (.up, const Offset(0, -8)),
+        (.down, const Offset(0, 8)),
       ]) {
         await tester.pumpWidget(
           TestWrapper(

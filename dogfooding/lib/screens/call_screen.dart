@@ -451,7 +451,7 @@ class _CallScreenState extends State<CallScreen>
   // The menu opens away from wherever the button sits: upwards out of the
   // control bar along the bottom, downwards out of the app bar.
   StreamLayoutButton _layoutToggle({
-    VerticalDirection menuDirection = VerticalDirection.up,
+    VerticalDirection menuDirection = .up,
   }) {
     // By width alone: a phone in landscape is small, but it is the speaker
     // strip at the side that suits its shape.
@@ -571,7 +571,7 @@ class _CallScreenState extends State<CallScreen>
         devices: _devices,
         // The bar sits along the bottom, so its menus come up rather than
         // down.
-        menuDirection: VerticalDirection.up,
+        menuDirection: .up,
         stopTrackOnMute: _stopTrackOnMute,
         onError: _reportDeviceFailure,
       );
@@ -580,7 +580,7 @@ class _CallScreenState extends State<CallScreen>
   StreamCameraSplitButton _cameraButton(Call call) => StreamCameraSplitButton(
     call: call,
     devices: _devices,
-    menuDirection: VerticalDirection.up,
+    menuDirection: .up,
     onError: _reportDeviceFailure,
   );
 
@@ -713,7 +713,7 @@ class _CallScreenState extends State<CallScreen>
           _screenShareOption(call),
           StreamIncomingVideoQualityButton(
             call: call,
-            menuDirection: VerticalDirection.up,
+            menuDirection: .up,
           ),
           StreamRecordingButton(call: call),
           StreamLeaveCallButton(
@@ -924,7 +924,7 @@ class _CallScreenState extends State<CallScreen>
                     children: [
                       if (isCompact && !_isLivestream)
                         _layoutToggle(
-                          menuDirection: VerticalDirection.down,
+                          menuDirection: .down,
                         ),
                       // A livestream host gets the go live button instead of
                       // the layout toggle.

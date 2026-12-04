@@ -98,7 +98,7 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
           return StreamAdaptiveMenuAnchor(
             title: 'More',
             // The control bar runs along the bottom of the call.
-            direction: VerticalDirection.up,
+            direction: .up,
             sections: _sections(context, state),
             builder: (context, handle, _) => CallFeatureButton(
               icon: Icon(widget.icon),

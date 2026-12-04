@@ -18,7 +18,7 @@ class StreamIncomingVideoQualityButton extends StatefulWidget {
   const StreamIncomingVideoQualityButton({
     super.key,
     required this.call,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
   });
 
   /// The call whose incoming video quality is shown and set.
@@ -60,10 +60,10 @@ class _StreamIncomingVideoQualityButtonState
     // Points where the menu will appear, and back at the button while it is
     // open.
     return switch ((widget.menuDirection, isOpen)) {
-      (VerticalDirection.down, false) => icons.caretDown,
-      (VerticalDirection.down, true) => icons.caretUp,
-      (VerticalDirection.up, false) => icons.caretUp,
-      (VerticalDirection.up, true) => icons.caretDown,
+      (.down, false) => icons.caretDown,
+      (.down, true) => icons.caretUp,
+      (.up, false) => icons.caretUp,
+      (.up, true) => icons.caretDown,
     };
   }
 

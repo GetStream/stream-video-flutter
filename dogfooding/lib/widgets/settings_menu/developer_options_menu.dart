@@ -32,7 +32,7 @@ class DeveloperOptionsMenu extends StatelessWidget {
     return StreamAdaptiveMenuAnchor(
       title: 'Developer options',
       // The control bar runs along the bottom of the call.
-      direction: VerticalDirection.up,
+      direction: .up,
       sections: [
         // Open rather than folded: it is the only section in this menu.
         StreamMenuSection(heading: failures.heading, entries: failures.entries),

@@ -40,7 +40,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    VerticalDirection direction = VerticalDirection.down,
+    VerticalDirection direction = .down,
   }) async {
     await tester.pumpWidget(
       TestWrapper(
@@ -98,7 +98,7 @@ void main() {
     testWidgets('points up, then down, for a menu that opens above', (
       tester,
     ) async {
-      await pump(tester, direction: VerticalDirection.up);
+      await pump(tester, direction: .up);
       deviceChanges.add(const [_camera]);
       await tester.pumpAndSettle();
 

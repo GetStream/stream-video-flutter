@@ -18,7 +18,7 @@ class StreamLayoutButton extends StatelessWidget {
     required this.onLayoutModeChanged,
     this.layout = ParticipantLayoutMode.auto,
     this.layouts = defaultLayouts,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
     super.key,
   });
 

@@ -41,7 +41,7 @@ void main() {
   Widget buttonAt(
     Alignment alignment, {
     TargetPlatform platform = TargetPlatform.macOS,
-    VerticalDirection menuDirection = VerticalDirection.up,
+    VerticalDirection menuDirection = .up,
   }) => TestWrapper(
     platform: platform,
     child: SizedBox.expand(
@@ -78,7 +78,7 @@ void main() {
     await tester.pumpWidget(
       buttonAt(
         Alignment.topCenter,
-        menuDirection: VerticalDirection.down,
+        menuDirection: .down,
       ),
     );
     await tester.tap(find.byType(StreamAddReactionButton));

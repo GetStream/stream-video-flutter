@@ -25,7 +25,7 @@ import '../l10n/localization_extension.dart';
 /// StreamMicrophoneSplitButton(
 ///   call: call,
 ///   // A control bar along the bottom of a call opens its menus upwards.
-///   menuDirection: VerticalDirection.up,
+///   menuDirection: .up,
 /// )
 /// ```
 /// {@end-tool}
@@ -38,7 +38,7 @@ class StreamMicrophoneSplitButton extends StatelessWidget {
     super.key,
     required Call call,
     this.devices,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
     this.stopTrackOnMute,
     this.onError,
   }) : _call = call,
@@ -57,7 +57,7 @@ class StreamMicrophoneSplitButton extends StatelessWidget {
     required bool enabled,
     VoidCallback? onPressed,
     bool unavailable = false,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
   }) : _call = null,
        _enabled = enabled,
        _onPressed = onPressed,
@@ -184,7 +184,7 @@ class StreamCameraSplitButton extends StatelessWidget {
     super.key,
     required Call call,
     this.devices,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
     this.onError,
   }) : _call = call,
        _enabled = null,
@@ -199,7 +199,7 @@ class StreamCameraSplitButton extends StatelessWidget {
     required bool enabled,
     VoidCallback? onPressed,
     bool unavailable = false,
-    this.menuDirection = VerticalDirection.down,
+    this.menuDirection = .down,
   }) : _call = null,
        _enabled = enabled,
        _onPressed = onPressed,
@@ -394,10 +394,10 @@ class _DeviceSplitButton extends StatelessWidget {
     // Closed, the caret points where the menu will appear; open, it points
     // back at the anchor, which is the way to close it again.
     IconData caret({required bool isOpen}) => switch ((menuDirection, isOpen)) {
-      (VerticalDirection.down, false) => icons.caretDown,
-      (VerticalDirection.down, true) => icons.caretUp,
-      (VerticalDirection.up, false) => icons.caretUp,
-      (VerticalDirection.up, true) => icons.caretDown,
+      (.down, false) => icons.caretDown,
+      (.down, true) => icons.caretUp,
+      (.up, false) => icons.caretUp,
+      (.up, true) => icons.caretDown,
     };
 
     return StreamAdaptiveMenuAnchor(

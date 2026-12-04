@@ -18,7 +18,7 @@ class StreamAddReactionButton extends StatelessWidget {
     super.key,
     required this.call,
     this.reactionIcon,
-    this.menuDirection = VerticalDirection.up,
+    this.menuDirection = .up,
   });
 
   /// Represents a call.
