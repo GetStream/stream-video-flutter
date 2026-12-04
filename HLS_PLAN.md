@@ -190,7 +190,7 @@ be built in parallel.
   `ui.Image` like the WebRTC web renderer, native fallback (with `crossOrigin`), JS's config and
   retry policy, autoplay-blocked handling, `setSinkId`/volume from the call's speaker, metrics from
   `FRAG_BUFFERED`, `playingDate` and `getVideoPlaybackQuality()`.
-- [ ] **7. UI.** `StreamHlsVideoRenderer` (in `stream_video_hls`); an HLS video slot on
+- [x] **7. UI.** #1795 `StreamHlsVideoRenderer` (in `stream_video_hls`); an HLS video slot on
   `LivestreamPlayer` / `LivestreamContent` (in `stream_video_flutter`); `LivestreamContent` branches on `playbackType` before the
   hosts check (an HLS join shows "host not available" today, because hosts come from participants);
   tap-to-pause; an error view that keeps the leave button; the speaker toggle drives the player;
@@ -405,7 +405,7 @@ be built in parallel.
 - Checked in Chrome (built-in browser) with a public stream: frames drawn in Flutter, `loading` →
   `playing` → `firstFrame`, metrics, pause, resume (seek to live). Safari is not checked yet.
 
-### 7. UI
+### 7. UI (#1795)
 
 - `LivestreamPlayer` gains `enableHlsPlayback` (passed to its own `call.join`; asserts an
   `hlsVideoBuilder` is set) and `hlsVideoBuilder`; `LivestreamContent` gains `hlsVideoBuilder`.
