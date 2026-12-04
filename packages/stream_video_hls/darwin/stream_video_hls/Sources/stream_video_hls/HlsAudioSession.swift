@@ -1,5 +1,6 @@
 import AVFoundation
 
+#if os(iOS)
 /// Configures the audio session for playback while an HLS player plays, and
 /// puts back the configuration it found when it is done, while the session
 /// still has the playback configuration it set.
@@ -32,3 +33,10 @@ final class HlsAudioSession {
         }
     }
 }
+#else
+/// macOS has no audio session to configure.
+final class HlsAudioSession {
+    func activate() {}
+    func release() {}
+}
+#endif
