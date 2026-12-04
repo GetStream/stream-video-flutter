@@ -195,7 +195,7 @@ be built in parallel.
   hosts check (an HLS join shows "host not available" today, because hosts come from participants);
   tap-to-pause; an error view that keeps the leave button; the speaker toggle drives the player;
   participant-dependent UI handles an empty list.
-- [ ] **8. Picture in picture.**
+- [x] **8. Picture in picture.** #1796
   - Android: a `RenderedVideoSizes` key for the HLS texture; the overlay renders the HLS widget.
   - iOS: `AVPictureInPictureController.ContentSource(playerLayer:)` with
     `requiresLinearPlayback = true`, on a layer kept in the window hierarchy. iOS found an
@@ -433,7 +433,7 @@ be built in parallel.
   blocked.
 - Picture in picture stays WebRTC-only until step 8.
 
-### 8. Picture in picture
+### 8. Picture in picture (#1796)
 
 - Android: on HLS, `LivestreamHlsContent` hosts `StreamPictureInPictureAndroidView` with the HLS
   video builder as its window content (an app's own `callPictureInPictureWidgetBuilder` still
