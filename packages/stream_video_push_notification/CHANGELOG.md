@@ -94,6 +94,7 @@
 
 ### ✅ Added
 
+- [Android] `StreamVideoPushNotificationManager.systemAudioOutputs` reports the output Telecom routes each call it holds to. `TelecomAudioEndpoint.fromWireName` and `toAudioOutput` map Telecom's endpoints back to Android audio outputs.
 - [Android] The plugin can deliver Stream's pushes itself, so an app no longer needs `firebase_messaging` to ring. Register a background handler at start-up with `StreamVideoPushHandler.registerBackgroundHandler(createStreamVideo, onDispose:)`. Both functions have to be top-level or static, annotated with `@pragma('vm:entry-point')`; `unregisterBackgroundHandler` takes the registration back.
   - A `StreamPushReceiver` in the plugin's manifest receives every Firebase message through Play services' `c2dm RECEIVE` broadcast, which every receiver of the app gets, so it takes nothing away from the app's own Firebase handling or any other SDK's.
   - It routes the pushes that ring or end a ring, `call.ring` and `call.missed`; any other Stream push stays with the app. With the app in the foreground and unlocked, the push goes to the running client, as FlutterFire's `onMessage` would. Otherwise, or when no client is running, it goes to a background Flutter engine of the plugin's own, which runs the factory and the same ringing check as `handleBackgroundMessage`.
@@ -112,6 +113,7 @@
 ### 🐞 Fixed
 
 - [iOS] A new or rotated PushKit VoIP token is registered with Stream as soon as PushKit issues it, rather than on the next launch, and a token PushKit issues before the plugin registers, as when the app delegate registers PushKit in `didFinishLaunching`, is no longer dropped.
+- [Android] An output Telecom routes a call to by itself, from the system's output switcher or a headset that connects, reaches the call, which `stream_video` follows.
 - [iOS] A VoIP push now calls PushKit's completion only once CallKit has accepted or refused the incoming call. It used to run right away, and iOS could suspend an app woken in the background before the call reached Dart or its ring timeout was scheduled.
 - [iOS] When CallKit activates the audio session again, such as when a call comes off hold after a phone call, the ended interruption the plugin posts now reaches the WebRTC plugin, so the call learns its interruption ended. It was posted from the plugin's CallKit manager, which the WebRTC plugin does not listen to. It is now posted from the shared `AVAudioSession`, so other code that listens to that session's interruptions also gets it on each CallKit activation.
 - [Android] WebRTC no longer requests audio focus for a call the Telecom integration holds; Telecom manages the call's focus.

@@ -157,6 +157,11 @@ class LocalMediaController {
   /// system may have moved the route since, to a car or a headset.
   bool _audioOutputRoutedOnJoin = false;
 
+  /// Whether a session has applied the connect options' audio output, after
+  /// which the call follows the output the system routes it to. Before, the
+  /// system's route is its default, which the join is about to replace.
+  bool _audioOutputOptionApplied = false;
+
   CallState get _state => _stateManager.callState;
 
   /// The filter chains run on every local capture.
@@ -509,6 +514,7 @@ class LocalMediaController {
 
     if (!CurrentPlatform.isIos) {
       await _applyAudioOutputOption();
+      _audioOutputOptionApplied = true;
     } else if (_connectOptions.audioInputDevice != null &&
         _connectOptions.audioOutputDevice != null) {
       // Picking the input can change the route, which drops the speaker
@@ -879,6 +885,110 @@ class LocalMediaController {
           '${route.id}',
     );
     _followAudioRoute(route);
+  }
+
+  /// The output the system last routed the call to on Android, which no
+  /// follow has taken up yet because another one was running.
+  RtcMediaDevice? _reportedSystemOutput;
+
+  /// Whether the call's output names one the system routed the call to that
+  /// WebRTC could not switch to, so a later report of it tries again.
+  bool _followedOutputNotInWebRtc = false;
+
+  /// Retries the switch once WebRTC lists the output the system routed the
+  /// call to: the system may not report that output again.
+  StreamSubscription<List<RtcMediaDevice>>? _followedOutputListedRetry;
+
+  /// The follows of the system's output, one after the other, so a slower
+  /// one cannot finish after a later report and leave its output behind.
+  Future<void> _systemOutputFollows = Future.value();
+
+  /// Follows [device], the output the system routed the call to on Android,
+  /// such as one the user picked in Telecom's output switcher or a headset
+  /// that connected: WebRTC switches to it, and the call's output and connect
+  /// options name it, without asking the system to route the call again.
+  /// When WebRTC cannot switch, such as to a headset it does not list yet,
+  /// the output and options name it all the same, so a rejoin applies it,
+  /// and WebRTC tries again on the system's next report of it, or once WebRTC
+  /// lists it.
+  ///
+  /// Ignored until a session has applied the connect options' output: until
+  /// then the system's route is its default, which the join is about to
+  /// replace. Reports that arrive while a follow runs are followed after it,
+  /// only the last of them.
+  Future<void> followSystemAudioOutput(RtcMediaDevice device) {
+    if (!CurrentPlatform.isAndroid) return Future.value();
+    if (!_audioOutputOptionApplied || _session() == null) {
+      return Future.value();
+    }
+
+    _reportedSystemOutput = device;
+    return _systemOutputFollows = _systemOutputFollows.then((_) async {
+      final reported = _reportedSystemOutput;
+      if (reported == null) return;
+      _reportedSystemOutput = null;
+
+      try {
+        await _followSystemOutput(reported);
+      } catch (e, stk) {
+        _logger.e(() => '[followSystemAudioOutput] failed: $e\n$stk');
+      }
+    });
+  }
+
+  Future<void> _followSystemOutput(RtcMediaDevice device) async {
+    final selected = _state.audioOutputDevice;
+    if (selected != null &&
+        _isSameSystemOutput(selected, device) &&
+        !_followedOutputNotInWebRtc) {
+      return;
+    }
+
+    _logger.d(
+      () => '[followSystemAudioOutput] ${device.id}, selected: ${selected?.id}',
+    );
+    final result = await _setAudioOutputDevice(device, routeSystem: false);
+    if (result is Failure) {
+      _logger.w(
+        () =>
+            '[followSystemAudioOutput] WebRTC not switched to ${device.id}: '
+            '${result.error}',
+      );
+      _followAudioRoute(device);
+      _followedOutputNotInWebRtc = true;
+      _followedOutputListedRetry ??= _rtcMediaDeviceNotifier().onDeviceChange
+          .listen(_retryFollowedOutputIfListed);
+    }
+  }
+
+  void _retryFollowedOutputIfListed(List<RtcMediaDevice> devices) {
+    final output = _state.audioOutputDevice;
+    if (!_followedOutputNotInWebRtc || output == null) {
+      return stopFollowedOutputRetry();
+    }
+    // A report still waiting to be followed is newer than the state's output.
+    if (_reportedSystemOutput != null) return;
+
+    final listed = devices.any(
+      (it) =>
+          it.kind == RtcMediaDeviceKind.audioOutput &&
+          it.id.equalsIgnoreCase(output.id),
+    );
+    if (listed) unawaited(followSystemAudioOutput(output));
+  }
+
+  /// Stops retrying a switch to an output WebRTC did not list.
+  void stopFollowedOutputRetry() {
+    _followedOutputListedRetry?.cancel();
+    _followedOutputListedRetry = null;
+  }
+
+  /// Whether [a] and [b] are the same output as Android names them. Every
+  /// Bluetooth headset has the id `bluetooth`, so a move from one to another
+  /// shows only in the label.
+  static bool _isSameSystemOutput(RtcMediaDevice a, RtcMediaDevice b) {
+    if (!a.id.equalsIgnoreCase(b.id)) return false;
+    return !a.id.equalsIgnoreCase('bluetooth') || a.label == b.label;
   }
 
   void _followAudioRoute(RtcMediaDevice device) {
@@ -1381,6 +1491,8 @@ class LocalMediaController {
 
       _stateManager.participantSetAudioOutputDevice(device: device);
       _stateManager.audioOutputSelectedByUser = true;
+      _followedOutputNotInWebRtc = false;
+      stopFollowedOutputRetry();
 
       // Not awaited: the system can wait seconds for the output to appear,
       // and this also runs while joining.
