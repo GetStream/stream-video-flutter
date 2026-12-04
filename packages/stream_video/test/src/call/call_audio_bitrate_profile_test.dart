@@ -79,6 +79,19 @@ void main() {
         SfuAudioBitrateProfile.musicHighQuality,
       );
     });
+    test('reports the new profile before the switch is done', () async {
+      final call = makeCall(settings: _hifiSettings);
+
+      final switching = call.setAudioBitrateProfile(
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
+
+      expect(
+        call.state.value.audioBitrateProfile,
+        SfuAudioBitrateProfile.musicHighQuality,
+      );
+      await switching;
+    });
   });
 
   group('setAudioBitrateProfile noise cancellation', () {

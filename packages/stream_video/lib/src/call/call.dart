@@ -1867,6 +1867,7 @@ class Call {
       );
     }
 
+    _stateManager.setAudioBitrateProfile(profile);
     return _audioBitrateProfileLock.synchronized(
       () => _switchAudioBitrateProfile(profile),
     );
@@ -1876,7 +1877,6 @@ class Call {
     SfuAudioBitrateProfile profile,
   ) async {
     await _applyNoiseCancellationForProfile(profile);
-    _stateManager.setAudioBitrateProfile(profile);
     await _applyStereoPlayoutPreference();
 
     final rtcManager = _session?.rtcManager;
