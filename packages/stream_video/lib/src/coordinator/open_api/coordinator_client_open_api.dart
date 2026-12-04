@@ -96,6 +96,10 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
 
   UserInfo? _user;
   CoordinatorWebSocket? _ws;
+
+  /// Incremented by each [connectUser] and [disconnectUser], so a connect
+  /// waiting to open the WS can tell whether it is still current.
+  int _connectAttempt = 0;
   StreamSubscription<CoordinatorEvent>? _wsSubscription;
 
   @override
@@ -117,14 +121,12 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       userId: user.id,
     );
     _user = user;
+    final attempt = ++_connectAttempt;
 
     // The WS url carries the X-Stream-Client header.
     await videoEnvironmentManager.ensureCollected();
-    if (!identical(_user, user)) {
+    if (attempt != _connectAttempt) {
       _logger.w(() => '[connectUser] rejected (disconnected while connecting)');
-      _connectionState.value = CoordinatorConnectionState.disconnected(
-        userId: user.id,
-      );
       return Result.error('User was disconnected while connecting');
     }
 
@@ -240,9 +242,14 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       _logger.w(() => '[disconnectUser] rejected (user is null)');
       return const Result.success(none);
     }
+    final userId = _user?.id;
     _user = null;
+    _connectAttempt++;
     if (_ws == null) {
-      // A connect still waiting to open the WS sees the cleared user.
+      // Cancels a connect that is still waiting to open the WS.
+      _connectionState.value = CoordinatorConnectionState.disconnected(
+        userId: userId,
+      );
       return const Result.success(none);
     }
 

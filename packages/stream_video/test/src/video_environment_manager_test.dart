@@ -151,16 +151,13 @@ void main() {
       await server.close(force: true);
     });
 
-    test('a disconnect during the wait keeps the WS closed', () async {
-      final collection = Completer<VideoEnvironment>();
-      VideoEnvironmentCollector.override = () => collection.future;
-
+    Future<CoordinatorClientOpenApi> createClient() async {
       final tokenManager = TokenManager();
       await tokenManager.setTokenProvider(
         'test-user',
         tokenProvider: TokenProvider.static(UserToken.jwt(_token)),
       );
-      final client = CoordinatorClientOpenApi(
+      return CoordinatorClientOpenApi(
         rpcUrl: 'http://${server.address.host}:${server.port}',
         wsUrl: 'ws://${server.address.host}:${server.port}/video/connect',
         apiKey: 'test-api-key',
@@ -169,6 +166,12 @@ void main() {
         retryPolicy: const RetryPolicy(),
         networkMonitor: InternetConnection.createInstance(),
       );
+    }
+
+    test('a disconnect during the wait keeps the WS closed', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+      final client = await createClient();
 
       final connect = client.connectUser(const UserInfo(id: 'test-user'));
       await pumpEventQueue();
@@ -179,6 +182,26 @@ void main() {
       expect(client.isConnected, isFalse);
       await pumpEventQueue();
       expect(wsRequest.isCompleted, isFalse);
+    });
+
+    test('a reconnect during the wait still opens the WS', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+      final client = await createClient();
+      const user = UserInfo(id: 'test-user');
+
+      final staleConnect = client.connectUser(user);
+      await pumpEventQueue();
+      await client.disconnectUser();
+      unawaited(client.connectUser(user));
+      await pumpEventQueue();
+
+      collection.complete(_collected);
+      expect(await staleConnect, isA<Failure>());
+      final uri = await wsRequest.future.timeout(const Duration(seconds: 5));
+      expect(uri.queryParameters['X-Stream-Client'], contains('app=test-app'));
+
+      await client.disconnectUser();
     });
 
     test('sends the collected environment in X-Stream-Client', () async {
