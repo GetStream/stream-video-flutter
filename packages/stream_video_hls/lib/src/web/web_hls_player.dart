@@ -69,6 +69,10 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   bool _sentFirstFrame = false;
   int _loadedBytes = 0;
   double _loadedSeconds = 0;
+  int _frameCopyFailures = 0;
+
+  /// Frame copies that may fail in a row before playback fails.
+  static const _maxFrameCopyFailures = 10;
 
   @override
   Stream<HlsPlayerEvent> get events => _events.stream;
@@ -78,7 +82,15 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     if (_started || _disposed) return;
     _started = true;
     _setState(HlsPlaybackState.loading);
+    try {
+      await _start();
+    } catch (error, stackTrace) {
+      _logger.e(() => '[start] starting playback failed: $error\n$stackTrace');
+      _fail('startFailed', HlsPlaybackErrorReason.other, '$error');
+    }
+  }
 
+  Future<void> _start() async {
     final video = _createVideo();
     _video = video;
     for (final type in [..._videoStates.keys, 'seeked']) {
@@ -86,15 +98,20 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     }
     _requestFrame(video);
 
-    try {
-      await loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
-    } catch (error) {
-      _logger.w(() => '[start] hls.js did not load: $error');
+    HlsJsClass? hlsJs;
+    Object? loadError;
+    if (_hasMediaSource) {
+      try {
+        hlsJs = await loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
+      } catch (error) {
+        loadError = error;
+        _logger.e(() => '[start] hls.js did not load: $error');
+      }
     }
     if (_disposed) return;
 
-    if (globalContext.has('Hls') && HlsJs.isSupported()) {
-      _startHlsJs(video);
+    if (hlsJs != null && hlsJs.isSupported()) {
+      _startHlsJs(hlsJs, video);
     } else if (video.canPlayType(_hlsMimeType).isNotEmpty) {
       // Native playback; the frames are copied, so the playlist and segments
       // need CORS headers.
@@ -103,8 +120,26 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
         ..crossOrigin = 'anonymous'
         ..src = playlistUrl;
       _play();
+    } else if (loadError != null) {
+      _fail('hlsJsLoadFailed', HlsPlaybackErrorReason.other, '$loadError');
     } else {
       _fail('hlsNotSupported', HlsPlaybackErrorReason.source);
+    }
+  }
+
+  static bool get _hasMediaSource {
+    final window = web.window as JSObject;
+    return window.has('MediaSource') || window.has('ManagedMediaSource');
+  }
+
+  /// Runs [body], turning an exception into a playback failure, so an error
+  /// in a JS callback is not lost.
+  void _guarded(void Function() body) {
+    try {
+      body();
+    } catch (error, stackTrace) {
+      _logger.e(() => '[callback] failed: $error\n$stackTrace');
+      _fail('callbackFailed', HlsPlaybackErrorReason.other, '$error');
     }
   }
 
@@ -123,43 +158,50 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
       ..top = '0';
     web.document.body!.append(video);
     if (_audioOutput case final deviceId?) {
-      unawaited(_setSinkId(video, deviceId));
+      unawaited(
+        _setSinkId(video, deviceId).catchError(
+          (Object e) => _logger.w(() => '[audioOutput] setSinkId failed: $e'),
+        ),
+      );
     }
     return video;
   }
 
-  void _startHlsJs(web.HTMLVideoElement video) {
-    final hls = HlsJs(hlsJsConfig());
+  void _startHlsJs(HlsJsClass hlsJs, web.HTMLVideoElement video) {
+    final hls = hlsJs.create(hlsJsConfig());
     _hls = hls;
     hls
       ..on(
         HlsJsEvents.manifestParsed,
         ((JSAny? _, JSAny? _) {
-          _play();
+          _guarded(_play);
         }).toJS,
       )
       ..on(
         HlsJsEvents.fragBuffered,
         ((JSAny? _, JSObject data) {
-          if ((data['id'] as JSString?)?.toDart != 'main') return;
-          final stats = data['stats'] as JSObject?;
-          final segment = (data['part'] ?? data['frag']) as JSObject?;
-          final loaded = (stats?['loaded'] as JSNumber?)?.toDartDouble ?? 0;
-          final seconds =
-              (segment?['duration'] as JSNumber?)?.toDartDouble ?? 0;
-          if (loaded <= 0 || seconds <= 0) return;
-          _loadedBytes += loaded.round();
-          _loadedSeconds += seconds;
+          _guarded(() => _onFragBuffered(data));
         }).toJS,
       )
       ..on(
         HlsJsEvents.error,
         ((JSAny? _, JSObject data) {
-          _onHlsError(hls, data);
+          _guarded(() => _onHlsError(hls, data));
         }).toJS,
       )
       ..loadSource(playlistUrl)
       ..attachMedia(video);
+  }
+
+  void _onFragBuffered(JSObject data) {
+    if ((data['id'] as JSString?)?.toDart != 'main') return;
+    final stats = data['stats'] as JSObject?;
+    final segment = (data['part'] ?? data['frag']) as JSObject?;
+    final loaded = (stats?['loaded'] as JSNumber?)?.toDartDouble ?? 0;
+    final seconds = (segment?['duration'] as JSNumber?)?.toDartDouble ?? 0;
+    if (loaded <= 0 || seconds <= 0) return;
+    _loadedBytes += loaded.round();
+    _loadedSeconds += seconds;
   }
 
   void _onHlsError(HlsJs hls, JSObject data) {
@@ -188,6 +230,10 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
         _reportRecoverable(
           status != null && status >= 400 ? '$details $status' : details,
         );
+      } else if (type == 'otherError') {
+        // Such as an exception hls.js caught in one of its listeners.
+        _logger.w(() => '[hls] $details: ${data['error']}');
+        _reportRecoverable(details);
       }
       return;
     }
@@ -208,13 +254,16 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   }
 
   void _onNativeError() {
-    final code = _video?.error?.code ?? 0;
-    _fail(
-      'mediaError $code',
-      code == 3
-          ? HlsPlaybackErrorReason.decoder
-          : HlsPlaybackErrorReason.source,
-    );
+    final error = _video?.error;
+    final code = error?.code ?? 0;
+    // MEDIA_ERR_NETWORK, MEDIA_ERR_DECODE, MEDIA_ERR_SRC_NOT_SUPPORTED.
+    final reason = switch (code) {
+      2 => HlsPlaybackErrorReason.network,
+      3 => HlsPlaybackErrorReason.decoder,
+      4 => HlsPlaybackErrorReason.source,
+      _ => HlsPlaybackErrorReason.other,
+    };
+    _fail('mediaError $code', reason, error?.message);
   }
 
   void _play() {
@@ -278,12 +327,13 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     _add(HlsPlayerRecoverableError(code));
   }
 
-  void _fail(String code, HlsPlaybackErrorReason reason) {
+  void _fail(String code, HlsPlaybackErrorReason reason, [String? message]) {
     if (_stopped) return;
     _failed = true;
+    _hls?.stopLoad();
     _add(
       HlsPlayerFailed(
-        HlsPlaybackError(reason: reason, code: code),
+        HlsPlaybackError(reason: reason, code: code, message: message),
       ),
     );
   }
@@ -321,13 +371,12 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     if (video != null) await _setSinkId(video, deviceId ?? '');
   }
 
+  /// Plays the audio on [deviceId]. Throws when the browser refuses it.
   Future<void> _setSinkId(web.HTMLVideoElement video, String deviceId) async {
-    if (!(video as JSObject).has('setSinkId')) return;
-    try {
-      await video.setSinkId(deviceId).toDart;
-    } catch (error) {
-      _logger.w(() => '[setAudioOutput] setSinkId failed: $error');
+    if (!(video as JSObject).has('setSinkId')) {
+      throw UnsupportedError('This browser cannot choose the audio output.');
     }
+    await video.setSinkId(deviceId).toDart;
   }
 
   @override
@@ -407,7 +456,7 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   }
 
   void _onFrame(web.HTMLVideoElement video) {
-    if (_disposed) return;
+    if (_stopped) return;
     if (video.readyState < 2 || video.currentTime == _lastFrameTime) {
       _requestFrame(video);
       return;
@@ -431,6 +480,7 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
         image.dispose();
         return;
       }
+      _frameCopyFailures = 0;
       final previous = _frame.value;
       _frame.value = image;
       previous?.dispose();
@@ -438,12 +488,17 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
         _sentFirstFrame = true;
         _add(const HlsPlayerFirstFrame());
       }
-    } on web.DOMException catch (error) {
-      // Not enough data yet, or a cross-origin frame the native fallback
-      // played without CORS headers.
+    } catch (error) {
       _lastFrameTime = null;
-      if (error.name != 'InvalidStateError') {
-        _logger.w(() => '[capture] copying a frame failed: ${error.name}');
+      // Not enough data yet.
+      if (error is web.DOMException && error.name == 'InvalidStateError') {
+        return;
+      }
+      // Such as a cross-origin frame the native fallback played without CORS
+      // headers: playback fails once copies keep failing.
+      _logger.w(() => '[capture] copying a frame failed: $error');
+      if (++_frameCopyFailures >= _maxFrameCopyFailures) {
+        _fail('frameCopyFailed', HlsPlaybackErrorReason.other, '$error');
       }
     }
   }

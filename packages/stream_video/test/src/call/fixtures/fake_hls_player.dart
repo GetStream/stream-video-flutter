@@ -59,7 +59,7 @@ class FakeHlsPlayer implements HlsPlayer {
   Object? startError;
 
   /// Thrown by [pause] and [resume] when set.
-  Object? controlError;
+  Error? controlError;
 
   /// Holds [resume] until it completes.
   Completer<void>? resumeGate;
