@@ -248,6 +248,7 @@ void main() {
           verify(
             () => mockStreamVideo.setAudioProcessingEnabled(true),
           ).called(1);
+          await pumpEventQueue();
           verify(callSession.notifyNoiseCancellationStarted).called(1);
         },
       );
@@ -392,6 +393,7 @@ void main() {
         verify(
           () => mockStreamVideo.setAudioProcessingEnabled(false),
         ).called(1);
+        await pumpEventQueue();
         verify(callSession.notifyNoiseCancellationStopped).called(1);
       });
 
@@ -436,10 +438,59 @@ void main() {
           enabling.complete(const Result.success(none));
           await start;
           await stop;
+          await pumpEventQueue();
 
           expect(call.state.value.isAudioProcessing, isFalse);
           verify(callSession.notifyNoiseCancellationStarted).called(1);
           verify(callSession.notifyNoiseCancellationStopped).called(1);
+        },
+      );
+
+      test(
+        'tells the SFU about a stop only after the start before it',
+        () async {
+          final started = Completer<Result<None>>();
+          final notified = <String>[];
+          when(mockStreamVideo.isAudioProcessorConfigured).thenReturn(true);
+          when(
+            () => mockPermissionsManager.hasPermission(
+              CallPermission.enableNoiseCancellation,
+            ),
+          ).thenReturn(true);
+          when(
+            () => mockStreamVideo.setAudioProcessingEnabled(any()),
+          ).thenAnswer((_) async => const Result.success(none));
+          when(callSession.notifyNoiseCancellationStarted).thenAnswer((_) {
+            notified.add('started');
+            return started.future;
+          });
+          when(callSession.notifyNoiseCancellationStopped).thenAnswer((
+            _,
+          ) async {
+            notified.add('stopped');
+            return const Result.success(none);
+          });
+
+          final call = createTestCall(
+            networkMonitor: setupMockInternetConnection(
+              statusStream: internetStatusController,
+            ),
+            coordinatorClient: coordinatorClient,
+            sessionFactory: setupMockSessionFactory(callSession: callSession),
+            streamVideo: mockStreamVideo,
+            permissionManager: mockPermissionsManager,
+          );
+
+          await call.join();
+
+          await call.startAudioProcessing();
+          await call.stopAudioProcessing();
+          await pumpEventQueue();
+          expect(notified, ['started']);
+
+          started.complete(const Result.success(none));
+          await pumpEventQueue();
+          expect(notified, ['started', 'stopped']);
         },
       );
 

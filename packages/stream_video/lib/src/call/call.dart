@@ -300,6 +300,10 @@ class Call {
   late final _callInitLock = Lock();
   late final _audioBitrateProfileLock = Lock();
 
+  /// The noise cancellation notifications to the SFU, sent one after the
+  /// other in the order audio processing was started and stopped.
+  Future<void> _sfuNotifications = Future.value();
+
   /// Runs the starts and stops of audio processing one at a time, across
   /// every call, since they share the client's audio processor.
   static final _audioProcessingLock = Lock();
@@ -1689,7 +1693,7 @@ class Call {
     if (result.isSuccess) {
       _stateManager.setCallAudioProcessing(isAudioProcessing: true);
       _notifySfu(
-        _session?.notifyNoiseCancellationStarted(),
+        _session?.notifyNoiseCancellationStarted,
         label: 'startAudioProcessing',
       );
     }
@@ -1742,7 +1746,7 @@ class Call {
       _stateManager.setCallAudioProcessing(isAudioProcessing: false);
       if (wasProcessing) {
         _notifySfu(
-          _session?.notifyNoiseCancellationStopped(),
+          _session?.notifyNoiseCancellationStopped,
           label: 'stopAudioProcessing',
         );
       }
@@ -1751,17 +1755,22 @@ class Call {
     return result;
   }
 
-  /// Sends [notification] to the SFU without waiting for it, and logs a
-  /// failure.
-  void _notifySfu(Future<Result<None>>? notification, {required String label}) {
-    if (notification == null) return;
-    unawaited(
-      notification.then((result) {
-        if (result case Failure(:final error)) {
+  /// Sends [notify] to the SFU after the notifications sent before it,
+  /// without waiting for it, and logs a failure.
+  void _notifySfu(
+    Future<Result<None>> Function()? notify, {
+    required String label,
+  }) {
+    if (notify == null) return;
+    _sfuNotifications = _sfuNotifications.then((_) async {
+      try {
+        if (await notify() case Failure(:final error)) {
           _logger.w(() => '[$label] SFU not notified: $error');
         }
-      }),
-    );
+      } catch (e, stk) {
+        _logger.e(() => '[$label] SFU not notified: $e\n$stk');
+      }
+    });
   }
 
   Future<Result<None>> setCameraPosition(CameraPosition cameraPosition) =>
