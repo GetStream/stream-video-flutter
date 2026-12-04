@@ -67,6 +67,8 @@ void main() {
           video: any(named: 'video'),
           membersLimit: any(named: 'membersLimit'),
           e2ee: any(named: 'e2ee'),
+          allowHlsPlayback: any(named: 'allowHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).called(1);
       verify(
@@ -79,7 +81,7 @@ void main() {
       ).called(1);
       verifyNever(() => first.leave(reason: any(named: 'reason')));
       expect(harness.captureMakeCallSessionIds(), [
-        (sessionId: null, sessionSeq: 0),
+        _firstSession,
         (sessionId: 'session-0', sessionSeq: 1),
       ]);
       expect(statuses, [
@@ -193,7 +195,7 @@ void main() {
       verifyNever(third.waitForMigrationComplete);
       // A migration keeps the session id, a rejoin starts a new one.
       expect(harness.captureMakeCallSessionIds(), [
-        (sessionId: null, sessionSeq: 0),
+        _firstSession,
         (sessionId: 'session-0', sessionSeq: 1),
         (sessionId: null, sessionSeq: 2),
       ]);
@@ -201,3 +203,8 @@ void main() {
     timeout: const Timeout(Duration(seconds: 40)),
   );
 }
+
+/// The first session takes the unified session id of the coordinator join.
+final _firstSession = isA<({String? sessionId, int sessionSeq})>()
+    .having((ids) => ids.sessionId, 'sessionId', isNotNull)
+    .having((ids) => ids.sessionSeq, 'sessionSeq', 0);
