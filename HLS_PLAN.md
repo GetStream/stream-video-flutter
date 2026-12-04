@@ -174,7 +174,7 @@ be built in parallel.
   - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
 - [x] **3. `hls_stats` reporter** #1789 (Dart, in `stream_video`): sessions, cumulative stats, stall
   definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
-- [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
+- [x] **3b. `stream_video_hls` package skeleton.** #1790 Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
 - [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
@@ -274,7 +274,7 @@ be built in parallel.
 - Tests: tracer, reporter (fake async) and the playback integration.
 
 
-### 3b. `stream_video_hls` package skeleton
+### 3b. `stream_video_hls` package skeleton (#1790)
 
 - `packages/stream_video_hls`: a Flutter plugin (`android`, `ios` with Swift Package Manager; web
   joins in step 6), depending on `stream_video` and `stream_video_flutter`. Versioned with the
