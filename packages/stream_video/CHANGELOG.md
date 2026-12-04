@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking
 
+- `stream_video` reads the app lifecycle, screen size, battery, thermal state and device info through `StreamVideoPlatform`, which `stream_video_flutter` registers; without it they are unknown.
 - `stream_video` no longer depends on `stream_webrtc_flutter`; off the web, it needs the `WebRtcEngine` that `stream_video_flutter` registers, which a test sets as `WebRtcEngine.instance`.
 - `androidWebRTCVersion`, `iosWebRTCVersion`, `macOsWebRTCVersion`, `linuxWebRTCVersion` and `windowsWebRTCVersion` moved to `stream_video_flutter`.
 - `AudioRouteChangeReason` comes from `stream_webrtc_interface`; `stream_video` still exports it.
@@ -111,6 +112,7 @@
 
 ### ✅ Added
 
+- Added `StreamVideoPlatform`, `DeviceThermalStatus` and `PlatformEnvironment`, for the platform services `stream_video` cannot provide in plain Dart.
 - End-to-end encryption works on web, in browsers with encoded transforms.
 - `CallMetrics.subscriber.latency` holds the round-trip time of the connection this client subscribes on.
 - Added `AudioProcessor.toFilter`, a microphone filter the call runs after the app's own.

@@ -29,15 +29,13 @@ import 'internal/_instance_holder.dart';
 import 'latency/latency_service.dart';
 import 'latency/latency_settings.dart';
 import 'lifecycle/app_lifecycle_controller.dart';
-import 'lifecycle/lifecycle_utils.dart'
-    if (dart.library.io) 'lifecycle/lifecycle_utils_io.dart'
-    as lifecycle;
 import 'lifecycle/video_lifecycle_state.dart';
 import 'logger/core_log_bridge.dart';
 import 'logger/impl/console_logger.dart';
 import 'logger/impl/external_logger.dart';
 import 'logger/impl/tagged_logger.dart';
 import 'logger/logger_api.dart';
+import 'platform/stream_video_platform.dart';
 import 'logger/stream_log.dart';
 import 'logger/webrtc_log_bridge.dart';
 import 'models/audio_configuration_policy.dart';
@@ -656,9 +654,11 @@ class StreamVideo extends Disposable implements CallHost {
       _subscriptions.add(_idEvents, _client.events.listen(_onEvent));
       _subscriptions.add(
         _idAppState,
-        (_appStateOverride?.call() ?? lifecycle.appState).listen(
-          _lifecycle.onAppState,
-        ),
+        (_appStateOverride?.call() ??
+                StreamVideoPlatform.instance.appLifecycleStates())
+            .listen(
+              _lifecycle.onAppState,
+            ),
       );
     },
     onDisconnected: () async {

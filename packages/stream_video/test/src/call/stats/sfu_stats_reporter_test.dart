@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/protobuf/video/sfu/models/models.pb.dart'
@@ -16,6 +15,7 @@ import 'package:stream_video/src/webrtc/traced_peer_connection.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../../test_helpers.dart';
+import '../../fixtures/fake_stream_video_platform.dart';
 
 class MockRtcManager extends Mock implements RtcManager {
   @override
@@ -150,17 +150,6 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(sfu.SendStatsRequest());
-
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) async {
-            if (call.method == 'isInBatterySaveMode') {
-              return false;
-            }
-            return null;
-          },
-        );
   });
 
   group('SfuStatsReporter.flush', () {
@@ -329,21 +318,13 @@ void main() {
 
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
-        final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () {
             batteryAsked = true;
             return batteryRead.future;
           },
         );
-        addTearDown(
-          () => messenger.setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/battery'),
-            (call) async => false,
-          ),
-        );
+        addTearDown(StreamVideoPlatform.reset);
 
         final reporter = _createReporter(
           callSession: callSession,
@@ -373,21 +354,13 @@ void main() {
 
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
-        final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () {
             batteryAsked = true;
             return batteryRead.future;
           },
         );
-        addTearDown(
-          () => messenger.setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/battery'),
-            (call) async => false,
-          ),
-        );
+        addTearDown(StreamVideoPlatform.reset);
 
         final reporter = _createReporter(
           callSession: callSession,

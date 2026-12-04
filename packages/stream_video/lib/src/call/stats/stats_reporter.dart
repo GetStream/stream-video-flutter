@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:battery_plus/battery_plus.dart';
 import 'package:collection/collection.dart';
 import 'package:state_notifier/state_notifier.dart';
-import 'package:thermal/thermal.dart';
 
 import '../../../stream_video.dart';
 import '../../webrtc/rtc_manager.dart';
@@ -12,18 +10,10 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
   StatsReporter({
     required this.rtcManager,
     required this.clientEnvironment,
-    Battery? battery,
-    Thermal? thermal,
-  }) : super(null) {
-    _battery = battery ?? Battery();
-    _thermal = thermal ?? Thermal();
-  }
+  }) : super(null);
 
   final RtcManager rtcManager;
   final ClientEnvironment clientEnvironment;
-
-  late Battery _battery;
-  late Thermal _thermal;
 
   CallMetrics? get currentMetrics => state;
 
@@ -216,7 +206,7 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
 
       try {
         if (batteryCheckAvailable) {
-          batteryLevel = await _battery.batteryLevel;
+          batteryLevel = await StreamVideoPlatform.instance.batteryLevel() ?? 0;
           batteryLevelHistory = <int>[
             ...state?.batteryLevelHistory.reversed.take(49).toList().reversed ??
                 [],
@@ -232,15 +222,18 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
 
       try {
         if (thermalStatusAvailable) {
-          final thermalStatus = await _thermal.thermalStatus;
-          thermalStatusHistory = <int>[
-            ...state?.thermalStatusHistory.reversed
-                    .take(49)
-                    .toList()
-                    .reversed ??
-                [],
-            ThermalStatus.values.indexOf(thermalStatus),
-          ];
+          final thermalStatus = await StreamVideoPlatform.instance
+              .thermalStatus();
+          if (thermalStatus != null) {
+            thermalStatusHistory = <int>[
+              ...state?.thermalStatusHistory.reversed
+                      .take(49)
+                      .toList()
+                      .reversed ??
+                  [],
+              thermalStatus.index,
+            ];
+          }
         }
       } catch (_) {
         // Ignore thermal read failures
