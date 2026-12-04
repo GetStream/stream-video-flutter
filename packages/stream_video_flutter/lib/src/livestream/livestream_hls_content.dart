@@ -18,6 +18,7 @@ final class LivestreamHlsVideoProperties {
   const LivestreamHlsVideoProperties({
     required this.call,
     this.videoFit = VideoFit.adaptive,
+    this.enablePictureInPicture = false,
   });
 
   /// The call playing over HLS.
@@ -26,6 +27,11 @@ final class LivestreamHlsVideoProperties {
   /// How the video fills its space, such as the player's `videoFit` or, in
   /// fullscreen, its `fullscreenVideoFit`.
   final VideoFit videoFit;
+
+  /// Whether the video should move to a picture-in-picture window when the
+  /// app goes to the background. The iOS player sets this up itself; on
+  /// Android the call UI shows the video in its own window.
+  final bool enablePictureInPicture;
 }
 
 /// The livestream of a call the backend sent to HLS: the video from
@@ -40,6 +46,7 @@ class LivestreamHlsContent extends StatelessWidget {
     required this.call,
     this.videoBuilder,
     this.videoFit = VideoFit.adaptive,
+    this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
   });
 
   /// The call playing over HLS.
@@ -52,6 +59,10 @@ class LivestreamHlsContent extends StatelessWidget {
   /// How the video fills its space.
   final VideoFit videoFit;
 
+  /// Whether, and how, the video moves to a picture-in-picture window when
+  /// the app goes to the background.
+  final PictureInPictureConfiguration pictureInPictureConfiguration;
+
   static ({HlsPlaybackState? state, bool failed, bool blocked}) _playback(
     CallState state,
   ) => (
@@ -60,12 +71,46 @@ class LivestreamHlsContent extends StatelessWidget {
     blocked: state.isWebAudioPlaybackBlocked,
   );
 
+  /// The configuration with the HLS video as the window's content.
+  PictureInPictureConfiguration _androidPictureInPicture() {
+    final configuration = pictureInPictureConfiguration;
+    final builder = videoBuilder;
+    return PictureInPictureConfiguration(
+      enablePictureInPicture: configuration.enablePictureInPicture,
+      disablePictureInPictureWhenScreenSharing:
+          configuration.disablePictureInPictureWhenScreenSharing,
+      pipTrackPriority: configuration.pipTrackPriority,
+      sort: configuration.sort,
+      iOSPiPConfiguration: configuration.iOSPiPConfiguration,
+      androidPiPConfiguration: AndroidPictureInPictureConfiguration(
+        callPictureInPictureWidgetBuilder:
+            configuration
+                .androidPiPConfiguration
+                .callPictureInPictureWidgetBuilder ??
+            (builder == null
+                ? null
+                : (context, call) => builder(
+                    context,
+                    LivestreamHlsVideoProperties(
+                      call: call,
+                      videoFit: VideoFit.contain,
+                    ),
+                  )),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final translations = context.translations;
+    final pipEnabled = pictureInPictureConfiguration.enablePictureInPicture;
     final video = videoBuilder?.call(
       context,
-      LivestreamHlsVideoProperties(call: call, videoFit: videoFit),
+      LivestreamHlsVideoProperties(
+        call: call,
+        videoFit: videoFit,
+        enablePictureInPicture: pipEnabled,
+      ),
     );
     if (video == null) {
       streamLog.w(
@@ -92,6 +137,11 @@ class LivestreamHlsContent extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
+            if (CurrentPlatform.isAndroid && pipEnabled)
+              StreamPictureInPictureAndroidView(
+                call: call,
+                configuration: _androidPictureInPicture(),
+              ),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: canToggle

@@ -1,11 +1,14 @@
 import AVFoundation
+import AVKit
 import Flutter
 import UIKit
 
 /// Plays one HLS playlist with AVPlayer into a Flutter texture, and reports
 /// what happens on its event channel. Main thread only, except
 /// `copyPixelBuffer`, which Flutter calls on its raster thread.
-final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
+final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
+    AVPictureInPictureControllerDelegate
+{
     private static let reloadTimeout: TimeInterval = 6
     private static let maxReloadDelay: TimeInterval = 8
     private static let defaultHoldBack: TimeInterval = 6
@@ -50,6 +53,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var reloadCount = 0
     private var reloadWork: DispatchWorkItem?
     private var lastVideoSize: CGSize = .zero
+    private var pipLayer: AVPlayerLayer?
+    private var pipController: AVPictureInPictureController?
 
     init(url: URL, textures: FlutterTextureRegistry, eventChannel: FlutterEventChannel) {
         self.url = url
@@ -94,6 +99,105 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         player.isMuted = muted
     }
 
+    /// Renderers that asked for picture in picture and still want it.
+    private var pipRequests = 0
+    private var keyWindowObserver: NSObjectProtocol?
+
+    /// Lets the video move to a picture-in-picture window when the app goes
+    /// to the background, while at least one renderer asks for it. The
+    /// window plays from a player layer on the same player, kept in the key
+    /// window at a 1-point size, as the controller needs a layer in the
+    /// window hierarchy. Without a key window yet, it is set up once a window
+    /// becomes key. Returns false when the device has no picture in picture.
+    func setPictureInPictureEnabled(_ enabled: Bool) -> Bool {
+        pipRequests = max(0, pipRequests + (enabled ? 1 : -1))
+        guard pipRequests > 0 else {
+            stopPictureInPicture()
+            return true
+        }
+        guard AVPictureInPictureController.isPictureInPictureSupported() else {
+            return false
+        }
+        setUpPictureInPicture()
+        return true
+    }
+
+    private func setUpPictureInPicture() {
+        guard !released, pipRequests > 0, pipController == nil else { return }
+        guard let window = Self.keyWindow() else {
+            waitForKeyWindow()
+            return
+        }
+        stopWaitingForKeyWindow()
+
+        let layer = AVPlayerLayer(player: player)
+        layer.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+        layer.videoGravity = .resizeAspect
+        window.layer.addSublayer(layer)
+        pipLayer = layer
+
+        guard let controller = AVPictureInPictureController(playerLayer: layer) else {
+            NSLog("[stream_video_hls] the picture-in-picture controller could not be created")
+            pipLayer?.removeFromSuperlayer()
+            pipLayer = nil
+            return
+        }
+        controller.delegate = self
+        controller.requiresLinearPlayback = true
+        if #available(iOS 14.2, *) {
+            controller.canStartPictureInPictureAutomaticallyFromInline = true
+        }
+        pipController = controller
+    }
+
+    private func waitForKeyWindow() {
+        guard keyWindowObserver == nil else { return }
+        keyWindowObserver = NotificationCenter.default.addObserver(
+            forName: UIWindow.didBecomeKeyNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.setUpPictureInPicture() }
+    }
+
+    private func stopWaitingForKeyWindow() {
+        if let keyWindowObserver { NotificationCenter.default.removeObserver(keyWindowObserver) }
+        keyWindowObserver = nil
+    }
+
+    /// Whether the picture-in-picture window can start now.
+    var isPictureInPicturePossible: Bool {
+        pipController?.isPictureInPicturePossible ?? false
+    }
+
+    private func stopPictureInPicture() {
+        stopWaitingForKeyWindow()
+        pipController?.stopPictureInPicture()
+        pipController?.delegate = nil
+        pipController = nil
+        pipLayer?.removeFromSuperlayer()
+        pipLayer = nil
+    }
+
+    private static func keyWindow() -> UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+    }
+
+    func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
+    ) {
+        // The app's own view still shows the video.
+        completionHandler(true)
+    }
+
+    func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        failedToStartPictureInPictureWithError error: Error
+    ) {
+        NSLog("[stream_video_hls] picture in picture did not start: \(error)")
+    }
+
     func metrics() -> [String: Any?] {
         guard let item else { return [:] }
         let events = item.accessLog()?.events ?? []
@@ -132,6 +236,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
+        pipRequests = 0
+        stopPictureInPicture()
         player.pause()
         player.replaceCurrentItem(with: nil)
         textures.unregisterTexture(textureId)

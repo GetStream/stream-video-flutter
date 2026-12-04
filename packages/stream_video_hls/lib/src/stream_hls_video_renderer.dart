@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
+import 'package:stream_video_flutter/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import 'hls_video_view.dart';
+import 'method_channel_hls_player.dart';
 
 /// Shows the HLS stream of a call the backend sent to HLS.
 ///
@@ -21,6 +23,7 @@ import 'hls_video_view.dart';
 ///   hlsVideoBuilder: (context, properties) => StreamHlsVideoRenderer(
 ///     call: properties.call,
 ///     videoFit: properties.videoFit,
+///     enablePictureInPicture: properties.enablePictureInPicture,
 ///   ),
 /// )
 /// ```
@@ -30,6 +33,7 @@ class StreamHlsVideoRenderer extends StatelessWidget {
     super.key,
     required this.call,
     this.videoFit = VideoFit.adaptive,
+    this.enablePictureInPicture = false,
   });
 
   /// The call whose stream is shown.
@@ -37,6 +41,11 @@ class StreamHlsVideoRenderer extends StatelessWidget {
 
   /// How the video fills the renderer.
   final VideoFit videoFit;
+
+  /// Whether iOS moves the video to a picture-in-picture window when the app
+  /// goes to the background. The app needs the `audio` background mode. On
+  /// Android, the livestream UI shows the video in its own window.
+  final bool enablePictureInPicture;
 
   static PlaybackType _playbackType(CallState state) => state.playbackType;
 
@@ -53,7 +62,9 @@ class StreamHlsVideoRenderer extends StatelessWidget {
         return _HlsVideo(
           key: ObjectKey(player),
           player: player,
+          sizeId: hlsVideoTrackId(call.callCid),
           videoFit: videoFit,
+          enablePictureInPicture: enablePictureInPicture,
         );
       },
     );
@@ -64,11 +75,15 @@ class _HlsVideo extends StatefulWidget {
   const _HlsVideo({
     super.key,
     required this.player,
+    required this.sizeId,
     required this.videoFit,
+    required this.enablePictureInPicture,
   });
 
   final HlsPlayer player;
+  final String sizeId;
   final VideoFit videoFit;
+  final bool enablePictureInPicture;
 
   @override
   State<_HlsVideo> createState() => _HlsVideoState();
@@ -81,6 +96,73 @@ class _HlsVideoState extends State<_HlsVideo> {
   void initState() {
     super.initState();
     unawaited(widget.player.start());
+    _view.videoSize.addListener(_reportSize);
+    _setPictureInPicture();
+    // A renderer that mounts after the size is known gets no listener call.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reportSize());
+  }
+
+  @override
+  void didUpdateWidget(_HlsVideo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enablePictureInPicture != widget.enablePictureInPicture) {
+      _setPictureInPicture();
+    }
+  }
+
+  /// Whether this renderer asked the player for picture in picture.
+  bool _requestedPictureInPicture = false;
+
+  void _setPictureInPicture() {
+    final player = widget.player;
+    if (player is! MethodChannelHlsPlayer) return;
+    final enabled = widget.enablePictureInPicture;
+    if (enabled == _requestedPictureInPicture) return;
+    _requestedPictureInPicture = enabled;
+    unawaited(
+      player
+          .setPictureInPictureEnabled(enabled)
+          .catchError(
+            (Object e) => streamLog.w(
+              'SV:StreamHlsVideoRenderer',
+              () => 'Setting up picture in picture failed: $e',
+            ),
+          ),
+    );
+  }
+
+  // Shares the video's size, so the Android picture-in-picture window takes
+  // its shape.
+  void _reportSize() {
+    final size = _view.videoSize.value;
+    if (size == null || size.isEmpty || !mounted) return;
+    RenderedVideoSizes.instance.report(
+      widget.sizeId,
+      this,
+      size,
+      context: context,
+    );
+  }
+
+  @override
+  void dispose() {
+    // The player outlives the renderer; its window goes with this request.
+    final player = widget.player;
+    if (_requestedPictureInPicture && player is MethodChannelHlsPlayer) {
+      unawaited(
+        player
+            .setPictureInPictureEnabled(false)
+            .catchError(
+              (Object e) => streamLog.w(
+                'SV:StreamHlsVideoRenderer',
+                () => 'Stopping picture in picture failed: $e',
+              ),
+            ),
+      );
+    }
+    _view.videoSize.removeListener(_reportSize);
+    RenderedVideoSizes.instance.remove(widget.sizeId, this);
+    super.dispose();
   }
 
   @override
