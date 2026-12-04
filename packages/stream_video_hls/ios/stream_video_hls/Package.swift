@@ -9,11 +9,17 @@ let package = Package(
     products: [
         .library(name: "stream-video-hls", targets: ["stream_video_hls"])
     ],
-    dependencies: [],
+    dependencies: [
+        // When built via Flutter's SPM integration, this package lives as a
+        // sibling under ios/Flutter/ephemeral/Packages/.packages/
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
+    ],
     targets: [
         .target(
             name: "stream_video_hls",
-            dependencies: []
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework")
+            ]
         )
     ]
 )
