@@ -87,7 +87,7 @@ void main() {
       () => failed.future.timeout(const Duration(seconds: 30)),
     );
 
-    expect(event!.error.code, 'http_404');
+    expect(event!.error.code, 'IO_BAD_HTTP_STATUS');
     expect(event.error.reason, HlsPlaybackErrorReason.source);
     await tester.runAsync(player.dispose);
   });

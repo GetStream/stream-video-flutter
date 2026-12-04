@@ -73,8 +73,12 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val context = context
         val messenger = messenger
         val textures = textures
-        if (url == null || context == null || messenger == null || textures == null) {
-            result.error("unavailable", "The HLS player cannot be created", null)
+        if (url == null) {
+            result.error("bad_arguments", "No playlist url", null)
+            return
+        }
+        if (context == null || messenger == null || textures == null) {
+            result.error("unavailable", "The plugin is not attached to an engine", null)
             return
         }
         val playerId = nextPlayerId++
