@@ -98,19 +98,36 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         player.isMuted = muted
     }
 
+    /// Renderers that asked for picture in picture and still want it.
+    private var pipRequests = 0
+    private var keyWindowObserver: NSObjectProtocol?
+
     /// Lets the video move to a picture-in-picture window when the app goes
-    /// to the background. The window plays from a player layer on the same
-    /// player, kept in the key window at a 1-point size, as the controller
-    /// needs a layer in the window hierarchy.
-    func setPictureInPictureEnabled(_ enabled: Bool) {
-        guard enabled else {
+    /// to the background, while at least one renderer asks for it. The
+    /// window plays from a player layer on the same player, kept in the key
+    /// window at a 1-point size, as the controller needs a layer in the
+    /// window hierarchy. Without a key window yet, it is set up once a window
+    /// becomes key. Returns false when the device has no picture in picture.
+    func setPictureInPictureEnabled(_ enabled: Bool) -> Bool {
+        pipRequests = max(0, pipRequests + (enabled ? 1 : -1))
+        guard pipRequests > 0 else {
             stopPictureInPicture()
+            return true
+        }
+        guard AVPictureInPictureController.isPictureInPictureSupported() else {
+            return false
+        }
+        setUpPictureInPicture()
+        return true
+    }
+
+    private func setUpPictureInPicture() {
+        guard !released, pipRequests > 0, pipController == nil else { return }
+        guard let window = Self.keyWindow() else {
+            waitForKeyWindow()
             return
         }
-        guard !released, pipController == nil,
-              AVPictureInPictureController.isPictureInPictureSupported(),
-              let window = Self.keyWindow()
-        else { return }
+        stopWaitingForKeyWindow()
 
         let layer = AVPlayerLayer(player: player)
         layer.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -119,7 +136,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         pipLayer = layer
 
         guard let controller = AVPictureInPictureController(playerLayer: layer) else {
-            stopPictureInPicture()
+            NSLog("[stream_video_hls] the picture-in-picture controller could not be created")
+            pipLayer?.removeFromSuperlayer()
+            pipLayer = nil
             return
         }
         controller.delegate = self
@@ -130,12 +149,25 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         pipController = controller
     }
 
+    private func waitForKeyWindow() {
+        guard keyWindowObserver == nil else { return }
+        keyWindowObserver = NotificationCenter.default.addObserver(
+            forName: UIWindow.didBecomeKeyNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.setUpPictureInPicture() }
+    }
+
+    private func stopWaitingForKeyWindow() {
+        if let keyWindowObserver { NotificationCenter.default.removeObserver(keyWindowObserver) }
+        keyWindowObserver = nil
+    }
+
     /// Whether the picture-in-picture window can start now.
     var isPictureInPicturePossible: Bool {
         pipController?.isPictureInPicturePossible ?? false
     }
 
     private func stopPictureInPicture() {
+        stopWaitingForKeyWindow()
         pipController?.stopPictureInPicture()
         pipController?.delegate = nil
         pipController = nil
@@ -156,6 +188,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     ) {
         // The app's own view still shows the video.
         completionHandler(true)
+    }
+
+    func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        failedToStartPictureInPictureWithError error: Error
+    ) {
+        NSLog("[stream_video_hls] picture in picture did not start: \(error)")
     }
 
     func metrics() -> [String: Any?] {
@@ -196,6 +235,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
+        pipRequests = 0
         stopPictureInPicture()
         player.pause()
         player.replaceCurrentItem(with: nil)
