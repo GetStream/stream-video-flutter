@@ -375,7 +375,11 @@ void main() {
 
   test('the factory supports only the platforms with a player', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    const supported = {TargetPlatform.android, TargetPlatform.iOS};
+    const supported = {
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    };
     for (final platform in TargetPlatform.values) {
       debugDefaultTargetPlatformOverride = platform;
       expect(
