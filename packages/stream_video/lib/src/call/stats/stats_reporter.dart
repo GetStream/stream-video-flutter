@@ -77,6 +77,38 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
   static double? _toKbps(double? bitsPerSecond) =>
       bitsPerSecond == null ? null : bitsPerSecond / 1000;
 
+  /// The battery level, or null where it is not read or unknown.
+  static Future<int?> _readBatteryLevel() async {
+    final available =
+        CurrentPlatform.isAndroid ||
+        CurrentPlatform.isIos ||
+        CurrentPlatform.isMacOS ||
+        CurrentPlatform.isWindows;
+    if (!available) return null;
+
+    try {
+      return await StreamVideoPlatform.instance.batteryLevel();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The thermal status, or null where it is not read or unknown.
+  static Future<DeviceThermalStatus?> _readThermalStatus() async {
+    if (!CurrentPlatform.isAndroid && !CurrentPlatform.isIos) return null;
+
+    try {
+      return await StreamVideoPlatform.instance.thermalStatus();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [history] with [sample] appended, keeping the last 50 samples.
+  static List<int> _appendSample(List<int>? history, int sample) {
+    return [...?history?.reversed.take(49).toList().reversed, sample];
+  }
+
   Future<void> _processStats(
     ({
       PeerConnectionStatsBundle publisherStatsBundle,
@@ -198,51 +230,18 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
 
     // check battery and thermal state every 10th tick (by default every 100s)
     if (tick % 10 == 0) {
-      final batteryCheckAvailable =
-          CurrentPlatform.isAndroid ||
-          CurrentPlatform.isIos ||
-          CurrentPlatform.isMacOS ||
-          CurrentPlatform.isWindows;
-
-      try {
-        if (batteryCheckAvailable) {
-          final level = await StreamVideoPlatform.instance.batteryLevel();
-          if (level != null) {
-            batteryLevel = level;
-            batteryLevelHistory = <int>[
-              ...state?.batteryLevelHistory.reversed
-                      .take(49)
-                      .toList()
-                      .reversed ??
-                  [],
-              level,
-            ];
-          }
-        }
-      } catch (_) {
-        // Ignore battery read failures
+      final level = await _readBatteryLevel();
+      if (level != null) {
+        batteryLevel = level;
+        batteryLevelHistory = _appendSample(state?.batteryLevelHistory, level);
       }
 
-      final thermalStatusAvailable =
-          CurrentPlatform.isAndroid || CurrentPlatform.isIos;
-
-      try {
-        if (thermalStatusAvailable) {
-          final thermalStatus = await StreamVideoPlatform.instance
-              .thermalStatus();
-          if (thermalStatus != null) {
-            thermalStatusHistory = <int>[
-              ...state?.thermalStatusHistory.reversed
-                      .take(49)
-                      .toList()
-                      .reversed ??
-                  [],
-              thermalStatus.index,
-            ];
-          }
-        }
-      } catch (_) {
-        // Ignore thermal read failures
+      final thermalStatus = await _readThermalStatus();
+      if (thermalStatus != null) {
+        thermalStatusHistory = _appendSample(
+          state?.thermalStatusHistory,
+          thermalStatus.index,
+        );
       }
     }
 
