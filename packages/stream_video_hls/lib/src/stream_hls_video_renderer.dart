@@ -104,6 +104,8 @@ class _HlsVideoState extends State<_HlsVideo> {
     unawaited(widget.player.start());
     widget.player.videoSize.addListener(_reportSize);
     _setPictureInPicture();
+    // A renderer that mounts after the size is known gets no listener call.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reportSize());
   }
 
   @override
@@ -114,12 +116,18 @@ class _HlsVideoState extends State<_HlsVideo> {
     }
   }
 
+  /// Whether this renderer asked the player for picture in picture.
+  bool _requestedPictureInPicture = false;
+
   void _setPictureInPicture() {
     final player = widget.player;
     if (player is! MethodChannelHlsPlayer) return;
+    final enabled = widget.enablePictureInPicture;
+    if (enabled == _requestedPictureInPicture) return;
+    _requestedPictureInPicture = enabled;
     unawaited(
       player
-          .setPictureInPictureEnabled(widget.enablePictureInPicture)
+          .setPictureInPictureEnabled(enabled)
           .catchError(
             (Object e) => streamLog.w(
               'SV:StreamHlsVideoRenderer',
@@ -144,6 +152,20 @@ class _HlsVideoState extends State<_HlsVideo> {
 
   @override
   void dispose() {
+    // The player outlives the renderer; its window goes with this request.
+    final player = widget.player;
+    if (_requestedPictureInPicture && player is MethodChannelHlsPlayer) {
+      unawaited(
+        player
+            .setPictureInPictureEnabled(false)
+            .catchError(
+              (Object e) => streamLog.w(
+                'SV:StreamHlsVideoRenderer',
+                () => 'Stopping picture in picture failed: $e',
+              ),
+            ),
+      );
+    }
     widget.player.videoSize.removeListener(_reportSize);
     RenderedVideoSizes.instance.remove(widget.sizeId, this);
     super.dispose();
@@ -151,8 +173,6 @@ class _HlsVideoState extends State<_HlsVideo> {
 
   @override
   Widget build(BuildContext context) {
-    // The first report needs a laid-out context.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reportSize());
     return ValueListenableBuilder<Size?>(
       valueListenable: widget.player.videoSize,
       builder: (context, videoSize, _) => LayoutBuilder(
