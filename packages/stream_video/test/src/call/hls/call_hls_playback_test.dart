@@ -417,6 +417,39 @@ void main() {
       });
     });
 
+    test('the load timer runs again once a gesture resumes the '
+        'player', () {
+      fakeAsync((async) {
+        createWithBlocked().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+        player.emit(const HlsPlayerAutoplayBlocked());
+
+        blocked.single!();
+        async
+          ..elapse(const Duration(seconds: 61))
+          ..flushMicrotasks();
+
+        expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+      });
+    });
+
+    test('a broadcast restart clears the blocked report', () async {
+      createWithBlocked().start();
+      await playerFactory.last.start();
+      playerFactory.last.emit(const HlsPlayerAutoplayBlocked());
+
+      stateManager.state = stateManager.callState.copyWith(
+        egress: const CallEgress(
+          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
+          hlsStatus: 'running',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(blocked.last, isNull);
+    });
+
     test('dispose clears the blocked report', () async {
       final playback = createWithBlocked()..start();
       await playerFactory.last.start();

@@ -51,6 +51,7 @@ class CallHlsPlayback {
   /// it from a gesture, or null once it no longer does.
   final void Function(Future<void> Function()? resume)? _setPlaybackBlocked;
   bool _blocked = false;
+  bool _sawFirstFrame = false;
   String? _audioOutputId;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
@@ -170,6 +171,7 @@ class CallHlsPlayback {
   void _createPlayer() {
     final player = _playerFactory.create(playlistUrl: _playlistUrl);
     _player = player;
+    _sawFirstFrame = false;
     final tracer = _tracer = HlsStatsTracer();
     _reporterStopping = null;
     try {
@@ -268,6 +270,7 @@ class CallHlsPlayback {
       case HlsPlayerStateChanged(:final state):
         _setPlayback(state, _stateManager.callState.hlsPlaybackError);
       case HlsPlayerFirstFrame():
+        _sawFirstFrame = true;
         _loadTimer?.cancel();
         _tracer?.onFirstFrame();
       case HlsPlayerRecoverableError(:final code):
@@ -300,6 +303,8 @@ class CallHlsPlayback {
     final player = _player;
     if (player == null || _paused) return;
     await player.resume();
+    // The load timer stopped while the player waited for the gesture.
+    if (!_sawFirstFrame) _startLoadTimer(player);
   }
 
   void _followAudioOutput(String? deviceId) {
@@ -388,6 +393,7 @@ class CallHlsPlayback {
 
   Future<void> _restart(int generation, {required bool hadStarted}) async {
     await _releasePlayer();
+    _setBlocked(false);
     if (_disposed || generation != _generation) return;
 
     _setPlayback(null, null);
