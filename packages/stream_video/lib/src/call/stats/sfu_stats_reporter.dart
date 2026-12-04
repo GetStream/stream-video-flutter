@@ -35,6 +35,30 @@ class SfuStatsReporter {
     }
   }
 
+  /// Whether the device is in battery saver mode, or null when unknown.
+  /// Traces each change.
+  Future<bool?> _readLowPowerMode() async {
+    final available =
+        CurrentPlatform.isAndroid ||
+        CurrentPlatform.isIos ||
+        CurrentPlatform.isMacOS ||
+        CurrentPlatform.isWindows;
+    if (!available) return null;
+
+    try {
+      final lowPowerMode = await StreamVideoPlatform.instance
+          .isInBatterySaveMode();
+      if (lowPowerMode != null && lowPowerMode != _lastLowPowerMode) {
+        _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
+        _lastLowPowerMode = lowPowerMode;
+      }
+      return lowPowerMode;
+    } catch (e) {
+      _logger.d(() => 'Failed to get battery save mode: $e');
+      return null;
+    }
+  }
+
   // In the initial stage send stats more often in case of early-call issues.
   static const _initialReportingDelays = <Duration>[
     Duration(milliseconds: 1500),
@@ -141,25 +165,7 @@ class SfuStatsReporter {
           return;
         }
 
-        final batterySaveModeAvailable =
-            CurrentPlatform.isAndroid ||
-            CurrentPlatform.isIos ||
-            CurrentPlatform.isMacOS ||
-            CurrentPlatform.isWindows;
-
-        bool? lowPowerMode;
-        if (batterySaveModeAvailable) {
-          try {
-            lowPowerMode = await StreamVideoPlatform.instance
-                .isInBatterySaveMode();
-            if (lowPowerMode != null && lowPowerMode != _lastLowPowerMode) {
-              _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
-              _lastLowPowerMode = lowPowerMode;
-            }
-          } catch (e) {
-            _logger.d(() => 'Failed to get battery save mode: $e');
-          }
-        }
+        final lowPowerMode = await _readLowPowerMode();
 
         sfu_models.AndroidState? androidState;
         sfu_models.AppleState? appleState;
