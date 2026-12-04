@@ -309,9 +309,15 @@ be built in parallel.
 - States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
   before the first play is `loading`, after a seek `seeking`, ready but not playing is `paused`).
 - Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except a
-  4xx other than 408/429, which fails at once (`http_<status>`). Retried load errors go out as
-  `recoverableError` (once per code until playback plays); `BEHIND_LIVE_WINDOW` seeks to the live
-  position and prepares again. The 60 s load timeout is the Dart one from step 2.
+  4xx other than 408/429 and what ExoPlayer never retries (such as a malformed playlist), which fail
+  at once. Only the loads the policy retries go out as `recoverableError` (once per code until
+  playback plays). Codes are ExoPlayer's error names without `ERROR_CODE_` (`IO_BAD_HTTP_STATUS`,
+  `PARSING_MANIFEST_MALFORMED`), the same names the iOS player uses. `BEHIND_LIVE_WINDOW` seeks to
+  the live position and prepares again, reported as `recoverableError`, up to 3 times before
+  playback plays again. The 60 s load timeout is the Dart one from step 2. After the first frame an
+  outage is retried without a limit, as on the native SDKs: the player recovers when the network
+  returns.
+- minSdk 23, as Media3 1.9.2 requires.
 - Live edge: when playback resumes after a stall or pause and is behind the live position by more
   than the playlist hold-back (6 s without one), it seeks to the live position, also once the
   playlist refresh arrives; `resume()` always seeks to it.
@@ -322,5 +328,5 @@ be built in parallel.
   `currentLiveOffset`.
 - `example/` is now a full app (workspace member) with `integration_test/hls_player_test.dart`,
   which plays a public HLS stream on a device (first frame, playing, metrics, pause, resume) and
-  checks that a 404 playlist fails with `http_404`. Run locally; CI has no device.
+  checks that a 404 playlist fails with `IO_BAD_HTTP_STATUS`. Run locally; CI has no device.
 
