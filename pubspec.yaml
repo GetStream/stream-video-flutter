@@ -153,6 +153,10 @@ melos:
         scope: "*webrtc*"
         dirExists: test
 
+    update:web_hls:
+      run: bash packages/stream_video_hls/tool/web_bundle/update.sh
+      description: Copies the pinned hls.js build into stream_video_hls/web_files, or moves to the version given after `--`.
+
     webrtc:update:e2ee_worker:
       run: bash webrtc/stream_dart_webrtc/tool/e2ee_worker/update.sh
       description: Rebuild the browser's E2EE worker from @stream-io/video-client; pass a version after -- to move to it.
