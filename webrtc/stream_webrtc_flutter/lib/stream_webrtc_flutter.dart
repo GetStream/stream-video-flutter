@@ -32,8 +32,8 @@ export 'src/third_party/flutter_webrtc/native/utils.dart'
     if (dart.library.js_interop) 'src/third_party/flutter_webrtc/web/utils.dart';
 export 'src/third_party/flutter_webrtc/video_renderer_extension.dart';
 
-const String androidWebRTCVersion = '145.17.0';
-const String iosWebRTCVersion = '145.17.0';
-const String macOsWebRTCVersion = '145.17.0';
-const String windowsWebRTCVersion = '144.7559.09';
-const String linuxWebRTCVersion = '144.7559.09';
+const String androidWebRTCVersion = '156.0.7';
+const String iosWebRTCVersion = '156.0.7';
+const String macOsWebRTCVersion = '156.0.7';
+const String windowsWebRTCVersion = '150.7871.09';
+const String linuxWebRTCVersion = '150.7871.09';

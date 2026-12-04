@@ -1,4 +1,4 @@
-package org.webrtc;
+package io.getstream.webrtc;
 
 import androidx.annotation.Nullable;
 

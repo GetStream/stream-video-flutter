@@ -12,9 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.webrtc.EncryptionManager;
-import org.webrtc.RtpReceiver;
-import org.webrtc.RtpSender;
+import io.getstream.webrtc.EncryptionManager;
+import io.getstream.webrtc.RtpReceiver;
+import io.getstream.webrtc.RtpSender;
 
 import io.flutter.plugin.common.EventChannel;
 import io.flutter.plugin.common.MethodCall;

@@ -4,9 +4,9 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.webrtc.audio.JavaAudioDeviceModule;
-import org.webrtc.audio.JavaAudioDeviceModule.AudioSamples;
-import org.webrtc.audio.JavaAudioDeviceModule.SamplesReadyCallback;
+import io.getstream.webrtc.audio.JavaAudioDeviceModule;
+import io.getstream.webrtc.audio.JavaAudioDeviceModule.AudioSamples;
+import io.getstream.webrtc.audio.JavaAudioDeviceModule.SamplesReadyCallback;
 
 /**
  * Speaking-while-muted detector.

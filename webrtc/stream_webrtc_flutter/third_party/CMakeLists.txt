@@ -79,7 +79,10 @@ else()
 endif()
 
 set(LIBWEBRTC_ASSET "libwebrtc-${LIBWEBRTC_OS}-${LIBWEBRTC_ARCH}-release")
-set(ZIPFILE "${LIBWEBRTC_THIRD_PARTY_DIR}/downloads/${LIBWEBRTC_ASSET}.zip")
+# The version is part of the file name, so a version bump downloads again.
+set(ZIPFILE "${LIBWEBRTC_THIRD_PARTY_DIR}/downloads/${LIBWEBRTC_ASSET}-${LIBWEBRTC_BINARY_VERSION}.zip")
+# Records which version libwebrtc/ was extracted from.
+set(LIBWEBRTC_VERSION_MARKER "${LIBWEBRTC_THIRD_PARTY_DIR}/libwebrtc/.binary_version")
 
 # Final URL = <base>/<binary_version>/<asset>.zip
 set(DOWNLOAD_URL "${LIBWEBRTC_DOWNLOAD_URL_BASE}/${LIBWEBRTC_BINARY_VERSION}/${LIBWEBRTC_ASSET}.zip")
@@ -117,6 +120,7 @@ function(_libwebrtc_extract_and_normalize zip_path dest_dir)
   endif()
 
   file(REMOVE_RECURSE "${_staging}")
+  file(WRITE "${dest_dir}/libwebrtc/.binary_version" "${LIBWEBRTC_BINARY_VERSION}")
 endfunction()
 
 if(NOT EXISTS "${ZIPFILE}")
@@ -135,8 +139,13 @@ if(NOT EXISTS "${ZIPFILE}")
 
   _libwebrtc_extract_and_normalize("${ZIPFILE}" "${LIBWEBRTC_THIRD_PARTY_DIR}")
 else()
-  if(NOT EXISTS "${LIBWEBRTC_THIRD_PARTY_DIR}/libwebrtc")
-    message(NOTICE "libwebrtc directory does not exist after extraction.")
+  set(_extracted_version "")
+  if(EXISTS "${LIBWEBRTC_VERSION_MARKER}")
+    file(READ "${LIBWEBRTC_VERSION_MARKER}" _extracted_version)
+    string(STRIP "${_extracted_version}" _extracted_version)
+  endif()
+  if(NOT "${_extracted_version}" STREQUAL "${LIBWEBRTC_BINARY_VERSION}")
+    message(NOTICE "libwebrtc: extracting ${LIBWEBRTC_BINARY_VERSION}.")
     _libwebrtc_extract_and_normalize("${ZIPFILE}" "${LIBWEBRTC_THIRD_PARTY_DIR}")
   endif()
   message(TRACE "libwebrtc already downloaded.")

@@ -24,8 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import org.webrtc.ExternalAudioProcessingFactory;
-import org.webrtc.MediaStreamTrack;
+import io.getstream.webrtc.ExternalAudioProcessingFactory;
+import io.getstream.webrtc.MediaStreamTrack;
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.embedding.engine.plugins.activity.ActivityAware;

@@ -43,39 +43,39 @@ import io.getstream.webrtc.flutter.video.camera.Point;
 import io.getstream.webrtc.flutter.video.LocalVideoTrack;
 import com.twilio.audioswitch.AudioDevice;
 
-import org.webrtc.AudioTrack;
-import org.webrtc.CryptoOptions;
-import org.webrtc.DtmfSender;
-import org.webrtc.IceCandidate;
-import org.webrtc.Logging;
-import org.webrtc.Logging.Severity;
-import org.webrtc.Loggable;
-import org.webrtc.MediaConstraints;
-import org.webrtc.MediaConstraints.KeyValuePair;
-import org.webrtc.MediaStream;
-import org.webrtc.MediaStreamTrack;
-import org.webrtc.PeerConnection;
-import org.webrtc.PeerConnection.BundlePolicy;
-import org.webrtc.PeerConnection.CandidateNetworkPolicy;
-import org.webrtc.PeerConnection.ContinualGatheringPolicy;
-import org.webrtc.PeerConnection.IceServer;
-import org.webrtc.PeerConnection.IceServer.Builder;
-import org.webrtc.PeerConnection.IceTransportsType;
-import org.webrtc.PeerConnection.KeyType;
-import org.webrtc.PeerConnection.RTCConfiguration;
-import org.webrtc.PeerConnection.RtcpMuxPolicy;
-import org.webrtc.PeerConnection.SdpSemantics;
-import org.webrtc.PeerConnection.TcpCandidatePolicy;
-import org.webrtc.PeerConnectionFactory;
-import org.webrtc.PeerConnectionFactory.InitializationOptions;
-import org.webrtc.PeerConnectionFactory.Options;
-import org.webrtc.RtpCapabilities;
-import org.webrtc.RtpSender;
-import org.webrtc.SdpObserver;
-import org.webrtc.SessionDescription;
-import org.webrtc.SessionDescription.Type;
-import org.webrtc.VideoTrack;
-import org.webrtc.audio.JavaAudioDeviceModule;
+import io.getstream.webrtc.AudioTrack;
+import io.getstream.webrtc.CryptoOptions;
+import io.getstream.webrtc.DtmfSender;
+import io.getstream.webrtc.IceCandidate;
+import io.getstream.webrtc.Logging;
+import io.getstream.webrtc.Logging.Severity;
+import io.getstream.webrtc.Loggable;
+import io.getstream.webrtc.MediaConstraints;
+import io.getstream.webrtc.MediaConstraints.KeyValuePair;
+import io.getstream.webrtc.MediaStream;
+import io.getstream.webrtc.MediaStreamTrack;
+import io.getstream.webrtc.PeerConnection;
+import io.getstream.webrtc.PeerConnection.BundlePolicy;
+import io.getstream.webrtc.PeerConnection.CandidateNetworkPolicy;
+import io.getstream.webrtc.PeerConnection.ContinualGatheringPolicy;
+import io.getstream.webrtc.PeerConnection.IceServer;
+import io.getstream.webrtc.PeerConnection.IceServer.Builder;
+import io.getstream.webrtc.PeerConnection.IceTransportsType;
+import io.getstream.webrtc.PeerConnection.KeyType;
+import io.getstream.webrtc.PeerConnection.RTCConfiguration;
+import io.getstream.webrtc.PeerConnection.RtcpMuxPolicy;
+import io.getstream.webrtc.PeerConnection.SdpSemantics;
+import io.getstream.webrtc.PeerConnection.TcpCandidatePolicy;
+import io.getstream.webrtc.PeerConnectionFactory;
+import io.getstream.webrtc.PeerConnectionFactory.InitializationOptions;
+import io.getstream.webrtc.PeerConnectionFactory.Options;
+import io.getstream.webrtc.RtpCapabilities;
+import io.getstream.webrtc.RtpSender;
+import io.getstream.webrtc.SdpObserver;
+import io.getstream.webrtc.SessionDescription;
+import io.getstream.webrtc.SessionDescription.Type;
+import io.getstream.webrtc.VideoTrack;
+import io.getstream.webrtc.audio.JavaAudioDeviceModule;
 
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -372,7 +372,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
       bypassVoiceProcessing = options.getBoolean("bypassVoiceProcessing");
     }
 
-    int networkIgnoreMask = Options.ADAPTER_TYPE_UNKNOWN;
+    int networkIgnoreMask = Options.ADAPTER_TYPE_LOOPBACK; // match native WebRTC default
     if (options.hasKey("networkIgnoreMask")
         && options.getType("networkIgnoreMask") == ObjectType.Array) {
       ConstraintsArray ignoredAdapters = options.getArray("networkIgnoreMask");
@@ -380,22 +380,22 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         for (Object adapter : ignoredAdapters.toArrayList()) {
           switch (adapter.toString()) {
             case "adapterTypeEthernet":
-              networkIgnoreMask += Options.ADAPTER_TYPE_ETHERNET;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_ETHERNET;
               break;
             case "adapterTypeWifi":
-              networkIgnoreMask += Options.ADAPTER_TYPE_WIFI;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_WIFI;
               break;
             case "adapterTypeCellular":
-              networkIgnoreMask += Options.ADAPTER_TYPE_CELLULAR;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_CELLULAR;
               break;
             case "adapterTypeVpn":
-              networkIgnoreMask += Options.ADAPTER_TYPE_VPN;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_VPN;
               break;
             case "adapterTypeLoopback":
-              networkIgnoreMask += Options.ADAPTER_TYPE_LOOPBACK;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_LOOPBACK;
               break;
             case "adapterTypeAny":
-              networkIgnoreMask += Options.ADAPTER_TYPE_ANY;
+              networkIgnoreMask |= Options.ADAPTER_TYPE_ANY;
               break;
           }
         }
@@ -676,7 +676,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     final AnyThreadResult result = new AnyThreadResult(notSafeResult);
     switch (call.method) {
       case "initialize": {
-        int networkIgnoreMask = Options.ADAPTER_TYPE_UNKNOWN;
+        int networkIgnoreMask = Options.ADAPTER_TYPE_LOOPBACK; // match native WebRTC default
         Map<String, Object> options = call.argument("options");
         ConstraintsMap constraintsMap = new ConstraintsMap(options);
         if (constraintsMap.hasKey("networkIgnoreMask")
@@ -686,22 +686,22 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
             for (Object adapter : ignoredAdapters.toArrayList()) {
               switch (adapter.toString()) {
                 case "adapterTypeEthernet":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_ETHERNET;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_ETHERNET;
                   break;
                 case "adapterTypeWifi":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_WIFI;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_WIFI;
                   break;
                 case "adapterTypeCellular":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_CELLULAR;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_CELLULAR;
                   break;
                 case "adapterTypeVpn":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_VPN;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_VPN;
                   break;
                 case "adapterTypeLoopback":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_LOOPBACK;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_LOOPBACK;
                   break;
                 case "adapterTypeAny":
-                  networkIgnoreMask += Options.ADAPTER_TYPE_ANY;
+                  networkIgnoreMask |= Options.ADAPTER_TYPE_ANY;
                   break;
               }
             }
@@ -3026,7 +3026,9 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         trackIdSafe = null;
       }
       if (trackIdSafe != null) {
-        localTracks.remove(trackIdSafe);
+        // A missing entry means trackDispose already ran for this track and
+        // released its capturer, so there is nothing left to clean up here.
+        final boolean alreadyDisposed = localTracks.remove(trackIdSafe) == null;
         final NativePeerConnectionFactory nf = resolveFactoryForTrack(trackIdSafe);
         if (nf != null) {
           try {
@@ -3034,7 +3036,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
           } catch (Throwable t) {
             Log.w(TAG, "[streamDispose] removeVideoCapturer failed: " + t);
           }
-        } else {
+        } else if (!alreadyDisposed) {
           Log.w(TAG, "[streamDispose] no factory owns trackId "
               + trackIdSafe + "; capturer cleanup skipped");
         }

@@ -6,7 +6,7 @@ import io.github.crow_misia.libyuv.I420Buffer
 import io.github.crow_misia.libyuv.PlanePrimitive
 import io.github.crow_misia.libyuv.RotateMode
 import io.github.crow_misia.libyuv.RowStride
-import org.webrtc.VideoFrame
+import io.getstream.webrtc.VideoFrame
 
 /**
  * Converts WebRTC frames to bitmaps. Owns its scratch buffers and the output bitmap, so

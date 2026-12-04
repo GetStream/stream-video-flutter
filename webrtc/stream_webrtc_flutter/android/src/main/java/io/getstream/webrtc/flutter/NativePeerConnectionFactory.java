@@ -18,10 +18,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-import org.webrtc.EglBase;
-import org.webrtc.PeerConnectionFactory;
-import org.webrtc.PeerConnectionFactory.Options;
-import org.webrtc.audio.JavaAudioDeviceModule;
+import io.getstream.webrtc.EglBase;
+import io.getstream.webrtc.PeerConnectionFactory;
+import io.getstream.webrtc.PeerConnectionFactory.Options;
+import io.getstream.webrtc.audio.JavaAudioDeviceModule;
 
 import io.getstream.webrtc.flutter.audio.AudioBufferMixer;
 import io.getstream.webrtc.flutter.audio.AudioProcessingFactoryProvider;
@@ -32,8 +32,8 @@ import io.getstream.webrtc.flutter.audio.RecordSamplesReadyCallbackAdapter;
 import io.getstream.webrtc.flutter.audio.SpeechActivityDetector;
 import io.getstream.webrtc.flutter.utils.ConstraintsMap;
 import io.getstream.webrtc.flutter.utils.EglUtils;
-import org.webrtc.video.CustomVideoDecoderFactory;
-import org.webrtc.video.CustomVideoEncoderFactory;
+import io.getstream.webrtc.video.CustomVideoDecoderFactory;
+import io.getstream.webrtc.video.CustomVideoEncoderFactory;
 
 /**
  * Owns one PeerConnectionFactory and its associated audio + video state.
