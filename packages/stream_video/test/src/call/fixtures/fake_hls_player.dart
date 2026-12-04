@@ -43,6 +43,9 @@ class FakeHlsPlayer implements HlsPlayer {
   bool disposed = false;
   HlsPlayerMetrics nextMetrics = const HlsPlayerMetrics();
 
+  /// Answers [metrics] instead of [nextMetrics] when set.
+  Future<HlsPlayerMetrics> Function()? onMetrics;
+
   void emit(HlsPlayerEvent event) {
     if (!_events.isClosed) _events.add(event);
   }
@@ -74,7 +77,11 @@ class FakeHlsPlayer implements HlsPlayer {
   Future<void> setMuted(bool muted) async => this.muted = muted;
 
   @override
-  Future<HlsPlayerMetrics> metrics() async => nextMetrics;
+  Future<HlsPlayerMetrics> metrics() async {
+    if (disposed) throw StateError('metrics read after dispose');
+    if (onMetrics case final onMetrics?) return onMetrics();
+    return nextMetrics;
+  }
 
   @override
   Future<void> dispose() async {

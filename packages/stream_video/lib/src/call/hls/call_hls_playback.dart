@@ -7,10 +7,15 @@ import '../../models/models.dart';
 import '../call_events.dart';
 import '../state/call_state_notifier.dart';
 import 'hls_player.dart';
+import 'hls_stats_reporter.dart';
+import 'hls_stats_tracer.dart';
 
 /// Plays a call joined over HLS: owns its [HlsPlayer], maps what the player
-/// reports onto the call state, and follows the call's end, its return to
-/// backstage and broadcast restarts.
+/// reports onto the call state and the playback stats, and follows the
+/// call's end, its return to backstage and broadcast restarts.
+///
+/// Each player gets its own stats session, from its first `loading` until it
+/// ends, fails or is released.
 ///
 /// Created on the HLS grant and disposed when the call leaves.
 @internal
@@ -21,6 +26,7 @@ class CallHlsPlayback {
     required this._playlistUrl,
     required this._callEvents,
     required this._audioPlayoutPaused,
+    this._createStatsReporter,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
   });
 
@@ -34,6 +40,11 @@ class CallHlsPlayback {
   final HlsPlayerFactory _playerFactory;
   final Stream<StreamCallEvent> _callEvents;
   final Stream<bool> _audioPlayoutPaused;
+
+  /// Creates the stats reporter of a player, or returns null when the call
+  /// sends no HLS stats.
+  final HlsStatsReporter? Function(HlsPlayer player, HlsStatsTracer tracer)?
+  _createStatsReporter;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
   String _playlistUrl;
@@ -42,6 +53,12 @@ class CallHlsPlayback {
   // ignore: cancel_subscriptions
   StreamSubscription<HlsPlayerEvent>? _playerEvents;
   Timer? _loadTimer;
+  HlsStatsTracer? _tracer;
+  HlsStatsReporter? _reporter;
+
+  /// The stop of a reporter whose stream ended, which reads the player's
+  /// final metrics.
+  Future<void>? _reporterStopping;
   bool _muted = false;
   bool _paused = false;
   bool _disposed = false;
@@ -144,6 +161,14 @@ class CallHlsPlayback {
   void _createPlayer() {
     final player = _playerFactory.create(playlistUrl: _playlistUrl);
     _player = player;
+    final tracer = _tracer = HlsStatsTracer();
+    _reporterStopping = null;
+    try {
+      _reporter = _createStatsReporter?.call(player, tracer);
+    } catch (e, stk) {
+      _reporter = null;
+      _logger.e(() => '[stats] creating the stats reporter failed: $e\n$stk');
+    }
     _playerEvents = player.events.listen(
       (event) => _onPlayerEvent(player, event),
       onError: (Object error, StackTrace stackTrace) {
@@ -175,8 +200,16 @@ class CallHlsPlayback {
     _loadTimer = null;
     final player = _player;
     final playerEvents = _playerEvents;
+    final reporter = _reporter;
+    final reporterStopping = _reporterStopping;
     _player = null;
     _playerEvents = null;
+    _reporter = null;
+    _reporterStopping = null;
+    _tracer = null;
+    // The final stats are read from the player before it goes.
+    await reporter?.stop();
+    await reporterStopping;
     // Events the player reports while it stops are dropped: it is no longer
     // the current player.
     await player?.dispose().catchError(
@@ -191,19 +224,34 @@ class CallHlsPlayback {
     _logger.v(() => '[onPlayerEvent] $event');
 
     final state = _stateManager.callState;
+    if (event case HlsPlayerStateChanged(:final state)) {
+      _tracer?.onState(state);
+    }
     switch (event) {
       case HlsPlayerStateChanged(state: HlsPlaybackState.loading)
           when state.hlsPlaybackState == null:
         _startLoadTimer(player);
+        _reporter?.start();
         _setPlayback(HlsPlaybackState.loading, state.hlsPlaybackError);
         if (_paused) _pauseNewPlayer(player);
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         _loadTimer?.cancel();
         _setPlayback(HlsPlaybackState.playing, null);
+      case HlsPlayerStateChanged(state: HlsPlaybackState.ended):
+        _setPlayback(
+          HlsPlaybackState.ended,
+          _stateManager.callState.hlsPlaybackError,
+        );
+        final reporter = _reporter;
+        _reporter = null;
+        _reporterStopping = reporter?.stop();
       case HlsPlayerStateChanged(:final state):
         _setPlayback(state, _stateManager.callState.hlsPlaybackError);
       case HlsPlayerFirstFrame():
         _loadTimer?.cancel();
+        _tracer?.onFirstFrame();
+      case HlsPlayerRecoverableError(:final code):
+        _tracer?.onError(code);
       case HlsPlayerFailed(:final error):
         _fail(player, error);
     }
@@ -230,6 +278,7 @@ class CallHlsPlayback {
   void _fail(HlsPlayer player, HlsPlaybackError error) {
     if (!identical(player, _player)) return;
     _logger.e(() => '[fail] playback failed: $error');
+    _tracer?.fail(error.code);
     _setPlayback(_stateManager.callState.hlsPlaybackState, error);
     unawaited(_releasePlayer());
   }
