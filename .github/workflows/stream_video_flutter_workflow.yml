@@ -58,6 +58,9 @@ jobs:
               - 'analysis_options.yaml'
               - 'all_lint_rules.yaml'
               - 'tools/*.dart'
+              - 'tools/flutter_free_check/**'
+              - 'webrtc/stream_dart_webrtc/**'
+              - 'webrtc/stream_webrtc_interface/**'
               - 'codecov.yml'
               - '.github/actions/setup-flutter/**'
               - '.github/actions/setup-melos/**'
@@ -491,11 +494,34 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
 
+  # stream_video must build without the Flutter SDK: compiles it for the web
+  # with plain Dart, so a Flutter dependency cannot come back.
+  flutter-free:
+    name: stream_video without Flutter
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🎯 Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - name: 🌐 Compile stream_video for the Web
+        working-directory: tools/flutter_free_check
+        run: |
+          dart pub get
+          dart compile js bin/main.dart -o build/main.js
+
   # The one check to mark as required: it passes when every check above
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters, flutter-free]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
