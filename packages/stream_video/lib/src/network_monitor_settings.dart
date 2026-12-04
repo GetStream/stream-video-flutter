@@ -1,5 +1,6 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+
+import 'platform/stream_video_platform.dart';
 
 class NetworkMonitorSettings {
   const NetworkMonitorSettings({
@@ -35,7 +36,7 @@ class NetworkMonitorSettings {
     return internetConnectionInstance ??
         InternetConnection.createInstance(
           checkInterval: checkInterval,
-          triggerStream: Connectivity().onConnectivityChanged,
+          triggerStream: StreamVideoPlatform.instance.connectivityChanges(),
           useDefaultOptions: customEndpoints.isEmpty,
           customCheckOptions: customEndpoints.isEmpty
               ? null

@@ -57,6 +57,9 @@ jobs:
               - 'analysis_options.yaml'
               - 'all_lint_rules.yaml'
               - 'tools/*.dart'
+              - 'tools/flutter_free_check/**'
+              - 'webrtc/stream_dart_webrtc/**'
+              - 'webrtc/stream_webrtc_interface/**'
               - 'codecov.yml'
               - '.github/actions/setup-flutter/**'
               - '.github/actions/setup-melos/**'
@@ -453,11 +456,44 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
 
+  # stream_video must build without the Flutter SDK: compiles it with plain
+  # Dart, so a Flutter dependency cannot come back. Both targets, since each
+  # skips the other's conditional imports.
+  flutter-free:
+    name: stream_video without Flutter
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🎯 Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - name: 🔗 Check the stream_core Pin
+        run: |
+          pin() { grep -A4 '^  stream_core:' "$1" | awk '/ref:/ {print $2}'; }
+          if [[ -z "$(pin pubspec.yaml)" || "$(pin pubspec.yaml)" != "$(pin tools/flutter_free_check/pubspec.yaml)" ]]; then
+            echo "tools/flutter_free_check/pubspec.yaml pins another stream_core than pubspec.yaml, or no pin was found."
+            exit 1
+          fi
+
+      - name: 🌐 Compile stream_video without Flutter
+        working-directory: tools/flutter_free_check
+        run: |
+          dart pub get
+          dart compile js bin/main.dart -o build/main.js
+          dart compile exe bin/main.dart -o build/main
+
   # The one check to mark as required: it passes when every check above
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, flutter-free]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

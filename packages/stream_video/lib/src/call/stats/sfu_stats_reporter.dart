@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:battery_plus/battery_plus.dart';
-import 'package:flutter/services.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:thermal/thermal.dart';
 
 import '../../../../protobuf/video/sfu/signal_rpc/signal.pb.dart' as sfu;
 import '../../../globals.dart';
@@ -29,10 +26,36 @@ class SfuStatsReporter {
     final sharedStream = _ThermalMonitor.stream;
     if (sharedStream != null) {
       _thermalStatus = _ThermalMonitor.lastStatus;
-      _thermalStatusSubscription = sharedStream.listen((ThermalStatus status) {
+      _thermalStatusSubscription = sharedStream.listen((
+        DeviceThermalStatus status,
+      ) {
         _thermalStatus = status;
         _deviceTracer.trace(TraceTag.deviceThermalState, status.name);
       });
+    }
+  }
+
+  /// Whether the device is in battery saver mode, or null when unknown.
+  /// Traces each change.
+  Future<bool?> _readLowPowerMode() async {
+    final available =
+        CurrentPlatform.isAndroid ||
+        CurrentPlatform.isIos ||
+        CurrentPlatform.isMacOS ||
+        CurrentPlatform.isWindows;
+    if (!available) return null;
+
+    try {
+      final lowPowerMode = await StreamVideoPlatform.instance
+          .isInBatterySaveMode();
+      if (lowPowerMode != null && lowPowerMode != _lastLowPowerMode) {
+        _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
+        _lastLowPowerMode = lowPowerMode;
+      }
+      return lowPowerMode;
+    } catch (e) {
+      _logger.d(() => 'Failed to get battery save mode: $e');
+      return null;
     }
   }
 
@@ -52,9 +75,9 @@ class SfuStatsReporter {
 
   final _logger = taggedLogger(tag: 'SV:SfuStatsReporter');
 
-  StreamSubscription<ThermalStatus>? _thermalStatusSubscription;
+  StreamSubscription<DeviceThermalStatus>? _thermalStatusSubscription;
 
-  ThermalStatus? _thermalStatus;
+  DeviceThermalStatus? _thermalStatus;
   bool? _lastLowPowerMode;
 
   late final Tracer _deviceTracer;
@@ -142,24 +165,7 @@ class SfuStatsReporter {
           return;
         }
 
-        final batterySaveModeAvailable =
-            CurrentPlatform.isAndroid ||
-            CurrentPlatform.isIos ||
-            CurrentPlatform.isMacOS ||
-            CurrentPlatform.isWindows;
-
-        bool? lowPowerMode;
-        if (batterySaveModeAvailable) {
-          try {
-            lowPowerMode = await Battery().isInBatterySaveMode;
-            if (lowPowerMode != _lastLowPowerMode) {
-              _deviceTracer.trace(TraceTag.deviceLowPowerMode, lowPowerMode);
-              _lastLowPowerMode = lowPowerMode;
-            }
-          } on PlatformException {
-            _logger.d(() => 'Failed to get battery save mode from the device');
-          }
-        }
+        final lowPowerMode = await _readLowPowerMode();
 
         sfu_models.AndroidState? androidState;
         sfu_models.AppleState? appleState;
@@ -325,34 +331,44 @@ class SfuStatsReporter {
   }
 }
 
-/// Shared, never-cancelled bridge to `Thermal().onThermalStatusChanged`.
+/// Shared bridge to the registered platform's thermal status changes. It
+/// follows the platform registered when a reporter is created.
 class _ThermalMonitor {
   _ThermalMonitor._();
 
-  static StreamController<ThermalStatus>? _controller;
-  static ThermalStatus? _lastStatus;
-  static bool _initialized = false;
+  static final _controller = StreamController<DeviceThermalStatus>.broadcast();
+  static StreamVideoPlatform? _platform;
+  static StreamSubscription<DeviceThermalStatus>? _subscription;
+  static DeviceThermalStatus? _lastStatus;
 
-  static ThermalStatus? get lastStatus => _lastStatus;
+  static DeviceThermalStatus? get lastStatus => _lastStatus;
 
-  static Stream<ThermalStatus>? get stream {
+  static Stream<DeviceThermalStatus>? get stream {
     final available = CurrentPlatform.isAndroid || CurrentPlatform.isIos;
     if (!available) return null;
     _ensureSubscribed();
-    return _controller?.stream;
+    return _controller.stream;
   }
 
   static void _ensureSubscribed() {
-    if (_initialized) return;
-    _initialized = true;
-    _controller = StreamController<ThermalStatus>.broadcast();
+    final platform = StreamVideoPlatform.instance;
+    if (identical(platform, _platform)) return;
+    _platform = platform;
+    _lastStatus = null;
+    _subscription?.cancel();
+    _subscription = null;
     try {
-      Thermal().onThermalStatusChanged.listen((ThermalStatus status) {
-        _lastStatus = status;
-        _controller?.add(status);
-      });
+      _subscription = platform.thermalStatusChanges().listen(
+        (status) {
+          _lastStatus = status;
+          _controller.add(status);
+        },
+        onError: (Object _) {
+          // Thermal status not available.
+        },
+      );
     } catch (_) {
-      // Thermal plugin not available
+      // Thermal status not available.
     }
   }
 }

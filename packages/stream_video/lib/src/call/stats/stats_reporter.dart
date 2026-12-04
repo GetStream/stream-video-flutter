@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:battery_plus/battery_plus.dart';
 import 'package:collection/collection.dart';
 import 'package:state_notifier/state_notifier.dart';
-import 'package:thermal/thermal.dart';
 
 import '../../../stream_video.dart';
 import '../../webrtc/rtc_manager.dart';
@@ -12,18 +10,10 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
   StatsReporter({
     required this.rtcManager,
     required this.clientEnvironment,
-    Battery? battery,
-    Thermal? thermal,
-  }) : super(null) {
-    _battery = battery ?? Battery();
-    _thermal = thermal ?? Thermal();
-  }
+  }) : super(null);
 
   final RtcManager rtcManager;
   final ClientEnvironment clientEnvironment;
-
-  late Battery _battery;
-  late Thermal _thermal;
 
   CallMetrics? get currentMetrics => state;
 
@@ -86,6 +76,38 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
   /// Bits per second as kilobits per second.
   static double? _toKbps(double? bitsPerSecond) =>
       bitsPerSecond == null ? null : bitsPerSecond / 1000;
+
+  /// The battery level, or null where it is not read or unknown.
+  static Future<int?> _readBatteryLevel() async {
+    final available =
+        CurrentPlatform.isAndroid ||
+        CurrentPlatform.isIos ||
+        CurrentPlatform.isMacOS ||
+        CurrentPlatform.isWindows;
+    if (!available) return null;
+
+    try {
+      return await StreamVideoPlatform.instance.batteryLevel();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The thermal status, or null where it is not read or unknown.
+  static Future<DeviceThermalStatus?> _readThermalStatus() async {
+    if (!CurrentPlatform.isAndroid && !CurrentPlatform.isIos) return null;
+
+    try {
+      return await StreamVideoPlatform.instance.thermalStatus();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [history] with [sample] appended, keeping the last 50 samples.
+  static List<int> _appendSample(List<int>? history, int sample) {
+    return [...?history?.reversed.take(49).toList().reversed, sample];
+  }
 
   Future<void> _processStats(
     ({
@@ -208,42 +230,18 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
 
     // check battery and thermal state every 10th tick (by default every 100s)
     if (tick % 10 == 0) {
-      final batteryCheckAvailable =
-          CurrentPlatform.isAndroid ||
-          CurrentPlatform.isIos ||
-          CurrentPlatform.isMacOS ||
-          CurrentPlatform.isWindows;
-
-      try {
-        if (batteryCheckAvailable) {
-          batteryLevel = await _battery.batteryLevel;
-          batteryLevelHistory = <int>[
-            ...state?.batteryLevelHistory.reversed.take(49).toList().reversed ??
-                [],
-            batteryLevel,
-          ];
-        }
-      } catch (_) {
-        // Ignore battery read failures
+      final level = await _readBatteryLevel();
+      if (level != null) {
+        batteryLevel = level;
+        batteryLevelHistory = _appendSample(state?.batteryLevelHistory, level);
       }
 
-      final thermalStatusAvailable =
-          CurrentPlatform.isAndroid || CurrentPlatform.isIos;
-
-      try {
-        if (thermalStatusAvailable) {
-          final thermalStatus = await _thermal.thermalStatus;
-          thermalStatusHistory = <int>[
-            ...state?.thermalStatusHistory.reversed
-                    .take(49)
-                    .toList()
-                    .reversed ??
-                [],
-            ThermalStatus.values.indexOf(thermalStatus),
-          ];
-        }
-      } catch (_) {
-        // Ignore thermal read failures
+      final thermalStatus = await _readThermalStatus();
+      if (thermalStatus != null) {
+        thermalStatusHistory = _appendSample(
+          state?.thermalStatusHistory,
+          thermalStatus.index,
+        );
       }
     }
 

@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/protobuf/video/sfu/models/models.pb.dart'
-    show PerformanceStats;
+    show AndroidThermalState, PerformanceStats;
 import 'package:stream_video/protobuf/video/sfu/signal_rpc/signal.pb.dart'
     as sfu;
 import 'package:stream_video/src/call/stats/sfu_stats_reporter.dart';
@@ -16,6 +15,7 @@ import 'package:stream_video/src/webrtc/traced_peer_connection.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../../test_helpers.dart';
+import '../../fixtures/fake_stream_video_platform.dart';
 
 class MockRtcManager extends Mock implements RtcManager {
   @override
@@ -120,6 +120,13 @@ class FirstUnresponsiveSubscriber extends FakeSubscriber {
   }
 }
 
+final class _ThrowingThermalPlatform extends StreamVideoPlatform {
+  @override
+  Stream<DeviceThermalStatus> thermalStatusChanges() {
+    throw UnsupportedError('no thermal status');
+  }
+}
+
 SfuStatsReporter _createReporter({
   required MockCallSession callSession,
   required MockSfuClient sfuClient,
@@ -150,17 +157,6 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(sfu.SendStatsRequest());
-
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) async {
-            if (call.method == 'isInBatterySaveMode') {
-              return false;
-            }
-            return null;
-          },
-        );
   });
 
   group('SfuStatsReporter.flush', () {
@@ -196,6 +192,86 @@ void main() {
       reporter.stop();
 
       verify(() => sfuClient.sendStats(any())).called(1);
+    });
+
+    group('device state', () {
+      setUp(() {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+      });
+
+      tearDown(() {
+        CurrentPlatform.debugCurrentPlatformOverride = null;
+        StreamVideoPlatform.debugUnregister();
+      });
+
+      sfu.SendStatsRequest sentRequest() {
+        return verify(
+              () => sfuClient.sendStats(captureAny()),
+            ).captured.single
+            as sfu.SendStatsRequest;
+      }
+
+      test(
+        'sends the thermal status and battery saver mode it reads',
+        () async {
+          final thermal = StreamController<DeviceThermalStatus>.broadcast();
+          addTearDown(thermal.close);
+          StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+            batterySaveMode: () async => true,
+            thermalChanges: thermal.stream,
+          );
+
+          final reporter = _createReporter(
+            callSession: callSession,
+            sfuClient: sfuClient,
+            subscriber: subscriber,
+          );
+          thermal.add(DeviceThermalStatus.severe);
+          await pumpEventQueue();
+
+          await reporter.flush();
+          reporter.stop();
+
+          final request = sentRequest();
+          expect(
+            request.android.thermalState,
+            AndroidThermalState.ANDROID_THERMAL_STATE_SEVERE,
+          );
+          expect(request.android.isPowerSaverMode, isTrue);
+        },
+      );
+
+      test('is created when the thermal status changes throw', () async {
+        StreamVideoPlatform.instance = _ThrowingThermalPlatform();
+
+        final reporter = _createReporter(
+          callSession: callSession,
+          sfuClient: sfuClient,
+          subscriber: subscriber,
+        );
+
+        await reporter.flush();
+        reporter.stop();
+
+        expect(sentRequest().android.hasThermalState(), isFalse);
+      });
+
+      test('still sends when the battery saver read fails', () async {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () async => throw Exception('no battery'),
+        );
+
+        final reporter = _createReporter(
+          callSession: callSession,
+          sfuClient: sfuClient,
+          subscriber: subscriber,
+        );
+
+        await reporter.flush();
+        reporter.stop();
+
+        expect(sentRequest().android.hasIsPowerSaverMode(), isFalse);
+      });
     });
 
     group("the platform audio controller's trace", () {
@@ -329,21 +405,13 @@ void main() {
 
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
-        final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () {
             batteryAsked = true;
             return batteryRead.future;
           },
         );
-        addTearDown(
-          () => messenger.setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/battery'),
-            (call) async => false,
-          ),
-        );
+        addTearDown(StreamVideoPlatform.debugUnregister);
 
         final reporter = _createReporter(
           callSession: callSession,
@@ -373,21 +441,13 @@ void main() {
 
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
-        final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(
-          const MethodChannel('dev.fluttercommunity.plus/battery'),
-          (call) {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () {
             batteryAsked = true;
             return batteryRead.future;
           },
         );
-        addTearDown(
-          () => messenger.setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/battery'),
-            (call) async => false,
-          ),
-        );
+        addTearDown(StreamVideoPlatform.debugUnregister);
 
         final reporter = _createReporter(
           callSession: callSession,
