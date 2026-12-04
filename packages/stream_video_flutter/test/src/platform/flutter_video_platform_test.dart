@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:stream_video_flutter/src/platform/flutter_video_platform.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
@@ -43,7 +46,8 @@ void main() {
       binding
         ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
         ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.detached);
       await tester.pump();
 
       expect(states, [
@@ -51,6 +55,7 @@ void main() {
         VideoLifecycleState.inactive,
         VideoLifecycleState.hidden,
         VideoLifecycleState.paused,
+        VideoLifecycleState.detached,
       ]);
 
       // A change after cancelling would add to a closed controller and throw
@@ -60,7 +65,202 @@ void main() {
       binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await tester.pump();
 
-      expect(states, hasLength(4));
+      expect(states, hasLength(5));
+    });
+  });
+
+  group('device plugins', () {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    void mockChannel(String name, Object? Function(MethodCall call) answer) {
+      messenger.setMockMethodCallHandler(
+        MethodChannel(name),
+        (call) async => answer(call),
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(MethodChannel(name), null),
+      );
+    }
+
+    setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+    test('reads the battery level and battery saver mode', () async {
+      mockChannel(
+        'dev.fluttercommunity.plus/battery',
+        (call) => switch (call.method) {
+          'getBatteryLevel' => 42,
+          'isInBatterySaveMode' => true,
+          _ => null,
+        },
+      );
+      final platform = FlutterVideoPlatform();
+
+      expect(await platform.batteryLevel(), 42);
+      expect(await platform.isInBatterySaveMode(), isTrue);
+    });
+
+    test('maps every thermal status', () async {
+      var status = 0;
+      mockChannel('thermal', (_) => status);
+      final platform = FlutterVideoPlatform();
+
+      final statuses = <DeviceThermalStatus?>[];
+      for (status = 0; status <= 6; status++) {
+        statuses.add(await platform.thermalStatus());
+      }
+
+      expect(statuses, DeviceThermalStatus.values);
+    });
+
+    test(
+      'reports thermal status changes, starting with the current one',
+      () async {
+        mockChannel('thermal', (_) => 3);
+        final platform = FlutterVideoPlatform();
+
+        expect(
+          await platform.thermalStatusChanges().first,
+          DeviceThermalStatus.severe,
+        );
+      },
+    );
+
+    test('reports connectivity changes as one stream', () {
+      final platform = FlutterVideoPlatform();
+
+      expect(
+        platform.connectivityChanges(),
+        same(platform.connectivityChanges()),
+      );
+    });
+
+    test('prints with debugPrint', () {
+      final printed = <String?>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => printed.add(message);
+      addTearDown(() => debugPrint = original);
+
+      FlutterVideoPlatform().printLine('line');
+
+      expect(printed, ['line']);
+    });
+
+    group('environment', () {
+      setUp(() {
+        PackageInfo.setMockInitialValues(
+          appName: 'app',
+          packageName: 'io.example',
+          version: '1.2.3',
+          buildNumber: '4',
+          buildSignature: '',
+        );
+      });
+
+      tearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
+
+      test('reports the app and Android device', () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+        final deviceInfo = DeviceInfoPlugin.setMockInitialValues(
+          androidDeviceInfo: AndroidDeviceInfo.setMockInitialValues(
+            version: AndroidBuildVersion.setMockInitialValues(
+              codename: 'REL',
+              incremental: '',
+              previewSdkInt: 0,
+              release: '17',
+              sdkInt: 37,
+            ),
+            board: '',
+            bootloader: '',
+            brand: 'google',
+            device: 'shiba',
+            display: '',
+            fingerprint: '',
+            hardware: '',
+            host: '',
+            id: '',
+            manufacturer: 'Google',
+            model: 'Pixel 8',
+            product: '',
+            name: '',
+            supported32BitAbis: const [],
+            supported64BitAbis: const [],
+            supportedAbis: const [],
+            tags: '',
+            type: '',
+            isPhysicalDevice: true,
+            freeDiskSize: 0,
+            totalDiskSize: 0,
+            systemFeatures: const [],
+            isLowRamDevice: false,
+            physicalRamSize: 0,
+            availableRamSize: 0,
+          ),
+        );
+
+        final environment = await FlutterVideoPlatform(
+          deviceInfo: deviceInfo,
+        ).environment();
+
+        expect(environment.appName, 'app');
+        expect(environment.appVersion, '1.2.3');
+        expect(environment.osVersion, '17');
+        expect(environment.deviceModel, 'Google Pixel 8');
+      });
+
+      test('reports the iOS device', () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+        final deviceInfo = DeviceInfoPlugin.setMockInitialValues(
+          iosDeviceInfo: IosDeviceInfo.setMockInitialValues(
+            name: '',
+            systemName: 'iOS',
+            systemVersion: '27.1',
+            model: 'iPhone',
+            modelName: '',
+            localizedModel: '',
+            freeDiskSize: 0,
+            totalDiskSize: 0,
+            isPhysicalDevice: true,
+            isiOSAppOnMac: false,
+            isiOSAppOnVision: false,
+            physicalRamSize: 0,
+            availableRamSize: 0,
+            utsname: IosUtsname.setMockInitialValues(
+              sysname: '',
+              nodename: '',
+              release: '',
+              version: '',
+              machine: 'iPhone17,1',
+            ),
+          ),
+        );
+
+        final environment = await FlutterVideoPlatform(
+          deviceInfo: deviceInfo,
+        ).environment();
+
+        expect(environment.osVersion, '27.1');
+        expect(environment.deviceModel, 'iPhone17,1');
+      });
+
+      test('keeps the app info when the device info fails', () async {
+        // No mock: the device info plugin is not available in tests.
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.windows;
+
+        final environment = await FlutterVideoPlatform().environment();
+
+        expect(environment.appName, 'app');
+        expect(environment.osVersion, isNull);
+      });
+
+      test('reports only the app info on other platforms', () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.fuchsia;
+
+        final environment = await FlutterVideoPlatform().environment();
+
+        expect(environment.appName, 'app');
+        expect(environment.deviceModel, isNull);
+      });
     });
   });
 }

@@ -4,7 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/protobuf/video/sfu/models/models.pb.dart'
-    show PerformanceStats;
+    show AndroidThermalState, PerformanceStats;
 import 'package:stream_video/protobuf/video/sfu/signal_rpc/signal.pb.dart'
     as sfu;
 import 'package:stream_video/src/call/stats/sfu_stats_reporter.dart';
@@ -185,6 +185,71 @@ void main() {
       reporter.stop();
 
       verify(() => sfuClient.sendStats(any())).called(1);
+    });
+
+    group('device state', () {
+      setUp(() {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+      });
+
+      tearDown(() {
+        CurrentPlatform.debugCurrentPlatformOverride = null;
+        StreamVideoPlatform.debugUnregister();
+      });
+
+      sfu.SendStatsRequest sentRequest() {
+        return verify(
+              () => sfuClient.sendStats(captureAny()),
+            ).captured.single
+            as sfu.SendStatsRequest;
+      }
+
+      test(
+        'sends the thermal status and battery saver mode it reads',
+        () async {
+          final thermal = StreamController<DeviceThermalStatus>.broadcast();
+          addTearDown(thermal.close);
+          StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+            batterySaveMode: () async => true,
+            thermalChanges: thermal.stream,
+          );
+
+          final reporter = _createReporter(
+            callSession: callSession,
+            sfuClient: sfuClient,
+            subscriber: subscriber,
+          );
+          thermal.add(DeviceThermalStatus.severe);
+          await pumpEventQueue();
+
+          await reporter.flush();
+          reporter.stop();
+
+          final request = sentRequest();
+          expect(
+            request.android.thermalState,
+            AndroidThermalState.ANDROID_THERMAL_STATE_SEVERE,
+          );
+          expect(request.android.isPowerSaverMode, isTrue);
+        },
+      );
+
+      test('still sends when the battery saver read fails', () async {
+        StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+          batterySaveMode: () async => throw Exception('no battery'),
+        );
+
+        final reporter = _createReporter(
+          callSession: callSession,
+          sfuClient: sfuClient,
+          subscriber: subscriber,
+        );
+
+        await reporter.flush();
+        reporter.stop();
+
+        expect(sentRequest().android.hasIsPowerSaverMode(), isFalse);
+      });
     });
 
     group("the platform audio controller's trace", () {

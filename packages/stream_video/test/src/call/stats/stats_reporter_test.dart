@@ -79,4 +79,17 @@ void main() {
       expect(metrics?.thermalStatusHistory, isEmpty);
     },
   );
+
+  test('reads only the battery level on macOS', () async {
+    CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
+    StreamVideoPlatform.instance = FakeStreamVideoPlatform(
+      battery: 80,
+      thermal: DeviceThermalStatus.light,
+    );
+
+    final metrics = await firstTick();
+
+    expect(metrics?.batteryLevelHistory, [80]);
+    expect(metrics?.thermalStatusHistory, isEmpty);
+  });
 }
