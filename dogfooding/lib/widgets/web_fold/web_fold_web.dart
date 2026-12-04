@@ -64,35 +64,15 @@ Stream<WebFold?> webFolds() {
 
 WebFold? _readFold() {
   final segments = _viewport?.segments?.toDart;
-  if (segments == null || segments.length != 2) return null;
+  if (segments == null) return null;
 
-  final first = segments[0];
-  final second = segments[1];
-  final halfOpened = switch (_devicePosture?.type) {
-    null => true,
-    final type => type == 'folded',
-  };
-
-  // Side by side when the second segment starts to the right of the first.
-  if (second.left >= first.left + first.width) {
-    final position = first.left + first.width;
-    return WebFold(
-      axis: Axis.horizontal,
-      position: position,
-      extent: second.left - position,
-      halfOpened: halfOpened,
-    );
-  }
-  if (second.top >= first.top + first.height) {
-    final position = first.top + first.height;
-    return WebFold(
-      axis: Axis.vertical,
-      position: position,
-      extent: second.top - position,
-      halfOpened: halfOpened,
-    );
-  }
-  return null;
+  return WebFold.fromSegments(
+    [
+      for (final segment in segments)
+        Rect.fromLTWH(segment.left, segment.top, segment.width, segment.height),
+    ],
+    posture: _devicePosture?.type,
+  );
 }
 
 /// The `window.viewport` object of the Viewport Segments API.
