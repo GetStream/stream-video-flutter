@@ -1491,9 +1491,13 @@ class LocalMediaController {
     _isSettingAudioOutput = true;
     final Result<None> result;
     try {
-      result =
-          await _session()?.setAudioOutputDevice(device) ??
-          failureWithError('Session is null');
+      final session = _session();
+      result = session != null
+          ? await session.setAudioOutputDevice(device)
+          // An HLS call has no session; its player follows the state.
+          : _stateManager.callState.playbackType.isHls
+          ? const Result.success(none)
+          : failureWithError('Session is null');
     } finally {
       _isSettingAudioOutput = false;
     }
