@@ -116,8 +116,8 @@ class StreamParticipantsButton extends StatelessWidget {
           ],
         ),
       ],
-      builder: (context, handle, _) =>
-          button(participants.isEmpty ? null : handle.toggle),
+      builder: (context, menu, _) =>
+          button(participants.isEmpty ? null : menu.toggle),
     );
   }
 }

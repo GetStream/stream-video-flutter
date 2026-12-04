@@ -37,11 +37,11 @@ class DeveloperOptionsMenu extends StatelessWidget {
         // Open rather than folded: it is the only section in this menu.
         StreamMenuSection(heading: failures.heading, entries: failures.entries),
       ],
-      builder: (context, handle, _) => CallFeatureButton(
+      builder: (context, menu, _) => CallFeatureButton(
         icon: Icon(context.streamIcons.command),
         tooltip: 'Developer options',
-        selected: handle.isOpen,
-        onPressed: handle.toggle,
+        selected: menu.isOpen,
+        onPressed: menu.toggle,
       ),
     );
   }

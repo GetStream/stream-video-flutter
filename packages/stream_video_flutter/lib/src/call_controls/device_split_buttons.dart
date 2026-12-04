@@ -1,4 +1,5 @@
-// StreamSplitButton is still experimental in stream_core_flutter.
+// StreamSplitButton and StreamAdaptiveMenuAnchor are still experimental in
+// stream_core_flutter.
 // ignore_for_file: experimental_member_use
 
 import 'package:flutter/widgets.dart';
@@ -409,16 +410,16 @@ class _DeviceSplitButton extends StatelessWidget {
       // the leading half can be pressed is the caller's to say — a failed
       // open is worth retrying — while the caret follows what it has to
       // offer, which is nothing when the platform named no device.
-      builder: (context, handle, _) => StreamCallButtonBadge(
+      builder: (context, menu, _) => StreamCallButtonBadge(
         badge: unavailable ? const CallControlErrorBadge() : null,
         child: StreamSplitButton.icon(
           leadingIcon: Icon(icon),
-          trailingIcon: Icon(caret(isOpen: handle.isOpen)),
+          trailingIcon: Icon(caret(isOpen: menu.isOpen)),
           variant: enabled || unavailable ? .regular : .destructive,
           leadingTooltip: tooltip,
           trailingTooltip: trailingTooltip,
           onLeadingPressed: onPressed,
-          onTrailingPressed: noChoice ? null : handle.toggle,
+          onTrailingPressed: noChoice ? null : menu.toggle,
         ),
       ),
     );

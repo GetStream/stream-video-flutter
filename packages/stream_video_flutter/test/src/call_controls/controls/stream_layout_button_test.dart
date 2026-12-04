@@ -155,14 +155,13 @@ void main() {
       await tester.tap(find.byIcon(icons.speakerLeftFill).first);
       await tester.pumpAndSettle();
 
-      final selected = find.byWidgetPredicate(
-        (widget) => widget is Semantics && widget.properties.checked == true,
-      );
-
-      expect(selected, findsOneWidget);
       expect(
-        find.descendant(of: selected, matching: find.text('Speaker (Left)')),
-        findsOneWidget,
+        tester.getSemantics(find.text('Speaker (Left)').last),
+        containsSemantics(isChecked: true),
+      );
+      expect(
+        tester.getSemantics(find.text('Speaker (Right)').last),
+        containsSemantics(isChecked: false),
       );
     });
 

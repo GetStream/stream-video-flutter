@@ -100,11 +100,11 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
             // The control bar runs along the bottom of the call.
             direction: .up,
             sections: _sections(context, state),
-            builder: (context, handle, _) => CallFeatureButton(
+            builder: (context, menu, _) => CallFeatureButton(
               icon: Icon(widget.icon),
               tooltip: 'More',
-              selected: handle.isOpen,
-              onPressed: handle.toggle,
+              selected: menu.isOpen,
+              onPressed: menu.toggle,
             ),
           );
         },
@@ -118,14 +118,14 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
     return [
       if (!size.hasReactions)
         StreamMenuSection(
-          content: (context, handle) => StreamCallReactionPicker(
+          content: (context, menu) => StreamCallReactionPicker(
             call: widget.call,
-            onReactionSent: handle.close,
+            onReactionSent: menu.close,
           ),
         ),
       if (_effectsSupported)
         StreamMenuSection(
-          // No handle: the strip stays open so several filters can be tried.
+          // No menu: the strip stays open so several filters can be tried.
           content: (context, _) => BackgroundFiltersMenuItem(call: widget.call),
         ),
       StreamMenuSection(entries: _actions(context, state, size)),

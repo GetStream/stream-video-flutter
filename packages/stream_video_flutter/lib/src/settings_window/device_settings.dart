@@ -257,12 +257,12 @@ class _IncomingVideoQualitySelectState
                   ],
                 ),
               ],
-              builder: (context, handle, _) => StreamSelectInput(
+              builder: (context, menu, _) => StreamSelectInput(
                 labelText: translations.deviceSettingsIncomingVideoQuality,
                 leading: Icon(context.streamIcons.videoFill),
                 valueText: quality.label(context),
-                isOpen: handle.isOpen,
-                onPressed: handle.toggle,
+                isOpen: menu.isOpen,
+                onPressed: menu.toggle,
               ),
             ),
             // Drawn here rather than as the field's helper text, which is

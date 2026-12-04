@@ -171,7 +171,7 @@ Read them from the context extensions — `context.streamColorScheme`,
 belong to the older system.
 
 One trap: the barrel re-exports core as
-`export 'package:stream_core_flutter/core.dart' hide StreamTextTheme;`. Naming
+`export 'package:stream_core_flutter/video.dart' hide StreamTextTheme;`. Naming
 `StreamTextTheme` in a file that also imports core directly is therefore
 ambiguous — let the accessors infer instead. `StreamIcons` used to be hidden the
 same way, because this repo shipped a three-icon class of that name; that class

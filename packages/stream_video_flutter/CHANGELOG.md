@@ -356,7 +356,12 @@
 - `StreamAdaptiveMenuAnchor`, `StreamContextMenuAnchor`, `StreamContextMenuHeading`, `StreamEmptyState`, `StreamModalDialog`, `StreamModalWindow`, `StreamRadioIndicator`, `StreamSelectInput` and `StreamTabBar` now come from `stream_core_flutter` 0.5.5 and follow its API.
 - `StreamMenuOption` is renamed `StreamMenuEntry`, its `closesMenu` is `closeOnActivate`, and `StreamMenuSection.options` is `entries`.
 - `StreamMenuDirection` is replaced by `VerticalDirection`.
-- `hasNoOptions` on an `Iterable<StreamMenuSection>` is replaced by `hasEntries`.
+- `hasNoOptions` on an `Iterable<StreamMenuSection>` is replaced by `!hasEntries`.
+- `StreamMenuHandle` is replaced by `StreamAdaptiveMenuController`.
+- `StreamSelectInputType` and `StreamSelectInput.type` are removed; pass `StreamSelectInputStyle.ghost` as `style` instead.
+- `StreamModalDialog.showCloseButton` and `onClose` move to `StreamModalHeader`, and `StreamModalDialog.defaultConstraints` is removed.
+- `StreamAdaptiveMenuAnchorStyle.menuItemStyle` is removed; use `StreamAdaptiveMenuAnchor.menuItemStyle`.
+- `StreamModalWindowStyle.backgroundColor` is removed.
 - `StreamAdaptiveMenuAnchor.builder` receives a `StreamAdaptiveMenuController` and a `child`.
 - `StreamSelectInput`'s `value` and `expanded` are renamed `valueText` and `isOpen`.
 - `StreamModalDialog` takes a `header`, typically a `StreamModalHeader`, and `content` instead of `title`, `headerActions` and `child`.

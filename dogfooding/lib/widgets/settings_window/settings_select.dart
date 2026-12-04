@@ -75,14 +75,14 @@ class SettingsSelect<T> extends StatelessWidget {
               ],
             ),
           ],
-          builder: (context, handle, _) => StreamSelectInput(
+          builder: (context, menu, _) => StreamSelectInput(
             leading: switch (fieldIcon) {
               final icon? => Icon(icon),
               null => null,
             },
             valueText: selected?.label,
-            isOpen: handle.isOpen,
-            onPressed: handle.toggle,
+            isOpen: menu.isOpen,
+            onPressed: menu.toggle,
           ),
         ),
       ],

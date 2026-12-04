@@ -59,7 +59,7 @@ class StreamDeviceSelect extends StatelessWidget {
       // A field is a wide anchor, and a narrow popup under it reads as
       // belonging to something else.
       matchAnchorWidth: true,
-      builder: (context, handle, _) {
+      builder: (context, menu, _) {
         Widget field = StreamSelectInput(
           labelText: labelText,
           leading: Icon(icon),
@@ -67,8 +67,8 @@ class StreamDeviceSelect extends StatelessWidget {
           hintText: context.translations.defaultDevice,
           // True for a sheet as well as a popup, so the caret points the same
           // way on every platform.
-          isOpen: handle.isOpen,
-          onPressed: enabled && !noChoice ? handle.toggle : null,
+          isOpen: menu.isOpen,
+          onPressed: enabled && !noChoice ? menu.toggle : null,
         );
 
         if (tooltip case final tooltip?) {

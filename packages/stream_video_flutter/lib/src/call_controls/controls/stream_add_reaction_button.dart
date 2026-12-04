@@ -43,7 +43,7 @@ class StreamAddReactionButton extends StatelessWidget {
       direction: menuDirection,
       sections: [
         StreamMenuSection(
-          content: (context, handle) => Padding(
+          content: (context, menu) => Padding(
             padding: EdgeInsets.fromLTRB(
               spacing.sm,
               spacing.xs,
@@ -52,16 +52,16 @@ class StreamAddReactionButton extends StatelessWidget {
             ),
             child: StreamCallReactionPicker(
               call: call,
-              onReactionSent: handle.close,
+              onReactionSent: menu.close,
             ),
           ),
         ),
       ],
-      builder: (context, handle, _) => CallControlButton(
+      builder: (context, menu, _) => CallControlButton(
         icon: Icon(reactionIcon ?? context.streamIcons.emojiAddFill),
         tooltip: translations.callControlsReaction,
-        isSelected: handle.isOpen,
-        onPressed: handle.toggle,
+        isSelected: menu.isOpen,
+        onPressed: menu.toggle,
       ),
     );
   }

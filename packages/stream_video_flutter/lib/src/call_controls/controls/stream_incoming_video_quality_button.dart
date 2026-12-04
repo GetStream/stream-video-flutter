@@ -105,16 +105,16 @@ class _StreamIncomingVideoQualityButtonState
               ],
             ),
           ],
-          builder: (context, handle, _) => Padding(
+          builder: (context, menu, _) => Padding(
             padding: _tapTargetInset(context),
             child: Tooltip(
               message: translations.deviceSettingsIncomingVideoQuality,
               child: StreamButton(
                 style: StreamButtonStyle.secondary,
                 iconLeft: Icon(context.streamIcons.slidersFill),
-                iconRight: Icon(_caret(context, isOpen: handle.isOpen)),
-                isSelected: handle.isOpen,
-                onPressed: handle.toggle,
+                iconRight: Icon(_caret(context, isOpen: menu.isOpen)),
+                isSelected: menu.isOpen,
+                onPressed: menu.toggle,
                 child: Text(quality.shortLabel(context)),
               ),
             ),

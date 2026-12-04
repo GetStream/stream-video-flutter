@@ -97,8 +97,7 @@ class StreamLayoutButton extends StatelessWidget {
           ],
         ),
       ],
-      builder: (context, handle, _) =>
-          _button(context, onPressed: handle.toggle),
+      builder: (context, menu, _) => _button(context, onPressed: menu.toggle),
     );
   }
 }

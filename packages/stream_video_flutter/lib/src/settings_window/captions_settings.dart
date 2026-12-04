@@ -215,12 +215,12 @@ class _LanguageCard extends StatelessWidget {
               ],
             ),
           ],
-          builder: (context, handle, _) => StreamSelectInput(
+          builder: (context, menu, _) => StreamSelectInput(
             labelText: translations.captionsSettingsLanguage,
             leading: Icon(context.streamIcons.translate),
             valueText: _label(context, captions.language),
-            isOpen: handle.isOpen,
-            onPressed: captions.canChangeLanguage ? handle.toggle : null,
+            isOpen: menu.isOpen,
+            onPressed: captions.canChangeLanguage ? menu.toggle : null,
           ),
         ),
       ),
