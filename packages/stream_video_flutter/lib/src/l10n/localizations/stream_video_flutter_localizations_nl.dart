@@ -132,6 +132,16 @@ class StreamVideoFlutterLocalizationsNl
       'De video van de host is niet beschikbaar.';
 
   @override
+  String get livestreamPlaybackFailed =>
+      'De livestream kon niet worden afgespeeld.';
+
+  @override
+  String get livestreamTapToPlay => 'Tik om af te spelen';
+
+  @override
+  String get livestreamPlay => 'Afspelen';
+
+  @override
   String get livestreamBackstage => 'Backstage';
 
   @override
