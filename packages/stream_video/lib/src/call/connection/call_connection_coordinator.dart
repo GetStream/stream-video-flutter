@@ -29,6 +29,9 @@ class CallConnectionCoordinator {
 
   /// The HLS playback the coordinator granted at join, if any.
   PlaybackResponse? _hlsGrant;
+
+  /// The coordinator's id of the call session the last join joined.
+  String _callSessionId = '';
   CallHlsPlayback? _hls;
 
   /// The HLS playback of a call the coordinator sent to HLS at join.
@@ -1102,6 +1105,7 @@ class CallConnectionCoordinator {
         success: (success) {
           _sfuStatsOptions = success.data.statsOptions;
           _hlsGrant = success.data.playback;
+          _callSessionId = success.data.metadata.session.id;
 
           _session?.rtcManager?.subscriber.tracer.setEnabled(
             _sfuStatsOptions!.enableRtcStats,
@@ -1333,6 +1337,11 @@ class CallConnectionCoordinator {
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
+      createStatsReporter: (player, tracer) => _createHlsStatsReporter(
+        grant,
+        player: player,
+        tracer: tracer,
+      ),
     );
     try {
       hls.start();
@@ -1355,6 +1364,36 @@ class CallConnectionCoordinator {
     _setPhase(const ConnectionConnected());
     _publishStatus();
     return const JoinSucceeded();
+  }
+
+  /// The `hls_stats` reporter of [player], or null when the call sends no
+  /// HLS stats.
+  HlsStatsReporter? _createHlsStatsReporter(
+    PlaybackResponse grant, {
+    required HlsPlayer player,
+    required HlsStatsTracer tracer,
+  }) {
+    final environment = videoEnvironmentManager.environment;
+    return HlsStatsReporter.create(
+      send: (request) => _call._coordinatorClient.reportHlsStats(
+        callCid: _call.callCid,
+        request: request,
+      ),
+      player: player,
+      tracer: tracer,
+      statsOptions: _sfuStatsOptions!,
+      statsToken: grant.statsToken,
+      callSessionId: _callSessionId,
+      unifiedSessionId: _unifiedSessionId!,
+      client: (
+        sdk: streamSdkName,
+        sdkVersion: environment.sdkVersion,
+        os: environment.osName,
+        osVersion: environment.osVersion,
+        browser: environment.browserName,
+        browserVersion: environment.browserVersion,
+      ),
+    );
   }
 
   /// Makes [session] the call's session; the one it replaces is superseded.

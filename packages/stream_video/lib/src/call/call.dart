@@ -61,6 +61,8 @@ import 'call_events.dart';
 import 'call_host.dart';
 import 'hls/call_hls_playback.dart';
 import 'hls/hls_player.dart';
+import 'hls/hls_stats_reporter.dart';
+import 'hls/hls_stats_tracer.dart';
 import 'call_reject_reason.dart';
 import 'call_type.dart';
 import 'connection/connection_executor.dart';
