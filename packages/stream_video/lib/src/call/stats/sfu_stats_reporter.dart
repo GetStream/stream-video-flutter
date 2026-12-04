@@ -356,14 +356,19 @@ class _ThermalMonitor {
     _platform = platform;
     _lastStatus = null;
     _subscription?.cancel();
-    _subscription = platform.thermalStatusChanges().listen(
-      (status) {
-        _lastStatus = status;
-        _controller.add(status);
-      },
-      onError: (Object _) {
-        // Thermal status not available.
-      },
-    );
+    _subscription = null;
+    try {
+      _subscription = platform.thermalStatusChanges().listen(
+        (status) {
+          _lastStatus = status;
+          _controller.add(status);
+        },
+        onError: (Object _) {
+          // Thermal status not available.
+        },
+      );
+    } catch (_) {
+      // Thermal status not available.
+    }
   }
 }
