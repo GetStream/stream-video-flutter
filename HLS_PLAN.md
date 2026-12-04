@@ -299,3 +299,28 @@ be built in parallel.
   `stream_core` is a git dependency), and an SDK size variant `stream_video_hls`, whose size minus
   `stream_video_flutter` is the HLS cost.
 - Native CI filters (`android_*` / `ios_*`) come with the first native tests in steps 4 and 5.
+
+### 4. Android player
+
+- `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2, the version `video_player` uses, so
+  an app with both resolves to one (Android pinned 1.6.1). It renders into a
+  `SurfaceProducer`, sets the surface again in `onSurfaceAvailable`, and drops it in
+  `onSurfaceCleanup` (background), so the audio keeps playing. Main thread only.
+- States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
+  before the first play is `loading`, after a seek `seeking`, ready but not playing is `paused`).
+- Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except a
+  4xx other than 408/429, which fails at once (`http_<status>`). Retried load errors go out as
+  `recoverableError` (once per code until playback plays); `BEHIND_LIVE_WINDOW` seeks to the live
+  position and prepares again. The 60 s load timeout is the Dart one from step 2.
+- Live edge: when playback resumes after a stall or pause and is behind the live position by more
+  than the playlist hold-back (6 s without one), it seeks to the live position, also once the
+  playlist refresh arrives; `resume()` always seeks to it.
+- Audio: `USAGE_MEDIA` / movie content with audio focus, pause on becoming noisy, network wake
+  lock. Mute is the player volume.
+- Metrics: played bits and duration from `onLoadCompleted` of video media segments, dropped
+  frames, `totalBufferedDuration`, the window edge offset, and the program date time from
+  `currentLiveOffset`.
+- `example/` is now a full app (workspace member) with `integration_test/hls_player_test.dart`,
+  which plays a public HLS stream on a device (first frame, playing, metrics, pause, resume) and
+  checks that a 404 playlist fails with `http_404`. Run locally; CI has no device.
+
