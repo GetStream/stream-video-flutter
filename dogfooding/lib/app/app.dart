@@ -38,28 +38,30 @@ class _StreamDogFoodingAppState extends State<StreamDogFoodingApp> {
   }
 
   Future<void> _loadApp(BuildContext context) async {
-    // Initialise Firebase
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    if (kFirebaseSupported) {
+      // Initialise Firebase
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
 
-    // Configure crash handlers
-    FlutterError.onError = (errorDetails) {
-      if (kDebugMode) {
-        // In development mode, simply print to console.
-        FlutterError.dumpErrorToConsole(errorDetails);
-      } else {
-        // In production mode, report all uncaught errors to Crashlytics.
-        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-      }
-    };
+      // Configure crash handlers
+      FlutterError.onError = (errorDetails) {
+        if (kDebugMode) {
+          // In development mode, simply print to console.
+          FlutterError.dumpErrorToConsole(errorDetails);
+        } else {
+          // In production mode, report all uncaught errors to Crashlytics.
+          FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+        }
+      };
 
-    // Pass all uncaught asynchronous errors that aren't handled by the Flutter
-    // framework to Crashlytics
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
+      // Pass all uncaught asynchronous errors that aren't handled by the Flutter
+      // framework to Crashlytics
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
 
     // Initialise injector, use demo env for production
     if (kIsProd) {

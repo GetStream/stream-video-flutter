@@ -22,6 +22,10 @@ const String _kWebFlavor = String.fromEnvironment('WEB_FLAVOR');
 /// Whether the app runs as the production build.
 bool get kIsProd => (kIsWeb ? _kWebFlavor : appFlavor) == 'prod';
 
+/// Firebase has no Linux implementation, so the app runs without it there.
+bool get kFirebaseSupported =>
+    kIsWeb || defaultTargetPlatform != TargetPlatform.linux;
+
 /// Returns the chat channel type to use for [environment].
 ///
 /// Custom environments use the type configured on [CustomEnvironmentLoader]
