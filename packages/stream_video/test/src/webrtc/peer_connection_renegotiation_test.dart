@@ -970,35 +970,115 @@ void main() {
       expect(sp.hasIceEverConnected, isTrue);
     });
 
+    const gracePeriod = StreamPeerConnection.noLocalCandidatesGracePeriod;
+    const justBeforeGrace = Duration(milliseconds: 1999);
+
     test('gathering that completes without a local candidate asks for a '
-        'rejoin', () {
-      final pc = _FakeRtcPeerConnection();
-      final sp = _build(
-        pc: pc,
-        type: StreamPeerType.subscriber,
-        iceConnected: false,
-      );
+        'rejoin after the grace period', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
 
-      final calls = <(SfuReconnectionStrategy, ReconnectionNeededReason)>[];
-      sp.onReconnectionNeeded = (_, strategy, reason) =>
-          calls.add((strategy, reason));
+        final calls = <(SfuReconnectionStrategy, ReconnectionNeededReason)>[];
+        sp.onReconnectionNeeded = (_, strategy, reason) =>
+            calls.add((strategy, reason));
 
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
-      );
-      // The end-of-candidates marker carries no candidate.
-      pc.capturedOnIceCandidate!(rtc.RTCIceCandidate('', '0', 0));
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
-      );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        // The end-of-candidates marker carries no candidate.
+        pc.capturedOnIceCandidate!(rtc.RTCIceCandidate('', '0', 0));
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
 
-      expect(sp.hasNoLocalCandidates, isTrue);
-      expect(calls, [
-        (
-          SfuReconnectionStrategy.rejoin,
-          ReconnectionNeededReason.noLocalCandidates,
-        ),
-      ]);
+        expect(sp.hasNoLocalCandidates, isTrue);
+        async.elapse(justBeforeGrace);
+        expect(calls, isEmpty);
+
+        async.elapse(gracePeriod - justBeforeGrace);
+        expect(sp.hasNoLocalCandidates, isTrue);
+        expect(calls, [
+          (
+            SfuReconnectionStrategy.rejoin,
+            ReconnectionNeededReason.noLocalCandidates,
+          ),
+        ]);
+      });
+    });
+
+    test('a candidate after gathering completed asks for nothing', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.publisher,
+          iceConnected: false,
+        );
+
+        var calls = 0;
+        sp.onReconnectionNeeded = (_, _, _) => calls++;
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(const Duration(milliseconds: 50));
+        pc.capturedOnIceCandidate!(_localCandidate());
+        async.elapse(gracePeriod * 2);
+
+        expect(sp.hasNoLocalCandidates, isFalse);
+        expect(calls, 0);
+      });
+    });
+
+    test('ICE connecting after gathering completed asks for nothing', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        _build(
+          pc: pc,
+          type: StreamPeerType.publisher,
+          iceConnected: false,
+        ).onReconnectionNeeded = (_, _, _) =>
+            fail('no rejoin expected');
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        pc.capturedOnIceConnectionState!(
+          rtc.RTCIceConnectionState.RTCIceConnectionStateConnected,
+        );
+        async.elapse(gracePeriod * 2);
+      });
+    });
+
+    test('leaving during the grace period asks for nothing', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.publisher,
+          iceConnected: false,
+        )..onReconnectionNeeded = (_, _, _) => fail('no rejoin expected');
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        sp.stopRecovery();
+        async.elapse(gracePeriod * 2);
+      });
     });
 
     test('gathering that finds a local candidate asks for nothing', () {
@@ -1025,32 +1105,62 @@ void main() {
     });
 
     test('a new gathering round counts its candidates afresh', () {
-      final pc = _FakeRtcPeerConnection();
-      final sp = _build(
-        pc: pc,
-        type: StreamPeerType.subscriber,
-        iceConnected: false,
-      );
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
 
-      final reasons = <ReconnectionNeededReason>[];
-      sp.onReconnectionNeeded = (_, _, reason) => reasons.add(reason);
+        final reasons = <ReconnectionNeededReason>[];
+        sp.onReconnectionNeeded = (_, _, reason) => reasons.add(reason);
 
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
-      );
-      pc.capturedOnIceCandidate!(_localCandidate());
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
-      );
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
-      );
-      expect(sp.hasNoLocalCandidates, isFalse);
-      pc.capturedOnIceGatheringState!(
-        rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
-      );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceCandidate!(_localCandidate());
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        expect(sp.hasNoLocalCandidates, isFalse);
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(gracePeriod);
 
-      expect(reasons, [ReconnectionNeededReason.noLocalCandidates]);
+        expect(reasons, [ReconnectionNeededReason.noLocalCandidates]);
+      });
+    });
+
+    test('a new gathering round restarts the grace period', () {
+      fakeAsync((async) {
+        final pc = _FakeRtcPeerConnection();
+        final sp = _build(
+          pc: pc,
+          type: StreamPeerType.subscriber,
+          iceConnected: false,
+        );
+
+        var calls = 0;
+        sp.onReconnectionNeeded = (_, _, _) => calls++;
+
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
+        );
+        async.elapse(justBeforeGrace);
+        pc.capturedOnIceGatheringState!(
+          rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
+        );
+        async.elapse(gracePeriod * 2);
+        expect(calls, 0);
+      });
     });
   });
 
