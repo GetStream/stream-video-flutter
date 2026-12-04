@@ -157,7 +157,7 @@ be built in parallel.
   `JoinCallRequest`; `playback { type, playlist_url, reason, stats_token }` on `JoinCallResponse`;
   `enable_hls_stats`, `reporting_hls_interval_ms` on `StatsOptions`; the `hls_stats` endpoint and its
   request. Test that blank credentials decode.
-- [ ] **2. HLS join in `stream_video`.**
+- [x] **2. HLS join in `stream_video`.** #1788
   - `Call.join(enableHlsPlayback: false)`; `CallState.playbackType`, `hlsPlaybackState`,
     `hlsPlaybackError`; the `@internal` `HlsPlayer` / `HlsPlayerFactory` contract and the
     `hlsPlayerFactory` registration on `StreamVideo`; a fake player for tests.
@@ -211,7 +211,7 @@ be built in parallel.
 
 ## Step details
 
-### 2. HLS join in `stream_video`
+### 2. HLS join in `stream_video` (#1788)
 
 - **Contract** (`lib/src/call/hls/hls_player.dart`, exported from `package:stream_video/hls.dart`
   for `stream_video_hls`; only `HlsPlayerFactory` is in the main barrel; `@sealed`, so
