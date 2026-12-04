@@ -1031,6 +1031,7 @@ void main() {
         );
         async.elapse(const Duration(milliseconds: 50));
         pc.capturedOnIceCandidate!(_localCandidate());
+        expect(async.pendingTimers, isEmpty);
         async.elapse(gracePeriod * 2);
 
         expect(sp.hasNoLocalCandidates, isFalse);
@@ -1057,6 +1058,7 @@ void main() {
         pc.capturedOnIceConnectionState!(
           rtc.RTCIceConnectionState.RTCIceConnectionStateConnected,
         );
+        expect(async.pendingTimers, isEmpty);
         async.elapse(gracePeriod * 2);
       });
     });
@@ -1187,6 +1189,7 @@ void main() {
           rtc.RTCIceGatheringState.RTCIceGatheringStateComplete,
         );
         sp.stopRecovery();
+        expect(async.pendingTimers, isEmpty);
         async.elapse(gracePeriod * 2);
       });
     });
@@ -1268,6 +1271,7 @@ void main() {
         pc.capturedOnIceGatheringState!(
           rtc.RTCIceGatheringState.RTCIceGatheringStateGathering,
         );
+        expect(async.pendingTimers, isEmpty);
         async.elapse(gracePeriod * 2);
         expect(calls, 0);
       });
