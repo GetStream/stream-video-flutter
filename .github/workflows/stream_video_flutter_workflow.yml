@@ -36,6 +36,7 @@ jobs:
       # native code its example app builds against; see "Detect Native Changes".
       android_test_packages: ${{ steps.native_tests.outputs.android }}
       ios_test_packages: ${{ steps.native_tests.outputs.ios }}
+      web_filters: ${{ steps.filter.outputs.web_filters }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,6 +63,10 @@ jobs:
               - '.github/actions/setup-melos/**'
               - '.github/actions/select-xcode/**'
               - '.github/workflows/scripts/**'
+              - '.github/workflows/stream_video_flutter_workflow.yml'
+            web_filters:
+              - 'packages/stream_video_filters/web_files/**'
+              - 'packages/stream_video_filters/tool/web_bundle/**'
               - '.github/workflows/stream_video_flutter_workflow.yml'
 
       # One filter per package and platform, named <platform>_<package>, over
@@ -191,6 +196,39 @@ jobs:
 
       - name: 🧪 Browser Test
         run: melos run test:web --no-select
+
+  # The browser files of stream_video_filters are built from the versions
+  # pinned in tool/web_bundle, and committed minified. Rebuilding them has to
+  # give the committed files back.
+  web_filters:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true' && (github.event_name == 'push' || needs.gate.outputs.web_filters == 'true')
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Anonymous checkout: the org IP allow list refuses only signed-in requests.
+      - name: Git Checkout
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPOSITORY"
+          git fetch -q --depth=1 --no-tags origin "$SHA"
+          git checkout -q --detach FETCH_HEAD
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+
+      - name: Rebuild the web filter files
+        run: bash packages/stream_video_filters/tool/web_bundle/update.sh
+
+      - name: Compare with the committed files
+        run: |
+          if ! git diff --exit-code --stat -- packages/stream_video_filters/web_files/ \
+              || [[ -n "$(git ls-files --others --exclude-standard -- packages/stream_video_filters/web_files/)" ]]; then
+            echo "::error::packages/stream_video_filters/web_files does not match tool/web_bundle. Run 'melos run update:web_filters' and commit the result."
+            exit 1
+          fi
 
   # Gates cognitive complexity on the declarations a PR touches.
   #
@@ -457,7 +495,7 @@ jobs:
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

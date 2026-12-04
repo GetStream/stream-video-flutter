@@ -71,6 +71,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
   /// else the switch is gone and an encrypted call cannot be joined.
   final bool _encryptionSupported = EncryptionManager.isSupported;
 
+  /// Whether the device can blur the background, which shows the blur toggle.
+  bool _blurSupported = false;
+
   /// Whether to create the call encrypted. Only meaningful until the call
   /// exists, after which the call itself is the answer.
   bool _encryptionEnabled = false;
@@ -114,6 +117,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void initState() {
     super.initState();
     _lobbyController = StreamLobbyController(call: widget.call);
+    if (AppFeature.backgroundBlur.isSupported) {
+      unawaited(
+        StreamVideoFilters.isSupported().then((supported) {
+          if (!supported) return;
+          // Downloads the video effects while the user sets up the call, so
+          // the first one applies quickly. Only does work on web.
+          unawaited(StreamVideoFilters.preload());
+          if (mounted) setState(() => _blurSupported = true);
+        }),
+      );
+    }
 
     // An invite that carries a key is an invite to an encrypted call, so the
     // user has nothing to fill in. For a call that does not exist yet, it also
@@ -350,7 +364,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     // and it needs nothing from here.
     final extras = [
       const StreamLobbyParticipantsButton(),
-      if (AppFeature.backgroundBlur.isSupported) const _BlurToggle(),
+      if (_blurSupported) const _BlurToggle(),
     ];
     final actions = isMobileDevice
         ? StreamLobbyActions.regular(extraControls: extras)
