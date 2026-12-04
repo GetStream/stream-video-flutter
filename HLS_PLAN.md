@@ -447,7 +447,10 @@ be built in parallel.
   needs a layer in the window hierarchy) and creates an
   `AVPictureInPictureController(playerLayer:)` with `requiresLinearPlayback` and
   `canStartPictureInPictureAutomaticallyFromInline`, so the window opens when the app goes to the
-  background. Released with the player. Apps need the `audio` background mode.
+  background. The player counts the renderers that ask for it (a renderer withdraws its request on
+  dispose), sets up once a window becomes key when none is yet, answers `pip_unsupported` on a
+  device without picture in picture, and logs a window that fails to start. Released with the
+  player. Apps need the `audio` background mode.
   Not verified yet: iOS 27 simulators report `isPictureInPictureSupported()` false (checked on
   the iPhone Duo and iPhone 17 Pro simulators), so the example's PiP test skips there; it needs a
   device. The iOS SDK found an `AVPlayerLayer` inside a PiP view stops drawing after
