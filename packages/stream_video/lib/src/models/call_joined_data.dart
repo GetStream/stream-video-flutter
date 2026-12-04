@@ -14,6 +14,7 @@ class CallJoinedData extends Equatable {
     required this.metadata,
     required this.credentials,
     required this.statsOptions,
+    this.playback,
   });
 
   final StreamCallCid callCid;
@@ -22,6 +23,9 @@ class CallJoinedData extends Equatable {
   final CallCredentials credentials;
   final StatsOptions statsOptions;
 
+  /// The playback the coordinator granted instead of an SFU connection.
+  final PlaybackResponse? playback;
+
   @override
   List<Object?> get props => [
     callCid,
@@ -29,11 +33,12 @@ class CallJoinedData extends Equatable {
     metadata,
     credentials,
     statsOptions,
+    playback,
   ];
 
   @override
   String toString() {
     return 'CallJoined{callCid: $callCid, wasCreated: $wasCreated, '
-        'metadata: $metadata, credentials: $credentials, statsOptions: $statsOptions}';
+        'metadata: $metadata, credentials: $credentials, statsOptions: $statsOptions, playback: ${playback?.type}}';
   }
 }

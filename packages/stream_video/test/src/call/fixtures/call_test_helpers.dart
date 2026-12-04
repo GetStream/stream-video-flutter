@@ -255,6 +255,8 @@ MockCoordinatorClient setupMockCoordinatorClient({
       video: any(named: 'video'),
       membersLimit: any(named: 'membersLimit'),
       e2ee: any(named: 'e2ee'),
+      allowHlsPlayback: any(named: 'allowHlsPlayback'),
+      unifiedSessionId: any(named: 'unifiedSessionId'),
     ),
   ).thenAnswer(
     (_) => Future.value(
