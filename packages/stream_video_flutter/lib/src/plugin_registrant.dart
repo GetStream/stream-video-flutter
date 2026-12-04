@@ -3,8 +3,9 @@ import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart';
 
 import 'platform/flutter_video_platform.dart';
 
-/// Registers the WebRTC plugin's engine, which stream_video uses on Android,
-/// iOS, macOS, Windows and Linux, and Flutter's platform services.
+/// Registers Flutter's platform services for stream_video, and the WebRTC
+/// plugin's engine, which stream_video uses on Android, iOS, macOS, Windows
+/// and Linux.
 ///
 /// Flutter's plugin registrant calls [registerWith] before the app's `main`,
 /// and before the entry point of every Flutter engine the app starts, such as

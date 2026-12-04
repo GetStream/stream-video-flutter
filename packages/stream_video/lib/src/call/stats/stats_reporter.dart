@@ -206,12 +206,18 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
 
       try {
         if (batteryCheckAvailable) {
-          batteryLevel = await StreamVideoPlatform.instance.batteryLevel() ?? 0;
-          batteryLevelHistory = <int>[
-            ...state?.batteryLevelHistory.reversed.take(49).toList().reversed ??
-                [],
-            batteryLevel,
-          ];
+          final level = await StreamVideoPlatform.instance.batteryLevel();
+          if (level != null) {
+            batteryLevel = level;
+            batteryLevelHistory = <int>[
+              ...state?.batteryLevelHistory.reversed
+                      .take(49)
+                      .toList()
+                      .reversed ??
+                  [],
+              level,
+            ];
+          }
         }
       } catch (_) {
         // Ignore battery read failures

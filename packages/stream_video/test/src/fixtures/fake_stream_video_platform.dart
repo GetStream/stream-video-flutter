@@ -1,19 +1,42 @@
 import 'package:stream_video/stream_video.dart';
 
-/// Platform services with a settable screen size and battery saver read.
+/// Platform services that report what the test sets.
 final class FakeStreamVideoPlatform extends StreamVideoPlatform {
-  FakeStreamVideoPlatform({this.screen, this.batterySaveMode});
+  FakeStreamVideoPlatform({
+    this.screen,
+    this.batterySaveMode,
+    this.battery,
+    this.thermal,
+    this.environmentInfo = const PlatformEnvironment(),
+  });
 
   /// The size [screenDimension] reports.
   RtcVideoDimension? screen;
 
-  /// Answers [isInBatterySaveMode]; reports `false` when null.
+  /// Answers [isInBatterySaveMode]; unknown when null.
   Future<bool?> Function()? batterySaveMode;
+
+  /// The level [batteryLevel] reports.
+  int? battery;
+
+  /// The status [thermalStatus] reports.
+  DeviceThermalStatus? thermal;
+
+  /// What [environment] reports.
+  PlatformEnvironment environmentInfo;
 
   @override
   RtcVideoDimension? screenDimension() => screen;
 
   @override
-  Future<bool?> isInBatterySaveMode() async =>
-      batterySaveMode == null ? false : await batterySaveMode!();
+  Future<bool?> isInBatterySaveMode() async => batterySaveMode?.call();
+
+  @override
+  Future<int?> batteryLevel() async => battery;
+
+  @override
+  Future<DeviceThermalStatus?> thermalStatus() async => thermal;
+
+  @override
+  Future<PlatformEnvironment> environment() async => environmentInfo;
 }

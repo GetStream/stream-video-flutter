@@ -1,5 +1,5 @@
-import '../platform/stream_video_platform.dart';
 import '../../../protobuf/video/sfu/models/models.pb.dart' as sfu_models;
+import '../platform/stream_video_platform.dart';
 
 extension ThermalStatusExt on DeviceThermalStatus {
   sfu_models.AndroidThermalState toAndroidThermalState() {

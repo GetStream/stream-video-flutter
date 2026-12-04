@@ -324,7 +324,7 @@ void main() {
             return batteryRead.future;
           },
         );
-        addTearDown(StreamVideoPlatform.reset);
+        addTearDown(StreamVideoPlatform.debugUnregister);
 
         final reporter = _createReporter(
           callSession: callSession,
@@ -360,7 +360,7 @@ void main() {
             return batteryRead.future;
           },
         );
-        addTearDown(StreamVideoPlatform.reset);
+        addTearDown(StreamVideoPlatform.debugUnregister);
 
         final reporter = _createReporter(
           callSession: callSession,
