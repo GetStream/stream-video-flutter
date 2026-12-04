@@ -28,7 +28,13 @@ android {
     }
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 23
+    }
+
+    dependencies {
+        // The version video_player uses, so an app with both resolves to one.
+        implementation "androidx.media3:media3-exoplayer:1.9.2"
+        implementation "androidx.media3:media3-exoplayer-hls:1.9.2"
     }
 }
 

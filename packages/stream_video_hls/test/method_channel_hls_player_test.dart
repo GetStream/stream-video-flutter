@@ -289,14 +289,12 @@ void main() {
   });
 
   test('the factory supports only the platforms with a player', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final previous = StreamHlsPlayerFactory.supportedPlatforms;
-    addTearDown(() => StreamHlsPlayerFactory.supportedPlatforms = previous);
 
-    expect(const StreamHlsPlayerFactory().isSupported, isFalse);
-
-    StreamHlsPlayerFactory.supportedPlatforms = {TargetPlatform.android};
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(const StreamHlsPlayerFactory().isSupported, isTrue);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(const StreamHlsPlayerFactory().isSupported, isFalse);
   });
 }
