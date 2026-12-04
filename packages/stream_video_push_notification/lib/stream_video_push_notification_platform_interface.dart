@@ -176,9 +176,18 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   /// The push tokens as the platform issues them. iOS sends the VoIP token
   /// whenever PushKit issues one, and an empty one when PushKit invalidates
   /// it, and the APNs token once each time the plugin is configured and
-  /// again when it changes; Android sends none yet. A token the platform
-  /// refuses to issue is logged, not sent.
+  /// again when it changes. Android sends each FCM token Firebase issues
+  /// while the app runs, when [receivesPushTokenUpdates] says it does. A
+  /// token the platform refuses to issue is logged, not sent.
   Stream<PushTokenUpdate> get onPushTokenUpdated => const Stream.empty();
+
+  /// Whether [onPushTokenUpdated] sends the tokens of [kind] the platform
+  /// issues from now on. On iOS, it always sends the VoIP and APNs tokens. On
+  /// Android, it sends the FCM tokens only while the plugin's own Firebase
+  /// messaging service is the one Firebase hands new tokens to: an app with
+  /// `firebase_messaging`, or a messaging service of its own, gets them there
+  /// instead.
+  Future<bool> receivesPushTokenUpdates(PushTokenKind kind) async => false;
 
   /// Stores the callback handles of the background handler the app
   /// registered: the plugin's [dispatcher] and the app's [factory] and

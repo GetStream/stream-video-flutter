@@ -16,15 +16,21 @@ abstract class PushTokenSource {
   /// Emits a token whenever the platform issues a new one.
   Stream<String> get onRefresh;
 
+  /// Whether [tokens] goes on to follow [onRefresh] after reading [current].
+  /// When it does not, [tokens] ends after the current token, so the next
+  /// registration reads the token again.
+  @protected
+  Future<bool> followsRefreshes(String? current) async => true;
+
   /// The current token, when there is one, followed by every refresh.
   ///
   /// Refreshes are listened to before the current token is read, and held
   /// until it is emitted, so one the platform sends while the read is in
   /// flight is not lost and still comes after the token it replaces. A read
-  /// that fails ends the stream, so the next registration reads again. A
-  /// refresh that carries the token emitted last is left out, as when the
-  /// platform sends the token just read; a token that comes back after
-  /// another one is not.
+  /// that fails ends the stream, so the next registration reads again, and so
+  /// does a source that does not [followsRefreshes]. A refresh that carries
+  /// the token emitted last is left out, as when the platform sends the token
+  /// just read; a token that comes back after another one is not.
   Stream<String> get tokens async* {
     final refreshes = ReplaySubject<String>();
     final subscription = onRefresh.listen(
@@ -36,6 +42,7 @@ abstract class PushTokenSource {
     try {
       final current = await token();
       if (current != null) yield current;
+      if (!await followsRefreshes(current)) return;
 
       var last = current;
       yield* refreshes.where((refreshed) {
@@ -138,9 +145,23 @@ final class FcmTokenSource extends _NativePushTokenSource {
     return super.token();
   }
 
-  /// Empty: the plugin does not hear about Firebase issuing a new token. So
-  /// [tokens] ends after the current one, and the next registration reads the
-  /// token again.
+  /// Whether the plugin hears of the tokens Firebase issues: only when its own
+  /// Firebase messaging service is the one Firebase hands them to. Otherwise,
+  /// or when the plugin cannot say, [tokens] ends after the current one, and
+  /// the next registration reads the token again. So it does without a
+  /// current token: Firebase may not have been set up yet, or failed to
+  /// issue one, and does not report a token it already had once it does.
   @override
-  Stream<String> get onRefresh => const Stream.empty();
+  Future<bool> followsRefreshes(String? current) async {
+    if (current == null) return false;
+    try {
+      return await StreamVideoPushNotificationPlatform.instance
+          .receivesPushTokenUpdates(PushTokenKind.fcm);
+    } catch (error) {
+      taggedLogger(tag: 'SV:PNTokens').w(
+        () => 'Could not tell whether FCM token refreshes are heard: $error',
+      );
+      return false;
+    }
+  }
 }

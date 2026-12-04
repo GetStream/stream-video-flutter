@@ -86,6 +86,20 @@
             </intent-filter>
         </receiver>
 
+        <!--
+          Hears the FCM tokens Firebase issues, so the client registers them at once. Firebase
+          hands its events to its highest-priority service only: this one outranks only
+          Firebase's own at -500, which ignores tokens, and yields to FlutterFire's, to any an
+          app declares without a priority, and to any other library's.
+        -->
+        <service
+            android:name="io.getstream.video.flutter.stream_video_push_notification.messaging.StreamFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter android:priority="-499">
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Keep the process alive while the registered background handler runs a push. -->
         <service
             android:name="io.getstream.video.flutter.stream_video_push_notification.background.BackgroundPushJobService"

@@ -51,8 +51,9 @@ final class StreamVideoPushProvider {
   final PushProvider type;
 
   /// Emits the current push token for the device, then each new token the
-  /// platform reports. A stream that ends is listened to again the next time
-  /// the device registers, which is how the default FCM token is read again.
+  /// platform reports. Every registration of the device listens to a new
+  /// stream, so the token is read again each time; the provider has to
+  /// create a new stream on each call.
   Stream<String> get onTokenRefresh => _tokenStreamProvider();
 
   final TokenStreamProvider _tokenStreamProvider;

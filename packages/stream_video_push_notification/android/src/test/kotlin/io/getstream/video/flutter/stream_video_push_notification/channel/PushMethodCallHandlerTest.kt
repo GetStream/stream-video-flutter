@@ -26,6 +26,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,8 +73,11 @@ class PushMethodCallHandlerTest {
             firebaseTokens,
             backgroundHandlers,
             pushClaims = { pushClaims },
+            receivesFcmTokens = { receivesFcmTokens },
         )
     }
+
+    private var receivesFcmTokens = false
 
     @After
     fun releaseTelecom() {
@@ -266,6 +270,20 @@ class PushMethodCallHandlerTest {
 
         verify(exactly = 3) { result.success("") }
         verify(exactly = 0) { firebaseTokens.token(any()) }
+    }
+
+    @Test
+    fun `receivesPushTokenUpdates answers whether the plugin's service gets FCM tokens`() {
+        call("receivesPushTokenUpdates", mapOf("kind" to "fcm"))
+        receivesFcmTokens = true
+        call("receivesPushTokenUpdates", mapOf("kind" to "fcm"))
+        call("receivesPushTokenUpdates", mapOf("kind" to "apns"))
+
+        verifyOrder {
+            result.success(false)
+            result.success(true)
+            result.success(false)
+        }
     }
 
     @Test

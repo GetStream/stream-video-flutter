@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_video_push_notification/src/manager/push_token_source.dart';
@@ -29,6 +30,16 @@ class _FakePushPlatform extends StreamVideoPushNotificationPlatform {
     asked.add(kind);
     await readGate?.future;
     return tokens[kind];
+  }
+
+  /// What [receivesPushTokenUpdates] answers, unless [receivesError] is set.
+  bool receives = false;
+  Exception? receivesError;
+
+  @override
+  Future<bool> receivesPushTokenUpdates(PushTokenKind kind) async {
+    if (receivesError case final error?) throw error;
+    return receives;
   }
 }
 
@@ -217,12 +228,70 @@ void main() {
       expect(await const FcmTokenSource().token(), isNull);
     });
 
-    test('ends after the current token, so the next registration reads it '
-        'again', () async {
+    test('ends after the current token when the plugin hears no refresh, so '
+        'the next registration reads it again', () async {
       platform.tokens[PushTokenKind.fcm] = 'fcm-token';
 
       final result = await collect(const FcmTokenSource(), [
         (kind: PushTokenKind.fcm, token: 'sent'),
+      ]);
+
+      expect(result.tokens, ['fcm-token']);
+      expect(result.done, isTrue);
+    });
+
+    test('follows the FCM tokens the plugin hears Firebase issue', () async {
+      platform
+        ..tokens[PushTokenKind.fcm] = 'fcm-token'
+        ..receives = true;
+
+      final result = await collect(const FcmTokenSource(), [
+        (kind: PushTokenKind.fcm, token: 'fcm-token'),
+        (kind: PushTokenKind.apns, token: 'APNS'),
+        (kind: PushTokenKind.fcm, token: ''),
+        (kind: PushTokenKind.fcm, token: 'refreshed'),
+      ]);
+
+      expect(result.tokens, ['fcm-token', 'refreshed']);
+      expect(result.done, isFalse);
+    });
+
+    test('keeps a token issued while the current one is read', () async {
+      platform
+        ..tokens[PushTokenKind.fcm] = 'fcm-token'
+        ..receives = true
+        ..readGate = Completer<void>();
+
+      final tokens = <String>[];
+      final subscription = const FcmTokenSource().tokens.listen(tokens.add);
+      await pumpEventQueue();
+      platform.updates.add((kind: PushTokenKind.fcm, token: 'refreshed'));
+      platform.readGate!.complete();
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(tokens, ['fcm-token', 'refreshed']);
+    });
+
+    test('ends without a token, so the next registration reads again, even '
+        'when the plugin hears refreshes', () async {
+      platform.receives = true;
+
+      final result = await collect(const FcmTokenSource(), [
+        (kind: PushTokenKind.fcm, token: 'refreshed'),
+      ]);
+
+      expect(result.tokens, isEmpty);
+      expect(result.done, isTrue);
+    });
+
+    test('ends after the current token when the plugin cannot say', () async {
+      platform
+        ..tokens[PushTokenKind.fcm] = 'fcm-token'
+        ..receivesError = PlatformException(code: 'error');
+
+      final result = await collect(const FcmTokenSource(), [
+        (kind: PushTokenKind.fcm, token: 'refreshed'),
       ]);
 
       expect(result.tokens, ['fcm-token']);

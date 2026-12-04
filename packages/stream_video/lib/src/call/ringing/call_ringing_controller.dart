@@ -69,6 +69,18 @@ class CallRingingController {
   /// not taken for an answer from elsewhere.
   bool _rejecting = false;
 
+  /// Completes once the accept in progress here has sent its request, or
+  /// stopped without sending one. `null` when no accept is in progress.
+  Completer<void>? _acceptSending;
+
+  /// Completes with the result of the accept in progress here. `null` when
+  /// no accept is in progress.
+  Completer<Result<None>>? _acceptResult;
+
+  /// The result of the accept in progress on this call, or `null` when none
+  /// is.
+  Future<Result<None>>? get acceptInProgress => _acceptResult?.future;
+
   RingStatePoller? _ringStatePoller;
   StreamSubscription<CallState>? _ringStatePollerStatusSubscription;
 
@@ -85,6 +97,22 @@ class CallRingingController {
       return failureWithError('invalid status: $status');
     }
 
+    final sending = _acceptSending = Completer<void>();
+    final settled = _acceptResult = Completer<Result<None>>();
+    var result = failureWithError<None>('accept did not finish');
+    try {
+      return result = await _accept(state, sending);
+    } finally {
+      if (!sending.isCompleted) sending.complete();
+      settled.complete(result);
+      if (identical(_acceptResult, settled)) {
+        _acceptSending = null;
+        _acceptResult = null;
+      }
+    }
+  }
+
+  Future<Result<None>> _accept(CallState state, Completer<void> sending) async {
     // Awaited only when there is work, so the call is marked accepted in the
     // same turn as the accept when nothing is replaced.
     final preparing = _prepareToAccept();
@@ -94,13 +122,39 @@ class CallRingingController {
 
     // Optimistically mark the call as accepted
     _stateManager.lifecycleCallAccepted();
+
+    // Before the accept goes out. Another client in this process, such as one
+    // the push plugin's background engine built for an earlier push, follows
+    // the same ring and takes the server's echo of this accept for an answer
+    // from another device. The native side is all the clients share: once it
+    // holds the ring as accepted, the ring end that client asks for leaves it
+    // alone, instead of declining it under the call being joined here.
+    await _dismissNativeRing();
+
+    // Only once the native side holds the ring as accepted: a decline the
+    // user taps on the native ring until then still rejects the call.
     _clientState.markCallAcceptedOnThisDevice(_callCid, _call);
+
+    // The call can be rejected or left while the native side answers, as by
+    // a decline tapped on the native ring. Sending the accept then would
+    // record it after the reject.
+    final current = _stateManager.callState.status;
+    if (current.isDisconnected || _rejecting) {
+      _logger.w(() => '[accept] rejected (call was left): $current');
+      _clientState.clearCallAcceptedOnThisDevice(_callCid, _call);
+      await _undoNativeAccept();
+      return failureWithError('call was left while accepting: $current');
+    }
 
     _accepting = true;
     _acceptReachedServer = false;
     final Result<None> result;
     try {
-      result = await _coordinatorClient.acceptCall(cid: state.callCid);
+      final accepting = _coordinatorClient.acceptCall(cid: state.callCid);
+      // A join that waited for the answer goes on from here, so the server
+      // gets the accept before the join.
+      sending.complete();
+      result = await accepting;
     } finally {
       _accepting = false;
     }
@@ -109,6 +163,9 @@ class CallRingingController {
       // Revert the optimistic acceptance so the user can retry or reject.
       _stateManager.lifecycleCallAccepted(accepted: false);
       _clientState.clearCallAcceptedOnThisDevice(_callCid, _call);
+      // The native side holds the ring as accepted now, which a later ring
+      // end leaves alone.
+      await _undoNativeAccept();
       return result;
     }
 
@@ -120,7 +177,6 @@ class CallRingingController {
       _logger.w(() => '[accept] response failed, but accepted: $result');
     }
 
-    await _dismissNativeRing();
     return const Result.success(none);
   }
 
@@ -131,6 +187,15 @@ class CallRingingController {
       await _pushNotificationManager()?.onCallAccepted(_callCid.value);
     } catch (e, stk) {
       _logger.e(() => '[accept] dismissing the native ring failed: $e\n$stk');
+    }
+  }
+
+  // Tells the native call UI that the accept it was told about failed.
+  Future<void> _undoNativeAccept() async {
+    try {
+      await _pushNotificationManager()?.onCallAcceptFailed(_callCid.value);
+    } catch (e, stk) {
+      _logger.e(() => '[accept] ending the native call failed: $e\n$stk');
     }
   }
 
@@ -242,7 +307,8 @@ class CallRingingController {
 
   /// Waits until a ringing call is answered: an outgoing ring by a callee, an
   /// incoming one by the current user. Succeeds at once when the call does
-  /// not ring, and fails when nobody answers in time.
+  /// not ring, and fails when nobody answers in time. An incoming ring
+  /// accepted here is answered once its accept has gone out to the server.
   ///
   /// Once [left] completes the wait ends with `null`, and its timer stops.
   Future<Result<None>?> awaitAnswer({required Future<void> left}) {
@@ -268,10 +334,24 @@ class CallRingingController {
         (status) => status is CallStatusIncoming && status.acceptedByMe,
         timeout,
         left,
-      );
+      ).then((result) => _afterAcceptSent(result, left));
     }
 
-    return Future.value(const Result.success(none));
+    return _afterAcceptSent(const Result.success(none), left);
+  }
+
+  // Holds an answered wait until the accept in progress here has gone out,
+  // so the join that waited does not reach the server before the accept.
+  Future<Result<None>?> _afterAcceptSent(
+    Result<None>? result,
+    Future<void> left,
+  ) async {
+    final sending = _acceptSending;
+    if (result is! Success || sending == null) return result;
+
+    var wasLeft = false;
+    await Future.any([sending.future, left.then((_) => wasLeft = true)]);
+    return wasLeft && !sending.isCompleted ? null : result;
   }
 
   Future<Result<None>?> _awaitStatus(

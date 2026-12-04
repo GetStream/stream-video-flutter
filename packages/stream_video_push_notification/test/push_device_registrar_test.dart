@@ -327,19 +327,40 @@ void main() {
       expect(createdIds(), unorderedEquals([_voipToken, _apnToken]));
     });
 
-    test('reads the APNs token once while it follows it', () async {
-      final instance = registrar(registerApnDeviceToken: true);
-      instance
-        ..registerDevice()
-        ..registerDevice();
-      await pumpEventQueue();
-      apnsTokens.refresh('apn-token-2');
+    test(
+      'reads the APNs token again on each call, and follows it once',
+      () async {
+        final instance = registrar(registerApnDeviceToken: true);
+        instance
+          ..registerDevice()
+          ..registerDevice();
+        await pumpEventQueue();
+        apnsTokens.refresh('apn-token-2');
+        await pumpEventQueue();
+
+        expect(apnsTokens.reads, 2);
+        expect(
+          createdIds(),
+          unorderedEquals([_voipToken, _apnToken, 'apn-token-2']),
+        );
+      },
+    );
+
+    test('a refresh that never reached the stream is registered by the next '
+        'call', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+      final instance = registrar()..registerDevice();
       await pumpEventQueue();
 
-      expect(apnsTokens.reads, 1);
+      // Firebase rotated the token while nothing listened.
+      fcmTokens.current = 'fcm-token-2';
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      expect(createdIds(), [_fcmToken, 'fcm-token-2']);
       expect(
-        createdIds(),
-        unorderedEquals([_voipToken, _apnToken, 'apn-token-2']),
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
+        'fcm-token-2',
       );
     });
 
@@ -413,7 +434,7 @@ void main() {
       await pumpEventQueue();
 
       expect(createdIds(), [_voipToken, _voipToken]);
-      expect(voipTokens.reads, 1);
+      expect(voipTokens.reads, 2);
       expect(
         (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
         _voipToken,
@@ -447,7 +468,7 @@ void main() {
         createdIds().where((id) => id == _apnToken),
         [_apnToken, _apnToken],
       );
-      expect(apnsTokens.reads, 1);
+      expect(apnsTokens.reads, 2);
       expect(
         (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenKey),
         _apnToken,

@@ -98,6 +98,65 @@ void main() {
     });
   });
 
+  group('receivesPushTokenUpdates', () {
+    final calls = <MethodCall>[];
+    Object? answer;
+
+    setUp(() {
+      calls.clear();
+      answer = true;
+      messenger.setMockMethodCallHandler(platform.methodChannel, (call) async {
+        calls.add(call);
+        return answer;
+      });
+    });
+
+    test('asks the Android plugin about the kind', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.fcm),
+        isTrue,
+      );
+      expect(calls.single.method, 'receivesPushTokenUpdates');
+      expect(calls.single.arguments, {'kind': 'fcm'});
+
+      answer = null;
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.fcm),
+        isFalse,
+      );
+    });
+
+    test('on iOS answers VoIP and APNs tokens without asking', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.voip),
+        isTrue,
+      );
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.apns),
+        isTrue,
+      );
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.fcm),
+        isFalse,
+      );
+      expect(calls, isEmpty);
+    });
+
+    test('answers false elsewhere without asking', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
+
+      expect(
+        await platform.receivesPushTokenUpdates(PushTokenKind.apns),
+        isFalse,
+      );
+      expect(calls, isEmpty);
+    });
+  });
+
   group('onPushTokenUpdated', () {
     /// Sends [messages] on the event channel once something listens. The
     /// channel stays open, as it does on device.

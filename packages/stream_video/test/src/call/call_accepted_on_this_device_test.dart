@@ -101,6 +101,9 @@ void main() {
 
       final call = createIncomingCall();
       final acceptFuture = call.accept();
+      await untilCalled(
+        () => mockCoordinatorClient.acceptCall(cid: any(named: 'cid')),
+      );
 
       expect(streamVideo.ringing.isCallAcceptedOnThisDevice(cid), isTrue);
 
