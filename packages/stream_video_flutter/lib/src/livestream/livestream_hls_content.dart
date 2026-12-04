@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../stream_video_flutter.dart';
@@ -29,6 +30,7 @@ final class LivestreamHlsVideoProperties {
   const LivestreamHlsVideoProperties({
     required this.call,
     this.videoFit = VideoFit.adaptive,
+    this.enablePictureInPicture = false,
   });
 
   /// The call playing over HLS.
@@ -37,6 +39,11 @@ final class LivestreamHlsVideoProperties {
   /// How the video fills its space, such as the player's `videoFit` or, in
   /// fullscreen, its `fullscreenVideoFit`.
   final VideoFit videoFit;
+
+  /// Whether the video should move to a picture-in-picture window when the
+  /// app goes to the background. The iOS player sets this up itself; on
+  /// Android the call UI shows the video in its own window.
+  final bool enablePictureInPicture;
 }
 
 /// The livestream of a call the backend sent to HLS: the video from
@@ -51,6 +58,7 @@ class LivestreamHlsContent extends StatefulWidget {
     required this.call,
     this.videoBuilder,
     this.videoFit = VideoFit.adaptive,
+    this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
   });
 
   /// The call playing over HLS.
@@ -62,6 +70,10 @@ class LivestreamHlsContent extends StatefulWidget {
 
   /// How the video fills its space.
   final VideoFit videoFit;
+
+  /// Whether, and how, the video moves to a picture-in-picture window when
+  /// the app goes to the background.
+  final PictureInPictureConfiguration pictureInPictureConfiguration;
 
   @override
   State<LivestreamHlsContent> createState() => _LivestreamHlsContentState();
@@ -108,9 +120,15 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
   Widget build(BuildContext context) {
     final call = widget.call;
     final translations = context.translations;
+    final pipEnabled =
+        widget.pictureInPictureConfiguration.enablePictureInPicture;
     final video = widget.videoBuilder?.call(
       context,
-      LivestreamHlsVideoProperties(call: call, videoFit: widget.videoFit),
+      LivestreamHlsVideoProperties(
+        call: call,
+        videoFit: widget.videoFit,
+        enablePictureInPicture: pipEnabled,
+      ),
     );
     if (video == null) {
       return LivestreamStatusCard(title: translations.livestreamPlaybackFailed);
@@ -127,6 +145,14 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
         return Stack(
           fit: StackFit.expand,
           children: [
+            if (CurrentPlatform.isAndroid && pipEnabled)
+              StreamPictureInPictureAndroidView(
+                call: call,
+                configuration: hlsPictureInPictureConfiguration(
+                  widget.pictureInPictureConfiguration,
+                  widget.videoBuilder,
+                ),
+              ),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: canToggle
@@ -172,4 +198,27 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
       },
     );
   }
+}
+
+/// [configuration] with the HLS video from [videoBuilder] as the Android
+/// window's content, unless it has a window builder of its own.
+@internal
+@visibleForTesting
+PictureInPictureConfiguration hlsPictureInPictureConfiguration(
+  PictureInPictureConfiguration configuration,
+  LivestreamHlsVideoBuilder? videoBuilder,
+) {
+  final android = configuration.androidPiPConfiguration;
+  if (android.callPictureInPictureWidgetBuilder != null ||
+      videoBuilder == null) {
+    return configuration;
+  }
+  return configuration.copyWith(
+    androidPiPConfiguration: android.copyWith(
+      callPictureInPictureWidgetBuilder: (context, call) => videoBuilder(
+        context,
+        LivestreamHlsVideoProperties(call: call, videoFit: VideoFit.contain),
+      ),
+    ),
+  );
 }

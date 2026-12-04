@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../stream_video_flutter.dart';
+import '../../../renderer/hls_video_track_id.dart';
 import '../../../renderer/rendered_video_sizes.dart';
 import 'android_pip_track.dart';
 
@@ -234,6 +235,10 @@ class _StreamPictureInPictureAndroidViewState
   // The id of the track the overlay shows, or null when there is none or a
   // custom builder decides what is shown.
   String? _pipTrackId() {
+    // On HLS there are no tracks: the HLS video reports its size itself.
+    final state = call.state.value;
+    if (state.playbackType.isHls) return hlsVideoTrackId(state.callCid);
+
     final hasCustomBuilder =
         widget
             .configuration
