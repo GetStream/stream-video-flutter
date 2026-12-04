@@ -81,7 +81,6 @@ jobs:
             # The C++ shared by Linux, Windows and Embedded Linux.
             cpp_tests:
               - 'webrtc/stream_webrtc_flutter/common/cpp/**'
-              - '.github/workflows/scripts/native-tests.sh'
 
   # No `name:`: the ruleset requires `analyze` by job ID, which this job shares.
   analyze:
