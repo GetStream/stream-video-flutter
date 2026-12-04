@@ -172,7 +172,7 @@ be built in parallel.
   - Apply the coordinator participant-count event while joined over HLS (ignored once joined today).
   - Call-level pause/resume and audio mute that drive the player.
   - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
-- [ ] **3. `hls_stats` reporter** (Dart, in `stream_video`): sessions, cumulative stats, stall
+- [x] **3. `hls_stats` reporter** #1789 (Dart, in `stream_video`): sessions, cumulative stats, stall
   definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
 - [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
@@ -250,7 +250,7 @@ be built in parallel.
   call service, per the audio policy) already runs for it; nothing to change here.
 - Tests: `call_hls_join_test.dart` (harness, fake player) and `call_hls_playback_test.dart`.
 
-### 3. `hls_stats` reporter
+### 3. `hls_stats` reporter (#1789)
 
 - `CoordinatorClient.reportHlsStats(callCid, request)` on the generated `reportHLSStats`.
 - `HlsStatsTracer` (per player): watch time while `playing`; a stall is `playing → buffering` and
