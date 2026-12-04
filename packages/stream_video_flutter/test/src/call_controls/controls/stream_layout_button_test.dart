@@ -98,9 +98,9 @@ void main() {
     testWidgets('menuDirection decides which way the menu opens', (
       tester,
     ) async {
-      for (final (direction, offset) in <(StreamMenuDirection, Offset)>[
-        (StreamMenuDirection.up, const Offset(0, -8)),
-        (StreamMenuDirection.down, const Offset(0, 8)),
+      for (final (direction, offset) in <(VerticalDirection, Offset)>[
+        (VerticalDirection.up, const Offset(0, -8)),
+        (VerticalDirection.down, const Offset(0, 8)),
       ]) {
         await tester.pumpWidget(
           TestWrapper(
@@ -155,17 +155,13 @@ void main() {
       await tester.tap(find.byIcon(icons.speakerLeftFill).first);
       await tester.pumpAndSettle();
 
-      final selected = tester
-          .widgetList<StreamListTile>(find.byType(StreamListTile))
-          .where((tile) => tile.props.selected)
-          .toList();
+      final selected = find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.checked == true,
+      );
 
-      expect(selected, hasLength(1));
+      expect(selected, findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byWidget(selected.single),
-          matching: find.text('Speaker (Left)'),
-        ),
+        find.descendant(of: selected, matching: find.text('Speaker (Left)')),
         findsOneWidget,
       );
     });

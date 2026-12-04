@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';

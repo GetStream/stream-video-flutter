@@ -257,7 +257,7 @@
 - `StreamParticipantTileStyle.topToolbarPadding` defaults to none.
 - A microphone or camera change on the ringing screens made just as the call is picked up now reaches the call, instead of being dropped.
 - The participants bar in `CallParticipantsSpotlightView` carries a button at either end for the tiles it cannot fit.
-- `StreamEffectsSettingsTab` shows the `effectsFill` icon instead of `blurFill`.
+- `StreamEffectsSettingsTab` shows the `sparkleFill` icon instead of `blurFill`.
 - `CallParticipantsGridView` pages with the same button as the participants bar.
 - Above the small breakpoint, the grid's page buttons sit either side of the grid rather than over it.
 - The badge on the call control buttons is amber with no border, where it used to be red with one.
@@ -361,6 +361,15 @@
 ### ⚠️ Breaking
 
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
+- `StreamAdaptiveMenuAnchor`, `StreamContextMenuAnchor`, `StreamContextMenuHeading`, `StreamEmptyState`, `StreamModalDialog`, `StreamModalWindow`, `StreamRadioIndicator`, `StreamSelectInput` and `StreamTabBar` now come from `stream_core_flutter` 0.5.5 and follow its API.
+- `StreamMenuOption` is renamed `StreamMenuEntry`, its `closesMenu` is `closeOnActivate`, and `StreamMenuSection.options` is `entries`.
+- `StreamMenuDirection` is replaced by `VerticalDirection`.
+- `hasNoOptions` on an `Iterable<StreamMenuSection>` is replaced by `hasEntries`.
+- `StreamAdaptiveMenuAnchor.builder` receives a `StreamAdaptiveMenuController` and a `child`.
+- `StreamSelectInput`'s `value` and `expanded` are renamed `valueText` and `isOpen`.
+- `StreamModalDialog` takes a `header`, typically a `StreamModalHeader`, and `content` instead of `title`, `headerActions` and `child`.
+- `StreamTabBar.onSelected` is renamed `onTap`.
+- `StreamVideoTheme.adaptiveMenuAnchorTheme` and `modalWindowTheme` are removed; set them on `StreamTheme`.
 - `StreamCallContainer` ends its call when it is disposed, for example when the back button pops its route. Before, the call stayed joined and kept publishing audio and video behind the closed screen. The container joins the call it is given, so it ends that call even when the app joined it first; an incoming call the user has not accepted is rejected as declined, since a leave would not tell the server. `LivestreamPlayer` does the same only for a call it joined itself through an auto-join `joinBehaviour`, as the Swift and JS players do; a call the app joined, or started joining, is still the app's to leave. A left call cannot be joined again, so anything that disposes the widget and builds a new one for the same call now ends the call: a page without keep-alive in a `PageView` or `TabBarView`, an `AnimatedSwitcher`, a parent that changes type, or `pushReplacement` to another screen with the same call. Keep the widget mounted or give it a `GlobalKey`. To keep the call running after the widget is gone, for example in an in-app picture-in-picture overlay, or to run your own cleanup before the leave, pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
 - `LivestreamPlayer.backButtonBuilder` sits at the start of the app bar, and fullscreen hides it.
 - `LivestreamPlayer.livestreamControlsWidgetBuilder`'s controls cover the tile only; the call duration sits in the app bar above it.

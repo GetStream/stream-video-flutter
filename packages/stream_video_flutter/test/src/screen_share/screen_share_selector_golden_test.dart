@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +118,15 @@ class _DisposingSelectorState extends State<_DisposingSelector> {
 
   @override
   Widget build(BuildContext context) {
+    // The picker only exists on desktop, so it is drawn with the design's
+    // desktop metrics rather than the test's default Android ones.
+    return Theme(
+      data: Theme.of(context).copyWith(platform: TargetPlatform.macOS),
+      child: Builder(builder: _content),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final selector = StreamDesktopScreenShareSelector(
       controller: widget.controller,
     );

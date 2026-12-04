@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
@@ -29,12 +32,12 @@ class DeveloperOptionsMenu extends StatelessWidget {
     return StreamAdaptiveMenuAnchor(
       title: 'Developer options',
       // The control bar runs along the bottom of the call.
-      direction: StreamMenuDirection.up,
+      direction: VerticalDirection.up,
       sections: [
         // Open rather than folded: it is the only section in this menu.
-        StreamMenuSection(heading: failures.heading, options: failures.options),
+        StreamMenuSection(heading: failures.heading, entries: failures.entries),
       ],
-      builder: (context, handle) => CallFeatureButton(
+      builder: (context, handle, _) => CallFeatureButton(
         icon: Icon(context.streamIcons.command),
         tooltip: 'Developer options',
         selected: handle.isOpen,

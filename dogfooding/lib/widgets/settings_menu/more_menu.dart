@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 import 'package:stream_video_filters/stream_video_filters.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
@@ -95,9 +98,9 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
           return StreamAdaptiveMenuAnchor(
             title: 'More',
             // The control bar runs along the bottom of the call.
-            direction: StreamMenuDirection.up,
+            direction: VerticalDirection.up,
             sections: _sections(context, state),
-            builder: (context, handle) => CallFeatureButton(
+            builder: (context, handle, _) => CallFeatureButton(
               icon: Icon(widget.icon),
               tooltip: 'More',
               selected: handle.isOpen,
@@ -125,7 +128,7 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
           // No handle: the strip stays open so several filters can be tried.
           content: (context, _) => BackgroundFiltersMenuItem(call: widget.call),
         ),
-      StreamMenuSection(options: _actions(context, state, size)),
+      StreamMenuSection(entries: _actions(context, state, size)),
       if (!size.hasDevicePickers)
         ...[
           ...widget.devices.audioSections(context),
@@ -142,12 +145,12 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
   static StreamMenuSection _folded(StreamMenuSection section) =>
       StreamMenuSection(
         heading: section.heading,
-        options: section.options,
+        entries: section.entries,
         content: section.content,
         collapsible: true,
       );
 
-  List<StreamMenuOption> _actions(
+  List<StreamMenuEntry> _actions(
     BuildContext context,
     CallState state,
     StreamScreenSize size,
@@ -162,13 +165,13 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
       if (state.settings.audio.noiseCancellation?.mode !=
               FeatureActivationMode.disabled &&
           call.isAudioProcessorConfigured)
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'Noise cancellation',
           leading: Icon(icons.audio),
           trailing: _OnOff(on: state.isAudioProcessing),
           // Leaves the menu up: the row reports the state the press changes,
           // and closing over it would hide the answer.
-          closesMenu: false,
+          closeOnActivate: false,
           onSelected: () => state.isAudioProcessing
               ? call.stopAudioProcessing()
               : call.startAudioProcessing(),
@@ -176,17 +179,17 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
       if (!size.hasClosedCaptions &&
           state.settings.transcription.closedCaptionMode !=
               ClosedCaptionSettingsMode.disabled)
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'Closed captions',
           leading: Icon(icons.captionFill),
           trailing: _OnOff(on: state.isCaptioning),
-          closesMenu: false,
+          closeOnActivate: false,
           onSelected: () => state.isCaptioning
               ? call.stopClosedCaptions()
               : call.startClosedCaptions(),
         ),
       if (!size.hasScreenShare)
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'Screen share',
           leading: Icon(icons.presentMobileFill),
           trailing: _OnOff(on: sharing),
@@ -202,18 +205,18 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
           ),
         ),
       if (!size.hasRecording)
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'Record call',
           leading: Icon(
             state.isRecording ? icons.recordingStopFill : icons.recordingFill,
           ),
           trailing: _OnOff(on: state.isRecording),
-          closesMenu: false,
+          closeOnActivate: false,
           onSelected: () =>
               state.isRecording ? call.stopRecording() : call.startRecording(),
         ),
       if (!size.hasStats)
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'Stats',
           leading: Icon(icons.statsFill),
           onSelected: widget.onStatsPressed,
@@ -232,8 +235,8 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
       StreamMenuSection(
         heading: 'Developer options',
         collapsible: true,
-        options: [
-          StreamMenuOption(
+        entries: [
+          StreamMenuEntry(
             label: 'Provide feedback',
             leading: Icon(icons.questionCircleFill),
             onSelected: () => showFeedbackDialog(context, call: widget.call),
@@ -243,9 +246,9 @@ class _CallMoreMenuState extends State<CallMoreMenu> {
       StreamMenuSection(
         heading: 'Incoming video quality',
         collapsible: true,
-        options: [
+        entries: [
           for (final value in IncomingVideoQuality.values)
-            StreamMenuOption(
+            StreamMenuEntry(
               label: value.label(context),
               selected: value == quality,
               onSelected: () => widget.call.setIncomingVideoQuality(value),

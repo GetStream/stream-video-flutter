@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../../stream_video_flutter.dart';
@@ -15,7 +18,7 @@ class StreamAddReactionButton extends StatelessWidget {
     super.key,
     required this.call,
     this.reactionIcon,
-    this.menuDirection = StreamMenuDirection.up,
+    this.menuDirection = VerticalDirection.up,
   });
 
   /// Represents a call.
@@ -28,7 +31,7 @@ class StreamAddReactionButton extends StatelessWidget {
 
   /// Which way the picker opens. Defaults to up, for a button in a control
   /// bar along the bottom of the screen.
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +57,7 @@ class StreamAddReactionButton extends StatelessWidget {
           ),
         ),
       ],
-      builder: (context, handle) => CallControlButton(
+      builder: (context, handle, _) => CallControlButton(
         icon: Icon(reactionIcon ?? context.streamIcons.emojiAddFill),
         tooltip: translations.callControlsReaction,
         isSelected: handle.isOpen,

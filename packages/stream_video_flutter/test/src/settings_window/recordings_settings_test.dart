@@ -188,11 +188,11 @@ void main() {
   group('StreamEmptyState', () {
     testWidgets('draws the icon, title and description', (tester) async {
       await tester.pumpWidget(
-        const TestWrapper(
+        TestWrapper(
           child: StreamEmptyState(
-            icon: Icon(Icons.inbox),
-            title: Text('Nothing here'),
-            description: Text('Things show up here.'),
+            icon: const Icon(Icons.inbox),
+            title: const Text('Nothing here'),
+            description: const Text('Things show up here.'),
           ),
         ),
       );

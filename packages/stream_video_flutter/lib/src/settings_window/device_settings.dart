@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
@@ -244,9 +247,9 @@ class _IncomingVideoQualitySelectState
               matchAnchorWidth: true,
               sections: [
                 StreamMenuSection(
-                  options: [
+                  entries: [
                     for (final value in IncomingVideoQuality.values)
-                      StreamMenuOption(
+                      StreamMenuEntry(
                         label: value.label(context),
                         selected: value == quality,
                         onSelected: () => _setQuality(value),
@@ -254,11 +257,11 @@ class _IncomingVideoQualitySelectState
                   ],
                 ),
               ],
-              builder: (context, handle) => StreamSelectInput(
+              builder: (context, handle, _) => StreamSelectInput(
                 labelText: translations.deviceSettingsIncomingVideoQuality,
                 leading: Icon(context.streamIcons.videoFill),
-                value: quality.label(context),
-                expanded: handle.isOpen,
+                valueText: quality.label(context),
+                isOpen: handle.isOpen,
                 onPressed: handle.toggle,
               ),
             ),

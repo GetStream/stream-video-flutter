@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
@@ -104,16 +107,16 @@ class StreamParticipantsButton extends StatelessWidget {
         StreamMenuSection(
           // One unlabelled group: the sheet's header already names it, and an
           // anchored menu of names needs no heading over them.
-          options: [
+          entries: [
             for (final participant in participants)
-              StreamMenuOption(
+              StreamMenuEntry(
                 label: participant.name,
                 leading: StreamUserAvatar(user: participant),
               ),
           ],
         ),
       ],
-      builder: (context, handle) =>
+      builder: (context, handle, _) =>
           button(participants.isEmpty ? null : handle.toggle),
     );
   }

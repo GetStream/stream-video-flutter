@@ -31,20 +31,6 @@ dependency_overrides:
   # flutter_launcher_icons ^0.14.4 depends on cli_util ^0.4.1
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
-  # A git commit rather than a release: the published 0.5.0 predates
-  # CurrentPlatform.debugCurrentPlatformOverride, which the tests need, and
-  # the socket close that no longer waits on a handshake still in flight,
-  # and InFlightCache.inFlight.
-  stream_core:
-    git:
-      url: https://github.com/GetStream/stream-core-flutter.git
-      path: packages/stream_core
-      ref: b11ffa97e6285fe7c15c77ad322142fabe0cdee5
-  stream_core_flutter:
-    git:
-      url: https://github.com/GetStream/stream-core-flutter.git
-      path: packages/stream_core_flutter
-      ref: 1553108cc38556a8b427e8ca389b33250c80278f
 
 melos:
   ignore:
@@ -66,7 +52,8 @@ melos:
         google_fonts: ^8.0.2
         package_info_plus: ">=9.0.0 <11.0.0"
         share_plus: ^13.0.0
-        stream_core_flutter: ^0.5.1
+        stream_core: ^0.5.3
+        stream_core_flutter: ^0.5.5
         stream_chat_flutter: ^10.6.0
         stream_dart_webrtc: ^1.0.0
         stream_webrtc_flutter: ^5.0.0

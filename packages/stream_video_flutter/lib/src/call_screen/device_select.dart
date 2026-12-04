@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +51,7 @@ class StreamDeviceSelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Nothing to pick from, so the field has nothing to open.
-    final noChoice = sections.hasNoOptions;
+    final noChoice = !sections.hasEntries;
 
     return StreamAdaptiveMenuAnchor(
       title: title,
@@ -56,15 +59,15 @@ class StreamDeviceSelect extends StatelessWidget {
       // A field is a wide anchor, and a narrow popup under it reads as
       // belonging to something else.
       matchAnchorWidth: true,
-      builder: (context, handle) {
+      builder: (context, handle, _) {
         Widget field = StreamSelectInput(
           labelText: labelText,
           leading: Icon(icon),
-          value: value,
+          valueText: value,
           hintText: context.translations.defaultDevice,
           // True for a sheet as well as a popup, so the caret points the same
           // way on every platform.
-          expanded: handle.isOpen,
+          isOpen: handle.isOpen,
           onPressed: enabled && !noChoice ? handle.toggle : null,
         );
 
