@@ -27,10 +27,12 @@ class LobbyEncryption extends StatelessWidget {
     required this.supported,
     required this.encryptionEnabled,
     required this.encryptionKey,
+    this.keyReadOnly = false,
     required this.busy,
     required this.onEncryptionToggled,
     required this.onEncryptionKeyChanged,
     required this.onGenerateKey,
+    this.onEditKey,
     required this.keyController,
   });
 
@@ -41,7 +43,7 @@ class LobbyEncryption extends StatelessWidget {
 
   /// Whether this platform can encrypt and decrypt at all.
   ///
-  /// False on web, Windows and Linux. There is then nothing to switch and no
+  /// False on Windows and Linux. There is then nothing to switch and no
   /// key worth collecting, so the card drops both.
   final bool supported;
 
@@ -51,12 +53,19 @@ class LobbyEncryption extends StatelessWidget {
   /// The shared passphrase, empty when encryption is off.
   final String encryptionKey;
 
+  /// Whether the key is locked until [onEditKey]: the invite to a call that
+  /// already exists brought it.
+  final bool keyReadOnly;
+
   /// Whether the call is being created; the switch is inert meanwhile.
   final bool busy;
 
   final ValueChanged<bool> onEncryptionToggled;
   final ValueChanged<String> onEncryptionKeyChanged;
   final VoidCallback onGenerateKey;
+
+  /// Unlocks a [keyReadOnly] key, so a wrong one can be corrected.
+  final VoidCallback? onEditKey;
   final TextEditingController keyController;
 
   @override
@@ -156,6 +165,7 @@ class LobbyEncryption extends StatelessWidget {
                             children: [
                               StreamTextInput(
                                 controller: keyController,
+                                readOnly: keyReadOnly,
                                 onChanged: onEncryptionKeyChanged,
                                 hintText: 'Shared room key',
                                 // Small buttons keep the field at its 40px
@@ -188,6 +198,18 @@ class LobbyEncryption extends StatelessWidget {
                                           onPressed: busy
                                               ? null
                                               : onGenerateKey,
+                                        ),
+                                      ),
+                                    if (keyReadOnly)
+                                      Tooltip(
+                                        message: 'Edit key',
+                                        child: StreamButton.icon(
+                                          style: .secondary,
+                                          type: .ghost,
+                                          size: .small,
+                                          themeStyle: _compactButton,
+                                          icon: Icon(context.streamIcons.edit),
+                                          onPressed: onEditKey,
                                         ),
                                       ),
                                     Tooltip(
