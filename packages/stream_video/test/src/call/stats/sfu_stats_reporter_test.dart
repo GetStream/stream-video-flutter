@@ -120,6 +120,13 @@ class FirstUnresponsiveSubscriber extends FakeSubscriber {
   }
 }
 
+final class _ThrowingThermalPlatform extends StreamVideoPlatform {
+  @override
+  Stream<DeviceThermalStatus> thermalStatusChanges() {
+    throw UnsupportedError('no thermal status');
+  }
+}
+
 SfuStatsReporter _createReporter({
   required MockCallSession callSession,
   required MockSfuClient sfuClient,
@@ -233,6 +240,21 @@ void main() {
           expect(request.android.isPowerSaverMode, isTrue);
         },
       );
+
+      test('is created when the thermal status changes throw', () async {
+        StreamVideoPlatform.instance = _ThrowingThermalPlatform();
+
+        final reporter = _createReporter(
+          callSession: callSession,
+          sfuClient: sfuClient,
+          subscriber: subscriber,
+        );
+
+        await reporter.flush();
+        reporter.stop();
+
+        expect(sentRequest().android.hasThermalState(), isFalse);
+      });
 
       test('still sends when the battery saver read fails', () async {
         StreamVideoPlatform.instance = FakeStreamVideoPlatform(
