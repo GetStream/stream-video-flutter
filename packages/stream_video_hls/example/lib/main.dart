@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_hls/stream_video_hls.dart';
@@ -6,6 +8,8 @@ import 'package:stream_video_hls/stream_video_hls.dart';
 /// viewer there.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Downloads hls.js on web while the call joins.
+  unawaited(StreamHlsPlayerFactory.preload());
 
   final client = StreamVideo(
     'api-key',
