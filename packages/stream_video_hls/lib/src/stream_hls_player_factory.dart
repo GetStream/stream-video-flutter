@@ -20,6 +20,16 @@ final class StreamHlsPlayerFactory extends HlsPlayerFactory {
     TargetPlatform.iOS,
   };
 
+  /// Downloads what the player needs ahead of its first use, so an HLS
+  /// livestream starts faster.
+  ///
+  /// On web, loads hls.js, about 160 KB compressed, where the browser plays
+  /// HLS through it; it runs once, and a failure is logged. Elsewhere it does
+  /// nothing.
+  static Future<void> preload() async {
+    if (kIsWeb) await preloadWebHls();
+  }
+
   @override
   bool get isSupported => kIsWeb
       ? isWebHlsSupported
