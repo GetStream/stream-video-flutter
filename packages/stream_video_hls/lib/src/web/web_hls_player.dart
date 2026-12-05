@@ -30,6 +30,22 @@ bool get isWebHlsSupported {
 /// Creates the web player for [playlistUrl].
 HlsPlayer createWebHlsPlayer(String playlistUrl) => WebHlsPlayer(playlistUrl);
 
+/// Downloads hls.js where the browser plays HLS through it. A failure is
+/// logged, and the player tries the download again when it starts.
+Future<void> preloadWebHls() async {
+  if (!WebHlsPlayer._hasMediaSource) return;
+  try {
+    await _loadHlsJs();
+  } catch (error) {
+    taggedLogger(
+      tag: 'SV:WebHlsPlayer',
+    ).w(() => '[preload] hls.js did not load: $error');
+  }
+}
+
+Future<HlsJsClass> _loadHlsJs() =>
+    loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
+
 const _videoStates = {
   'playing': HlsPlaybackState.playing,
   'waiting': HlsPlaybackState.buffering,
@@ -102,7 +118,7 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     Object? loadError;
     if (_hasMediaSource) {
       try {
-        hlsJs = await loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
+        hlsJs = await _loadHlsJs();
       } catch (error) {
         loadError = error;
         _logger.e(() => '[start] hls.js did not load: $error');
