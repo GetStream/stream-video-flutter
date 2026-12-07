@@ -112,6 +112,7 @@
 
 ### 🐞 Fixed
 
+- [Android] A missed-call push for a call that never rang through the plugin, such as a call that rang inside the app, only shows its notification. It no longer asks Telecom to end a call it never had.
 - [iOS] A new or rotated PushKit VoIP token is registered with Stream as soon as PushKit issues it, rather than on the next launch, and a token PushKit issues before the plugin registers, as when the app delegate registers PushKit in `didFinishLaunching`, is no longer dropped.
 - [Android] An output Telecom routes a call to by itself, from the system's output switcher or a headset that connects, reaches the call, which `stream_video` follows.
 - [iOS] A VoIP push now calls PushKit's completion only once CallKit has accepted or refused the incoming call. It used to run right away, and iOS could suspend an app woken in the background before the call reached Dart or its ring timeout was scheduled.
