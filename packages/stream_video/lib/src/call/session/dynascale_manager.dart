@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../protobuf/video/sfu/signal_rpc/signal.pb.dart' as sfu;
@@ -87,6 +88,14 @@ class DynascaleManager {
     _hasSession = true;
   }
 
+  /// Stops sending subscription changes to the SFU, for a call that is
+  /// leaving: a change still waiting to be sent, and any later one, only
+  /// updates what is recorded here.
+  @internal
+  void detachSession() {
+    _hasSession = false;
+  }
+
   Map<String, SfuSubscriptionDetails> getTrackSubscriptions({
     bool ignoreOverride = false,
   }) {
@@ -127,6 +136,11 @@ class DynascaleManager {
       () => '[setSubscriptions] subscriptionChanges: $subscriptionChanges',
     );
 
+    // Disposed with the call.
+    if (_currentTrackSubscriptionsSubject.isClosed) {
+      return const Result.success(none);
+    }
+
     final participants = stateManager.callState.callParticipants;
     final exclude = {SfuTrackType.video, SfuTrackType.screenShare};
     final subscriptions = <String, SfuSubscriptionDetails>{
@@ -143,6 +157,9 @@ class DynascaleManager {
     _logger.v(() => '[setSubscriptions] updated: $subscriptions');
 
     _currentTrackSubscriptionsSubject.add(subscriptions);
+
+    // Without a session, or once the call leaves, nothing goes to the SFU.
+    if (!_hasSession) return const Result.success(none);
 
     final result = await sfuClient.update(
       sessionId: sessionId,
