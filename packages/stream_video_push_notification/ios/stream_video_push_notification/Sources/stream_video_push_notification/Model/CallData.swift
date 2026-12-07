@@ -116,7 +116,7 @@ import Foundation
         self.isAccepted = args["isAccepted"] as? Bool ?? false
         self.extra = args["extra"] as? NSDictionary ?? [:]
 
-        let options = CallKitOptions(args: args, defaultIconName: "AppLogo")
+        let options = CallKitOptions(args: args)
         self.iconName = options.iconName
         self.handleType = options.handleType
         self.useComplexHandle = options.useComplexHandle

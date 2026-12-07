@@ -4,8 +4,6 @@ import 'src/stream_video_push_params.dart';
 
 import 'stream_video_push_notification_method_channel.dart';
 
-typedef BackgroundVoipCallHandler = Future<void> Function();
-
 abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   StreamVideoPushNotificationPlatform() : super(token: _token);
 
@@ -56,9 +54,8 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     );
   }
 
-  /// Start an Outgoing call.
-  /// On iOS, using Callkit(create a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Reports an outgoing call to the system: to CallKit on iOS, and on
+  /// Android to Telecom while the Telecom integration is on.
   Future<void> startCall(StreamVideoPushParams params) {
     throw UnimplementedError('startCall() has not been implemented.');
   }
@@ -117,16 +114,14 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
     throw UnimplementedError('holdCall() has not been implemented.');
   }
 
-  /// End an Incoming/Outgoing call.
-  /// On iOS, using Callkit(update a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Ends the incoming or outgoing call [id] on the system call UI: CallKit
+  /// on iOS, the ringing notification and Telecom on Android.
   Future<void> endCall(String id) {
     throw UnimplementedError('endCall() has not been implemented.');
   }
 
-  /// Set call has been connected successfully.
-  /// On iOS, using Callkit(update a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Tells the system call UI that the call [id] connected: CallKit on iOS,
+  /// Telecom on Android.
   Future<void> setCallConnected(String id) {
     throw UnimplementedError('setCallConnected() has not been implemented.');
   }
@@ -226,12 +221,14 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   Future<PushClaim> pushClaim({required String callCid, String? type}) async =>
       PushClaim.unknown;
 
-  /// Silence CallKit events
+  /// Stops ringing events from reaching [onEvent] until [unsilenceEvents].
+  /// The native side still acts on them; events that arrive meanwhile are
+  /// dropped, not delivered later.
   Future<void> silenceEvents() {
     throw UnimplementedError('silenceEvents() has not been implemented.');
   }
 
-  /// Unsilence CallKit events
+  /// Lets ringing events reach [onEvent] again after [silenceEvents].
   Future<void> unsilenceEvents() {
     throw UnimplementedError('unsilenceEvents() has not been implemented.');
   }

@@ -32,26 +32,26 @@ final class CallKitOptionsTests: XCTestCase {
 
     func testReadsEveryOptionFromTheIOSSubMap() {
         let args: [String: Any?] = ["ios": ios]
-        assertMatchesIOS(CallKitOptions(args: args, defaultIconName: "AppLogo"))
+        assertMatchesIOS(CallKitOptions(args: args))
     }
 
     func testReadsEveryOptionFromTheTopLevelWithoutASubMap() {
         let args: [String: Any?] = ios
-        assertMatchesIOS(CallKitOptions(args: args, defaultIconName: "AppLogo"))
+        assertMatchesIOS(CallKitOptions(args: args))
     }
 
     func testTheSubMapWinsAndTopLevelKeysAreIgnoredWhenItIsThere() {
         var args: [String: Any?] = ["ios": ["iconName": "FromSubMap"]]
         args["ringtonePath"] = "top-level.caf"
 
-        let options = CallKitOptions(args: args, defaultIconName: "AppLogo")
+        let options = CallKitOptions(args: args)
 
         XCTAssertEqual(options.iconName, "FromSubMap")
         XCTAssertEqual(options.ringtonePath, "")
     }
 
-    func testDefaultsTakeTheCallersIconName() {
-        let options = CallKitOptions(args: [:], defaultIconName: "CallKitLogo")
+    func testTheDefaultIconIsCallKitLogo() {
+        let options = CallKitOptions(args: [:])
 
         XCTAssertEqual(options.iconName, "CallKitLogo")
     }
@@ -59,7 +59,7 @@ final class CallKitOptionsTests: XCTestCase {
     /// The defaults of Dart's `IOSPushConfiguration`, which a call reported before Dart sent its
     /// configuration, or from native code with only some keys, must not exceed.
     func testDefaultsOfferNoHoldNoKeypadAndOneCallGroupAsDartDoes() {
-        let options = CallKitOptions(args: [:], defaultIconName: "AppLogo")
+        let options = CallKitOptions(args: [:])
 
         XCTAssertEqual(options.maximumCallGroups, 1)
         XCTAssertFalse(options.supportsHolding)
@@ -78,9 +78,9 @@ final class CallKitOptionsTests: XCTestCase {
             NSDictionary(dictionary: configuration.toJSON()["ios"] as! [String: Any]))
     }
 
-    func testOnlyTheDefaultIconDiffersBetweenTheTwo() {
+    func testCallDataAndTheConfigurationDefaultToTheSameIcon() {
         let empty: [String: Any?] = [:]
-        XCTAssertEqual(CallData(args: empty).iconName, "AppLogo")
+        XCTAssertEqual(CallData(args: empty).iconName, "CallKitLogo")
         XCTAssertEqual(StreamVideoPushConfiguration(args: empty).iconName, "CallKitLogo")
     }
 }

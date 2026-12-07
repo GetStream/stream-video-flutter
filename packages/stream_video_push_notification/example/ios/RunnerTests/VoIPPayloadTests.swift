@@ -94,7 +94,7 @@ final class VoIPPayloadTests: XCTestCase {
     func testWithoutAConfigurationTheCallDataDefaultsApply() {
         let data = callData(payload)
 
-        XCTAssertEqual(data.iconName, "AppLogo")
+        XCTAssertEqual(data.iconName, "CallKitLogo")
         XCTAssertFalse(data.supportsHolding)
         XCTAssertEqual(data.maximumCallGroups, 1)
     }

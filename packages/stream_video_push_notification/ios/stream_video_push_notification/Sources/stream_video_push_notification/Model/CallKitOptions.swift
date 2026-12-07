@@ -18,8 +18,14 @@ struct CallKitOptions {
     var includesCallsInRecents: Bool
     var ringtonePath: String
 
-    /// `defaultIconName` is used when no `iconName` is given.
-    init(args: [String: Any?], defaultIconName: String) {
+    /// The icon CallKit shows when no `iconName` is given.
+    static let defaultIconName = "CallKitLogo"
+
+    /// The default icon of earlier versions for calls reported from Dart, used when the app ships
+    /// no `defaultIconName` image.
+    static let legacyDefaultIconName = "AppLogo"
+
+    init(args: [String: Any?]) {
         let source: [String: Any?]
         if let ios = args["ios"] as? [String: Any] {
             source = ios
@@ -27,7 +33,7 @@ struct CallKitOptions {
             source = args
         }
 
-        self.iconName = source["iconName"] as? String ?? defaultIconName
+        self.iconName = source["iconName"] as? String ?? CallKitOptions.defaultIconName
         self.handleType = source["handleType"] as? String ?? ""
         self.useComplexHandle = source["useComplexHandle"] as? Bool ?? false
         self.supportsVideo = source["supportsVideo"] as? Bool ?? true

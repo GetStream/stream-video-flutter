@@ -36,7 +36,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(data.handle, "ada")
         XCTAssertEqual(data.type, 1)
         XCTAssertEqual(data.duration, 30000)
-        XCTAssertEqual(data.iconName, "AppLogo")
+        XCTAssertEqual(data.iconName, "CallKitLogo")
         XCTAssertEqual(data.maximumCallGroups, 1)
         XCTAssertFalse(data.supportsDTMF)
         XCTAssertFalse(data.supportsHolding)
@@ -49,7 +49,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(data.type, 0)
         XCTAssertEqual(data.duration, 30000)
         XCTAssertFalse(data.isAccepted)
-        XCTAssertEqual(data.iconName, "AppLogo")
+        XCTAssertEqual(data.iconName, "CallKitLogo")
         XCTAssertEqual(data.handleType, "")
         XCTAssertFalse(data.useComplexHandle)
         XCTAssertTrue(data.supportsVideo)
@@ -105,7 +105,7 @@ final class CallDataTests: XCTestCase {
         let data = CallData(args: args)
 
         // With a sub-map present the top level is not read at all.
-        XCTAssertEqual(data.iconName, "AppLogo")
+        XCTAssertEqual(data.iconName, "CallKitLogo")
         XCTAssertTrue(data.supportsHolding)
     }
 
@@ -120,7 +120,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(json["type"] as? Int, 1)
         XCTAssertEqual(json["isAccepted"] as? Bool, true)
         let ios = json["ios"] as? [String: Any]
-        XCTAssertEqual(ios?["iconName"] as? String, "AppLogo")
+        XCTAssertEqual(ios?["iconName"] as? String, "CallKitLogo")
         XCTAssertEqual(ios?["supportsHolding"] as? Bool, false)
         XCTAssertNil(ios?["supportsGrouping"])
     }
@@ -170,6 +170,32 @@ final class CallDataTests: XCTestCase {
         args["ios"] = ["useComplexHandle": true]
         let complex = CallData(args: args)
         XCTAssertNotEqual(complex.getEncryptHandle(), "ada")
-        XCTAssertFalse(complex.getEncryptHandle().isEmpty)
+        XCTAssertEqual(complex.getEncryptHandle().getDecryptHandle()["handle"] as? String, "ada")
+    }
+
+    /// Encrypted by CryptoSwift's `AES(key:iv:)` in earlier versions: handles in Recents from
+    /// them still decrypt, and the same JSON encrypts to the same handle.
+    private let earlierHandle =
+        "MGExMGQzZmYwMWU5MjVmNDNlNWJiYTRjMjU0NjEyMWRkNDJkNjAwZjFkNWJjYTExZmNlZGU5NzMyMmI1Y2M4NzBmZTIzMzhkZjc3NTdhOTQwNjI3ZTBhYjZlZTcxNDJm"
+
+    func testAComplexHandleOfAnEarlierVersionDecrypts() {
+        let decrypted = earlierHandle.getDecryptHandle()
+
+        XCTAssertEqual(decrypted["callerName"] as? String, "Ada")
+        XCTAssertEqual(decrypted["handle"] as? String, "ada")
+    }
+
+    func testAComplexHandleIsEncryptedAsEarlierVersionsDid() {
+        let json = "{\"callerName\":\"Ada\",\"handle\":\"ada\"}"
+
+        XCTAssertEqual(json.encryptHandle(), earlierHandle)
+    }
+
+    func testAPlainHandleDecryptsToItself() {
+        XCTAssertEqual("ada".getDecryptHandle()["handle"] as? String, "ada")
+    }
+
+    func testABase64HandleThatIsNotEncryptedDecryptsToNothing() {
+        XCTAssertTrue("bm90IGpzb24=".getDecryptHandle().isEmpty)
     }
 }
