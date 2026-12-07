@@ -146,7 +146,9 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// On an iPhone Duo held upright, iOS reserves a band across the whole top
   /// of the window for the status pill in one corner. When the window reports
   /// that pill as a cutout covering the whole top inset, the bar runs along
-  /// the top edge instead and only keeps clear of the cutout's side.
+  /// the top edge instead and only keeps clear of the cutout's side. Only a
+  /// cutout narrower than half the window counts as the pill; a wider one
+  /// keeps the whole top inset.
   ///
   /// Only on iOS, where Flutter reports no cutouts of its own: on Android a
   /// notch reported in a corner still sits inside a full-width status bar.
@@ -168,6 +170,11 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
           bounds.left >= width - padding.right) {
         continue;
       }
+      // The pill sits in one corner and takes a fraction of the width. A
+      // region reaching across the top, such as an iPhone's sensor housing
+      // reported edge to edge, is what the top inset is for, and running the
+      // bar beside it would leave the bar no width at all.
+      if (bounds.width >= width / 2) continue;
 
       if (bounds.left <= 0) {
         return padding.copyWith(

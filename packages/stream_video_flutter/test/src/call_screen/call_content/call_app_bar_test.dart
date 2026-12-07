@@ -444,4 +444,53 @@ void main() {
       expect(tester.getSize(find.byType(CallAppBar)).height, 72 + 82);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   });
+
+  group('a wide cutout across the top', () {
+    // An iPhone with a 47 status bar, and a region reported over it.
+    Future<void> pumpPhone(WidgetTester tester, Rect cutout) async {
+      tester.view
+        ..devicePixelRatio = 1.0
+        ..physicalSize = const Size(390, 844)
+        ..padding = const FakeViewPadding(top: 47)
+        ..displayFeatures = [
+          DisplayFeature(
+            bounds: cutout,
+            type: DisplayFeatureType.cutout,
+            state: DisplayFeatureState.unknown,
+          ),
+        ];
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        TestWrapper(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: bar(
+              leading: const SizedBox(key: Key('leading'), width: 40),
+              actions: [const SizedBox(key: Key('leave'), width: 40)],
+            ),
+          ),
+        ),
+      );
+    }
+
+    void expectFullWidthBelowInset(WidgetTester tester) {
+      expect(tester.getSize(find.byType(CallAppBar)).height, 72 + 47);
+      expect(tester.getTopLeft(find.byKey(const Key('leading'))).dx, 12);
+      expect(tester.getTopRight(find.byKey(const Key('leave'))).dx, 390 - 12);
+      expect(tester.getSize(find.text('title')).width, greaterThan(0));
+    }
+
+    testWidgets('edge to edge keeps the top inset on iOS', (tester) async {
+      await pumpPhone(tester, const Rect.fromLTRB(0, 0, 390, 47));
+
+      expectFullWidthBelowInset(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('from one side keeps the top inset on iOS', (tester) async {
+      await pumpPhone(tester, const Rect.fromLTRB(0, 0, 300, 47));
+
+      expectFullWidthBelowInset(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
 }
