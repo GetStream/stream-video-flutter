@@ -11,6 +11,7 @@
 library stream_video_push_notification;
 
 export 'src/background_push_handler.dart';
+export 'src/push_notification_manager_commands.dart';
 export 'src/stream_video_push_configuration.dart';
 export 'src/stream_video_push_notification.dart';
 export 'src/stream_video_push_params.dart';

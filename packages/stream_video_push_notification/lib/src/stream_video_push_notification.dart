@@ -235,7 +235,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
     );
   }
 
-  @override
+  /// Reports an outgoing call to the native call UI: to CallKit on iOS, and
+  /// on Android to Telecom while the Telecom integration is on. With
+  /// `reportOutgoingCalls` on, the SDK reports the calls the current user
+  /// starts itself, so do not call this for them too.
   Future<void> startOutgoingCall({
     required String uuid,
     required String callCid,
@@ -257,10 +260,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   @override
   Future<List<CallData>> activeCalls() => _controller.activeCalls();
 
-  @override
+  /// Ends every call the native call UI shows.
   Future<void> endAllCalls() => _controller.endAllCalls();
 
-  @override
+  /// Ends the native call with [uuid].
   Future<void> endCall(String uuid) => _controller.endCall(uuid);
 
   /// Ends the ring of the calls with [cid] for [reason], by default because
@@ -277,7 +280,18 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
     CallDismissReason reason = CallDismissReason.accepted,
   }) => _controller.dismissRingingCallByCid(cid, reason: reason);
 
-  @override
+  /// Ends the native calls of [cid]. Mobile only.
+  ///
+  /// When the native side lists no call of [cid], or only calls of [cid],
+  /// it ends every native call, which on Android also reaches calls only the
+  /// Telecom stack still holds. Calls iOS lists without a cid, such as a
+  /// CallKit call that outlived the app's process, are ended too.
+  ///
+  /// With [silent], the reports that they ended (decline, ended, timeout,
+  /// dismissed) are suppressed, while events of other calls still arrive, and
+  /// nothing is ended when the native side lists no call of [cid]. Use it
+  /// when the ringing flow is already resolved and ending the native call
+  /// must not trigger the decline or end handling again.
   Future<void> endCallByCid(String cid, {bool silent = false}) =>
       _controller.endCallByCid(cid, silent: silent);
 
@@ -304,7 +318,8 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
     RtcMediaDevice device,
   ) => _controller.setCallAudioOutputDeviceByCid(cid, device);
 
-  @override
+  /// The device's push token for ringing: the VoIP token on iOS, the
+  /// Firebase token on Android, and null elsewhere.
   Future<String?> getDevicePushTokenVoIP() async {
     if (CurrentPlatform.isIos) {
       return const VoIPTokenSource().token();
@@ -321,7 +336,6 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   /// Telecom integration has registered, and nothing without the integration.
   /// On Android the SDK leaves a call Telecom holds, so a hold there ends the
   /// call, unless `StreamVideoOptions.allowMultipleActiveCalls` is on.
-  @override
   Future<void> holdCall(String uuid, {bool isOnHold = true}) =>
       _controller.holdCall(uuid, isOnHold: isOnHold);
 
@@ -329,11 +343,10 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   ///
   /// On iOS through CallKit. On Android it does nothing: Telecom takes no
   /// mute request.
-  @override
   Future<void> muteCall(String uuid, {bool isMuted = true}) =>
       _controller.muteCall(uuid, isMuted: isMuted);
 
-  @override
+  /// Tells the native call UI that the call with [uuid] is connected.
   Future<void> setCallConnected(String uuid) =>
       _controller.setCallConnected(uuid);
 

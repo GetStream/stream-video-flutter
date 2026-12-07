@@ -41,6 +41,7 @@
 
 ### ⚠️ Deprecated
 
+- Calling `startOutgoingCall`, `muteCall`, `holdCall`, `endCall`, `endCallByCid`, `endAllCalls`, `setCallConnected` or `getDevicePushTokenVoIP` through core's `PushNotificationManager`, such as `StreamVideo.pushNotificationManager`, is deprecated: core's interface no longer declares them. The `PushNotificationManagerCommands` extension forwards those calls to `StreamVideoPushNotificationManager`, or to a custom manager's own method of that name; for a custom manager without one it does nothing and logs a warning. Call them on `StreamVideoPushNotificationManager` instead.
 - `StreamVideoPushNotificationPlatform.getDevicePushTokenVoIP` is deprecated in favour of `getPushToken(PushTokenKind.voip)`, which `dart fix --apply` migrates to.
 - [iOS] `StreamVideoPKDelegateManager` is renamed `VoIPPushRegistryHandler`. The old name still works as a deprecated alias with the same members, so an `AppDelegate` that calls `StreamVideoPKDelegateManager.shared.registerForPushNotifications()` compiles and rings unchanged, with a deprecation warning.
 - `IOSPushConfiguration.audioSessionActive` and `IOSParams.audioSessionActive`, and on iOS `CallData.audioSessionActive`, have no effect: CallKit activates the audio session. `dart fix --apply` removes the Dart arguments.
