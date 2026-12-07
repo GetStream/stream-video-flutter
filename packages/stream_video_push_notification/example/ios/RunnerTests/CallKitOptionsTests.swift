@@ -83,4 +83,28 @@ final class CallKitOptionsTests: XCTestCase {
         XCTAssertEqual(CallData(args: empty).iconName, "CallKitLogo")
         XCTAssertEqual(StreamVideoPushConfiguration(args: empty).iconName, "CallKitLogo")
     }
+
+    func testTheIconIsTheImageOfItsName() {
+        let logo = UIImage()
+        let images = ["CallKitLogo": logo, "AppLogo": UIImage(), "IconMask": UIImage()]
+
+        XCTAssertIdentical(CallKitOptions.iconImage(named: "CallKitLogo") { images[$0] }, logo)
+        XCTAssertIdentical(
+            CallKitOptions.iconImage(named: "IconMask") { images[$0] }, images["IconMask"]
+        )
+    }
+
+    func testTheDefaultIconFallsBackToAppLogo() {
+        let appLogo = UIImage()
+
+        let image = CallKitOptions.iconImage(named: "CallKitLogo") { $0 == "AppLogo" ? appLogo : nil }
+
+        XCTAssertIdentical(image, appLogo)
+    }
+
+    func testAnotherIconHasNoFallback() {
+        let image = CallKitOptions.iconImage(named: "IconMask") { $0 == "AppLogo" ? UIImage() : nil }
+
+        XCTAssertNil(image)
+    }
 }

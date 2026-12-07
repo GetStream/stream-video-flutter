@@ -1,8 +1,8 @@
 import CommonCrypto
 import Foundation
 
-/// AES in CBC mode with PKCS#7 padding, the cipher earlier versions used through CryptoSwift, so a
-/// handle encrypted by them still decrypts. The key's UTF-8 bytes pick AES-128, -192 or -256 by
+/// AES in CBC mode with PKCS#7 padding, the cipher of every complex handle, including those already
+/// stored in Recents, so it must not change. The key's UTF-8 bytes pick AES-128, -192 or -256 by
 /// their length; the IV has to be 16 bytes. Nil when the key or IV does not fit, or the input does
 /// not decrypt.
 private func aesCBC(_ operation: CCOperation, _ input: [UInt8], key: String, iv: String) -> [UInt8]? {

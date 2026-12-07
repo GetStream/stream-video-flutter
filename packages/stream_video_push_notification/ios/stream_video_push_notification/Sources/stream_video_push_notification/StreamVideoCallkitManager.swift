@@ -374,7 +374,7 @@ final class StreamVideoCallkitManager: NSObject, CXProviderDelegate {
         configuration.includesCallsInRecents =
             includesCallsInRecents ?? data.includesCallsInRecents
         if !data.iconName.isEmpty {
-            if let image = iconImage(named: data.iconName) {
+            if let image = CallKitOptions.iconImage(named: data.iconName) {
                 configuration.iconTemplateImageData = image.pngData()
             } else {
                 print("Unable to load icon \(data.iconName).")
@@ -384,13 +384,5 @@ final class StreamVideoCallkitManager: NSObject, CXProviderDelegate {
             configuration.ringtoneSound = data.ringtonePath
         }
         return configuration
-    }
-
-    /// The image named `name`, or for the default icon, the one earlier versions used for calls
-    /// reported from Dart when the app ships only that.
-    func iconImage(named name: String) -> UIImage? {
-        if let image = UIImage(named: name) { return image }
-        guard name == CallKitOptions.defaultIconName else { return nil }
-        return UIImage(named: CallKitOptions.legacyDefaultIconName)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// The CallKit options `CallData` and `StreamVideoPushConfiguration` both
 /// carry, read from the `ios` sub-map Dart sends or, when there is none, from the top level.
@@ -21,9 +22,19 @@ struct CallKitOptions {
     /// The icon CallKit shows when no `iconName` is given.
     static let defaultIconName = "CallKitLogo"
 
-    /// The default icon of earlier versions for calls reported from Dart, used when the app ships
-    /// no `defaultIconName` image.
-    static let legacyDefaultIconName = "AppLogo"
+    /// The icon CallKit shows instead of `defaultIconName` when the app has no image of that name.
+    static let fallbackIconName = "AppLogo"
+
+    /// The image named `name`, from `images`. For `defaultIconName`, the `fallbackIconName` image
+    /// when the app has none of that name.
+    static func iconImage(
+        named name: String,
+        images: (String) -> UIImage? = { UIImage(named: $0) }
+    ) -> UIImage? {
+        if let image = images(name) { return image }
+        guard name == defaultIconName else { return nil }
+        return images(fallbackIconName)
+    }
 
     init(args: [String: Any?]) {
         let source: [String: Any?]
