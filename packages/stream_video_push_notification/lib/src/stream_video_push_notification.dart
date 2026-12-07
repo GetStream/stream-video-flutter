@@ -282,7 +282,7 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
 
   /// Ends the native calls of [cid]. Mobile only.
   ///
-  /// When the native side lists no call of [cid], or only calls of [cid],
+  /// When the native side lists no calls at all, or only calls of [cid],
   /// it ends every native call, which on Android also reaches calls only the
   /// Telecom stack still holds. Calls iOS lists without a cid, such as a
   /// CallKit call that outlived the app's process, are ended too.

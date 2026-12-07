@@ -9,7 +9,7 @@ import 'package:stream_video_push_notification/stream_video_push_notification.da
 class _MockSdkManager extends Mock
     implements StreamVideoPushNotificationManager {}
 
-/// An app's own manager written for v2: it has none of the commands.
+/// A manager of the app's own without the commands.
 class _AppManager extends PushNotificationManager {
   @override
   Stream<RingingEvent> get onCallEvent => const Stream.empty();
@@ -57,8 +57,8 @@ class _AppManager extends PushNotificationManager {
   Future<void> dispose() async {}
 }
 
-/// An app's own manager written for v1, which had to implement the commands.
-class _V1AppManager extends _AppManager {
+/// A manager of the app's own with every command.
+class _AppManagerWithCommands extends _AppManager {
   final calls = <String>[];
 
   Future<void> startOutgoingCall({
@@ -86,7 +86,17 @@ class _V1AppManager extends _AppManager {
   Future<void> setCallConnected(String uuid) async =>
       calls.add('setCallConnected $uuid');
 
-  Future<String?> getDevicePushTokenVoIP() async => 'v1-token';
+  Future<String?> getDevicePushTokenVoIP() async => 'app-token';
+}
+
+/// A manager of the app's own whose command fails inside.
+class _FailingAppManager extends _AppManager {
+  Future<void> endAllCalls() async {
+    const dynamic native = null;
+    // A failure inside the command itself.
+    // ignore: avoid_dynamic_calls
+    await native.endAll();
+  }
 }
 
 Future<void> _callEveryCommand(PushNotificationManager manager) async {
@@ -152,7 +162,7 @@ void main() {
   });
 
   test("an app's manager that has the commands gets them", () async {
-    final app = _V1AppManager();
+    final app = _AppManagerWithCommands();
     final PushNotificationManager manager = app;
 
     await _callEveryCommand(manager);
@@ -166,7 +176,13 @@ void main() {
       'endAllCalls',
       'setCallConnected u',
     ]);
-    expect(await manager.getDevicePushTokenVoIP(), 'v1-token');
+    expect(await manager.getDevicePushTokenVoIP(), 'app-token');
+  });
+
+  test("an error inside an app's command reaches the caller", () async {
+    final PushNotificationManager manager = _FailingAppManager();
+
+    await expectLater(manager.endAllCalls(), throwsNoSuchMethodError);
   });
 
   test("an app's manager without the commands gets nothing done and no "

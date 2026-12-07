@@ -1,5 +1,5 @@
-// An app's own manager implemented these commands without core's interface
-// declaring them any more, so they are reached dynamically.
+// A manager of the app's own is not required to have these commands, so it
+// is reached dynamically.
 // ignore_for_file: avoid_dynamic_calls
 
 import 'package:stream_video/stream_video.dart';
@@ -8,41 +8,42 @@ import 'stream_video_push_notification.dart';
 
 final _logger = taggedLogger(tag: 'SV:PNManager');
 
-/// The native call commands that core's [PushNotificationManager] declared
-/// before they moved to [StreamVideoPushNotificationManager], kept so code
-/// that calls them through `StreamVideo.pushNotificationManager` still
-/// compiles.
+/// Native call commands callable on any [PushNotificationManager], such as
+/// `StreamVideo.pushNotificationManager`.
 ///
 /// Each forwards to the [StreamVideoPushNotificationManager] the client was
-/// created with. Another implementation gets the call if it has a method of
-/// that name, as every implementation of the earlier interface does; if it
-/// has none, nothing is done, a warning is logged, and
+/// created with. A manager of the app's own gets the call if it has a method
+/// of that name; if it has none, nothing is done, a warning is logged, and
 /// [getDevicePushTokenVoIP] answers null.
 extension PushNotificationManagerCommands on PushNotificationManager {
   Future<T?> _forward<T>(
     String command,
     Future<T?> Function(StreamVideoPushNotificationManager manager) sdk,
-    Future<Object?> Function(dynamic manager) other,
+    Object? Function(dynamic manager) other,
   ) async {
     final manager = this;
     if (manager is StreamVideoPushNotificationManager) return sdk(manager);
 
+    // Only the invocation is guarded: a missing method throws here, while an
+    // error inside the manager's own command reaches the caller.
+    final Object? result;
     try {
-      return await other(manager) as T?;
+      result = other(manager);
       // A manager without the command is a supported case, not a bug.
       // ignore: avoid_catching_errors
     } on NoSuchMethodError catch (error) {
       _logger.w(
         () =>
-            '[$command] ${manager.runtimeType} does not implement it, so '
+            '[$command] ${manager.runtimeType} has no such method, so '
             'nothing is done: $error',
       );
       return null;
     }
+    return await (result as Future<Object?>?) as T?;
   }
 
   @Deprecated(
-    'Use StreamVideoPushNotificationManager.startOutgoingCall instead.',
+    'Cast to StreamVideoPushNotificationManager and call startOutgoingCall on it.',
   )
   Future<void> startOutgoingCall({
     required String uuid,
@@ -62,7 +63,7 @@ extension PushNotificationManagerCommands on PushNotificationManager {
         callerName: callerName,
         hasVideo: hasVideo,
       ),
-      (manager) async => manager.startOutgoingCall(
+      (manager) => manager.startOutgoingCall(
         uuid: uuid,
         callCid: callCid,
         avatar: avatar,
@@ -73,70 +74,80 @@ extension PushNotificationManagerCommands on PushNotificationManager {
     );
   }
 
-  @Deprecated('Use StreamVideoPushNotificationManager.muteCall instead.')
+  @Deprecated(
+    'Cast to StreamVideoPushNotificationManager and call muteCall on it.',
+  )
   Future<void> muteCall(String uuid, {bool isMuted = true}) {
     return _forward(
       'muteCall',
       (manager) => manager.muteCall(uuid, isMuted: isMuted),
-      (manager) async => manager.muteCall(uuid, isMuted: isMuted),
-    );
-  }
-
-  @Deprecated('Use StreamVideoPushNotificationManager.holdCall instead.')
-  Future<void> holdCall(String uuid, {bool isOnHold = true}) {
-    return _forward(
-      'holdCall',
-      (manager) => manager.holdCall(uuid, isOnHold: isOnHold),
-      (manager) async => manager.holdCall(uuid, isOnHold: isOnHold),
-    );
-  }
-
-  @Deprecated('Use StreamVideoPushNotificationManager.endCall instead.')
-  Future<void> endCall(String uuid) {
-    return _forward(
-      'endCall',
-      (manager) => manager.endCall(uuid),
-      (manager) async => manager.endCall(uuid),
-    );
-  }
-
-  @Deprecated('Use StreamVideoPushNotificationManager.endCallByCid instead.')
-  Future<void> endCallByCid(String cid, {bool silent = false}) {
-    return _forward(
-      'endCallByCid',
-      (manager) => manager.endCallByCid(cid, silent: silent),
-      (manager) async => manager.endCallByCid(cid, silent: silent),
-    );
-  }
-
-  @Deprecated('Use StreamVideoPushNotificationManager.endAllCalls instead.')
-  Future<void> endAllCalls() {
-    return _forward(
-      'endAllCalls',
-      (manager) => manager.endAllCalls(),
-      (manager) async => manager.endAllCalls(),
+      (manager) => manager.muteCall(uuid, isMuted: isMuted),
     );
   }
 
   @Deprecated(
-    'Use StreamVideoPushNotificationManager.setCallConnected instead.',
+    'Cast to StreamVideoPushNotificationManager and call holdCall on it.',
+  )
+  Future<void> holdCall(String uuid, {bool isOnHold = true}) {
+    return _forward(
+      'holdCall',
+      (manager) => manager.holdCall(uuid, isOnHold: isOnHold),
+      (manager) => manager.holdCall(uuid, isOnHold: isOnHold),
+    );
+  }
+
+  @Deprecated(
+    'Cast to StreamVideoPushNotificationManager and call endCall on it.',
+  )
+  Future<void> endCall(String uuid) {
+    return _forward(
+      'endCall',
+      (manager) => manager.endCall(uuid),
+      (manager) => manager.endCall(uuid),
+    );
+  }
+
+  @Deprecated(
+    'Cast to StreamVideoPushNotificationManager and call endCallByCid on it.',
+  )
+  Future<void> endCallByCid(String cid, {bool silent = false}) {
+    return _forward(
+      'endCallByCid',
+      (manager) => manager.endCallByCid(cid, silent: silent),
+      (manager) => manager.endCallByCid(cid, silent: silent),
+    );
+  }
+
+  @Deprecated(
+    'Cast to StreamVideoPushNotificationManager and call endAllCalls on it.',
+  )
+  Future<void> endAllCalls() {
+    return _forward(
+      'endAllCalls',
+      (manager) => manager.endAllCalls(),
+      (manager) => manager.endAllCalls(),
+    );
+  }
+
+  @Deprecated(
+    'Cast to StreamVideoPushNotificationManager and call setCallConnected on it.',
   )
   Future<void> setCallConnected(String uuid) {
     return _forward(
       'setCallConnected',
       (manager) => manager.setCallConnected(uuid),
-      (manager) async => manager.setCallConnected(uuid),
+      (manager) => manager.setCallConnected(uuid),
     );
   }
 
   @Deprecated(
-    'Use StreamVideoPushNotificationManager.getDevicePushTokenVoIP instead.',
+    'Cast to StreamVideoPushNotificationManager and call getDevicePushTokenVoIP on it.',
   )
   Future<String?> getDevicePushTokenVoIP() {
     return _forward(
       'getDevicePushTokenVoIP',
       (manager) => manager.getDevicePushTokenVoIP(),
-      (manager) async => manager.getDevicePushTokenVoIP(),
+      (manager) => manager.getDevicePushTokenVoIP(),
     );
   }
 }
