@@ -21,6 +21,7 @@ import '../utils/assets.dart';
 import '../utils/consts.dart';
 import '../utils/dialog_anchor.dart';
 import '../utils/loading_dialog.dart';
+import '../utils/ring_members.dart';
 import '../widgets/environment_switcher.dart';
 import '../widgets/minimum_top_inset.dart';
 import '../widgets/user_actions_avatar.dart';
@@ -204,12 +205,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     iconLeft: Icon(context.streamIcons.video),
                     onPressed: () {
                       Navigator.of(context).pop();
-                      _getOrCreateCall(
-                        memberIds: controller.text
-                            .split(',')
-                            .map((e) => e.trim())
-                            .toList(),
+
+                      final memberIds = ringMemberIds(
+                        controller.text,
+                        currentUserId: _userAuthController.currentUser!.id,
                       );
+                      // An empty list would open a call that rings nobody,
+                      // not a ringing one, so it is refused instead.
+                      if (memberIds.isEmpty) {
+                        _showError(
+                          'Enter the ID of at least one other user to call.',
+                        );
+                        return;
+                      }
+
+                      _getOrCreateCall(memberIds: memberIds);
                     },
                     child: const Text('Call'),
                   ),
