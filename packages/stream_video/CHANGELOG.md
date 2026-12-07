@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- The coordinator WebSocket no longer reconnects forever when the server refuses a static token (for example an expired one). It now stays disconnected until the next `connect()`. To refresh expired tokens, use a token loader.
+
 ## 1.8.0
 
 ### ✅ Added

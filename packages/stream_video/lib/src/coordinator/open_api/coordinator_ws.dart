@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../globals.dart';
@@ -48,6 +49,7 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     required this.networkMonitor,
     this.includeUserDetails = false,
     this.clientEventReporter = const ClientEventReporter.noOp(),
+    @visibleForTesting super.webSocketChannelConnector,
   }) : super(
          _buildUrl(url, apiKey),
          tag: '$_tag-${++_seq}',
@@ -362,6 +364,15 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
   int _reconnectAttempt = 0;
 
   Future<void> _reconnect() async {
+    // A static provider can only return the token the server just refused,
+    // so reconnecting would be refused again, forever. Stay disconnected
+    // until the next explicit connect.
+    if (_refreshToken && tokenManager.isStatic) {
+      _logger.e(() => '[reconnect] rejected (static token refused)');
+      healthMonitor.stop();
+      connectionState = ConnectionState.disconnected;
+      return;
+    }
     if (isConnecting || isReconnecting) {
       _logger.w(() => '[reconnect] rejected(already reconnecting/connecting)');
       return;
