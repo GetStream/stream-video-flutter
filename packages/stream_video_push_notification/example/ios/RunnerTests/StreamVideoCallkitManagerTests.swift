@@ -1031,16 +1031,27 @@ private final class RecordingStartCallAction: CXStartCallAction {
 final class FakeBackgroundTasks: BackgroundTasks {
     private(set) var begun = 0
     private(set) var ended: [UIBackgroundTaskIdentifier] = []
-    private(set) var expiration: (() -> Void)?
+    /// Each task's expiration handler, by the task's raw value.
+    private(set) var expirations: [Int: () -> Void] = [:]
+    /// Refuses every task, as iOS does once it has no background time left to give.
+    var refuses = false
+    /// Every begin and end, in order: `"begin 2"`, `"end 1"`.
+    private(set) var events: [String] = []
+
+    /// The expiration handler of the task begun last.
+    var expiration: (() -> Void)? { expirations[begun] }
 
     func begin(name: String, expiration: @escaping () -> Void) -> UIBackgroundTaskIdentifier {
+        if refuses { return .invalid }
         begun += 1
-        self.expiration = expiration
+        expirations[begun] = expiration
+        events.append("begin \(begun)")
         return UIBackgroundTaskIdentifier(rawValue: begun)
     }
 
     func end(_ task: UIBackgroundTaskIdentifier) {
         ended.append(task)
+        events.append("end \(task.rawValue)")
     }
 }
 
@@ -1070,26 +1081,101 @@ final class CallEndGracePeriodTests: XCTestCase {
         XCTAssertFalse(grace.isRunning)
     }
 
-    func testAnotherEndRestartsTheGracePeriodInTheSameTask() {
+    func testAnotherEndRestartsTheGracePeriodInANewTask() {
         grace.callEnded()
         scheduler.advance(by: 6)
 
         grace.callEnded()
-        scheduler.advance(by: 6)
+        // The new task is begun before the old one is ended, so the app is never without one.
+        XCTAssertEqual(tasks.events, ["begin 1", "begin 2", "end 1"])
 
-        XCTAssertEqual(tasks.begun, 1)
-        XCTAssertTrue(tasks.ended.isEmpty)
+        scheduler.advance(by: 9.9)
+        XCTAssertTrue(grace.isRunning)
+        scheduler.advance(by: 0.1)
+        XCTAssertEqual(
+            tasks.ended,
+            [UIBackgroundTaskIdentifier(rawValue: 1), UIBackgroundTaskIdentifier(rawValue: 2)])
+        XCTAssertFalse(grace.isRunning)
+    }
+
+    // Ends every 6 s for a minute: each task is ended by the next end, 6 s after it began, rather
+    // than one task staying open for the whole minute.
+    func testBackToBackEndsNeverKeepATaskPastItsGracePeriod() {
+        for _ in 0..<10 {
+            grace.callEnded()
+            scheduler.advance(by: 6)
+        }
+
+        XCTAssertEqual(tasks.begun, 10)
+        XCTAssertEqual(tasks.ended, (1...9).map { UIBackgroundTaskIdentifier(rawValue: $0) })
+        XCTAssertTrue(grace.isRunning)
+
         scheduler.advance(by: 4)
-        XCTAssertEqual(tasks.ended.count, 1)
+        XCTAssertEqual(tasks.ended.count, 10)
+        XCTAssertFalse(grace.isRunning)
+    }
+
+    func testTheExpiryOfAReplacedTaskLeavesTheCurrentOneRunning() {
+        grace.callEnded()
+        let firstExpiration = tasks.expiration
+        grace.callEnded()
+
+        firstExpiration?()
+
+        XCTAssertEqual(tasks.ended, [UIBackgroundTaskIdentifier(rawValue: 1)])
+        XCTAssertTrue(grace.isRunning)
+    }
+
+    func testARefusedTaskKeepsTheOneAlreadyRunning() {
+        grace.callEnded()
+        scheduler.advance(by: 6)
+
+        tasks.refuses = true
+        grace.callEnded()
+
+        XCTAssertTrue(tasks.ended.isEmpty)
+        XCTAssertTrue(grace.isRunning)
+        // The running task keeps its own deadline, 10 s after the end it began for.
+        scheduler.advance(by: 4)
+        XCTAssertEqual(tasks.ended, [UIBackgroundTaskIdentifier(rawValue: 1)])
+        XCTAssertFalse(grace.isRunning)
     }
 
     func testTheTaskEndsOnceWhenIOSExpiresIt() {
         grace.callEnded()
 
         tasks.expiration?()
-        scheduler.advance(by: 10)
+        XCTAssertEqual(tasks.ended, [UIBackgroundTaskIdentifier(rawValue: 1)])
+        XCTAssertFalse(grace.isRunning)
 
+        scheduler.advance(by: 10)
         XCTAssertEqual(tasks.ended.count, 1)
+    }
+
+    func testAnEndAfterAnExpiryBeginsANewTaskWithAGracePeriodOfItsOwn() {
+        grace.callEnded()
+        tasks.expiration?()
+
+        grace.callEnded()
+        XCTAssertEqual(tasks.begun, 2)
+        XCTAssertTrue(grace.isRunning)
+
+        scheduler.advance(by: 10)
+        XCTAssertEqual(
+            tasks.ended,
+            [UIBackgroundTaskIdentifier(rawValue: 1), UIBackgroundTaskIdentifier(rawValue: 2)])
+        XCTAssertFalse(grace.isRunning)
+    }
+
+    func testTheExpiryOfTheTaskThatReplacedAnotherEndsIt() {
+        grace.callEnded()
+        grace.callEnded()
+
+        tasks.expiration?()
+
+        XCTAssertEqual(
+            tasks.ended,
+            [UIBackgroundTaskIdentifier(rawValue: 1), UIBackgroundTaskIdentifier(rawValue: 2)])
         XCTAssertFalse(grace.isRunning)
     }
 
