@@ -1,5 +1,8 @@
 part of 'push_notification_manager.dart';
 
+@Deprecated('Use RingingEvent instead.')
+typedef CallKitEvent = RingingEvent;
+
 /// Represents an event related to the Ringing flow.
 ///
 /// Instances of this class are used to signify different call events that can be

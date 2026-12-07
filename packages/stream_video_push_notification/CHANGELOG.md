@@ -96,7 +96,6 @@
 - [Android] A malformed colour in `IncomingCallNotificationParams` is logged rather than silently ignored. It still falls back to the default.
 
   The heads-up notification is unchanged. From API 34 it is drawn by the platform's `NotificationCompat.CallStyle`, whose buttons and labels are the system's — `textAccept` and `textDecline` do not reach it. iOS ringing is CallKit, which is system UI throughout and has nothing to restyle.
-- [iOS] A call without an `iconName` shows the app's `CallKitLogo` image, or `AppLogo` if the app has no `CallKitLogo`.
 
 ### ✅ Added
 

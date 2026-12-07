@@ -41,7 +41,7 @@ final class StreamVideoPushConfiguration: NSObject {
     init(args: [String: Any?]) {
         self.headers = args["headers"] as? NSDictionary ?? [:]
 
-        let options = CallKitOptions(args: args)
+        let options = CallKitOptions(args: args, defaultIconName: "CallKitLogo")
         self.iconName = options.iconName
         self.handleType = options.handleType
         self.useComplexHandle = options.useComplexHandle

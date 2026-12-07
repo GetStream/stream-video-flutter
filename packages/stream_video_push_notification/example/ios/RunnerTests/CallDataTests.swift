@@ -36,7 +36,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(data.handle, "ada")
         XCTAssertEqual(data.type, 1)
         XCTAssertEqual(data.duration, 30000)
-        XCTAssertEqual(data.iconName, "CallKitLogo")
+        XCTAssertEqual(data.iconName, "AppLogo")
         XCTAssertEqual(data.maximumCallGroups, 1)
         XCTAssertFalse(data.supportsDTMF)
         XCTAssertFalse(data.supportsHolding)
@@ -49,7 +49,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(data.type, 0)
         XCTAssertEqual(data.duration, 30000)
         XCTAssertFalse(data.isAccepted)
-        XCTAssertEqual(data.iconName, "CallKitLogo")
+        XCTAssertEqual(data.iconName, "AppLogo")
         XCTAssertEqual(data.handleType, "")
         XCTAssertFalse(data.useComplexHandle)
         XCTAssertTrue(data.supportsVideo)
@@ -105,7 +105,7 @@ final class CallDataTests: XCTestCase {
         let data = CallData(args: args)
 
         // With a sub-map present the top level is not read at all.
-        XCTAssertEqual(data.iconName, "CallKitLogo")
+        XCTAssertEqual(data.iconName, "AppLogo")
         XCTAssertTrue(data.supportsHolding)
     }
 
@@ -120,7 +120,7 @@ final class CallDataTests: XCTestCase {
         XCTAssertEqual(json["type"] as? Int, 1)
         XCTAssertEqual(json["isAccepted"] as? Bool, true)
         let ios = json["ios"] as? [String: Any]
-        XCTAssertEqual(ios?["iconName"] as? String, "CallKitLogo")
+        XCTAssertEqual(ios?["iconName"] as? String, "AppLogo")
         XCTAssertEqual(ios?["supportsHolding"] as? Bool, false)
         XCTAssertNil(ios?["supportsGrouping"])
     }

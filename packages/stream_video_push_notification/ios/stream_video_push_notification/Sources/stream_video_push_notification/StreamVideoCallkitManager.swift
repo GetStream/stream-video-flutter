@@ -374,7 +374,7 @@ final class StreamVideoCallkitManager: NSObject, CXProviderDelegate {
         configuration.includesCallsInRecents =
             includesCallsInRecents ?? data.includesCallsInRecents
         if !data.iconName.isEmpty {
-            if let image = CallKitOptions.iconImage(named: data.iconName) {
+            if let image = UIImage(named: data.iconName) {
                 configuration.iconTemplateImageData = image.pngData()
             } else {
                 print("Unable to load icon \(data.iconName).")
