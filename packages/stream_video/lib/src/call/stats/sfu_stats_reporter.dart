@@ -23,28 +23,17 @@ class SfuStatsReporter {
     _deviceTracer = Tracer('sfu-stats-device')
       ..setEnabled(statsOptions.enableRtcStats);
 
-    final sharedStream = _ThermalMonitor.stream;
-    if (sharedStream != null) {
-      _thermalStatus = _ThermalMonitor.lastStatus;
-      _thermalStatusSubscription = sharedStream.listen((
-        DeviceThermalStatus status,
-      ) {
-        _thermalStatus = status;
-        _deviceTracer.trace(TraceTag.deviceThermalState, status.name);
-      });
-    }
+    final thermalStream = _ThermalMonitor.stream;
+    _thermalStatus = _ThermalMonitor.lastStatus;
+    _thermalStatusSubscription = thermalStream.listen((status) {
+      _thermalStatus = status;
+      _deviceTracer.trace(TraceTag.deviceThermalState, status.name);
+    });
   }
 
   /// Whether the device is in battery saver mode, or null when unknown.
   /// Traces each change.
   Future<bool?> _readLowPowerMode() async {
-    final available =
-        CurrentPlatform.isAndroid ||
-        CurrentPlatform.isIos ||
-        CurrentPlatform.isMacOS ||
-        CurrentPlatform.isWindows;
-    if (!available) return null;
-
     try {
       final lowPowerMode = await StreamVideoPlatform.instance
           .isInBatterySaveMode();
@@ -343,9 +332,7 @@ class _ThermalMonitor {
 
   static DeviceThermalStatus? get lastStatus => _lastStatus;
 
-  static Stream<DeviceThermalStatus>? get stream {
-    final available = CurrentPlatform.isAndroid || CurrentPlatform.isIos;
-    if (!available) return null;
+  static Stream<DeviceThermalStatus> get stream {
     _ensureSubscribed();
     return _controller.stream;
   }

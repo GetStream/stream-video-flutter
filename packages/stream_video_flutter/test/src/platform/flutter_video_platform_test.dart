@@ -83,7 +83,13 @@ void main() {
       );
     }
 
-    setUp(TestWidgetsFlutterBinding.ensureInitialized);
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      // A platform the battery and thermal status are read on.
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+    });
+
+    tearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
 
     test('reads the battery level and battery saver mode', () async {
       mockChannel(
@@ -125,6 +131,35 @@ void main() {
         );
       },
     );
+
+    test('reads only the battery on macOS', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
+      mockChannel(
+        'dev.fluttercommunity.plus/battery',
+        (call) => switch (call.method) {
+          'getBatteryLevel' => 42,
+          'isInBatterySaveMode' => true,
+          _ => null,
+        },
+      );
+      mockChannel('thermal', (_) => 3);
+      final platform = FlutterVideoPlatform();
+
+      expect(await platform.batteryLevel(), 42);
+      expect(await platform.isInBatterySaveMode(), isTrue);
+      expect(await platform.thermalStatus(), isNull);
+      expect(await platform.thermalStatusChanges().isEmpty, isTrue);
+    });
+
+    test('reads neither the battery nor the thermal status on web', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web;
+      final platform = FlutterVideoPlatform();
+
+      expect(await platform.batteryLevel(), isNull);
+      expect(await platform.isInBatterySaveMode(), isNull);
+      expect(await platform.thermalStatus(), isNull);
+      expect(await platform.thermalStatusChanges().isEmpty, isTrue);
+    });
 
     test('reports connectivity changes as one stream', () {
       final platform = FlutterVideoPlatform();

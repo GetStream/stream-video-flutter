@@ -68,20 +68,39 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     return dimension.isEmpty ? null : dimension;
   }
 
-  @override
-  Future<int?> batteryLevel() => _battery.batteryLevel;
+  /// Whether the battery is read on this platform.
+  static bool get _readsBattery =>
+      CurrentPlatform.isAndroid ||
+      CurrentPlatform.isIos ||
+      CurrentPlatform.isMacOS ||
+      CurrentPlatform.isWindows;
+
+  /// Whether the thermal status is read on this platform.
+  static bool get _readsThermal =>
+      CurrentPlatform.isAndroid || CurrentPlatform.isIos;
 
   @override
-  Future<bool?> isInBatterySaveMode() => _battery.isInBatterySaveMode;
+  Future<int?> batteryLevel() async {
+    if (!_readsBattery) return null;
+    return _battery.batteryLevel;
+  }
+
+  @override
+  Future<bool?> isInBatterySaveMode() async {
+    if (!_readsBattery) return null;
+    return _battery.isInBatterySaveMode;
+  }
 
   @override
   Future<DeviceThermalStatus?> thermalStatus() async {
+    if (!_readsThermal) return null;
     final status = await _thermal.thermalStatus;
     return status.toDeviceThermalStatus();
   }
 
   @override
   Stream<DeviceThermalStatus> thermalStatusChanges() {
+    if (!_readsThermal) return const Stream.empty();
     return _thermal.onThermalStatusChanged.map(
       (status) => status.toDeviceThermalStatus(),
     );

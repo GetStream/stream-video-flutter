@@ -37,9 +37,6 @@ void main() {
         webRtcVersion: '',
       ),
     );
-
-    // A platform battery and thermal state are read on.
-    CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
   });
 
   tearDown(() {
@@ -80,8 +77,8 @@ void main() {
     },
   );
 
-  test('reads only the battery level on macOS', () async {
-    CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
+  test('asks the platform on web too', () async {
+    CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web;
     StreamVideoPlatform.instance = FakeStreamVideoPlatform(
       battery: 80,
       thermal: DeviceThermalStatus.light,
@@ -90,6 +87,6 @@ void main() {
     final metrics = await firstTick();
 
     expect(metrics?.batteryLevelHistory, [80]);
-    expect(metrics?.thermalStatusHistory, isEmpty);
+    expect(metrics?.thermalStatusHistory, [DeviceThermalStatus.light.index]);
   });
 }

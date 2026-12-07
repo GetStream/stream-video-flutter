@@ -398,11 +398,6 @@ void main() {
     test(
       'does not send once stopped while the battery read is pending',
       () async {
-        // A platform the battery saver mode is read on, and the thermal
-        // status is not, whatever runs the test.
-        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
-        addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
-
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
         StreamVideoPlatform.instance = FakeStreamVideoPlatform(
@@ -434,11 +429,6 @@ void main() {
     test(
       'still sends a send kept after stop once the battery read is done',
       () async {
-        // A platform the battery saver mode is read on, and the thermal
-        // status is not, whatever runs the test.
-        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
-        addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
-
         final batteryRead = Completer<bool>();
         var batteryAsked = false;
         StreamVideoPlatform.instance = FakeStreamVideoPlatform(

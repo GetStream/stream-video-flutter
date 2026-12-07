@@ -77,15 +77,8 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
   static double? _toKbps(double? bitsPerSecond) =>
       bitsPerSecond == null ? null : bitsPerSecond / 1000;
 
-  /// The battery level, or null where it is not read or unknown.
+  /// The battery level, or null when unknown.
   static Future<int?> _readBatteryLevel() async {
-    final available =
-        CurrentPlatform.isAndroid ||
-        CurrentPlatform.isIos ||
-        CurrentPlatform.isMacOS ||
-        CurrentPlatform.isWindows;
-    if (!available) return null;
-
     try {
       return await StreamVideoPlatform.instance.batteryLevel();
     } catch (_) {
@@ -93,10 +86,8 @@ class StatsReporter extends StateNotifier<CallMetrics?> {
     }
   }
 
-  /// The thermal status, or null where it is not read or unknown.
+  /// The thermal status, or null when unknown.
   static Future<DeviceThermalStatus?> _readThermalStatus() async {
-    if (!CurrentPlatform.isAndroid && !CurrentPlatform.isIos) return null;
-
     try {
       return await StreamVideoPlatform.instance.thermalStatus();
     } catch (_) {
