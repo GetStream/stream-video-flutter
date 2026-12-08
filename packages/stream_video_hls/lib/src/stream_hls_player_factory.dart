@@ -14,13 +14,11 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   const StreamHlsPlayerFactory();
 
   /// The platforms an HLS player is available on.
-  @visibleForTesting
-  @internal
-  static Set<TargetPlatform> supportedPlatforms = const {};
+  static const _supportedPlatforms = <TargetPlatform>{};
 
   @override
   bool get isSupported =>
-      !kIsWeb && supportedPlatforms.contains(defaultTargetPlatform);
+      !kIsWeb && _supportedPlatforms.contains(defaultTargetPlatform);
 
   @override
   HlsPlayer create({required String playlistUrl}) {

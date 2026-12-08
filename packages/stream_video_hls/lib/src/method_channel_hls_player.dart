@@ -8,7 +8,9 @@ import 'package:stream_video/stream_video.dart';
 /// The channel of the native HLS players.
 ///
 /// Methods, each but `create` with a `playerId`:
-/// - `create {url}` → `{playerId, textureId}`
+/// - `create {url, isolate}` → `{playerId, textureId}`. A new `isolate` id
+///   releases the players an earlier Dart isolate left, such as before a
+///   hot restart.
 /// - `start`, `pause`, `resume`, `dispose`
 /// - `setMuted {muted}`
 /// - `metrics` → `{width, height, droppedFrames, bufferLengthMs, playedBits,
@@ -19,9 +21,14 @@ import 'package:stream_video/stream_video.dart';
 /// - `firstFrame`
 /// - `videoSize {width, height}`
 /// - `recoverableError {code}`
-/// - `failed {reason, code, message?}`
+/// - `failed {code, message?}`: the reason follows from the code, see
+///   [hlsErrorReasonOf]
 @internal
 const hlsChannelName = 'io.getstream.video.flutter/stream_video_hls';
+
+/// Tells the native players of this Dart isolate from those of an earlier
+/// one.
+final _isolateId = DateTime.now().microsecondsSinceEpoch;
 
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
@@ -59,7 +66,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
     try {
       final result = await _channel.invokeMapMethod<String, Object?>(
         'create',
-        {'url': playlistUrl},
+        {'url': playlistUrl, 'isolate': _isolateId},
       );
       final playerId = result?['playerId'] as int?;
       final textureId = result?['textureId'] as int?;
@@ -75,9 +82,11 @@ class MethodChannelHlsPlayer implements HlsPlayer {
           .receiveBroadcastStream()
           .listen(_onNativeEvent, onError: _onNativeError);
       return playerId;
-    } catch (error) {
-      _logger.e(() => '[create] creating the native player failed: $error');
-      if (_events.isClosed) return null;
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[create] creating the native player failed: $error\n$stackTrace',
+      );
+      if (_disposed) return null;
       _events.add(
         HlsPlayerFailed(
           HlsPlaybackError(
@@ -103,13 +112,15 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       }
       final event = parseHlsPlayerEvent(raw);
       if (event != null) _events.add(event);
-    } catch (error) {
-      _onNativeError(error);
+    } catch (error, stackTrace) {
+      _onNativeError(error, stackTrace);
     }
   }
 
-  void _onNativeError(Object error) {
-    _logger.e(() => '[events] native event stream failed: $error');
+  void _onNativeError(Object error, [StackTrace? stackTrace]) {
+    _logger.e(
+      () => '[events] native event stream failed: $error\n$stackTrace',
+    );
     if (!_events.isClosed) _events.addError(error);
   }
 
@@ -130,8 +141,10 @@ class MethodChannelHlsPlayer implements HlsPlayer {
     _started = true;
     try {
       await _call('start');
-    } catch (error) {
-      _logger.e(() => '[start] starting the native player failed: $error');
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[start] starting the native player failed: $error\n$stackTrace',
+      );
       if (_events.isClosed) return;
       _events.add(
         HlsPlayerFailed(
@@ -195,16 +208,47 @@ HlsPlayerEvent? parseHlsPlayerEvent(Map<Object?, Object?> raw) {
       final code = raw['code'] as String?;
       return code == null ? null : HlsPlayerRecoverableError(code);
     case 'failed':
+      final code = raw['code'] as String? ?? 'unknown';
       return HlsPlayerFailed(
         HlsPlaybackError(
-          reason: HlsPlaybackErrorReason(raw['reason'] as String? ?? 'other'),
-          code: raw['code'] as String? ?? 'unknown',
+          reason: hlsErrorReasonOf(code),
+          code: code,
           message: raw['message'] as String?,
         ),
       );
   }
   return null;
 }
+
+/// The [HlsPlaybackErrorReason] of a native error [code]: Media3's
+/// `PlaybackException` error name without its `ERROR_CODE_` prefix, which
+/// the iOS player uses too.
+@internal
+@visibleForTesting
+HlsPlaybackErrorReason hlsErrorReasonOf(String code) => switch (code) {
+  'TIMEOUT' ||
+  'IO_UNSPECIFIED' ||
+  'IO_NETWORK_CONNECTION_FAILED' ||
+  'IO_NETWORK_CONNECTION_TIMEOUT' => HlsPlaybackErrorReason.network,
+  'IO_INVALID_HTTP_CONTENT_TYPE' ||
+  'IO_BAD_HTTP_STATUS' ||
+  'IO_FILE_NOT_FOUND' ||
+  'IO_NO_PERMISSION' ||
+  'IO_CLEARTEXT_NOT_PERMITTED' ||
+  'IO_READ_POSITION_OUT_OF_RANGE' ||
+  'PARSING_CONTAINER_MALFORMED' ||
+  'PARSING_MANIFEST_MALFORMED' ||
+  'PARSING_CONTAINER_UNSUPPORTED' ||
+  'PARSING_MANIFEST_UNSUPPORTED' => HlsPlaybackErrorReason.source,
+  'DECODER_INIT_FAILED' ||
+  'DECODER_QUERY_FAILED' ||
+  'DECODING_FAILED' ||
+  'DECODING_FORMAT_EXCEEDS_CAPABILITIES' ||
+  'DECODING_FORMAT_UNSUPPORTED' ||
+  'AUDIO_TRACK_INIT_FAILED' ||
+  'AUDIO_TRACK_WRITE_FAILED' => HlsPlaybackErrorReason.decoder,
+  _ => HlsPlaybackErrorReason.other,
+};
 
 /// The [HlsPlayerMetrics] of a native `metrics` answer.
 @internal
