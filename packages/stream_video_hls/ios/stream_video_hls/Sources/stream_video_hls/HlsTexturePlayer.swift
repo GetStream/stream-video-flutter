@@ -39,6 +39,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var lifecycle = HlsLifecycle.created
     private var userPaused = false
     private var hasPlayed = false
+    private var startedAtLiveEdge = false
     private var seeking = false
     private var sentFirstFrame = false
     private var didStall = false
@@ -220,6 +221,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         case .readyToPlay:
             reloadWork?.cancel()
             reloadCount = 0
+            // AVPlayer can start an event playlist at its first segment, far
+            // behind the live edge.
+            if !startedAtLiveEdge {
+                startedAtLiveEdge = true
+                seekToLiveEdgeIfBehind()
+            }
         case .failed:
             if let error = item.error {
                 handle(error)
@@ -399,7 +406,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     /// The live position: the end of the seekable range minus the hold-back.
     private func liveEdge() -> CMTime? {
-        guard let item, let end = item.seekableTimeRanges.last?.timeRangeValue.end, end.isNumeric
+        // Only a playlist that is still live has an edge to chase.
+        guard let item, item.duration.isIndefinite,
+              let end = item.seekableTimeRanges.last?.timeRangeValue.end, end.isNumeric
         else { return nil }
         return end - CMTime(seconds: holdBack(of: item), preferredTimescale: 600)
     }
