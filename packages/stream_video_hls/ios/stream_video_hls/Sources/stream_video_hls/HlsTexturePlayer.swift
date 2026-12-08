@@ -115,8 +115,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
 
     /// Lets the video move to a picture-in-picture window when the app goes
     /// to the background, or stops that. The window plays from a player layer
-    /// on the same player, kept in the key window at a 1-point size, as the
-    /// controller needs a layer in the window hierarchy. Without a key window
+    /// on the same player, kept at a 1-point size in the key window's root
+    /// view, as the controller needs a layer on screen. Without a key window
     /// yet, it is set up once a window becomes key. Returns false when the
     /// device has no picture in picture.
     func setPictureInPictureEnabled(_ enabled: Bool) -> Bool {
@@ -141,9 +141,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         stopWaitingForKeyWindow()
 
         let layer = AVPlayerLayer(player: player)
+        // Inside the root view controller's view: iOS does not start the
+        // window automatically for a layer hosted by the window itself.
+        let host = window.rootViewController?.view ?? window
         layer.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
         layer.videoGravity = .resizeAspect
-        window.layer.addSublayer(layer)
+        host.layer.addSublayer(layer)
         pipLayer = layer
 
         guard let controller = AVPictureInPictureController(playerLayer: layer) else {
