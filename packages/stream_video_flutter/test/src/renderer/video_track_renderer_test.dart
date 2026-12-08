@@ -6,10 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../mocks.dart';
 
 class _MockMediaStream extends Mock implements rtc.MediaStream {}
+
+class _MockRtcRemoteTrack extends Mock implements RtcRemoteTrack {}
+
+class _MockDynascaleManager extends Mock implements DynascaleManager {}
 
 const _textureId = 1;
 
@@ -160,5 +165,94 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
+  });
+
+  // After its publisher migrates, a remote screen share arrives again under the
+  // same track id, as a new track. The call state then changes, so the tile
+  // rebuilds (see `call_state_notifier_test.dart`); this pins that a rebuild
+  // reaches the platform renderer it already has.
+  testWidgets('a rebuilt StreamVideoRenderer shows the remote track it now '
+      'gets under the same id', (
+    tester,
+  ) async {
+    createRenderer.complete();
+    // The renderer reports its visibility; with no delays, neither the
+    // detector nor the registry leaves a timer behind.
+    final updateInterval = VisibilityDetectorController.instance.updateInterval;
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    addTearDown(
+      () =>
+          VisibilityDetectorController.instance.updateInterval = updateInterval,
+    );
+
+    RtcRemoteTrack remoteTrack(String streamId) {
+      final stream = _MockMediaStream();
+      when(() => stream.id).thenReturn(streamId);
+      when(() => stream.ownerTag).thenReturn('remote');
+
+      final track = _MockRtcRemoteTrack();
+      when(() => track.mediaStream).thenReturn(stream);
+      return track;
+    }
+
+    final dynascale = _MockDynascaleManager();
+    when(() => dynascale.incomingVideoSettings).thenReturn(null);
+
+    final call = MockCall();
+    when(() => call.state).thenAnswer(
+      (_) => MutableStateEmitter<CallState>(MockCallState(), sync: true),
+    );
+    when(() => call.dynascaleManager).thenReturn(dynascale);
+    when(
+      () => call.viewportVisibility,
+    ).thenReturn(
+      ViewportVisibilityRegistry(
+        releaseGrace: Duration.zero,
+        onAggregate: (_) async => true,
+      ),
+    );
+
+    final participant = CallParticipantState(
+      name: 'bob',
+      userId: 'bob',
+      sessionId: 'bob-session',
+      custom: const {},
+      roles: const [],
+      trackIdPrefix: 'bob',
+      publishedTracks: {
+        SfuTrackType.screenShare: TrackState.remote(
+          subscribed: true,
+          received: true,
+        ),
+      },
+    );
+
+    Future<void> pumpWith(RtcRemoteTrack track) async {
+      when(() => call.getTrack('bob', SfuTrackType.screenShare)).thenReturn(
+        track,
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: StreamVideoRenderer(
+            call: call,
+            participant: participant,
+            videoTrackType: SfuTrackType.screenShare,
+            placeholderBuilder: (_) => const SizedBox(),
+          ),
+        ),
+      );
+      await settle(tester);
+    }
+
+    await pumpWith(remoteTrack('first'));
+    await pumpWith(remoteTrack('second'));
+
+    expect(tester.takeException(), isNull);
+    // One renderer, kept across the rebuild, now showing the new stream.
+    expect(setStreamIds(), ['first', 'second']);
+
+    await unmount(tester);
+    expect(disposeCalls(), 1);
   });
 }

@@ -174,6 +174,20 @@ void main() {
       expect(track.mediaTrack.onEnded, isNull);
       expect(track.mediaStream.onRemoveTrack, isNull);
     });
+
+    test('received again under its id replaces the one held', () {
+      // A republished track comes in a new stream; only the prefix and the
+      // type in its id are read.
+      final first = deliver('alice:TRACK_TYPE_SCREEN_SHARE:a', kind: 'video');
+      final second = deliver('alice:TRACK_TYPE_SCREEN_SHARE:b', kind: 'video');
+
+      expect(subscriber.tracks.values.single, same(second));
+      expect(second.trackId, first.trackId);
+      expect(second.receivedMediaId, isNot(first.receivedMediaId));
+      expect(first.mediaTrack.onEnded, isNull);
+      expect(first.mediaStream.onRemoveTrack, isNull);
+      expect(second.mediaTrack.onEnded, isNotNull);
+    });
   });
 
   group('receiverFor', () {

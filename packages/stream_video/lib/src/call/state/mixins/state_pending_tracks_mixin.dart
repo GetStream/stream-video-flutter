@@ -34,8 +34,9 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
 
   void updatePendingSubscriberTrack(
     String trackIdPrefix,
-    SfuTrackType trackType,
-  ) {
+    SfuTrackType trackType, {
+    required String receivedMediaId,
+  }) {
     final pendingForPrefix = _pendingRemoteTracks.putIfAbsent(
       trackIdPrefix,
       () => {},
@@ -47,6 +48,7 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
         subscribed: true,
         received: true,
         muted: false,
+        receivedMediaId: receivedMediaId,
       );
 
       _logger.d(
@@ -55,11 +57,12 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
       );
     } else {
       pendingForPrefix[trackType] =
-          TrackState.remote(
-                subscribed: true,
-                received: true,
-              )
-              as RemoteTrackState;
+          (TrackState.remote(
+                    subscribed: true,
+                    received: true,
+                  )
+                  as RemoteTrackState)
+              .copyWith(receivedMediaId: receivedMediaId);
 
       _logger.d(
         () => '[updatePendingSubscriberTrack] Added: $trackIdPrefix:$trackType',

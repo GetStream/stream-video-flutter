@@ -147,6 +147,13 @@ class RtcSubscriber {
       transceiver: transceiver,
     );
 
+    // A track received again under the same id, as after its publisher
+    // migrated, replaces the one held.
+    final replaced = tracks[remoteTrack.trackId];
+    if (replaced != null && !identical(replaced.mediaTrack, track)) {
+      _detachListeners(replaced);
+    }
+
     track.onEnded = () {
       _logger.w(() => '[onRemoteTrack] #onTrackEnded: ${remoteTrack.trackId}');
     };

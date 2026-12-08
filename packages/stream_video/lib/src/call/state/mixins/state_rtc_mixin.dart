@@ -10,9 +10,12 @@ import 'state_pending_tracks_mixin.dart';
 final _logger = taggedLogger(tag: 'SV:CallState:Rtc');
 
 mixin StateRtcMixin on StateNotifier<CallState>, StatePendingTracksMixin {
+  /// Records that the remote track [trackIdPrefix]:[trackType] was received,
+  /// as the media [receivedMediaId] names.
   void rtcUpdateSubscriberTrack({
     required String trackIdPrefix,
     required SfuTrackType trackType,
+    required String receivedMediaId,
   }) {
     _logger.d(
       () =>
@@ -24,7 +27,11 @@ mixin StateRtcMixin on StateNotifier<CallState>, StatePendingTracksMixin {
     );
 
     if (participant == null) {
-      updatePendingSubscriberTrack(trackIdPrefix, trackType);
+      updatePendingSubscriberTrack(
+        trackIdPrefix,
+        trackType,
+        receivedMediaId: receivedMediaId,
+      );
       return;
     }
 
@@ -40,6 +47,7 @@ mixin StateRtcMixin on StateNotifier<CallState>, StatePendingTracksMixin {
                   muted: false,
                   subscribed: true,
                   received: true,
+                  receivedMediaId: receivedMediaId,
                 ),
               },
             );

@@ -103,6 +103,7 @@ void main() {
       stateNotifier.rtcUpdateSubscriberTrack(
         trackIdPrefix: '$id-prefix',
         trackType: SfuTrackType.video,
+        receivedMediaId: '$id-stream/$id-track',
       );
     }
   });
@@ -179,6 +180,7 @@ void main() {
             'the subscriber peer connection is new, so the media has to arrive '
             'again before the renderer shows it',
       );
+      expect(track.receivedMediaId, isNull);
     },
   );
 
@@ -209,6 +211,11 @@ void main() {
         );
         expect(track.subscribed, isTrue);
         expect(track.videoDimension, _dimension);
+        expect(
+          track.receivedMediaId,
+          '$id-stream/$id-track',
+          reason: 'the same media, so the video is not rebuilt for nothing',
+        );
       }
     },
   );
