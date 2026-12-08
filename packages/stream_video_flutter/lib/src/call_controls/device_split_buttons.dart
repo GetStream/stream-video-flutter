@@ -3,7 +3,6 @@
 // ignore_for_file: experimental_member_use
 
 import 'package:flutter/widgets.dart';
-import 'package:stream_core_flutter/video.dart';
 
 import '../../stream_video_flutter.dart';
 import '../l10n/localization_extension.dart';
