@@ -14,7 +14,8 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   /// Creates the factory.
   const StreamHlsPlayerFactory();
 
-  static const _supportedPlatforms = {TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.web};
+  /// The platforms other than the web an HLS player is available on.
+  static const _supportedPlatforms = {
     TargetPlatform.android,
     TargetPlatform.iOS,
   };
@@ -30,7 +31,9 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   }
 
   @override
-  static const _supportedPlatforms = {TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.web};
+  bool get isSupported => kIsWeb
+      ? isWebHlsSupported
+      : _supportedPlatforms.contains(defaultTargetPlatform);
 
   @override
   HlsPlayer create({required String playlistUrl}) {

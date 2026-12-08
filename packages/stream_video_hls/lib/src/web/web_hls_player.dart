@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/widgets.dart';
+import 'package:meta/meta.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:web/web.dart' as web;
@@ -28,6 +29,7 @@ bool get isWebHlsSupported {
 }
 
 /// Creates the web player for [playlistUrl].
+@internal
 HlsPlayer createWebHlsPlayer(String playlistUrl) => WebHlsPlayer(playlistUrl);
 
 /// Downloads hls.js where the browser plays HLS through it. A failure is
@@ -35,7 +37,7 @@ HlsPlayer createWebHlsPlayer(String playlistUrl) => WebHlsPlayer(playlistUrl);
 Future<void> preloadWebHls() async {
   if (!WebHlsPlayer._hasMediaSource) return;
   try {
-    await _loadHlsJs();
+    await _loadBundledHlsJs();
   } catch (error) {
     taggedLogger(
       tag: 'SV:WebHlsPlayer',
@@ -43,7 +45,7 @@ Future<void> preloadWebHls() async {
   }
 }
 
-Future<HlsJsClass> _loadHlsJs() =>
+Future<HlsJsClass> _loadBundledHlsJs() =>
     loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
 
 const _videoStates = {
@@ -60,10 +62,15 @@ const _haveFutureData = 3;
 /// Plays an HLS playlist in a hidden `<video>`, with hls.js where the
 /// browser supports Media Source Extensions and natively otherwise, and
 /// copies its frames into images Flutter paints.
+@internal
 class WebHlsPlayer implements HlsPlayer, HlsVideoView {
-  WebHlsPlayer(this.playlistUrl);
+  WebHlsPlayer(
+    this.playlistUrl, {
+    @visibleForTesting Future<HlsJsClass> Function()? loadHlsJs,
+  }) : _loadHlsJs = loadHlsJs ?? _loadBundledHlsJs;
 
   final String playlistUrl;
+  final Future<HlsJsClass> Function() _loadHlsJs;
   final _logger = taggedLogger(tag: 'SV:WebHlsPlayer');
   final _events = StreamController<HlsPlayerEvent>.broadcast();
   final _frame = ValueNotifier<ui.Image?>(null);
@@ -77,6 +84,10 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   bool _failed = false;
   bool _hasPlayed = false;
   bool _hasRecoveredMedia = false;
+
+  /// Whether playback should run: false after [pause] until [resume], so a
+  /// pause made before the playlist loaded holds.
+  bool _playWanted = true;
   bool _muted = false;
   String? _audioOutput;
   String? _lastRecoverableError;
@@ -257,6 +268,8 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
       _hasRecoveredMedia = true;
       _reportRecoverable(details);
       hls.recoverMediaError();
+      // Recovering detaches the media, which pauses it.
+      _play();
       return;
     }
     _fail(
@@ -285,6 +298,12 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   void _play() {
     final video = _video;
     if (video == null || _stopped) return;
+    if (!_playWanted) {
+      // Paused before the playlist loaded: the video never played, so it
+      // reports no pause of its own.
+      if (!_hasPlayed) _setState(HlsPlaybackState.paused);
+      return;
+    }
     video.play().toDart.catchError((Object error) {
       if (_stopped) return null;
       final name = error is web.DOMException ? error.name : '$error';
@@ -332,6 +351,8 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
     _state = state;
     if (state == HlsPlaybackState.playing) {
       _hasPlayed = true;
+      // A later decoder error gets its own recovery.
+      _hasRecoveredMedia = false;
       _lastRecoverableError = null;
     }
     _add(HlsPlayerStateChanged(state));
@@ -361,12 +382,16 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
   }
 
   @override
-  Future<void> pause() async => _video?.pause();
+  Future<void> pause() async {
+    _playWanted = false;
+    _video?.pause();
+  }
 
   /// Resumes at the live edge. From a user gesture, it also plays a stream
   /// the browser's autoplay policy blocked.
   @override
   Future<void> resume() async {
+    _playWanted = true;
     final video = _video;
     if (video == null || _stopped) return;
     final live = _hls?.liveSyncPosition?.toDartDouble;
@@ -510,8 +535,7 @@ class WebHlsPlayer implements HlsPlayer, HlsVideoView {
       if (error is web.DOMException && error.name == 'InvalidStateError') {
         return;
       }
-      // Such as a cross-origin frame the native fallback played without CORS
-      // headers: playback fails once copies keep failing.
+      // Playback fails once copies keep failing in a row.
       _logger.w(() => '[capture] copying a frame failed: $error');
       if (++_frameCopyFailures >= _maxFrameCopyFailures) {
         _fail('frameCopyFailed', HlsPlaybackErrorReason.other, '$error');
