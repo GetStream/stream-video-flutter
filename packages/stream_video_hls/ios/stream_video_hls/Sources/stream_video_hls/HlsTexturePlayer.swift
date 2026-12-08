@@ -133,7 +133,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     }
 
     private func setUpPictureInPicture() {
-        guard !released, pipEnabled, pipController == nil else { return }
+        guard lifecycle != .released, pipEnabled, pipController == nil else { return }
         guard let window = Self.keyWindow() else {
             waitForKeyWindow()
             return
