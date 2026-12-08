@@ -14,6 +14,7 @@ import '../router/routes.dart';
 import '../utils/app_call.dart';
 import '../utils/call_encryption.dart';
 import '../utils/call_lookup.dart';
+import '../widgets/hls_video.dart';
 import 'call_screen.dart';
 import 'lobby_screen.dart';
 
@@ -269,6 +270,11 @@ class _CallRoutePageState extends State<CallRoutePage> {
         onCallDisconnected: _onViewerDisconnected,
         // Closing the page leaves the call; see [dispose].
         leaveCallOnDispose: false,
+        enableHlsPlayback: true,
+        hlsVideoBuilder: buildHlsVideo,
+        pictureInPictureConfiguration: const PictureInPictureConfiguration(
+          enablePictureInPicture: true,
+        ),
         backButtonBuilder: (context) => StreamToolbarButton.icon(
           icon: Icon(context.streamIcons.xmark),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
