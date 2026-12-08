@@ -6,7 +6,6 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:meta/meta.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:web/web.dart' as web;

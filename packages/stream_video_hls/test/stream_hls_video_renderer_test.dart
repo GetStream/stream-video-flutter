@@ -1,0 +1,157 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video/hls.dart';
+import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
+import 'package:stream_video_hls/src/hls_video_view.dart';
+import 'package:stream_video_hls/stream_video_hls.dart';
+
+const _url = 'https://example.com/playlist.m3u8';
+
+void main() {
+  late _FakeCall call;
+
+  setUp(() => call = _FakeCall());
+
+  Future<void> pumpRenderer(
+    WidgetTester tester, {
+    VideoFit videoFit = VideoFit.adaptive,
+    Size size = const Size(400, 800),
+  }) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: SizedBox.fromSize(
+            size: size,
+            child: StreamHlsVideoRenderer(call: call, videoFit: videoFit),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('shows nothing while the call is not on HLS', (tester) async {
+    call.player = _FakePlayer();
+    call.playbackType = const PlaybackType.webRtc();
+    await pumpRenderer(tester);
+
+    expect(find.byKey(_FakePlayer.videoKey), findsNothing);
+    expect(call.player!.starts, 0);
+  });
+
+  testWidgets('starts the player once and shows its video', (tester) async {
+    final player = call.player = _FakePlayer();
+    await pumpRenderer(tester);
+    await pumpRenderer(tester);
+
+    expect(find.byKey(_FakePlayer.videoKey), findsOneWidget);
+    expect(player.starts, 1);
+  });
+
+  testWidgets('fits the video by orientation once its size is known', (
+    tester,
+  ) async {
+    final player = call.player = _FakePlayer();
+    await pumpRenderer(tester);
+    expect(player.fits.last, BoxFit.contain);
+
+    // Portrait video in a portrait renderer fills it.
+    player.videoSize.value = const Size(720, 1280);
+    await tester.pump();
+    expect(player.fits.last, BoxFit.cover);
+
+    // Landscape video in a portrait renderer is letterboxed.
+    player.videoSize.value = const Size(1280, 720);
+    await tester.pump();
+    expect(player.fits.last, BoxFit.contain);
+  });
+
+  testWidgets('a set fit wins over the orientation', (tester) async {
+    final player = call.player = _FakePlayer()
+      ..videoSize.value = const Size(1280, 720);
+    await pumpRenderer(tester, videoFit: VideoFit.cover);
+
+    expect(player.fits.last, BoxFit.cover);
+  });
+
+  testWidgets('starts the new player after a broadcast restart', (
+    tester,
+  ) async {
+    final first = call.player = _FakePlayer();
+    await pumpRenderer(tester);
+
+    final second = call.player = _FakePlayer();
+    call.playbackType = const PlaybackType.hls(
+      playlistUrl: '$_url?restart',
+    );
+    await tester.pump();
+
+    expect(first.starts, 1);
+    expect(second.starts, 1);
+    expect(find.byKey(_FakePlayer.videoKey), findsOneWidget);
+  });
+
+  testWidgets('shows nothing once playback failed', (tester) async {
+    call.player = _FakePlayer();
+    await pumpRenderer(tester);
+
+    call
+      ..player = null
+      ..playbackType = const PlaybackType.hls(
+        playlistUrl: _url,
+        error: HlsPlaybackError(
+          reason: HlsPlaybackErrorReason.network,
+          code: 'load_timeout',
+        ),
+      );
+    await tester.pump();
+
+    expect(find.byKey(_FakePlayer.videoKey), findsNothing);
+  });
+}
+
+class _FakeCall extends Fake implements Call {
+  final _state = MutableStateEmitter<CallState>(
+    CallState(
+      currentUserId: 'viewer',
+      callCid: StreamCallCid(cid: 'livestream:test'),
+      preferences: DefaultCallPreferences(),
+    ).copyWith(playbackType: const PlaybackType.hls(playlistUrl: _url)),
+    sync: true,
+  );
+
+  _FakePlayer? player;
+
+  set playbackType(PlaybackType value) =>
+      _state.value = _state.value.copyWith(playbackType: value);
+
+  @override
+  StateEmitter<CallState> get state => _state;
+
+  @override
+  Stream<T> partialState<T>(CallStateSelector<T> selector) =>
+      _state.map(selector).distinct();
+
+  @override
+  HlsPlayer? get hlsPlayer => player;
+}
+
+// ignore: subtype_of_sealed_class
+class _FakePlayer extends Fake implements HlsPlayer, HlsVideoView {
+  static const videoKey = ValueKey('hls-video');
+
+  int starts = 0;
+  final fits = <BoxFit>[];
+
+  @override
+  final ValueNotifier<Size?> videoSize = ValueNotifier(null);
+
+  @override
+  Future<void> start() async => starts++;
+
+  @override
+  Widget buildVideo(BoxFit fit) {
+    fits.add(fit);
+    return const SizedBox.expand(key: videoKey);
+  }
+}

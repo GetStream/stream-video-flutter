@@ -17,6 +17,16 @@ dependencies:
 
 On Android the package needs `minSdk` 23 or higher.
 
+On iOS, add the `audio` background mode to `Info.plist` to keep the livestream's audio playing
+while the app is in the background:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
 Register the player when you create the client:
 
 ```dart
