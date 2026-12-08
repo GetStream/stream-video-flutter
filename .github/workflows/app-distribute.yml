@@ -34,9 +34,11 @@ on:
         description: Web
         default: true
 
+# A new run waits for the running one to finish; a newer run replaces one that
+# is still waiting.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
