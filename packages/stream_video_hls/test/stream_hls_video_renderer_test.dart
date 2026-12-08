@@ -169,6 +169,9 @@ class _FakeCall extends Fake implements Call {
 
   @override
   HlsPlayer? get hlsPlayer => player;
+
+  @override
+  StreamCallCid get callCid => _state.value.callCid;
 }
 
 // ignore: subtype_of_sealed_class

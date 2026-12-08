@@ -113,27 +113,46 @@ class _HlsVideoState extends State<_HlsVideo> {
   @override
   void didUpdateWidget(_HlsVideo oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.enablePictureInPicture != widget.enablePictureInPicture) {
-      _setPictureInPicture();
+    if (!identical(oldWidget.player, widget.player)) {
+      _withdrawPictureInPicture(oldWidget.player);
     }
+    _setPictureInPicture();
   }
 
-  /// Whether this renderer asked the player for picture in picture.
-  bool _requestedPictureInPicture = false;
+  /// The player this renderer asked for picture in picture, if any.
+  MethodChannelHlsPlayer? _pictureInPicturePlayer;
 
   void _setPictureInPicture() {
     final player = widget.player;
-    if (player is! MethodChannelHlsPlayer) return;
-    final enabled = widget.enablePictureInPicture;
-    if (enabled == _requestedPictureInPicture) return;
-    _requestedPictureInPicture = enabled;
+    final wanted =
+        widget.enablePictureInPicture && player is MethodChannelHlsPlayer;
+    if (!wanted) {
+      _withdrawPictureInPicture(_pictureInPicturePlayer);
+      return;
+    }
+    if (identical(_pictureInPicturePlayer, player)) return;
+    _pictureInPicturePlayer = player;
     unawaited(
-      player
-          .setPictureInPictureEnabled(enabled)
+      player.addPictureInPictureRequest().catchError(
+        (Object e) => streamLog.w(
+          'SV:StreamHlsVideoRenderer',
+          () => 'Setting up picture in picture failed: $e',
+        ),
+      ),
+    );
+  }
+
+  /// Withdraws this renderer's request from [player], if it made one.
+  void _withdrawPictureInPicture(HlsPlayer? player) {
+    if (player == null || !identical(player, _pictureInPicturePlayer)) return;
+    _pictureInPicturePlayer = null;
+    unawaited(
+      (player as MethodChannelHlsPlayer)
+          .removePictureInPictureRequest()
           .catchError(
             (Object e) => streamLog.w(
               'SV:StreamHlsVideoRenderer',
-              () => 'Setting up picture in picture failed: $e',
+              () => 'Stopping picture in picture failed: $e',
             ),
           ),
     );
@@ -155,19 +174,7 @@ class _HlsVideoState extends State<_HlsVideo> {
   @override
   void dispose() {
     // The player outlives the renderer; its window goes with this request.
-    final player = widget.player;
-    if (_requestedPictureInPicture && player is MethodChannelHlsPlayer) {
-      unawaited(
-        player
-            .setPictureInPictureEnabled(false)
-            .catchError(
-              (Object e) => streamLog.w(
-                'SV:StreamHlsVideoRenderer',
-                () => 'Stopping picture in picture failed: $e',
-              ),
-            ),
-      );
-    }
+    _withdrawPictureInPicture(_pictureInPicturePlayer);
     _view.videoSize.removeListener(_reportSize);
     RenderedVideoSizes.instance.remove(widget.sizeId, this);
     super.dispose();

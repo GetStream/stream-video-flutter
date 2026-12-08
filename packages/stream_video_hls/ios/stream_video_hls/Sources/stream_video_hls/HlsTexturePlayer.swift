@@ -98,19 +98,19 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         player.isMuted = muted
     }
 
-    /// Renderers that asked for picture in picture and still want it.
-    private var pipRequests = 0
+    /// Whether the video may move to a picture-in-picture window.
+    private var pipEnabled = false
     private var keyWindowObserver: NSObjectProtocol?
 
     /// Lets the video move to a picture-in-picture window when the app goes
-    /// to the background, while at least one renderer asks for it. The
-    /// window plays from a player layer on the same player, kept in the key
-    /// window at a 1-point size, as the controller needs a layer in the
-    /// window hierarchy. Without a key window yet, it is set up once a window
-    /// becomes key. Returns false when the device has no picture in picture.
+    /// to the background, or stops that. The window plays from a player layer
+    /// on the same player, kept in the key window at a 1-point size, as the
+    /// controller needs a layer in the window hierarchy. Without a key window
+    /// yet, it is set up once a window becomes key. Returns false when the
+    /// device has no picture in picture.
     func setPictureInPictureEnabled(_ enabled: Bool) -> Bool {
-        pipRequests = max(0, pipRequests + (enabled ? 1 : -1))
-        guard pipRequests > 0 else {
+        pipEnabled = enabled
+        guard enabled else {
             stopPictureInPicture()
             return true
         }
@@ -122,7 +122,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     }
 
     private func setUpPictureInPicture() {
-        guard !released, pipRequests > 0, pipController == nil else { return }
+        guard !released, pipEnabled, pipController == nil else { return }
         guard let window = Self.keyWindow() else {
             waitForKeyWindow()
             return
@@ -235,7 +235,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
-        pipRequests = 0
+        pipEnabled = false
         stopPictureInPicture()
         player.pause()
         player.replaceCurrentItem(with: nil)

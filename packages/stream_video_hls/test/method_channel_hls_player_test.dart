@@ -316,4 +316,21 @@ void main() {
       );
     }
   });
+
+  test('sends picture in picture on the first request and off after the '
+      'last', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final player = MethodChannelHlsPlayer(playlistUrl: _url);
+
+    await player.addPictureInPictureRequest();
+    await player.addPictureInPictureRequest();
+    await player.removePictureInPictureRequest();
+    await player.removePictureInPictureRequest();
+    await player.removePictureInPictureRequest();
+    await player.dispose();
+
+    final pip = calls.where((c) => c.method == 'setPictureInPictureEnabled');
+    expect(pip.map((c) => (c.arguments as Map)['enabled']), [true, false]);
+  });
 }
