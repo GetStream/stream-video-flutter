@@ -2,9 +2,9 @@
 
 ### ✅ Added
 
-- Added HLS playback to the livestream UI: `LivestreamPlayer(enableHlsPlayback: true, hlsVideoBuilder: ...)` joins with HLS allowed and shows the HLS video in the player's video fit, with tap to pause, a loading spinner, a failure message and a tap-to-play prompt on web; `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent` do the same for custom layouts.
+- Added HLS playback to the livestream UI, through `LivestreamPlayer.enableHlsPlayback` and `hlsVideoBuilder`, `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent`.
+- Added `livestreamPlaybackFailed`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
 - `resolveVideoFit` is public, so other renderers can resolve `VideoFit.adaptive` the same way.
-- A `LivestreamPlayer` without `allowDiagnostics` no longer waits for a possible double tap before handling a tap.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
 - Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.
@@ -227,6 +227,7 @@
 
 ### 🔄 Changed
 
+- A `LivestreamPlayer` without `allowDiagnostics` no longer waits for a possible double tap before handling a tap.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.

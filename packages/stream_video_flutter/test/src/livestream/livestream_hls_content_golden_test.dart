@@ -8,32 +8,35 @@ import '../../test_utils/goldens.dart';
 import 'fake_livestream_call.dart';
 
 void main() {
-  final base = CallState(
-    currentUserId: 'viewer',
-    callCid: StreamCallCid(cid: 'livestream:test'),
-    preferences: DefaultCallPreferences(),
-  ).copyWith(
-    status: CallStatus.connected(),
-    playbackType: const PlaybackType.hls(
-      playlistUrl: 'https://hls.example.com/live.m3u8',
-    ),
-  );
+  final base =
+      CallState(
+        currentUserId: 'viewer',
+        callCid: StreamCallCid(cid: 'livestream:test'),
+        preferences: DefaultCallPreferences(),
+      ).copyWith(
+        status: CallStatus.connected(),
+        playbackType: const PlaybackType.hls(
+          playlistUrl: 'https://hls.example.com/live.m3u8',
+        ),
+      );
 
   CallState playback(
     HlsPlaybackState? state, {
     bool failed = false,
     bool blocked = false,
-  }) => base
-      .copyWith(isWebAudioPlaybackBlocked: blocked)
-      .copyWithHlsPlayback(
-        state: state,
-        error: failed
-            ? const HlsPlaybackError(
-                reason: HlsPlaybackErrorReason.network,
-                code: 'load_timeout',
-              )
-            : null,
-      );
+  }) => base.copyWith(
+    isWebAudioPlaybackBlocked: blocked,
+    playbackType: PlaybackType.hls(
+      playlistUrl: 'https://hls.example.com/live.m3u8',
+      state: state,
+      error: failed
+          ? const HlsPlaybackError(
+              reason: HlsPlaybackErrorReason.network,
+              code: 'load_timeout',
+            )
+          : null,
+    ),
+  );
 
   // A stand-in for the video, so the overlays show against it.
   Widget video(BuildContext context, LivestreamHlsVideoProperties properties) =>

@@ -264,45 +264,41 @@ class _LivestreamContentState extends State<LivestreamContent> {
 
   @override
   Widget build(BuildContext context) {
-    // Status stays on the raw state so a disconnect is acted on at once; the
-    // participants come through the throttled stream.
-    return PartialCallStateBuilder(
-      call: call,
-      selector: _status,
-      builder: (context, status) {
-        final isLive =
-            status.isConnected ||
-            status.isFastReconnecting ||
-            status.isMigrating;
+    // The frame stays while the body changes. Status stays on the raw state
+    // so a disconnect is acted on at once; the participants come through the
+    // throttled stream.
+    return _framed(
+      context,
+      PartialCallStateBuilder(
+        call: call,
+        selector: _status,
+        builder: (context, status) {
+          final isLive =
+              status.isConnected ||
+              status.isFastReconnecting ||
+              status.isMigrating;
+          if (!isLive) return _notConnectedBody(context, status);
 
-        return PartialCallStateBuilder(
-          call: call,
-          selector: _isHls,
-          builder: (context, isHls) {
-            if (isHls) {
-              return _framed(
-                context,
-                isLive
-                    ? LivestreamHlsContent(
-                        call: call,
-                        videoBuilder: widget.hlsVideoBuilder,
-                        videoFit: widget.videoFit,
-                      )
-                    : _notConnectedBody(context, status),
+          return PartialCallStateBuilder(
+            call: call,
+            selector: _isHls,
+            builder: (context, isHls) {
+              if (isHls) {
+                return LivestreamHlsContent(
+                  call: call,
+                  videoBuilder: widget.hlsVideoBuilder,
+                  videoFit: widget.videoFit,
+                );
+              }
+              return CallParticipantsBuilder(
+                call: call,
+                builder: (context, participants) =>
+                    _liveBody(context, status, participants),
               );
-            }
-            return CallParticipantsBuilder(
-              call: call,
-              builder: (context, participants) => _framed(
-                context,
-                isLive
-                    ? _liveBody(context, status, participants)
-                    : _notConnectedBody(context, status),
-              ),
-            );
-          },
-        );
-      },
+            },
+          );
+        },
+      ),
     );
   }
 

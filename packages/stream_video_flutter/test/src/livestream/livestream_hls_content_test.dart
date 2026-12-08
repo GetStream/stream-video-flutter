@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_video_flutter/src/call_screen/call_diagnostics_content/call_diagnostics_content.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
 
 import '../../test_utils/test_wrapper.dart';
@@ -25,9 +26,14 @@ void main() {
     HlsPlaybackState? state, {
     HlsPlaybackError? error,
     bool blocked = false,
-  }) => hlsCall
-      .copyWith(isWebAudioPlaybackBlocked: blocked)
-      .copyWithHlsPlayback(state: state, error: error);
+  }) => hlsCall.copyWith(
+    isWebAudioPlaybackBlocked: blocked,
+    playbackType: PlaybackType.hls(
+      playlistUrl: playlistUrl,
+      state: state,
+      error: error,
+    ),
+  );
 
   late FakeLivestreamCall call;
   late List<LivestreamHlsVideoProperties> built;
@@ -37,7 +43,7 @@ void main() {
     call = FakeLivestreamCall(withPlayback(HlsPlaybackState.playing));
     when(
       () => call.setHlsPlaybackPaused(any()),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((_) async => const Result.success(none));
   });
 
   Widget video(BuildContext context, LivestreamHlsVideoProperties properties) {
@@ -215,6 +221,25 @@ void main() {
     await pumpContent(tester);
 
     expect(find.byKey(const ValueKey('hls-video')), findsNothing);
+    expect(find.text('Connecting…'), findsOneWidget);
+  });
+
+  testWidgets('keeps the back button while the body changes', (tester) async {
+    Widget back(BuildContext context) => const _Back(key: ValueKey('back'));
+
+    await pumpContent(tester, backButtonBuilder: back);
+    final state = tester.state(find.byKey(const ValueKey('back')));
+
+    call.callState = call.callState.copyWith(
+      playbackType: const PlaybackType.webRtc(),
+    );
+    await tester.pump();
+    await tester.pump();
+    call.callState = call.callState.copyWith(status: CallStatus.connecting());
+    await tester.pump();
+
+    expect(find.text('Connecting…'), findsOneWidget);
+    expect(tester.state(find.byKey(const ValueKey('back'))), same(state));
   });
 
   testWidgets('keeps the back button at the start, right to left too', (
@@ -250,4 +275,63 @@ void main() {
 
     expect(find.byKey(const ValueKey('hls-video')), findsOneWidget);
   });
+
+  Future<void> pumpPlayer(
+    WidgetTester tester, {
+    required bool allowDiagnostics,
+  }) async {
+    await tester.pumpWidget(
+      TestWrapper(
+        child: LivestreamPlayer(
+          call: call,
+          joinBehaviour: LivestreamJoinBehaviour.manualJoin,
+          hlsVideoBuilder: video,
+          allowDiagnostics: allowDiagnostics,
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('without diagnostics a tap pauses at once', (tester) async {
+    await pumpPlayer(tester, allowDiagnostics: false);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    await tester.pump();
+
+    verify(() => call.setHlsPlaybackPaused(true)).called(1);
+  });
+
+  testWidgets('with diagnostics a double tap shows them', (tester) async {
+    when(() => call.stats).thenAnswer((_) => MutableSharedEmitter());
+    await pumpPlayer(tester, allowDiagnostics: true);
+    expect(find.byType(CallDiagnosticsContent), findsNothing);
+
+    final videoFinder = find.byKey(const ValueKey('hls-video'));
+    await tester.tap(videoFinder);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(videoFinder);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<LivestreamContent>(find.byType(LivestreamContent))
+          .displayDiagnostics,
+      isTrue,
+    );
+    expect(find.byType(CallDiagnosticsContent), findsOneWidget);
+    verifyNever(() => call.setHlsPlaybackPaused(any()));
+  });
+}
+
+class _Back extends StatefulWidget {
+  const _Back({super.key});
+
+  @override
+  State<_Back> createState() => _BackState();
+}
+
+class _BackState extends State<_Back> {
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(dimension: 40);
 }
