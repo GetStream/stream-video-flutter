@@ -33,7 +33,7 @@ final class LivestreamHlsVideoProperties {
 /// and a message when it failed or the browser waits for a tap to play.
 ///
 /// Tapping the video pauses and resumes it; resuming jumps to the live edge.
-class LivestreamHlsContent extends StatelessWidget {
+class LivestreamHlsContent extends StatefulWidget {
   /// Creates the HLS content of [call].
   const LivestreamHlsContent({
     super.key,
@@ -52,42 +52,66 @@ class LivestreamHlsContent extends StatelessWidget {
   /// How the video fills its space.
   final VideoFit videoFit;
 
-  static ({HlsPlaybackState? state, bool failed, bool blocked}) _playback(
-    CallState state,
-  ) => (
-    state: state.hlsPlaybackState,
-    failed: state.hlsPlaybackError != null,
-    blocked: state.isWebAudioPlaybackBlocked,
-  );
+  @override
+  State<LivestreamHlsContent> createState() => _LivestreamHlsContentState();
+}
+
+/// What is shown over the HLS video.
+enum _HlsOverlay { none, waiting, paused, blocked, failed }
+
+class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
+  @override
+  void initState() {
+    super.initState();
+    _warnWithoutVideoBuilder();
+  }
+
+  @override
+  void didUpdateWidget(LivestreamHlsContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoBuilder != null) _warnWithoutVideoBuilder();
+  }
+
+  void _warnWithoutVideoBuilder() {
+    if (widget.videoBuilder != null) return;
+    streamLog.w(
+      'SV:LivestreamHlsContent',
+      () => 'The call plays over HLS but no hlsVideoBuilder shows it',
+    );
+  }
+
+  static _HlsOverlay _overlay(CallState state) {
+    if (state.hlsPlaybackError != null) return _HlsOverlay.failed;
+    if (state.isWebAudioPlaybackBlocked) return _HlsOverlay.blocked;
+    return switch (state.hlsPlaybackState) {
+      HlsPlaybackState.paused => _HlsOverlay.paused,
+      null ||
+      HlsPlaybackState.loading ||
+      HlsPlaybackState.buffering ||
+      HlsPlaybackState.seeking => _HlsOverlay.waiting,
+      _ => _HlsOverlay.none,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final call = widget.call;
     final translations = context.translations;
-    final video = videoBuilder?.call(
+    final video = widget.videoBuilder?.call(
       context,
-      LivestreamHlsVideoProperties(call: call, videoFit: videoFit),
+      LivestreamHlsVideoProperties(call: call, videoFit: widget.videoFit),
     );
     if (video == null) {
-      streamLog.w(
-        'SV:LivestreamHlsContent',
-        () => 'The call plays over HLS but no hlsVideoBuilder shows it',
-      );
       return LivestreamStatusCard(title: translations.livestreamPlaybackFailed);
     }
 
     return PartialCallStateBuilder(
       call: call,
-      selector: _playback,
-      builder: (context, playback) {
-        final paused = playback.state == HlsPlaybackState.paused;
-        final waiting = switch (playback.state) {
-          null ||
-          HlsPlaybackState.loading ||
-          HlsPlaybackState.buffering ||
-          HlsPlaybackState.seeking => true,
-          _ => false,
-        };
-        final canToggle = !playback.failed && !playback.blocked;
+      selector: _overlay,
+      builder: (context, overlay) {
+        final paused = overlay == _HlsOverlay.paused;
+        final canToggle =
+            overlay != _HlsOverlay.failed && overlay != _HlsOverlay.blocked;
 
         return Stack(
           fit: StackFit.expand,
@@ -99,12 +123,11 @@ class LivestreamHlsContent extends StatelessWidget {
                   : null,
               child: video,
             ),
-            if (playback.failed)
-              LivestreamStatusCard(
+            switch (overlay) {
+              _HlsOverlay.failed => LivestreamStatusCard(
                 title: translations.livestreamPlaybackFailed,
-              )
-            else if (playback.blocked)
-              LivestreamStatusCard(
+              ),
+              _HlsOverlay.blocked => LivestreamStatusCard(
                 title: translations.livestreamAutoplayBlocked,
                 children: [
                   StreamButton(
@@ -117,9 +140,8 @@ class LivestreamHlsContent extends StatelessWidget {
                     child: Text(translations.livestreamTapToPlay),
                   ),
                 ],
-              )
-            else if (paused)
-              IgnorePointer(
+              ),
+              _HlsOverlay.paused => IgnorePointer(
                 child: Center(
                   child: Icon(
                     context.streamIcons.playFill,
@@ -128,9 +150,12 @@ class LivestreamHlsContent extends StatelessWidget {
                     semanticLabel: translations.livestreamPlay,
                   ),
                 ),
-              )
-            else if (waiting)
-              IgnorePointer(child: Center(child: StreamLoadingSpinner())),
+              ),
+              _HlsOverlay.waiting => IgnorePointer(
+                child: Center(child: StreamLoadingSpinner()),
+              ),
+              _HlsOverlay.none => const SizedBox.shrink(),
+            },
           ],
         );
       },
