@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/debug.dart';
-import 'package:stream_video/src/call/media/call_noise_cancellation_reporter.dart';
+import 'package:stream_video/src/call/media/call_noise_cancellation.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';
 import 'package:stream_video/stream_video.dart';
@@ -284,17 +284,14 @@ void main() {
 
         call.debugReceiveSfuError(SfuReconnectionStrategy.rejoin);
 
-        await waitUntil(
-          () => sent.contains('started:session-1'),
-          timeout: const Duration(seconds: 15),
-        );
+        await waitUntil(() => sent.contains('started:session-1'));
         expect(sent.where((s) => !s.startsWith('leave')), [
           'started:session-0',
           'stopped:session-0',
           'started:session-1',
         ]);
       },
-      timeout: const Timeout(Duration(seconds: 25)),
+      timeout: const Timeout(Duration(seconds: 20)),
     );
 
     test(
@@ -342,7 +339,7 @@ void main() {
     });
 
     test(
-      'a start that lands after the leave gave up is not stopped late',
+      'a start still running at the leave is not stopped after it',
       () async {
         setUpHarness();
         final started = Completer<Result<None>>();
@@ -391,7 +388,7 @@ void main() {
       expect(
         stopwatch.elapsed,
         lessThan(
-          CallNoiseCancellationReporter.stopBeforeLeaveTimeout * 2,
+          CallNoiseCancellation.stopBeforeLeaveTimeout * 2,
         ),
       );
       expect(sent, [
