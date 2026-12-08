@@ -105,7 +105,7 @@ Future<bool> _preload(WebVideoFiltersOptions options) async {
     try {
       await processor.start().toDart;
     } finally {
-      _stop(processor);
+      processor.stop();
       blank.stop();
     }
     return true;
@@ -163,14 +163,14 @@ Future<rtc.MediaStreamFilterResult> _applyFullFrameBlur(
   try {
     output = await processor.start().toDart;
   } catch (_) {
-    _stop(processor);
+    processor.stop();
     rethrow;
   }
   return rtc.MediaStreamFilterResult(
     MediaStreamWeb(web.MediaStream([output].toJS), 'local'),
     stop: (_) => Timer(_stopDelay, () {
       try {
-        _stop(processor);
+        processor.stop();
       } catch (e, stackTrace) {
         _log('Could not stop the video effect: $e', stackTrace);
       } finally {
@@ -264,7 +264,7 @@ class _SharedBackground {
       final output = await processor.start().toDart;
       return _SharedBackground._(track.id, processor, output);
     } catch (_) {
-      _stop(processor);
+      processor.stop();
       rethrow;
     }
   }
@@ -317,7 +317,7 @@ class _SharedBackground {
     stopped = true;
     _stopTimer = null;
     try {
-      _stop(processor);
+      processor.stop();
     } catch (e, stackTrace) {
       _log('Could not stop the video effect: $e', stackTrace);
     } finally {
@@ -364,22 +364,6 @@ class _BackgroundEffect {
   void release() {
     if (assetUrl case final url?) web.URL.revokeObjectURL(url);
   }
-}
-
-/// Stops [processor] and releases the WebGL context it drew on: WebGL 2, or
-/// WebGL 1 where MediaPipe falls back to it.
-///
-/// The browser keeps a stopped processor's context until it is garbage
-/// collected, and drops its oldest contexts when too many are alive, such as
-/// the one the app or a video renders with.
-void _stop(_Processor processor) {
-  final canvas = processor.canvas;
-  processor.stop();
-  final gl = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl');
-  if (gl == null) return;
-  gl
-      .callMethod<JSObject?>('getExtension'.toJS, 'WEBGL_lose_context'.toJS)
-      ?.callMethod<JSAny?>('loseContext'.toJS);
 }
 
 _Hooks _hooks() => _Hooks(
@@ -479,11 +463,8 @@ extension type _Hooks._(JSObject _) implements JSObject {
 extension type _Processor(JSObject _) implements JSObject {
   external JSPromise<web.MediaStreamTrack> start();
 
+  /// Stops the processor and releases the WebGL context it drew on.
   external void stop();
-
-  /// The canvas the processor draws on, once started. Absent where it runs
-  /// in a worker.
-  external web.OffscreenCanvas? get canvas;
 }
 
 /// A `BackgroundProcessor`.
