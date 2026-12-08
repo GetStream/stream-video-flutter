@@ -72,7 +72,8 @@ class CallNoiseCancellation {
   /// other.
   CallSession? _joined;
 
-  /// The session told noise cancellation started, until told it stopped.
+  /// The session told noise cancellation started, until it is told it
+  /// stopped, or is left or replaced.
   CallSession? _reportedTo;
 
   /// The reports to the SFU, sent one after the other.
@@ -120,7 +121,8 @@ class CallNoiseCancellation {
     if (reconnected && isConfigured) unawaited(_reenable());
     if (!identical(_joined, session)) {
       // A report the previous session never answers does not hold this one
-      // up. One still running there records nothing once it ends.
+      // up. Reports still queued for it do nothing, and one still running
+      // there records nothing once it ends.
       _reports = Future.value();
     }
     _joined = session;
@@ -229,7 +231,7 @@ class CallNoiseCancellation {
       final supported = await _host.deviceSupportsAdvancedAudioProcessing();
       if (supported.isFailure) {
         return failureWithError(
-          'Cannot start audio processing (faild to check advanced audio processing support)',
+          'Cannot start audio processing (failed to check advanced audio processing support)',
         );
       }
       if (!(supported.getDataOrNull() ?? false)) {
@@ -265,7 +267,9 @@ class CallNoiseCancellation {
   /// reports before it. Each report sends the state as it is when it runs,
   /// so quick toggles end on the latest one.
   void _report() {
-    _reports = _reports.then((_) => _sendReport()).catchError((
+    final session = _joined;
+    if (session == null) return;
+    _reports = _reports.then((_) => _sendReport(session)).catchError((
       Object e,
       StackTrace stk,
     ) {
@@ -273,9 +277,10 @@ class CallNoiseCancellation {
     });
   }
 
-  Future<void> _sendReport() async {
-    final joined = _joined;
-    if (joined == null) return;
+  /// Reports to [joined], unless another session joined or the call left
+  /// since the report was asked for.
+  Future<void> _sendReport(CallSession joined) async {
+    if (!identical(_joined, joined)) return;
 
     if (_isActive) {
       if (identical(_reportedTo, joined)) return;

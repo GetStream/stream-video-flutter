@@ -178,6 +178,31 @@ void main() {
       expect(sent, isEmpty);
     });
 
+    test(
+      'quick toggles while the SFU is slow end on the latest state',
+      () async {
+        setUpHarness();
+        final started = Completer<Result<None>>();
+        when(harness.session.notifyNoiseCancellationStarted).thenAnswer((_) {
+          sent.add('started:session-0');
+          return started.future;
+        });
+        final call = harness.buildCall();
+        await call.join();
+
+        await call.startAudioProcessing();
+        await Future.wait([
+          call.stopAudioProcessing(),
+          call.startAudioProcessing(),
+          call.stopAudioProcessing(),
+        ]);
+        started.complete(const Result.success(none));
+        await pumpEventQueue();
+
+        expect(sent, ['started:session-0', 'stopped:session-0']);
+      },
+    );
+
     test('a start the SFU refused is sent again on the next toggle', () async {
       setUpHarness();
       var refuse = true;
@@ -295,6 +320,39 @@ void main() {
     );
 
     test(
+      'reports queued for the replaced session are not sent to the new one',
+      () async {
+        setUpHarness(sessionCount: 2);
+        final [first, second] = harness.sessions;
+        final stopped = Completer<Result<None>>();
+        when(first.notifyNoiseCancellationStopped).thenAnswer((_) {
+          sent.add('stopped:session-0');
+          return stopped.future;
+        });
+        when(second.notifyNoiseCancellationStarted).thenAnswer((_) async {
+          sent.add('started:session-1');
+          return const Result.failure(StreamVideoException(message: 'refused'));
+        });
+        final call = harness.buildCall();
+        await call.join();
+        await call.startAudioProcessing();
+        await call.stopAudioProcessing();
+        // Queued behind the stop that session-0 does not answer.
+        await call.startAudioProcessing();
+
+        call.debugReceiveSfuError(SfuReconnectionStrategy.rejoin);
+        await waitUntil(() => sent.contains('started:session-1'));
+        stopped.complete(const Result.success(none));
+        await pumpEventQueue();
+
+        expect(sent.where((s) => s.endsWith('session-1')), [
+          'started:session-1',
+        ]);
+      },
+      timeout: const Timeout(Duration(seconds: 20)),
+    );
+
+    test(
       'a migration tells the session on the new SFU it is running',
       () async {
         setUpHarness(sessionCount: 2);
@@ -359,6 +417,47 @@ void main() {
         expect(sent, ['started:session-0', 'leave:session-0']);
       },
     );
+
+    test('a leave before the SFU answers the join sends nothing', () async {
+      setUpHarness();
+      final sfuJoined =
+          Completer<
+            Result<({SfuCallState callState, Duration fastReconnectDeadline})>
+          >();
+      when(
+        () => harness.session.start(
+          reconnectDetails: any(named: 'reconnectDetails'),
+          onRtcManagerCreatedCallback: any(
+            named: 'onRtcManagerCreatedCallback',
+          ),
+          isAnonymousUser: any(named: 'isAnonymousUser'),
+          capabilities: any(named: 'capabilities'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
+          clientEventRetryCount: any(named: 'clientEventRetryCount'),
+        ),
+      ).thenAnswer((_) => sfuJoined.future);
+      final call = harness.buildCall();
+      await call.startAudioProcessing();
+
+      final join = call.join();
+      await waitUntil(
+        () => call.state.value.status is CallStatusConnecting,
+      );
+      await pumpEventQueue();
+      await call.leave();
+      sfuJoined.complete(
+        Result.success(
+          (
+            callState: createTestSfuCallState(),
+            fastReconnectDeadline: Duration.zero,
+          ),
+        ),
+      );
+      await join;
+      await pumpEventQueue();
+
+      expect(sent.where((s) => !s.startsWith('leave')), isEmpty);
+    });
 
     test('sends no stop when the SFU was never told it started', () async {
       setUpHarness();
