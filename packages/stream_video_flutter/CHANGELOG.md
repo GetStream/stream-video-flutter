@@ -26,7 +26,6 @@
 - Exports `NativeWebRtcEngine`, for a test to register as `WebRtcEngine.instance`.
 - Added `StreamLobbyController.setVideoFilter`, which filters the preview and the camera the call publishes.
 - Added `StreamMediaDevicesController.supportsAudioOutputSelection`; `audioOutputs` is empty where it is false.
-- Added `anchorPoint` to `showStreamModalDialog`, which picks the half of a folded window the dialog goes to.
 - Added `StreamCallConnectionBanner`, which says what the call's connection is doing while it reconnects.
 - Added `callConnectionConnecting`, `callConnectionReconnecting`, `callConnectionReconnectingAttempt`, `callConnectionJoining`, `callConnectionJoiningAttempt`, `callConnectionOffline`, `callConnectionMigrating` and `callConnectionReconnectFailed` to the localizations, in English and Dutch.
 - Added `DesktopScreenSharePickerType` and `StreamScreenShareButton.desktopScreenPickerType` to share with the macOS system picker instead of the built-in selector.
@@ -34,10 +33,6 @@
 - Added `solveParticipantGrid`, the rule the participants grid arranges a page by, and `StreamCallParticipantsGridThemeData.columnResolver` to override it.
 - Added `StreamCallParticipantsGridThemeData.maxTileAspectRatio`, `compactPageSize` and `pageSize`.
 - Added `StreamCallParticipantsSpotlightThemeData` on `StreamVideoTheme`, and `StreamCallParticipantsSpotlightTheme` to restyle the speaker layouts over a subtree.
-- Added `StreamMenuEntry.trailing`, the value a menu row reports at its far end.
-- Added `StreamMenuSection.content`, which draws arbitrary content in place of a section's rows.
-- Added `StreamMenuSection.collapsible`, whose heading folds the section away, and `initiallyCollapsed` for how it starts.
-- `StreamContextMenuHeading` takes a `trailing` and an `onTap`.
 - Added `toggleScreenShare`, the action `StreamScreenShareButton` performs, so another control can offer the same one.
 - Added `StreamParticipantTileChrome`, the levels of chrome a participant tile draws, and `StreamParticipantTileChromePolicy` to choose between them — `bySize` (the default), `always`, `none` or `custom`.
 - Added `StreamParticipantTileThemeData.chromePolicy` and `styleResolver`, which restyle a tile against the size it came out at.
@@ -45,8 +40,7 @@
 - Added `StreamParticipantLabelStyle.minNameWidth`, the narrowest the name may be drawn at before the pill drops out.
 - Added `StreamPictureInPictureThemeData` on `StreamVideoTheme`, whose `StreamPictureInPictureStyle.tileStyle` restyles the participant tile the Android picture-in-picture window draws.
 - Added `StreamParticipantLabelStyle.showVideoOffIcon`, to leave the camera-off icon out of the name pill.
-- Added `StreamModalDialog` and `showStreamModalDialog`, a centered modal surface with a title, header actions and a footer, over a blurred `StreamBlurScrim`.
-- Exported `StreamTabBar`, `StreamModalDialog`, `StreamModalHeader`, `StreamBlurScrim`, `StreamModalWindow` and `StreamEmptyState` from `stream_core_flutter`.
+- Exported `StreamAdaptiveMenuAnchor`, `StreamContextMenuAnchor`, `StreamContextMenuHeading`, `StreamEmptyState`, `StreamModalDialog`, `StreamModalHeader`, `StreamBlurScrim`, `StreamModalWindow`, `StreamRadioIndicator`, `StreamSelectInput` and `StreamTabBar` from `stream_core_flutter`.
 - Added `StreamRecordingsSettingsTab`, a ready-made `StreamModalWindowTab` with the call's recordings, `StreamRecordingsSettings`, its content, which loads them and follows new ones, and `StreamCallRecordingList`, a table of recordings with a download button each, and an error with a retry button when listing them failed.
 - Added `StreamCaptionsSettingsTab`, a ready-made `StreamModalWindowTab` with a switch for closed captions and the language spoken in the call, and `StreamCaptionsSettings`, its content.
 - Added `TranscriptionSettingsLanguage.label`, the language's name in the app's language.
@@ -78,8 +72,6 @@
 - `ParticipantLayoutMode` carries its own presentation: `selectable`, `canonical`, `barAlignment`, `isSpeakerLayout`, `icon` and `label`.
 - `StreamLayoutButton` takes `layouts`, to choose what it offers, and `menuDirection`, for which way the menu opens.
 - `CallParticipantsSpotlightView` and `ParticipantsBarAlignment` are exported.
-- `StreamAdaptiveMenuAnchor` fills the row of the selected option in the anchored menu.
-- Added `StreamContextMenuAnchor.defaultActionStyle`, the design's menu row metrics.
 - `CallFeatureButton` takes a `tone`, so a selected feature can paint destructive red instead of accent blue. `StreamRecordingButton` uses it.
 - `StreamMicrophoneButton` and `StreamCameraButton` take an `onError`, called with a typed `VideoError` and the action that failed when the call refuses the change. The split buttons take the same.
 - `StreamMicrophoneButton` and `StreamMicrophoneSplitButton` take `stopTrackOnMute`, passed on to `Call.setMicrophoneEnabled`.
@@ -154,8 +146,6 @@
 
 - Added golden coverage for the lobby: each of the three `StreamLobbyActions` presets swept across all three breakpoints, in both brightnesses. The sweep is what proves the two axes are independent — the preset decides which widgets exist, the width decides where the control row sits and how big the preview is.
 
-- Added `StreamAdaptiveMenuAnchor`, which presents a list of `StreamMenuSection`s as an anchored context menu on desktop and web and as a bottom sheet on Android and iOS. A popup pinned to a 32px caret is awkward to hit with a thumb and out of place next to the rest of a phone's chrome, so the presentation follows the platform rather than the call site — nothing that uses it has to branch. Its builder receives a `StreamAdaptiveMenuController` with `isOpen`, `open()`, `close()` and `toggle()`, so the same builder drives both presentations. `menuItemStyle` widens the anchored menu's rows, which are otherwise sized for the design's 16px icon beside a caption. A row is a choice when `StreamMenuEntry.selected` is set and pickable when `onSelected` is, so a list that only shows something — the people already in a call — carries neither, takes its own `leading`, and a section with no `heading` draws none. Pass `menuElevation` to change how high the anchored menu floats — 0 for one separated from the page by its border alone — `useSheet` to force a presentation, and `matchAnchorWidth` to make the anchored menu exactly as wide as its anchor — which the lobby's device fields do, since a narrow popup under a wide field reads as belonging to something else.
-
 - `StreamIcons` from the design system is now exported. It used to be hidden from the barrel because this package shipped a three-icon class of the same name; that class is gone, so `context.streamIcons` finally has a nameable type.
 
 - Redesigned the participant tile onto the design system, and split its theme into one per component. The tile is now a 20px-radius surface with two toolbars: the overflow button and any live reaction at the top, the participant's name and connection quality at the bottom. `StreamParticipantTileTheme`, `StreamParticipantLabelTheme`, `StreamConnectionQualityIndicatorTheme` and `StreamCallParticipantsGridTheme` replace `StreamCallParticipantThemeData`; each has all-nullable properties, merges with the ambient theme instead of replacing it, and leaves defaults to the widget, which derives them from `StreamTheme`.
@@ -229,7 +219,6 @@
 
 ### 🔄 Changed
 
-- The call-control menus open as an anchored menu in mobile browsers instead of a bottom sheet.
 - `CallAppBar` runs along the top edge beside a status pill reported as a cutout in a top corner, as on an iPhone Duo held upright, rather than below the full-width top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
@@ -243,10 +232,8 @@
 - Back leaves the `LivestreamPlayer`'s fullscreen before it leaves the screen.
 - `LivestreamPlayer` shows the hosts' avatars while none of them has video; `livestreamHostsUnavailableBuilder` now only shows while no host is in the call.
 - On desktop and web, `StreamCallDurationBadge` uses `captionEmphasis` and 16px indicators; its content height defaults to 20 rather than the indicator size.
-- On a folded window, `showStreamModalDialog` goes to the trailing half by default, and `StreamAdaptiveMenuAnchor`'s sheet to the half its button is in.
 - On a window folded down the middle, `StreamLobbyView` puts the preview and the rest of the lobby on either side of the fold, and `CallControlBar` splits its centre controls between its two sides.
 - `StreamCallContent` keeps showing the participants during a reconnect, and after one fails until the call has left, with a `StreamCallConnectionBanner` above them instead of the centred "Reconnecting" text.
-- `StreamSelectInput` draws its `labelText` in `headingXs`, the size the design gives it.
 - `StreamParticipantTileStyle.topToolbarPadding` defaults to none.
 - A microphone or camera change on the ringing screens made just as the call is picked up now reaches the call, instead of being dropped.
 - The participants bar in `CallParticipantsSpotlightView` carries a button at either end for the tiles it cannot fit.
@@ -275,9 +262,7 @@
 - `StreamCallContent` keeps the call body clear of side safe-area insets, such as a status rail in landscape.
 - The floating local video keeps clear of the safe-area insets on every edge.
 - `OverlayAppBar` now clears the right safe-area inset.
-- Fixed picking an option in a `StreamContextMenuAnchor`, or an anchored `StreamAdaptiveMenuAnchor`, closing the dialog it is shown in.
 - The participant tile's overflow menu lines up with the edge of its button.
-- `StreamAdaptiveMenuAnchor` sheet rows are 48px tall.
 - The lobby control buttons are 8px apart.
 - A participant moving between the spotlight and the bar no longer loses their picture on the way. Their tile carries its element across the move rather than being built again where it lands.
 - The iOS picture-in-picture window keeps its participant's track subscribed while the app is backgrounded.
@@ -307,8 +292,6 @@
 - The lobby now honours the call's own device defaults. `micDefaultOn` and `cameraDefaultOn` were read from `call.state` one microtask after the controller was constructed, but a `CallState` starts life with `const CallSettings()` — both defaults on — and the real settings only arrive with the call's metadata, a network round trip later. A call configured to start muted had its microphone opened anyway. They are applied from the fetched metadata now, falling back to the call state if the fetch fails, so a lobby that cannot reach the coordinator still opens.
 - A failed `getOrCreate` is no longer only a log line. `StreamLobbyController.fetchError` records it, so a host can tell "nobody is here" from "we could not ask" and offer a retry; the participant list is empty in both cases. The stack trace is logged with it.
 
-- The people in a `StreamParticipantsButton`'s list are no longer greyed out. `StreamAdaptiveMenuAnchor` derived the design system's `enabled` flag from whether a row had anything to press, but `enabled: false` is the *unavailable* look — it paints the label in `textDisabled` — so every name in the list read as though that person could not be reached. A row with no `onSelected` is still inert, and still gets a non-interactive cursor; it just looks like text now. Asserted in a widget test, since the CI golden capture path drops anything painted into an `Overlay`.
-
 - A picked device the platform stops reporting no longer lingers in the selection. `StreamMediaDevicesController` reconciles its three selections whenever the device list changes: unplugging a chosen webcam or headset used to leave the selection naming it, so the menu drew no selected row at all, the select field kept the old label, and the dead device id was carried into `call.join`. The selection falls back to the system default, and is re-read from the new list, so a device the platform has since named loses its blank label.
 - Picking "System default" in a call is no longer a no-op that moves the radio button. `Call`'s device setters take a device, so there is nothing to hand the choice back to — `StreamMediaDevicesController.forCall` reports `supportsSystemDefault: false` and the menu leaves the row out rather than offering a choice it cannot apply.
 - A device switch the hardware refuses no longer leaves the picker claiming it. `StreamMediaDevicesController.forCall` folds the `Result` from the call's setters, and a rejected selection is put back — previously all three `Result`s were awaited and discarded, with no logger in the file at all, so "switching camera doesn't work" left no trace. A `StreamMediaDeviceSelected` hook can now throw to reject a selection.
@@ -323,8 +306,6 @@
 - A control no longer opens two tracks when its button is tapped twice while the permission prompt is up. The second tap is a no-op until the first open finishes.
 
 - A device menu no longer offers "System default" where the platform names no device at all. On a simulator with no camera the caret opened a menu whose only entry could not pick anything; the section is dropped now, and with nothing left to offer the caret is disabled.
-
-- The anchored context menu's shadow is no longer clipped away. `MenuAnchor` clips its panel to the panel's own bounds by default, which cut off the shadow the menu's `Material` draws outside them: the shadow stopped dead along the bottom edge instead of fading out, and raising the elevation changed nothing because the extra shadow was clipped too. `StreamContextMenuAnchor` also takes an `elevation` now, defaulting to `StreamContextMenuTheme`'s.
 
 - The lobby no longer lists someone twice. `getOrCreate` returns a snapshot of the session while the event subscription is already live, so a join already reflected in that snapshot still arrives as a `ParticipantJoined` event — and the lobby appended it blindly. Participants are now upserted by session id, which leaves a genuine second session of the same user (a phone and a laptop) listed separately, as it should be. A join event for the local user is ignored, matching the snapshot, which always filtered them out.
 - The lobby no longer adds and drops people on another call's events.
@@ -354,20 +335,6 @@
 ### ⚠️ Breaking
 
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
-- `StreamAdaptiveMenuAnchor`, `StreamContextMenuAnchor`, `StreamContextMenuHeading`, `StreamEmptyState`, `StreamModalDialog`, `StreamModalWindow`, `StreamRadioIndicator`, `StreamSelectInput` and `StreamTabBar` now come from `stream_core_flutter` 0.5.5 and follow its API.
-- `StreamMenuOption` is renamed `StreamMenuEntry`, its `closesMenu` is `closeOnActivate`, and `StreamMenuSection.options` is `entries`.
-- `StreamMenuDirection` is replaced by `VerticalDirection`.
-- `hasNoOptions` on an `Iterable<StreamMenuSection>` is replaced by `!hasEntries`.
-- `StreamMenuHandle` is replaced by `StreamAdaptiveMenuController`.
-- `StreamSelectInputType` and `StreamSelectInput.type` are removed; pass `StreamSelectInputStyle.ghost` as `style` instead.
-- `StreamModalDialog.showCloseButton` and `onClose` move to `StreamModalHeader`, and `StreamModalDialog.defaultConstraints` is removed.
-- `StreamAdaptiveMenuAnchorStyle.menuItemStyle` is removed; use `StreamAdaptiveMenuAnchor.menuItemStyle`.
-- `StreamModalWindowStyle.backgroundColor` is removed.
-- `StreamAdaptiveMenuAnchor.builder` receives a `StreamAdaptiveMenuController` and a `child`.
-- `StreamSelectInput`'s `value` and `expanded` are renamed `valueText` and `isOpen`.
-- `StreamModalDialog` takes a `header`, typically a `StreamModalHeader`, and `content` instead of `title`, `headerActions` and `child`.
-- `StreamTabBar.onSelected` is renamed `onTap`.
-- `StreamVideoTheme.adaptiveMenuAnchorTheme` and `modalWindowTheme` are removed; set them on `StreamTheme`.
 - `StreamCallContainer` ends its call when it is disposed, for example when the back button pops its route. Before, the call stayed joined and kept publishing audio and video behind the closed screen. The container joins the call it is given, so it ends that call even when the app joined it first; an incoming call the user has not accepted is rejected as declined, since a leave would not tell the server. `LivestreamPlayer` does the same only for a call it joined itself through an auto-join `joinBehaviour`, as the Swift and JS players do; a call the app joined, or started joining, is still the app's to leave. A left call cannot be joined again, so anything that disposes the widget and builds a new one for the same call now ends the call: a page without keep-alive in a `PageView` or `TabBarView`, an `AnimatedSwitcher`, a parent that changes type, or `pushReplacement` to another screen with the same call. Keep the widget mounted or give it a `GlobalKey`. To keep the call running after the widget is gone, for example in an in-app picture-in-picture overlay, or to run your own cleanup before the leave, pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
 - `LivestreamPlayer.backButtonBuilder` sits at the start of the app bar, and fullscreen hides it.
 - `LivestreamPlayer.livestreamControlsWidgetBuilder`'s controls cover the tile only; the call duration sits in the app bar above it.
@@ -446,10 +413,6 @@
   ```
 
   When no `StreamTheme` is found in the widget tree, components fall back to a default theme derived from the ambient `Brightness`, so add your own `StreamTheme` to control their look.
-
-### ✅ Added
-
-- Exported `StreamSelectInput`, `StreamContextMenuAnchor`, `StreamContextMenuHeading` and `StreamRadioIndicator` from `stream_core_flutter`.
 
 ### 🔄 Changed
 
