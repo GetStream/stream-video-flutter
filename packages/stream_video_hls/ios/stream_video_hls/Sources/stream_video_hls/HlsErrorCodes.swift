@@ -1,9 +1,9 @@
 import Foundation
 
-/// Names AVFoundation's errors with the codes the Android player uses, and
-/// tells whether loading the stream again can fix them.
+/// Names AVFoundation's errors with the player's error codes, which Dart maps
+/// to a failure reason, and tells whether loading the stream again can fix
+/// them.
 enum HlsErrorCodes {
-    static let loadTimeout = "LOAD_TIMEOUT"
     static let malformedPlaylist = "PARSING_MANIFEST_MALFORMED"
 
     private static let known: [String: [Int: (name: String, isTerminal: Bool)]] = [
@@ -75,23 +75,6 @@ enum HlsErrorCodes {
             current = error.userInfo[NSUnderlyingErrorKey] as? NSError
         }
         return nil
-    }
-
-    /// The `HlsPlaybackErrorReason` of [code].
-    static func reason(for code: String) -> String {
-        switch code {
-        case "IO_UNSPECIFIED", "IO_NETWORK_CONNECTION_FAILED",
-             "IO_NETWORK_CONNECTION_TIMEOUT", loadTimeout:
-            return "network"
-        case "IO_BAD_HTTP_STATUS", "IO_FILE_NOT_FOUND",
-             "PARSING_CONTAINER_MALFORMED", "PARSING_MANIFEST_MALFORMED":
-            return "source"
-        case "DECODING_FAILED", "DECODING_FORMAT_EXCEEDS_CAPABILITIES",
-             "DECODING_FORMAT_UNSUPPORTED":
-            return "decoder"
-        default:
-            return "other"
-        }
     }
 }
 
