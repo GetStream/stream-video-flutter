@@ -258,18 +258,22 @@ class _StreamCallContentState extends State<StreamCallContent> {
       bottomNavigationBar: _buildControls(context),
     );
 
-    // Around the whole screen, so widgets in it, such as call controls or a
-    // tile's menu, can open the window through
-    // StreamPictureInPictureWebController.
-    if (CurrentPlatform.isWeb &&
-        widget.pictureInPictureConfiguration.enablePictureInPicture) {
-      return StreamPictureInPictureWebView(
-        call: call,
-        configuration: widget.pictureInPictureConfiguration,
-        child: scaffold,
-      );
+    return _withWebPictureInPicture(scaffold);
+  }
+
+  // Around the whole screen, so widgets in it, such as call controls or a
+  // tile's menu, can open the window through
+  // StreamPictureInPictureWebController.
+  Widget _withWebPictureInPicture(Widget screen) {
+    if (!CurrentPlatform.isWeb ||
+        !widget.pictureInPictureConfiguration.enablePictureInPicture) {
+      return screen;
     }
-    return scaffold;
+    return StreamPictureInPictureWebView(
+      call: call,
+      configuration: widget.pictureInPictureConfiguration,
+      child: screen,
+    );
   }
 
   // Null in picture-in-picture, as are the controls: the overlay covers the
