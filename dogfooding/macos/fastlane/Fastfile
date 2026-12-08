@@ -20,6 +20,11 @@ platform :mac do
   end
 
   lane :archive do |options|
+    # Files that xcodebuild and codesign write follow the process umask. With an
+    # owner-only umask the pkg holds files only root can read, which App Store
+    # Connect rejects (ITMS-90255).
+    File.umask(0o022)
+
     configuration = "Release-#{options[:flavor]}"
     profile_name = ENV.fetch("sigh_#{bundle_id}_appstore_macos_profile-name")
 
@@ -34,7 +39,7 @@ platform :mac do
       profile_name: profile_name,
     )
 
-    gym_options = {
+    build_app(
       workspace: 'Runner.xcworkspace',
       scheme: options[:flavor],
       configuration: configuration,
@@ -43,25 +48,9 @@ platform :mac do
         provisioningProfiles: { bundle_id => profile_name },
       },
       silent: true,
+      clean: true,
       output_directory: './dist',
-    }
-
-    # Archive first, then export the pkg from the archive, so the app's files can
-    # be made world-readable in between: App Store Connect rejects a pkg with
-    # files only root can read (ITMS-90255).
-    build_app(**gym_options, clean: true, skip_package_pkg: true)
-    archive_path = lane_context[SharedValues::XCODEBUILD_ARCHIVE]
-    make_world_readable(path: File.join(archive_path, 'Products'))
-
-    build_app(**gym_options, skip_build_archive: true, archive_path: archive_path)
-  end
-
-  private_lane :make_world_readable do |options|
-    unreadable = sh('find', options[:path], '!', '-perm', '-o+r', log: false).lines.map(&:strip)
-    unless unreadable.empty?
-      UI.important("Making #{unreadable.length} files world-readable:\n#{unreadable.first(50).join("\n")}")
-      sh('chmod', '-R', 'a+rX', options[:path], log: false)
-    end
+    )
   end
 
   lane :build_and_deploy do |options|
