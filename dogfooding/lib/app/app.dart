@@ -43,7 +43,9 @@ class _StreamDogFoodingAppState extends State<StreamDogFoodingApp> {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+    }
 
+    if (kCrashlyticsSupported) {
       // Configure crash handlers
       FlutterError.onError = (errorDetails) {
         if (kDebugMode) {
