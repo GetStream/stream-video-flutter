@@ -1,9 +1,11 @@
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
+import 'package:meta/meta.dart';
 import 'package:web/web.dart' as web;
 
 /// The `Hls` class of hls.js 1.x, the default export of its module.
+@internal
 extension type HlsJsClass._(JSFunction _) implements JSFunction {
   /// Whether the browser has the Media Source Extensions hls.js needs.
   bool isSupported() =>
@@ -14,6 +16,7 @@ extension type HlsJsClass._(JSFunction _) implements JSFunction {
 }
 
 /// The parts of an hls.js player the web player uses.
+@internal
 extension type HlsJs._(JSObject _) implements JSObject {
   external void loadSource(String url);
   external void attachMedia(web.HTMLMediaElement media);
@@ -31,6 +34,7 @@ extension type HlsJs._(JSObject _) implements JSObject {
 }
 
 /// hls.js event names.
+@internal
 abstract final class HlsJsEvents {
   static const manifestParsed = 'hlsManifestParsed';
   static const fragBuffered = 'hlsFragBuffered';
@@ -39,6 +43,7 @@ abstract final class HlsJsEvents {
 
 /// The hls.js config: playlists and segments are retried with a 1 to 5 s
 /// backoff until they load, except a 4xx other than 408 and 429.
+@internal
 JSObject hlsJsConfig() {
   final retryUntilLoaded = JSObject()
     ..['maxNumRetry'] = double.infinity.toJS
@@ -79,6 +84,7 @@ JSObject hlsJsConfig() {
 }
 
 /// Whether an HTTP [status] will not change on a retry.
+@internal
 bool isPermanentHttpError(int status) =>
     status >= 400 && status < 500 && status != 408 && status != 429;
 
@@ -86,6 +92,7 @@ Future<HlsJsClass>? _loading;
 
 /// Imports the hls.js module at [url] once. A failed import is tried again
 /// on the next call.
+@internal
 Future<HlsJsClass> loadHlsJs(String url) {
   return _loading ??= () async {
     try {
