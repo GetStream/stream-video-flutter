@@ -21,12 +21,13 @@ import 'web_video_filters_options.dart';
 Future<bool> isBrowserEffectSupported(WebVideoFiltersOptions options) {
   final key = (
     options.baseUrl,
+    options.forceSafariSupport,
     options.forceMobileSupport,
   );
   return _supported[key] ??= _checkSupported(options);
 }
 
-final _supported = <(String, bool), Future<bool>>{};
+final _supported = <(String, bool, bool), Future<bool>>{};
 
 /// Why the last check for the module in [WebVideoFiltersOptions.baseUrl]
 /// failed, absent while it succeeds.
@@ -37,7 +38,10 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
     final module = await _load(options);
     final supported = await module
         .isMediaPipePlatformSupported(
-          _SupportFlags(forceMobileSupport: options.forceMobileSupport),
+          _SupportFlags(
+            forceSafariSupport: options.forceSafariSupport,
+            forceMobileSupport: options.forceMobileSupport,
+          ),
         )
         .toDart;
     _loadErrors.remove(options.baseUrl);
@@ -52,6 +56,7 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
     unawaited(
       _supported.remove((
         options.baseUrl,
+        options.forceSafariSupport,
         options.forceMobileSupport,
       )),
     );
@@ -66,6 +71,7 @@ Future<bool> _checkSupported(WebVideoFiltersOptions options) async {
 Future<void> preloadBrowserEffects(WebVideoFiltersOptions options) {
   final key = (
     options.baseUrl,
+    options.forceSafariSupport,
     options.forceMobileSupport,
   );
   return _preloads[key] ??= _preload(options).then((preloaded) {
@@ -73,7 +79,7 @@ Future<void> preloadBrowserEffects(WebVideoFiltersOptions options) {
   });
 }
 
-final _preloads = <(String, bool), Future<void>>{};
+final _preloads = <(String, bool, bool), Future<void>>{};
 
 /// Whether the preload is done: it ran, or the browser cannot run the
 /// effects. False when it failed.
@@ -435,7 +441,10 @@ extension type _FiltersModule(JSObject _) implements JSObject {
 }
 
 extension type _SupportFlags._(JSObject _) implements JSObject {
-  external factory _SupportFlags({bool forceMobileSupport});
+  external factory _SupportFlags({
+    bool forceSafariSupport,
+    bool forceMobileSupport,
+  });
 }
 
 extension type _BackgroundOptions._(JSObject _) implements JSObject {
