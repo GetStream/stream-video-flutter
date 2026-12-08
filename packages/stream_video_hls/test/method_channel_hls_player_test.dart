@@ -51,7 +51,10 @@ void main() {
     await player.dispose();
 
     expect(calls.first.method, 'create');
-    expect(calls.first.arguments, {'url': _url});
+    expect(calls.first.arguments, {
+      'url': _url,
+      'isolate': isA<int>(),
+    });
     expect(calls.skip(1).map((c) => c.method), [
       'start',
       'setMuted',
@@ -249,13 +252,14 @@ void main() {
       expect(
         parseHlsPlayerEvent({
           'event': 'failed',
-          'reason': 'network',
-          'code': 'http_404',
+          'code': 'IO_BAD_HTTP_STATUS',
+          'message': 'HTTP 404',
         }),
         const HlsPlayerFailed(
           HlsPlaybackError(
-            reason: HlsPlaybackErrorReason.network,
-            code: 'http_404',
+            reason: HlsPlaybackErrorReason.source,
+            code: 'IO_BAD_HTTP_STATUS',
+            message: 'HTTP 404',
           ),
         ),
       );
@@ -271,12 +275,24 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('takes the failure reason from the code', () {
       expect(
-        (parseHlsPlayerEvent({'event': 'failed', 'reason': 'drm'})!
-                as HlsPlayerFailed)
-            .error
-            .reason,
-        const HlsPlaybackErrorReason('drm'),
+        hlsErrorReasonOf('IO_NETWORK_CONNECTION_TIMEOUT'),
+        HlsPlaybackErrorReason.network,
+      );
+      expect(
+        hlsErrorReasonOf('PARSING_MANIFEST_MALFORMED'),
+        HlsPlaybackErrorReason.source,
+      );
+      expect(
+        hlsErrorReasonOf('DECODING_FORMAT_UNSUPPORTED'),
+        HlsPlaybackErrorReason.decoder,
+      );
+      expect(
+        hlsErrorReasonOf('DRM_SYSTEM_ERROR'),
+        HlsPlaybackErrorReason.other,
       );
     });
 
@@ -289,14 +305,14 @@ void main() {
   });
 
   test('the factory supports only the platforms with a player', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final previous = StreamHlsPlayerFactory.supportedPlatforms;
-    addTearDown(() => StreamHlsPlayerFactory.supportedPlatforms = previous);
-
-    expect(const StreamHlsPlayerFactory().isSupported, isFalse);
-
-    StreamHlsPlayerFactory.supportedPlatforms = {TargetPlatform.android};
-    expect(const StreamHlsPlayerFactory().isSupported, isTrue);
+    for (final platform in TargetPlatform.values) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(
+        const StreamHlsPlayerFactory().isSupported,
+        isFalse,
+        reason: '$platform',
+      );
+    }
   });
 }
