@@ -96,10 +96,6 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
 
   UserInfo? _user;
   CoordinatorWebSocket? _ws;
-
-  /// Incremented by each [connectUser] and [disconnectUser], so a connect
-  /// waiting to open the WS can tell whether it is still current.
-  int _connectAttempt = 0;
   StreamSubscription<CoordinatorEvent>? _wsSubscription;
 
   @override
@@ -115,21 +111,12 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
     if (state.isConnecting) {
       _logger.w(() => '[connectUser] wait (already connecting): $_user');
-      return _waitUntilConnected(attempt: _connectAttempt);
+      return _waitUntilConnected();
     }
     _connectionState.value = CoordinatorConnectionState.connecting(
       userId: user.id,
     );
     _user = user;
-    final attempt = ++_connectAttempt;
-
-    // The WS url carries the X-Stream-Client header.
-    await videoEnvironmentManager.ensureCollected();
-    if (attempt != _connectAttempt) {
-      _logger.w(() => '[connectUser] rejected (disconnected while connecting)');
-      return Result.error('User was disconnected while connecting');
-    }
-
     _ws =
         _createWebSocket(
           user,
@@ -164,9 +151,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     });
   }
 
-  /// Waits until the WS is connected. With [attempt], also stops as soon as
-  /// that connect attempt is cancelled or replaced.
-  Future<Result<None>> _waitUntilConnected({int? attempt}) async {
+  Future<Result<None>> _waitUntilConnected() async {
     if (isAnonymous) {
       _logger.d(
         () => '[waitUntilConnected] anonymous user does not require connection',
@@ -180,17 +165,13 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     );
     return _connectionState
         .firstWhere(
-          (it) =>
-              it.isConnected || (attempt != null && attempt != _connectAttempt),
+          (it) => it.isConnected,
           // TODO
           // replace timeout with config value,
           timeLimit: const Duration(milliseconds: _waitForConnectionTimeout),
         )
         .then((it) {
           _logger.v(() => '[waitUntilConnected] completed: $it');
-          if (!it.isConnected) {
-            return Result<None>.error('User was disconnected while connecting');
-          }
           return const Result.success(none);
         })
         .onError((error, stackTrace) {
@@ -248,16 +229,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       _logger.w(() => '[disconnectUser] rejected (user is null)');
       return const Result.success(none);
     }
-    final userId = _user?.id;
     _user = null;
-    _connectAttempt++;
-    if (_ws == null) {
-      // Cancels a connect that is still waiting to open the WS.
-      _connectionState.value = CoordinatorConnectionState.disconnected(
-        userId: userId,
-      );
-      return const Result.success(none);
-    }
 
     final closedResult = await closeConnection();
     return closedResult.when(

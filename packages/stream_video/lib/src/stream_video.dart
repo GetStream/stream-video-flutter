@@ -380,8 +380,8 @@ class StreamVideo extends Disposable {
 
   async.CancelableOperation<Result<UserToken>>? _connectOperation;
 
-  /// Incremented by each [_connect], so a stale connect can tell it was
-  /// replaced.
+  /// Incremented by each [_connect] and [_disconnect], so a stale connect can
+  /// tell it was cancelled or replaced.
   int _connectAttempt = 0;
   async.CancelableOperation<Result<None>>? _disconnectOperation;
 
@@ -457,6 +457,9 @@ class StreamVideo extends Disposable {
     _connectionState = ConnectionState.connecting(_state.currentUser.id);
     final attempt = ++_connectAttempt;
 
+    // The coordinator WS url carries the X-Stream-Client header.
+    final environmentCollected = videoEnvironmentManager.ensureCollected();
+
     // guest user will be updated when token gets fetched
     final tokenResult = await _tokenManager.getToken();
     if (tokenResult is! Success<UserToken>) {
@@ -466,6 +469,12 @@ class StreamVideo extends Disposable {
         error: (tokenResult as Failure).error,
       );
       return tokenResult;
+    }
+
+    await environmentCollected;
+    if (attempt != _connectAttempt) {
+      _logger.w(() => '[connect] rejected (disconnected while connecting)');
+      return Result.error('connect was cancelled');
     }
 
     final user = _state.user.value;
@@ -547,6 +556,7 @@ class StreamVideo extends Disposable {
       _clearRingingState();
       return const Result.success(none);
     }
+    _connectAttempt++;
     try {
       await _connectOperation?.cancel();
 

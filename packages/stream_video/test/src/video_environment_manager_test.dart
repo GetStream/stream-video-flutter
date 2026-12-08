@@ -5,12 +5,7 @@ import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:stream_video/globals.dart';
-import 'package:stream_video/src/coordinator/open_api/coordinator_client_open_api.dart';
-import 'package:stream_video/src/latency/latency_service.dart';
-import 'package:stream_video/src/latency/latency_settings.dart';
-import 'package:stream_video/src/token/token_manager.dart';
 import 'package:stream_video/src/video_environment.dart';
 import 'package:stream_video/src/video_environment_collector.dart';
 import 'package:stream_video/src/video_environment_manager.dart';
@@ -156,83 +151,8 @@ void main() {
     Future<void> waitForStrayRequest() =>
         Future<void>.delayed(const Duration(milliseconds: 200));
 
-    Future<CoordinatorClientOpenApi> createClient() async {
-      final tokenManager = TokenManager();
-      await tokenManager.setTokenProvider(
-        'test-user',
-        tokenProvider: TokenProvider.static(UserToken.jwt(_token)),
-      );
-      return CoordinatorClientOpenApi(
-        rpcUrl: 'http://${server.address.host}:${server.port}',
-        wsUrl: 'ws://${server.address.host}:${server.port}/video/connect',
-        apiKey: 'test-api-key',
-        tokenManager: tokenManager,
-        latencyService: const LatencyService(settings: LatencySettings()),
-        retryPolicy: const RetryPolicy(),
-        networkMonitor: InternetConnection.createInstance(),
-      );
-    }
-
-    test('a disconnect during the wait keeps the WS closed', () async {
-      final collection = Completer<VideoEnvironment>();
-      VideoEnvironmentCollector.override = () => collection.future;
-      final client = await createClient();
-
-      final connect = client.connectUser(const UserInfo(id: 'test-user'));
-      await pumpEventQueue();
-      expect(await client.disconnectUser(), isA<Success<None>>());
-
-      collection.complete(_collected);
-      expect(await connect, isA<Failure>());
-      expect(client.isConnected, isFalse);
-      await pumpEventQueue();
-      await waitForStrayRequest();
-      expect(wsRequest.isCompleted, isFalse);
-    });
-
-    test('a disconnect also ends a connect waiting on the first', () async {
-      final collection = Completer<VideoEnvironment>();
-      VideoEnvironmentCollector.override = () => collection.future;
-      final client = await createClient();
-      const user = UserInfo(id: 'test-user');
-
-      final first = client.connectUser(user);
-      await pumpEventQueue();
-      final waiter = client.connectUser(user);
-      await pumpEventQueue();
-      await client.disconnectUser();
-
-      final result = await waiter.timeout(const Duration(seconds: 1));
-      expect(result, isA<Failure>());
-
-      collection.complete(_collected);
-      expect(await first, isA<Failure>());
-    });
-
-    test('a reconnect during the wait still opens the WS', () async {
-      final collection = Completer<VideoEnvironment>();
-      VideoEnvironmentCollector.override = () => collection.future;
-      final client = await createClient();
-      const user = UserInfo(id: 'test-user');
-
-      final staleConnect = client.connectUser(user);
-      await pumpEventQueue();
-      await client.disconnectUser();
-      unawaited(client.connectUser(user));
-      await pumpEventQueue();
-      await waitForStrayRequest();
-      expect(wsRequest.isCompleted, isFalse);
-
-      collection.complete(_collected);
-      expect(await staleConnect, isA<Failure>());
-      final uri = await wsRequest.future.timeout(const Duration(seconds: 5));
-      expect(uri.queryParameters['X-Stream-Client'], contains('app=test-app'));
-
-      await client.disconnectUser();
-    });
-
     test(
-      'a disconnect during the wait leaves StreamVideo disconnected',
+      'a disconnect during the wait keeps StreamVideo disconnected',
       () async {
         final collection = Completer<VideoEnvironment>();
         VideoEnvironmentCollector.override = () => collection.future;
@@ -256,6 +176,8 @@ void main() {
         expect(await connect, isA<Failure>());
         await pumpEventQueue();
         expect(streamVideo.state.connection.value.isDisconnected, isTrue);
+        await waitForStrayRequest();
+        expect(wsRequest.isCompleted, isFalse);
       },
     );
 
