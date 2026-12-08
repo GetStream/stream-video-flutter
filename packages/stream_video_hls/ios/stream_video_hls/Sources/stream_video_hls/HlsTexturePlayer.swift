@@ -13,7 +13,6 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private let url: URL
     private let textures: FlutterTextureRegistry
     private let eventChannel: FlutterEventChannel
-    private let audioSession = HlsAudioSession()
     private let player = AVPlayer()
     private let videoOutput = AVPlayerItemVideoOutput(pixelBufferAttributes: [
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -28,6 +27,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var item: AVPlayerItem?
     /// The observations of the current item, replaced on every reload.
     private var itemObservations: [NSKeyValueObservation] = []
+    /// The notifications of the current item, replaced on every reload.
+    private var itemNotificationTokens: [NSObjectProtocol] = []
     private var playerObservation: NSKeyValueObservation?
     private var notificationTokens: [NSObjectProtocol] = []
     private var displayLink: CADisplayLink?
@@ -35,13 +36,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private let bufferLock = NSLock()
     private var latestBuffer: CVPixelBuffer?
 
-    private var started = false
-    private var released = false
+    private var lifecycle = HlsLifecycle.created
     private var userPaused = false
     private var hasPlayed = false
     private var seeking = false
-    private var ended = false
-    private var failed = false
     private var sentFirstFrame = false
     private var didStall = false
     private var lastTimeControlStatus: AVPlayer.TimeControlStatus?
@@ -65,9 +63,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     /// Starts loading and playing; reports `loading` first. Calling it again does nothing.
     func start() {
-        guard !released, !started else { return }
-        started = true
-        audioSession.activate()
+        guard lifecycle == .created else { return }
+        lifecycle = .started
+        HlsAudioSession.shared.acquire()
         reportedState = "loading"
         send(["event": "state", "state": "loading"])
         observePlayer()
@@ -85,7 +83,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     /// Resumes at the live edge.
     func resume() {
         userPaused = false
-        guard started else { return }
+        guard lifecycle.hasStarted else { return }
         seekToLiveEdge()
         player.play()
     }
@@ -121,13 +119,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     func release() {
-        guard !released else { return }
-        released = true
+        guard lifecycle != .released else { return }
+        let wasStarted = lifecycle.hasStarted
+        lifecycle = .released
         reloadWork?.cancel()
         displayLink?.invalidate()
         displayLink = nil
-        itemObservations.forEach { $0.invalidate() }
-        itemObservations.removeAll()
+        stopObservingItem()
         playerObservation?.invalidate()
         playerObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
@@ -137,7 +135,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         textures.unregisterTexture(textureId)
         eventChannel.setStreamHandler(nil)
         eventSink = nil
-        if started { audioSession.release() }
+        if wasStarted { HlsAudioSession.shared.release() }
     }
 
     // MARK: - FlutterTexture
@@ -171,7 +169,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         observe(item)
         self.item = item
         player.replaceCurrentItem(with: item)
-        scheduleReload(after: Self.reloadTimeout)
+        scheduleReload(after: Self.reloadTimeout, ifNotReady: true)
     }
 
     private func observe(_ item: AVPlayerItem) {
@@ -181,10 +179,43 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         itemObservations.append(item.observe(\.presentationSize) { [weak self] item, _ in
             DispatchQueue.main.async { self?.didChangeSize(of: item) }
         })
+        let center = NotificationCenter.default
+        itemNotificationTokens.append(center.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
+        ) { [weak self] _ in
+            guard let self, self.lifecycle == .started else { return }
+            self.lifecycle = .ended
+            self.reportState()
+        })
+        itemNotificationTokens.append(center.addObserver(
+            forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main
+        ) { [weak self] notification in
+            guard let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
+            else { return }
+            self?.handle(error)
+        })
+        itemNotificationTokens.append(center.addObserver(
+            forName: .AVPlayerItemNewErrorLogEntry, object: item, queue: .main
+        ) { [weak self] _ in
+            guard let self, let entry = self.latestLoggedError(of: item) else { return }
+            // Once the item plays, AVPlayer retries a failed refresh itself.
+            if entry.isTerminal, item.status == .unknown {
+                self.fail(code: entry.name, message: entry.comment)
+            } else {
+                self.reportRecoverable(entry.name)
+            }
+        })
+    }
+
+    private func stopObservingItem() {
+        itemObservations.forEach { $0.invalidate() }
+        itemObservations.removeAll()
+        itemNotificationTokens.forEach(NotificationCenter.default.removeObserver)
+        itemNotificationTokens.removeAll()
     }
 
     private func didChangeStatus(of item: AVPlayerItem) {
-        guard item === self.item, !released else { return }
+        guard item === self.item, lifecycle.isPlaying else { return }
         switch item.status {
         case .readyToPlay:
             reloadWork?.cancel()
@@ -194,7 +225,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
                 handle(error)
             } else {
                 reportRecoverable("IO_UNSPECIFIED")
-                scheduleReload(after: backoffDelay)
+                scheduleReload(after: backoffDelay, ifNotReady: false)
             }
         default:
             break
@@ -210,8 +241,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     /// Fails playback on a terminal error, and loads the stream again after
-    /// any other.
+    /// any other, also when the item still reports itself ready.
     private func handle(_ error: Error) {
+        guard lifecycle.isPlaying else { return }
         let entry = HlsErrorCodes.entry(for: error)
         if entry == nil {
             let nsError = error as NSError
@@ -223,23 +255,27 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             return
         }
         reportRecoverable(code)
-        scheduleReload(after: backoffDelay)
+        scheduleReload(after: backoffDelay, ifNotReady: false)
     }
 
     private var backoffDelay: TimeInterval {
         min(pow(2, Double(reloadCount)), Self.maxReloadDelay)
     }
 
-    private func scheduleReload(after delay: TimeInterval) {
-        guard !failed, !released else { return }
+    /// Loads the stream again after [delay]: after a load timeout only when
+    /// the item is still not ready ([ifNotReady]), after an error always.
+    private func scheduleReload(after delay: TimeInterval, ifNotReady: Bool) {
+        guard lifecycle.isPlaying else { return }
         reloadWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.reloadIfNotReady() }
+        let work = DispatchWorkItem { [weak self] in
+            if ifNotReady { self?.reloadIfNotReady() } else { self?.reload() }
+        }
         reloadWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     private func reloadIfNotReady() {
-        guard !failed, !released, let item, item.status != .readyToPlay else { return }
+        guard lifecycle.isPlaying, let item, item.status != .readyToPlay else { return }
         // A hanging load may have a terminal error in its log, or a playlist
         // AVFoundation reports nothing for, such as an empty one.
         if item.status == .unknown {
@@ -249,7 +285,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             }
             inspectPlaylist { [weak self] malformed in
                 // The item may have become ready, or been released, meanwhile.
-                guard let self, item === self.item, !self.failed, !self.released,
+                guard let self, item === self.item, self.lifecycle.isPlaying,
                       item.status != .readyToPlay
                 else { return }
                 if malformed {
@@ -264,10 +300,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func reload() {
-        guard !failed, !released else { return }
+        guard lifecycle.isPlaying else { return }
         reloadCount += 1
-        itemObservations.forEach { $0.invalidate() }
-        itemObservations.removeAll()
+        stopObservingItem()
         item?.remove(videoOutput)
         load()
         if !userPaused { player.play() }
@@ -297,20 +332,19 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func fail(code: String, message: String?) {
-        guard !failed else { return }
-        failed = true
+        guard lifecycle.isPlaying else { return }
+        lifecycle = .failed
         reloadWork?.cancel()
         player.pause()
         send([
             "event": "failed",
-            "reason": HlsErrorCodes.reason(for: code),
             "code": code,
             "message": message,
         ])
     }
 
     private func reportRecoverable(_ code: String) {
-        guard code != lastRecoverableError else { return }
+        guard lifecycle.isPlaying, code != lastRecoverableError else { return }
         lastRecoverableError = code
         send(["event": "recoverableError", "code": code])
     }
@@ -321,39 +355,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         playerObservation = player.observe(\.timeControlStatus) { [weak self] _, _ in
             DispatchQueue.main.async { self?.didChangeTimeControlStatus() }
         }
-        let center = NotificationCenter.default
-        notificationTokens.append(center.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main
-        ) { [weak self] notification in
-            guard let self, (notification.object as? AVPlayerItem) === self.item else { return }
-            self.ended = true
-            self.reportState()
-        })
-        notificationTokens.append(center.addObserver(
-            forName: .AVPlayerItemFailedToPlayToEndTime, object: nil, queue: .main
-        ) { [weak self] notification in
-            guard let self, (notification.object as? AVPlayerItem) === self.item,
-                  let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
-            else { return }
-            self.handle(error)
-        })
-        notificationTokens.append(center.addObserver(
-            forName: .AVPlayerItemNewErrorLogEntry, object: nil, queue: .main
-        ) { [weak self] notification in
-            guard let self, let item = notification.object as? AVPlayerItem, item === self.item,
-                  let entry = self.latestLoggedError(of: item)
-            else { return }
-            // Once the item plays, AVPlayer retries a failed refresh itself.
-            if entry.isTerminal, item.status == .unknown {
-                self.fail(code: entry.name, message: entry.comment)
-            } else {
-                self.reportRecoverable(entry.name)
-            }
-        })
     }
 
     private func didChangeTimeControlStatus() {
-        guard !released else { return }
+        guard lifecycle != .released else { return }
         let status = player.timeControlStatus
         defer { lastTimeControlStatus = status }
         switch status {
@@ -372,24 +377,20 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func reportState() {
-        guard started, !failed else { return }
-        let state: String
-        if ended {
-            state = "ended"
-        } else {
-            switch player.timeControlStatus {
-            case .playing:
-                hasPlayed = true
-                seeking = false
-                lastRecoverableError = nil
-                state = "playing"
-            case .waitingToPlayAtSpecifiedRate:
-                state = !hasPlayed ? "loading" : (seeking ? "seeking" : "buffering")
-            default:
-                state = hasPlayed || userPaused ? "paused" : "loading"
-            }
+        let status = player.timeControlStatus
+        if status == .playing {
+            hasPlayed = true
+            seeking = false
+            lastRecoverableError = nil
         }
-        guard state != reportedState else { return }
+        guard let state = hlsPlaybackState(
+            lifecycle: lifecycle,
+            timeControlStatus: status,
+            itemReady: item?.status == .readyToPlay,
+            hasPlayed: hasPlayed,
+            seeking: seeking,
+            userPaused: userPaused
+        ), state != reportedState else { return }
         reportedState = state
         send(["event": "state", "state": state])
     }
@@ -446,13 +447,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func resumeAfterSystemPause() {
-        guard started, !released, !failed, !userPaused else { return }
-        if player.rate == 0 {
-            seekToLiveEdgeIfBehind()
-            player.play()
-        } else {
-            seekToLiveEdgeIfBehind()
-        }
+        guard lifecycle == .started, !userPaused else { return }
+        seekToLiveEdgeIfBehind()
+        if player.rate == 0 { player.play() }
     }
 
     // MARK: - Frames
@@ -481,7 +478,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     // MARK: - Helpers
 
     private func send(_ event: [String: Any?]) {
-        guard !released else { return }
+        guard lifecycle != .released else { return }
         if let eventSink {
             eventSink(event)
         } else {
@@ -512,5 +509,43 @@ private final class DisplayLinkTarget {
 
     @objc func tick() {
         player?.onDisplayLink()
+    }
+}
+
+/// Where a player is in its life.
+enum HlsLifecycle {
+    case created, started, ended, failed, released
+
+    var hasStarted: Bool { self == .started || self == .ended || self == .failed }
+
+    /// Whether the player still loads and plays: started, not ended, failed
+    /// or released.
+    var isPlaying: Bool { self == .started }
+}
+
+/// The `HlsPlaybackState` name to report, or nil before the start and after
+/// a failure or release. Waiting counts as `loading` before the first play
+/// and as `seeking` right after a seek. A pause the viewer did not ask for
+/// once the item is ready, such as by an interruption, is `paused`.
+func hlsPlaybackState(
+    lifecycle: HlsLifecycle,
+    timeControlStatus: AVPlayer.TimeControlStatus,
+    itemReady: Bool,
+    hasPlayed: Bool,
+    seeking: Bool,
+    userPaused: Bool
+) -> String? {
+    switch lifecycle {
+    case .created, .failed, .released: return nil
+    case .ended: return "ended"
+    case .started: break
+    }
+    switch timeControlStatus {
+    case .playing:
+        return "playing"
+    case .waitingToPlayAtSpecifiedRate:
+        return !hasPlayed ? "loading" : (seeking ? "seeking" : "buffering")
+    default:
+        return hasPlayed || userPaused || itemReady ? "paused" : "loading"
     }
 }

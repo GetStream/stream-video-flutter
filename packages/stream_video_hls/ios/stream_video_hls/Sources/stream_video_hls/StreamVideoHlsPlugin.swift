@@ -7,6 +7,8 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
     private let registrar: FlutterPluginRegistrar
     private var players: [Int64: HlsTexturePlayer] = [:]
     private var nextPlayerId: Int64 = 0
+    /// The Dart isolate the players belong to.
+    private var isolate: Int64?
 
     init(registrar: FlutterPluginRegistrar) {
         self.registrar = registrar
@@ -61,6 +63,14 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         guard let urlString = arguments?["url"] as? String, let url = URL(string: urlString) else {
             result(FlutterError(code: "bad_arguments", message: "No playlist url", details: nil))
             return
+        }
+        // A new isolate, such as after a hot restart, no longer knows the
+        // players before it.
+        let isolate = (arguments?["isolate"] as? NSNumber)?.int64Value
+        if isolate != self.isolate {
+            players.values.forEach { $0.release() }
+            players.removeAll()
+            self.isolate = isolate
         }
         let playerId = nextPlayerId
         nextPlayerId += 1
