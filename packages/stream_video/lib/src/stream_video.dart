@@ -383,6 +383,9 @@ class StreamVideo extends Disposable {
   /// Incremented by each [_connect] and [_disconnect], so a stale connect can
   /// tell it was cancelled or replaced.
   int _connectAttempt = 0;
+
+  /// The [_connectAttempt] value set by the last [_disconnect].
+  int? _disconnectAttempt;
   async.CancelableOperation<Result<None>>? _disconnectOperation;
 
   set _connectionState(ConnectionState newState) {
@@ -496,6 +499,14 @@ class StreamVideo extends Disposable {
         }
         return result;
       }
+      if (attempt != _connectAttempt) {
+        _logger.w(() => '[connect] rejected (disconnected while connecting)');
+        // A newer connect owns the client; after a disconnect, close it again.
+        if (_disconnectAttempt == _connectAttempt) {
+          await _client.disconnectUser();
+        }
+        return Result.error('connect was cancelled');
+      }
       _connectionState = ConnectionState.connected(_state.currentUser.id);
       _subscriptions.add(_idEvents, _client.events.listen(_onEvent));
       _subscriptions.add(_idAppState, lifecycle.appState.listen(_onAppState));
@@ -556,7 +567,7 @@ class StreamVideo extends Disposable {
       _clearRingingState();
       return const Result.success(none);
     }
-    _connectAttempt++;
+    _disconnectAttempt = ++_connectAttempt;
     try {
       await _connectOperation?.cancel();
 
