@@ -35,6 +35,22 @@ android {
         // The version video_player uses, so an app with both resolves to one.
         implementation "androidx.media3:media3-exoplayer:1.9.2"
         implementation "androidx.media3:media3-exoplayer-hls:1.9.2"
+
+        testImplementation platform('org.junit:junit-bom:5.12.2')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    testOptions {
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+               events "passed", "skipped", "failed", "standardOut", "standardError"
+               outputs.upToDateWhen {false}
+               showStandardStreams = true
+            }
+        }
     }
 }
 
