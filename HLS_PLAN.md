@@ -203,11 +203,12 @@ be built in parallel.
     this first.
   - Web: waits (decided 2026-12-04), to be aligned with the web PiP work in #1763 later.
 - [x] **9. macOS** (stretch): enable the darwin player on macOS. #1797
-- [ ] **10. Dogfooding, docs, changelog, size.** Add `stream_video_hls` to dogfooding, register the
-  factory and opt the livestream viewer in; test on the
-  `livestream-patreon` call type on pronto (`hls_percentage` 50%) against the shared HLS test
-  scenarios in Notion; `Upcoming` entries; docs page "HLS playback"; measure the size cost with the
-  FLU-899 size job.
+- [x] **10. Dogfooding.** `stream_video_hls` in dogfooding, the factory registered, the livestream
+  viewers opted in. See the step details.
+- [ ] **11. Device test on pronto.** On `livestream-patreon` (`hls_percentage` 50%), against the
+  shared HLS test scenarios in Notion.
+- [ ] **12. Docs, changelog, size.** `Upcoming` entries; docs page "HLS playback"; measure the size
+  cost with the FLU-899 size job.
 
 ## Step details
 
@@ -470,3 +471,10 @@ be built in parallel.
   network-client entitlement; its integration tests pass on macOS (real playback of the public
   stream) and still on the iOS simulator and the Android emulator.
 
+### 10. Dogfooding
+
+- Dogfooding depends on `stream_video_hls` and registers `StreamHlsPlayerFactory` on its client and
+  on the livestream demo's own client.
+- Both livestream viewers (the join route and the livestream demo) pass `enableHlsPlayback`, the
+  `StreamHlsVideoRenderer` as `hlsVideoBuilder`, and picture in picture. Viewers whose join the
+  backend keeps on WebRTC see no change.

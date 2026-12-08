@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform, User;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+import 'package:stream_video_hls/stream_video_hls.dart';
 import 'package:stream_video_noise_cancellation/noise_cancellation_audio_processor.dart';
 import 'package:stream_video_push_notification/stream_video_push_notification.dart';
 
@@ -196,6 +197,7 @@ StreamVideo _initStreamVideo(
       audioProcessor: CurrentPlatform.isAndroid || CurrentPlatform.isIos
           ? NoiseCancellationAudioProcessor()
           : null,
+      hlsPlayerFactory: const StreamHlsPlayerFactory(),
       defaultCallPreferences: DefaultCallPreferences(
         encryptionKeyResolver: resolveRingingEncryptionKey,
         audioInterruptionReaction: AudioInterruptionReaction.muteMicrophone,
