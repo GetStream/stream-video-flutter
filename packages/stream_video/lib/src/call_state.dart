@@ -99,8 +99,6 @@ class CallState extends Equatable {
       isWebAudioPlaybackBlocked: false,
       isE2eeEnabled: false,
       playbackType: const PlaybackType.webRtc(),
-      hlsPlaybackState: null,
-      hlsPlaybackError: null,
     );
   }
 
@@ -149,8 +147,6 @@ class CallState extends Equatable {
     required this.isWebAudioPlaybackBlocked,
     required this.isE2eeEnabled,
     required this.playbackType,
-    required this.hlsPlaybackState,
-    required this.hlsPlaybackError,
   });
 
   final CallPreferences preferences;
@@ -241,14 +237,20 @@ class CallState extends Equatable {
   /// What the HLS player is doing, while the call is on HLS and its player
   /// has started; null otherwise. When playback fails it keeps its last
   /// value: check [hlsPlaybackError] first.
-  final HlsPlaybackState? hlsPlaybackState;
+  HlsPlaybackState? get hlsPlaybackState => switch (playbackType) {
+    PlaybackTypeHls(:final state) => state,
+    _ => null,
+  };
 
   /// The failure that stopped HLS playback, and null while the call is not
   /// on HLS. The failed player is released; a broadcast restart clears the
   /// error and plays again.
   ///
   /// The call stays joined after a failure; leaving is up to the app.
-  final HlsPlaybackError? hlsPlaybackError;
+  HlsPlaybackError? get hlsPlaybackError => switch (playbackType) {
+    PlaybackTypeHls(:final error) => error,
+    _ => null,
+  };
 
   String get callId => callCid.id;
 
@@ -409,8 +411,6 @@ class CallState extends Equatable {
           isWebAudioPlaybackBlocked ?? this.isWebAudioPlaybackBlocked,
       isE2eeEnabled: isE2eeEnabled ?? this.isE2eeEnabled,
       playbackType: playbackType ?? this.playbackType,
-      hlsPlaybackState: hlsPlaybackState,
-      hlsPlaybackError: hlsPlaybackError,
     );
   }
 
@@ -520,65 +520,6 @@ class CallState extends Equatable {
       isWebAudioPlaybackBlocked: isWebAudioPlaybackBlocked,
       isE2eeEnabled: isE2eeEnabled,
       playbackType: playbackType,
-      hlsPlaybackState: hlsPlaybackState,
-      hlsPlaybackError: hlsPlaybackError,
-    );
-  }
-
-  /// This state with the HLS player's [state] and [error] taken as they
-  /// are, null included.
-  @internal
-  CallState copyWithHlsPlayback({
-    required HlsPlaybackState? state,
-    required HlsPlaybackError? error,
-  }) {
-    return CallState._(
-      preferences: preferences,
-      currentUserId: currentUserId,
-      callCid: callCid,
-      createdByUser: createdByUser,
-      isRingingFlow: isRingingFlow,
-      isRingingWithVideo: isRingingWithVideo,
-      sessionId: sessionId,
-      status: status,
-      isRecording: isRecording,
-      isBroadcasting: isBroadcasting,
-      isTranscribing: isTranscribing,
-      isCaptioning: isCaptioning,
-      isBackstage: isBackstage,
-      isAudioProcessing: isAudioProcessing,
-      audioBitrateProfile: audioBitrateProfile,
-      settings: settings,
-      egress: egress,
-      rtmpIngress: rtmpIngress,
-      ownCapabilities: ownCapabilities,
-      callParticipants: callParticipants,
-      callMembers: callMembers,
-      capabilitiesByRole: capabilitiesByRole,
-      videoInputDevice: videoInputDevice,
-      audioInputDevice: audioInputDevice,
-      audioOutputDevice: audioOutputDevice,
-      createdAt: createdAt,
-      updatedAt: updatedAt,
-      startsAt: startsAt,
-      endedAt: endedAt,
-      startedAt: startedAt,
-      liveStartedAt: liveStartedAt,
-      liveEndedAt: liveEndedAt,
-      timerEndsAt: timerEndsAt,
-      blockedUserIds: blockedUserIds,
-      participantCount: participantCount,
-      anonymousParticipantCount: anonymousParticipantCount,
-      iOSMultitaskingCameraAccessEnabled: iOSMultitaskingCameraAccessEnabled,
-      custom: custom,
-      isVideoModerated: isVideoModerated,
-      isAudioSuspended: isAudioSuspended,
-      isAudioInterrupted: isAudioInterrupted,
-      isWebAudioPlaybackBlocked: isWebAudioPlaybackBlocked,
-      isE2eeEnabled: isE2eeEnabled,
-      playbackType: playbackType,
-      hlsPlaybackState: state,
-      hlsPlaybackError: error,
     );
   }
 
@@ -627,8 +568,6 @@ class CallState extends Equatable {
     isWebAudioPlaybackBlocked,
     isE2eeEnabled,
     playbackType,
-    hlsPlaybackState,
-    hlsPlaybackError,
   ];
 
   @override

@@ -24,11 +24,6 @@ class CallConnectionCoordinator {
   SfuStatsReporter? _sfuStatsReporter;
   String? _unifiedSessionId;
 
-  /// Whether the first join may ask the coordinator for HLS playback.
-  bool _enableHlsPlayback = false;
-
-  /// The HLS playback the coordinator granted at join, if any.
-  PlaybackResponse? _hlsGrant;
   CallHlsPlayback? _hls;
 
   /// The HLS playback of a call the coordinator sent to HLS at join.
@@ -469,8 +464,6 @@ class CallConnectionCoordinator {
       ..registerCall(_call.callCid)
       ..reportEvent(_call.callCid, ClientEventStage.joinInitiated);
 
-    _enableHlsPlayback = enableHlsPlayback;
-
     final outcome =
         await _serially(
               () => _join(
@@ -479,6 +472,7 @@ class CallConnectionCoordinator {
                 maxJoinRetries: maxJoinRetries,
                 hintHighScaleLivestreamPublisher:
                     hintHighScaleLivestreamPublisher,
+                enableHlsPlayback: enableHlsPlayback,
               ),
             )
             .asCancelable()
@@ -556,6 +550,7 @@ class CallConnectionCoordinator {
     String? reconnectReason,
     bool? hintHighScaleLivestreamPublisher,
     CallSession? migratingFrom,
+    bool enableHlsPlayback = false,
   }) async {
     final sfuJoinFailures = <String, int>{};
     String? sfuToForceExclude;
@@ -576,6 +571,7 @@ class CallConnectionCoordinator {
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         joinAttempt: attempt,
         migratingFrom: migratingFrom,
+        enableHlsPlayback: enableHlsPlayback,
       );
 
       if (outcome is! JoinRetry) {
@@ -669,6 +665,7 @@ class CallConnectionCoordinator {
     bool? hintHighScaleLivestreamPublisher,
     int joinAttempt = 0,
     CallSession? migratingFrom,
+    bool enableHlsPlayback = false,
   }) async {
     try {
       return await _doJoin(
@@ -680,6 +677,7 @@ class CallConnectionCoordinator {
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         joinAttempt: joinAttempt,
         migratingFrom: migratingFrom,
+        enableHlsPlayback: enableHlsPlayback,
       );
     } catch (error, stackTrace) {
       return JoinRetry(
@@ -739,6 +737,7 @@ class CallConnectionCoordinator {
     bool? hintHighScaleLivestreamPublisher,
     int joinAttempt = 0,
     CallSession? migratingFrom,
+    bool enableHlsPlayback = false,
   }) async {
     _call._logger.d(() => '[join] options: ${_call.connectOptions}');
     final connectionTimeStopwatch = Stopwatch()..start();
@@ -790,6 +789,7 @@ class CallConnectionCoordinator {
       migratingFromList: sfusToExclude,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
       clientEventRetryCount: clientEventRetryCount,
+      enableHlsPlayback: enableHlsPlayback,
     );
 
     if (_isLeftOrLeaving) {
@@ -797,16 +797,17 @@ class CallConnectionCoordinator {
       return const JoinCancelled();
     }
 
-    if (joinedResult is! Success<CallCredentials>) {
+    if (joinedResult is! Success<(CallCredentials, PlaybackResponse?)>) {
       _call._logger.e(() => '[join] coordinator joining failed: $joinedResult');
 
       final failure = joinedResult as Failure;
       return JoinRetry(failure.videoError, failure.stackTrace);
     }
 
-    _credentials = joinedResult.data;
+    final (credentials, hlsGrant) = joinedResult.data;
+    _credentials = credentials;
 
-    if (_hlsGrant case final grant?) return _joinHls(grant);
+    if (hlsGrant != null) return _joinHls(hlsGrant);
 
     final previousSession = _session;
     final sessionLeft = performingMigration
@@ -1041,13 +1042,16 @@ class CallConnectionCoordinator {
     return JoinSucceeded(migrationComplete: migrationComplete);
   }
 
-  Future<Result<CallCredentials>> _joinIfNeeded({
+  /// Joins on the coordinator unless the credentials can be reused. Returns
+  /// the credentials, with the HLS playback the coordinator granted, if any.
+  Future<Result<(CallCredentials, PlaybackResponse?)>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
     String? forceMigratingFrom,
     List<String> migratingFromList = const [],
     bool? hintHighScaleLivestreamPublisher,
     int clientEventRetryCount = 0,
+    bool enableHlsPlayback = false,
   }) async {
     _call._logger.d(
       () =>
@@ -1087,6 +1091,7 @@ class CallConnectionCoordinator {
         membersLimit: membersLimit,
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         clientEventRetryCount: clientEventRetryCount,
+        enableHlsPlayback: enableHlsPlayback,
       );
 
       if (_isLeftOrLeaving) {
@@ -1097,7 +1102,6 @@ class CallConnectionCoordinator {
       return joinedResult.foldResult(
         success: (success) {
           _sfuStatsOptions = success.data.statsOptions;
-          _hlsGrant = success.data.playback;
 
           _session?.rtcManager?.subscriber.tracer.setEnabled(
             _sfuStatsOptions!.enableRtcStats,
@@ -1107,7 +1111,10 @@ class CallConnectionCoordinator {
           );
           _session?.setTraceEnabled(_sfuStatsOptions!.enableRtcStats);
 
-          return Result.success(success.data.credentials);
+          return Result.success((
+            success.data.credentials,
+            success.data.playback,
+          ));
         },
         failure: (failure) {
           _call._logger.e(() => '[joinIfNeeded] failed: $failure');
@@ -1120,7 +1127,7 @@ class CallConnectionCoordinator {
     _call._logger.w(
       () => '[joinIfNeeded] rejected (already joined): $_credentials',
     );
-    return Result.success(credentials);
+    return Result.success((credentials, null));
   }
 
   Future<Result<CallJoinedData>> _performJoinCallRequest({
@@ -1132,6 +1139,7 @@ class CallConnectionCoordinator {
     CallConnectOptions? connectOptions,
     bool? hintHighScaleLivestreamPublisher,
     int clientEventRetryCount = 0,
+    bool enableHlsPlayback = false,
   }) async {
     _call._logger.d(
       () =>
@@ -1151,7 +1159,7 @@ class CallConnectionCoordinator {
         _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
         _session == null &&
         _supersededSessions.isEmpty &&
-        _enableHlsPlayback &&
+        enableHlsPlayback &&
         (hlsPlayerFactory?.isSupported ?? false);
     _unifiedSessionId ??= const Uuid().v4();
 
@@ -1316,7 +1324,9 @@ class CallConnectionCoordinator {
     try {
       hls.start();
     } catch (error, stackTrace) {
-      _call._logger.e(() => '[join] creating the HLS player failed: $error');
+      _call._logger.e(
+        () => '[join] creating the HLS player failed: $error\n$stackTrace',
+      );
       unawaited(hls.dispose());
       // The grant comes without SFU credentials, so there is nothing to
       // retry with.
@@ -2888,7 +2898,6 @@ class CallConnectionCoordinator {
 
       final hls = _hls;
       _hls = null;
-      _hlsGrant = null;
       await hls?.dispose();
 
       // Any stop owed to the SFU was sent before the leave. The processor

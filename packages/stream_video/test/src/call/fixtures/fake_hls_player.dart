@@ -1,7 +1,15 @@
 import 'dart:async';
 
 import 'package:stream_video/hls.dart';
+import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
+
+/// Reports a running HLS egress at [url], as a broadcast restart does.
+void setRunningEgress(CallStateNotifier stateManager, String url) {
+  stateManager.state = stateManager.callState.copyWith(
+    egress: CallEgress(hlsPlaylistUrl: url, hlsStatus: 'running'),
+  );
+}
 
 /// An [HlsPlayerFactory] that hands out [FakeHlsPlayer]s and keeps them.
 // ignore: subtype_of_sealed_class
@@ -43,6 +51,12 @@ class FakeHlsPlayer implements HlsPlayer {
   bool disposed = false;
   HlsPlayerMetrics nextMetrics = const HlsPlayerMetrics();
 
+  /// Thrown by [pause] and [resume] when set.
+  Object? controlError;
+
+  /// Holds [dispose] until it completes, so the events stay open.
+  Completer<void>? disposeGate;
+
   void emit(HlsPlayerEvent event) {
     if (!_events.isClosed) _events.add(event);
   }
@@ -62,10 +76,14 @@ class FakeHlsPlayer implements HlsPlayer {
   }
 
   @override
-  Future<void> pause() async => paused = true;
+  Future<void> pause() async {
+    if (controlError case final error?) throw error;
+    paused = true;
+  }
 
   @override
   Future<void> resume() async {
+    if (controlError case final error?) throw error;
     paused = false;
     resumed++;
   }
@@ -79,6 +97,7 @@ class FakeHlsPlayer implements HlsPlayer {
   @override
   Future<void> dispose() async {
     disposed = true;
+    await disposeGate?.future;
     await _events.close();
   }
 }

@@ -21,6 +21,7 @@ import '../call_state.dart';
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/models/coordinator_models.dart';
 import '../errors/stream_video_exception.dart';
+import '../errors/stream_video_exception_composer.dart';
 import '../lifecycle/video_lifecycle_state.dart';
 import '../logger/impl/tagged_logger.dart';
 import '../logger/stream_log.dart';
@@ -59,8 +60,6 @@ import '../webrtc/webrtc_engine.dart';
 import 'call_connect_options.dart';
 import 'call_events.dart';
 import 'call_host.dart';
-import 'hls/call_hls_playback.dart';
-import 'hls/hls_player.dart';
 import 'call_reject_reason.dart';
 import 'call_type.dart';
 import 'connection/connection_executor.dart';
@@ -73,6 +72,8 @@ import 'events/call_closed_captions.dart';
 import 'events/call_coordinator_event_router.dart';
 import 'events/call_reactions.dart';
 import 'events/call_video_moderation.dart';
+import 'hls/call_hls_playback.dart';
+import 'hls/hls_player.dart';
 import 'media/call_audio_interruptions.dart';
 import 'media/call_noise_cancellation.dart';
 import 'media/local_media_controller.dart';
@@ -1281,9 +1282,20 @@ class Call {
   /// jumps to the live edge. Does nothing when the call is not on HLS.
   ///
   /// [CallState.hlsPlaybackState] reports [HlsPlaybackState.paused] once the
-  /// player paused.
-  Future<void> setHlsPlaybackPaused(bool paused) async {
-    await _connection.hlsPlayback?.setPaused(paused);
+  /// player paused. Fails when the player could not pause or resume.
+  Future<Result<None>> setHlsPlaybackPaused(bool paused) async {
+    try {
+      await _connection.hlsPlayback?.setPaused(paused);
+      return const Result.success(none);
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[setHlsPlaybackPaused] failed: $error\n$stackTrace',
+      );
+      return Result.failure(
+        StreamVideoExceptions.compose(error, stackTrace),
+        stackTrace,
+      );
+    }
   }
 
   /// The HLS player of a call joined over HLS, for the HLS renderer.
