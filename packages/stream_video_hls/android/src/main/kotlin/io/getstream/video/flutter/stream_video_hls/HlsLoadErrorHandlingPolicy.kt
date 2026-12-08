@@ -38,8 +38,9 @@ internal class HlsLoadErrorHandlingPolicy(
 @OptIn(UnstableApi::class)
 internal fun isClientError(exception: Throwable): Boolean =
     generateSequence(exception, Throwable::cause).any {
-        it is HttpDataSource.InvalidResponseCodeException &&
-            it.responseCode in 400..499 &&
-            it.responseCode != 408 &&
-            it.responseCode != 429
+        it is HttpDataSource.InvalidResponseCodeException && isPermanentClientError(it.responseCode)
     }
+
+/** Whether an HTTP [responseCode] is a 4xx a retry will not change: not 408 or 429. */
+internal fun isPermanentClientError(responseCode: Int): Boolean =
+    responseCode in 400..499 && responseCode != 408 && responseCode != 429
