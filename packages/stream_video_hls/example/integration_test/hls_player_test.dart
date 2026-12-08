@@ -72,7 +72,9 @@ void main() {
     expect(player.textureId.value, isNull);
   });
 
-  testWidgets('can start picture in picture on iOS', (tester) async {
+  testWidgets('picture in picture becomes possible once playing on iOS', (
+    tester,
+  ) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return;
     const channel = MethodChannel(
       'io.getstream.video.flutter/stream_video_hls',
@@ -99,7 +101,7 @@ void main() {
     await tester.runAsync(
       () => playing.future.timeout(const Duration(seconds: 30)),
     );
-    await tester.runAsync(() => player.setPictureInPictureEnabled(true));
+    await tester.runAsync(player.addPictureInPictureRequest);
 
     var possible = false;
     for (var i = 0; i < 50 && !possible; i++) {
