@@ -37,9 +37,10 @@ class CallNoiseCancellation {
     required this._logger,
   });
 
-  /// How long a leave waits for the SFU to take the stop.
+  /// How long a leave waits for the SFU to take the stop. A stop to a far
+  /// SFU over a mobile network can take most of a second.
   @visibleForTesting
-  static const stopBeforeLeaveTimeout = Duration(seconds: 1);
+  static const stopBeforeLeaveTimeout = Duration(seconds: 3);
 
   /// Runs starts and stops one at a time, across every call, since they
   /// share the client's audio processor.
@@ -153,9 +154,12 @@ class CallNoiseCancellation {
   /// Tells the SFU noise cancellation stopped, while it still knows the
   /// participant, and tells it nothing more until another session joins.
   ///
-  /// Waits at most [stopBeforeLeaveTimeout]. The SFU stops metering a
-  /// participant that leaves, so a stop that misses costs only the time until
-  /// it sees the leave.
+  /// Waits at most [stopBeforeLeaveTimeout], and leaves without the stop
+  /// after that. Assumed, to confirm with the SFU team: the SFU stops metering
+  /// a participant once it is gone, so a stop that misses costs only the time
+  /// until then. The SFU source suggests this, since its usage worker reads a
+  /// closed participant's meter one last time and then drops it, but no
+  /// protocol documentation says so.
   Future<void> stopReportingBeforeLeave() async {
     final leaving = _joined;
     final reportedTo = _reportedTo;
@@ -296,8 +300,8 @@ class CallNoiseCancellation {
     }
 
     if (!identical(_reportedTo, joined)) {
-      // Never told, or told a session that has since been replaced, which
-      // the SFU stops metering as it goes.
+      // Never told, or told a session that has since been replaced. That
+      // session is assumed to stop being metered as it goes, as at leave.
       _reportedTo = null;
       return;
     }
