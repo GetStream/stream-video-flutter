@@ -35,6 +35,7 @@
 - `StreamVideo`'s `failIfSingletonExists` is replaced by `onInstanceReplaced`, which is called with the client it replaces; that client is no longer disconnected.
 - `StreamTranscriptionSettings.language` is nullable and defaults to null, for a call that never set a language, which the backend transcribes as English. It used to read as `auto`. Sending null sets the call back to no language.
 - Joining a `Call` after it was left or ended fails with `CallLeftException`; a `Call` is single use.
+- `Call.setAudioBitrateProfile` is async and fails when the microphone could not be captured again with the new profile.
 - The lists emitted by `Call.closedCaptions` are unmodifiable; copy one before changing it.
 - `Call`'s action methods (members, permissions, moderation, recording, transcription, captions, broadcasting, mute, pin, go-live, reactions, custom events, feedback) are now extension methods on `CallActions`; they can't be stubbed or overridden, and a `show Call` import must also show `CallActions`.
 - The coordinator no longer delivers its own copy of each call event. `StreamVideo.events` now carries the same `StreamCall*Event` types that `Call.callEvents` does, instead of a `Coordinator*Event` that every `Call` then mapped again. Both hierarchies share the new `StreamVideoEvent` base. The old type names remain as deprecated aliases (see Deprecated). Reading an event, matching on its type, or listening with `events.on<…>()` still compiles, but constructing one does not: `StreamCall*Event` takes `callCid` positionally; `StreamCallCreatedEvent` and `StreamCallRingingEvent` take their fields directly rather than wrapped in `data`; `StreamCallAcceptedEvent` and `StreamCallRejectedEvent` have no `user` argument; and the events listed under Added now require the fields they gained.
@@ -192,6 +193,7 @@
 - An incoming ring is now dismissed when the caller cancels, even if another callee has already accepted. `CallMetadata.ringingStateFor` and `StreamVideo.ringing.getCallRingingState` report it as rejected rather than ringing.
 - `ClientState.removeActiveCall` removes only the `Call` it is given. Another `Call` instance for the same call stays active and watched. `ClientState.watchedCalls` likewise tracks each instance, so two `Call`s for the same call can both be in it. A `Call` watched through `get` or `getOrCreate` and then dropped without `leave()` or `dispose()` stays in it until the client is disposed; before, a screen that got the same call again each time it opened kept a single entry.
 - On a call with backstage enabled, a user with the `join-backstage` capability stays in the call in backstage when the livestream ends; everyone else leaves.
+- `Call.startAudioProcessing` and `Call.stopAudioProcessing` return once audio processing is toggled, without waiting for the SFU to be told.
 
 ### 🐞 Fixed
 
