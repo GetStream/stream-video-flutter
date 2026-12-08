@@ -71,6 +71,7 @@ import 'events/call_coordinator_event_router.dart';
 import 'events/call_reactions.dart';
 import 'events/call_video_moderation.dart';
 import 'media/call_audio_interruptions.dart';
+import 'media/call_noise_cancellation_reporter.dart';
 import 'media/local_media_controller.dart';
 import 'permissions/permissions_manager.dart';
 import 'ringing/call_drop_if_alone.dart';
@@ -299,10 +300,6 @@ class Call {
   late final _subscriptions = Subscriptions();
   late final _callInitLock = Lock();
   late final _audioBitrateProfileLock = Lock();
-
-  /// The noise cancellation notifications to the SFU, sent one after the
-  /// other in the order audio processing was started and stopped.
-  Future<void> _sfuNotifications = Future.value();
 
   /// Runs the starts and stops of audio processing one at a time, across
   /// every call, since they share the client's audio processor.
@@ -793,6 +790,12 @@ class Call {
     currentUserId: () => _host.currentUser.id,
     setMicrophoneEnabled: setMicrophoneEnabled,
     setCameraEnabled: setCameraEnabled,
+    logger: _logger,
+  );
+
+  /// Tells each SFU session whether noise cancellation is running.
+  late final _noiseCancellation = CallNoiseCancellationReporter(
+    isActive: () => _stateManager.callState.isAudioProcessing,
     logger: _logger,
   );
 
@@ -1692,17 +1695,14 @@ class Call {
 
     if (result.isSuccess) {
       _stateManager.setCallAudioProcessing(isAudioProcessing: true);
-      _notifySfu(
-        _session?.notifyNoiseCancellationStarted,
-        label: 'startAudioProcessing',
-      );
+      _noiseCancellation.sync();
     }
 
     return result;
   }
 
   /// Stops audio processing for the call, after the start or stop that is
-  /// running. The SFU is told only when the call was processing audio.
+  /// running. The SFU is told only when it was told the processing started.
   Future<Result<None>> stopAudioProcessing() {
     return _audioProcessingLock.synchronized(_stopAudioProcessing);
   }
@@ -1739,38 +1739,14 @@ class Call {
       );
     }
 
-    final wasProcessing = _stateManager.callState.isAudioProcessing;
     final result = await _host.setAudioProcessingEnabled(false);
 
     if (result.isSuccess) {
       _stateManager.setCallAudioProcessing(isAudioProcessing: false);
-      if (wasProcessing) {
-        _notifySfu(
-          _session?.notifyNoiseCancellationStopped,
-          label: 'stopAudioProcessing',
-        );
-      }
+      _noiseCancellation.sync();
     }
 
     return result;
-  }
-
-  /// Sends [notify] to the SFU after the notifications sent before it,
-  /// without waiting for it, and logs a failure.
-  void _notifySfu(
-    Future<Result<None>> Function()? notify, {
-    required String label,
-  }) {
-    if (notify == null) return;
-    _sfuNotifications = _sfuNotifications.then((_) async {
-      try {
-        if (await notify() case Failure(:final error)) {
-          _logger.w(() => '[$label] SFU not notified: $error');
-        }
-      } catch (e, stk) {
-        _logger.e(() => '[$label] SFU not notified: $e\n$stk');
-      }
-    });
   }
 
   Future<Result<None>> setCameraPosition(CameraPosition cameraPosition) =>

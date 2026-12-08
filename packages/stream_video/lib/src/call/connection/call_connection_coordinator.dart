@@ -976,6 +976,14 @@ class CallConnectionCoordinator {
 
     _session?.startPublisherConnectionCheck();
 
+    // The SFU knows this participant only now. A rejoin or migration made a
+    // new one, which is told here if noise cancellation is running.
+    if (!_isLeftOrLeaving) {
+      if (_session case final session?) {
+        _call._noiseCancellation.onSessionJoined(session);
+      }
+    }
+
     // make sure we only track connection timing if we are not calling this method as part of a migration flow
     connectionTimeStopwatch.stop();
     if (!performingMigration) {
@@ -1230,7 +1238,8 @@ class CallConnectionCoordinator {
           _call._audioProcessingRestoreIsAutoOn = true;
         }
       } else {
-        // AutoOn will enable noise cancellation if the device has sufficient processing power
+        // AutoOn will enable noise cancellation if the device has sufficient
+        // processing power. The SFU is told once it answers the join.
         unawaited(
           _call.startAudioProcessing(
             requireAdvancedAudioProcessingSupport: true,
@@ -2727,6 +2736,8 @@ class CallConnectionCoordinator {
     _setPhase(const ConnectionLeaving());
 
     try {
+      // While the SFU still knows the participant, so it takes the stop.
+      await _call._noiseCancellation.stopBeforeLeave();
       _session?.leave(reason: sfuLeaveReason);
       for (final session in _supersededSessions) {
         session.leave(reason: sfuLeaveReason);
@@ -2791,7 +2802,7 @@ class CallConnectionCoordinator {
       // Call, so stopping it on this call's teardown would silently drop noise
       // cancellation on any other still-active call that also uses it. The
       // stop is skipped when another active call is processing audio or is
-      // set to start it automatically.
+      // set to start it automatically. The SFU was told before the leave.
       if (_call._host.isAudioProcessorConfigured() &&
           (_call.state.value.isAudioProcessing ||
               _call.state.value.settings.audio.noiseCancellation?.mode ==
