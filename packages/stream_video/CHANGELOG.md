@@ -279,6 +279,7 @@
 - A ringing call with `CallPreferences.dropIfAloneInRingingFlow` on no longer ends when the other participant rejoins or migrates.
 - An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
 - `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
+- Closing a call's subscriber no longer logs `#onTrackEnded` for every remote track it received during the call, including those of participants who had already left.
 
 ## 1.8.0
 

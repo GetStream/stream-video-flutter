@@ -30,16 +30,19 @@ class _FakeRemoteStream extends Fake implements rtc.MediaStream {
   final String id;
 
   @override
-  // ignore: avoid_setters_without_getters
-  set onRemoveTrack(void Function(rtc.MediaStreamTrack track)? callback) {}
+  void Function(rtc.MediaStreamTrack track)? onRemoveTrack;
 }
 
 class _FakeRemoteMediaTrack extends FakeMediaStreamTrack {
   _FakeRemoteMediaTrack(super.id, {required super.kind});
 
+  rtc.StreamTrackCallback? _onEnded;
+
   @override
-  // ignore: avoid_setters_without_getters
-  set onEnded(rtc.StreamTrackCallback? callback) {}
+  rtc.StreamTrackCallback? get onEnded => _onEnded;
+
+  @override
+  set onEnded(rtc.StreamTrackCallback? callback) => _onEnded = callback;
 }
 
 class _FakeReceiver extends Fake implements rtc.RTCRtpReceiver {
@@ -159,6 +162,17 @@ void main() {
       expect(subscriber.tracks, isEmpty);
       expect(track.mediaTrack.enabled, isFalse);
       expect(await subscriber.removeTrack(track.trackId), isFalse);
+    });
+
+    test('reports its end until it is removed', () async {
+      final track = deliver('alice:TRACK_TYPE_AUDIO');
+      expect(track.mediaTrack.onEnded, isNotNull);
+      expect(track.mediaStream.onRemoveTrack, isNotNull);
+
+      await subscriber.removeTrack(track.trackId);
+
+      expect(track.mediaTrack.onEnded, isNull);
+      expect(track.mediaStream.onRemoveTrack, isNull);
     });
   });
 

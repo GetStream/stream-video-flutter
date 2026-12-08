@@ -86,6 +86,14 @@ class FakeMediaStreamTrack extends Fake implements rtc.MediaStreamTrack {
   @override
   bool enabled = true;
 
+  rtc.StreamTrackCallback? _onEnded;
+
+  @override
+  rtc.StreamTrackCallback? get onEnded => _onEnded;
+
+  @override
+  set onEnded(rtc.StreamTrackCallback? callback) => _onEnded = callback;
+
   int stopCount = 0;
   bool get stopped => stopCount > 0;
 
@@ -137,6 +145,16 @@ class FakeMediaStream extends Fake implements rtc.MediaStream {
   final List<rtc.MediaStreamTrack> tracks;
 
   int disposeCount = 0;
+
+  void Function(rtc.MediaStreamTrack track)? _onRemoveTrack;
+
+  @override
+  void Function(rtc.MediaStreamTrack track)? get onRemoveTrack =>
+      _onRemoveTrack;
+
+  @override
+  set onRemoveTrack(void Function(rtc.MediaStreamTrack track)? callback) =>
+      _onRemoveTrack = callback;
 
   @override
   List<rtc.MediaStreamTrack> getTracks() => tracks;
