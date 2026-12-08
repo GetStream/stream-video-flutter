@@ -46,6 +46,7 @@ internal class HlsTexturePlayer(
     private val bitrate = PlayedBitrate()
 
     private var player: ExoPlayer? = null
+    private var handlesAudioFocus = true
     private var needsSurface = true
     private var muted = false
     private var paused = false
@@ -94,6 +95,16 @@ internal class HlsTexturePlayer(
         val player = player ?: return
         if (player.isCurrentMediaItemLive) player.seekToDefaultPosition()
         player.play()
+    }
+
+    /**
+     * Whether this player takes media audio focus. Only one player should, or each would pause
+     * the other.
+     */
+    fun setHandlesAudioFocus(handles: Boolean) {
+        if (handles == handlesAudioFocus) return
+        handlesAudioFocus = handles
+        player?.setAudioAttributes(MEDIA_AUDIO, handles)
     }
 
     fun setMuted(muted: Boolean) {
@@ -152,14 +163,7 @@ internal class HlsTexturePlayer(
             )
             // An HLS viewer has no WebRTC audio, so the stream takes media audio focus: it pauses
             // for a phone call and resumes after, and pauses when headphones are unplugged.
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-                    .build(),
-                /* handleAudioFocus = */
-                true,
-            )
+            .setAudioAttributes(MEDIA_AUDIO, handlesAudioFocus)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
@@ -293,7 +297,6 @@ internal class HlsTexturePlayer(
             events.success(
                 mapOf(
                     "event" to "failed",
-                    "reason" to hlsPlaybackErrorReasonOf(error.errorCode),
                     "code" to hlsErrorCodeOf(error),
                     "message" to error.message,
                 ),
@@ -325,6 +328,11 @@ internal class HlsTexturePlayer(
     }
 
     private companion object {
+        val MEDIA_AUDIO: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+            .build()
+
         const val STATE_LOADING = "loading"
         const val STATE_PLAYING = "playing"
 
@@ -374,38 +382,6 @@ internal fun hlsPlaybackStateOf(
     }
     // Ready and asked to play but not playing: suppressed, such as by a loss of audio focus.
     else -> "paused"
-}
-
-/** The `HlsPlaybackErrorReason` of an ExoPlayer error code. */
-internal fun hlsPlaybackErrorReasonOf(errorCode: Int): String = when (errorCode) {
-    PlaybackException.ERROR_CODE_TIMEOUT,
-    PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-    -> "network"
-
-    PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
-    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
-    PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
-    PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
-    PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
-    PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
-    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
-    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-    PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
-    -> "source"
-
-    PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
-    PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
-    PlaybackException.ERROR_CODE_DECODING_FAILED,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
-    -> "decoder"
-
-    else -> "other"
 }
 
 /** The code of a playback error: ExoPlayer's error name without its `ERROR_CODE_` prefix. */

@@ -15,6 +15,8 @@ dependencies:
   stream_video_hls: ^2.0.0
 ```
 
+On Android the package needs `minSdk` 23 or higher.
+
 Register the player when you create the client:
 
 ```dart

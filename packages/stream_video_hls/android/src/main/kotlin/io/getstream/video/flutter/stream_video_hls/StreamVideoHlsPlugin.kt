@@ -17,6 +17,9 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private val players = mutableMapOf<Long, HlsTexturePlayer>()
     private var nextPlayerId = 0L
 
+    /** The Dart isolate the players belong to. */
+    private var isolate: Long? = null
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         messenger = binding.binaryMessenger
@@ -59,6 +62,7 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "dispose" -> {
                 players.remove(playerId)
                 player.release()
+                updateAudioFocus()
             }
             else -> {
                 result.notImplemented()
@@ -81,6 +85,13 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             result.error("unavailable", "The plugin is not attached to an engine", null)
             return
         }
+        // A new isolate, such as after a hot restart, no longer knows the players before it.
+        val isolate = call.argument<Number>("isolate")?.toLong()
+        if (isolate != this.isolate) {
+            players.values.forEach(HlsTexturePlayer::release)
+            players.clear()
+            this.isolate = isolate
+        }
         val playerId = nextPlayerId++
         val surfaceProducer = textures.createSurfaceProducer()
         players[playerId] = HlsTexturePlayer(
@@ -89,7 +100,14 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             surfaceProducer = surfaceProducer,
             eventChannel = EventChannel(messenger, "$CHANNEL/events/$playerId"),
         )
+        updateAudioFocus()
         result.success(mapOf("playerId" to playerId, "textureId" to surfaceProducer.id()))
+    }
+
+    /** The newest player takes audio focus, so two players do not pause each other. */
+    private fun updateAudioFocus() {
+        val newest = players.keys.maxOrNull()
+        players.forEach { (id, player) -> player.setHandlesAudioFocus(id == newest) }
     }
 
     companion object {
