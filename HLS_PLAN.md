@@ -203,7 +203,7 @@ be built in parallel.
     this first.
   - Web: waits (decided 2026-12-04), to be aligned with the web PiP work in #1763 later.
 - [x] **9. macOS** (stretch): enable the darwin player on macOS. #1797
-- [x] **10. Dogfooding.** `stream_video_hls` in dogfooding, the factory registered, the livestream
+- [x] **10. Dogfooding.** #1819 `stream_video_hls` in dogfooding, the factory registered, the livestream
   viewers opted in. See the step details.
 - [ ] **11. Device test on pronto.** On `livestream-patreon` (`hls_percentage` 50%), against the
   shared HLS test scenarios in Notion.
@@ -471,7 +471,7 @@ be built in parallel.
   network-client entitlement; its integration tests pass on macOS (real playback of the public
   stream) and still on the iOS simulator and the Android emulator.
 
-### 10. Dogfooding
+### 10. Dogfooding (#1819)
 
 - Dogfooding depends on `stream_video_hls` and registers `StreamHlsPlayerFactory` on its client and
   on the livestream demo's own client.
