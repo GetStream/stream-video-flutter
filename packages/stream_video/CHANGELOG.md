@@ -2,6 +2,7 @@
 
 ### 🐞 Fixed
 
+- `Call.callDurationStream` now emits the current duration as soon as it is listened to.
 - The first coordinator connect now sends the full device and app info in the `X-Stream-Client` header.
 
 ## 1.8.0
