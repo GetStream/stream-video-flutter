@@ -242,6 +242,29 @@ void main() {
     });
   });
 
+  test('a second stop waits for the final stats of the first', () {
+    fakeAsync((async) {
+      final metrics = Completer<HlsPlayerMetrics>();
+      player.onMetrics = () => metrics.future;
+      final reporter = create()..start();
+      async.flushMicrotasks();
+
+      var stopped = 0;
+      reporter.stop().then((_) => stopped++);
+      reporter.stop().then((_) => stopped++);
+      async.flushMicrotasks();
+      expect(stopped, 0);
+
+      metrics.complete(const HlsPlayerMetrics());
+      async.flushMicrotasks();
+      expect(stopped, 2);
+      expect(
+        sent.where((r) => r.type == ReportHLSStatsRequestType.ended),
+        hasLength(1),
+      );
+    });
+  });
+
   test('a stats report sampled while it stops is dropped', () {
     fakeAsync((async) {
       final metrics = Completer<HlsPlayerMetrics>();

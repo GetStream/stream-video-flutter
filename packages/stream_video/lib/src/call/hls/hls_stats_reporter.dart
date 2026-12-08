@@ -100,8 +100,7 @@ class HlsStatsReporter {
 
   /// The interval of the `stats` reports: `reporting_hls_interval_ms`, else
   /// `reporting_interval_ms`, else 10 s, kept between 1 and 60 s. The server
-  /// ends a session that sends nothing for twice its longest interval plus
-  /// 30 s, so twice the interval plus 30 s.
+  /// ends a session that sends nothing for twice the interval plus 30 s.
   static Duration intervalOf(StatsOptions options) {
     final hlsMs = options.reportingHlsIntervalMs ?? 0;
     final ms = hlsMs > 0
@@ -134,14 +133,14 @@ class HlsStatsReporter {
 
   Timer? _timer;
   Future<void> _sending = Future.value();
-  bool _isStarted = false;
-  bool _isStopped = false;
+  _ReporterPhase _phase = _ReporterPhase.idle;
+  Future<void>? _stopping;
   bool _isTokenRefused = false;
 
   /// Sends `started` and starts the `stats` reports.
   void start() {
-    if (_isStarted || _isStopped) return;
-    _isStarted = true;
+    if (_phase != _ReporterPhase.idle) return;
+    _phase = _ReporterPhase.started;
 
     unawaited(_enqueue(ReportHLSStatsRequestType.started, retry: true));
     _timer = Timer.periodic(interval, (_) => unawaited(_sendStats()));
@@ -152,13 +151,16 @@ class HlsStatsReporter {
   /// it go out in `stats` reports before it.
   ///
   /// Returns once the final stats are read from the player, so the player
-  /// can be released then; the report itself goes out after that.
-  Future<void> stop() async {
-    if (_isStopped) return;
-    _isStopped = true;
+  /// can be released then; the report itself goes out after that. A second
+  /// call returns the same future.
+  Future<void> stop() => _stopping ??= _stop();
+
+  Future<void> _stop() async {
+    final wasStarted = _phase == _ReporterPhase.started;
+    _phase = _ReporterPhase.stopped;
     _timer?.cancel();
     _timer = null;
-    if (!_isStarted) {
+    if (!wasStarted) {
       _tracer.stop();
       return;
     }
@@ -190,7 +192,7 @@ class HlsStatsReporter {
 
   Future<void> _sendStats() async {
     final stats = await _sample();
-    if (_isStopped) return;
+    if (_phase == _ReporterPhase.stopped) return;
     await _enqueue(ReportHLSStatsRequestType.stats, stats: stats);
   }
 
@@ -274,3 +276,5 @@ class HlsStatsReporter {
     );
   }
 }
+
+enum _ReporterPhase { idle, started, stopped }
