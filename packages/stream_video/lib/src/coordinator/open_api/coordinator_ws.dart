@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../globals.dart';
@@ -48,6 +49,7 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     required this.networkMonitor,
     this.includeUserDetails = false,
     this.clientEventReporter = const ClientEventReporter.noOp(),
+    @visibleForTesting super.webSocketChannelConnector,
   }) : super(
          _buildUrl(url, apiKey),
          tag: '$_tag-${++_seq}',
@@ -98,6 +100,10 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
   final ClientEventReporter clientEventReporter;
 
   bool _refreshToken = false;
+
+  /// Whether the server refused the static token for good on this attempt.
+  /// Stops automatic reconnects until the next explicit [connect].
+  bool _staticTokenRefused = false;
 
   SharedEmitter<CoordinatorEvent> get events => _events;
   final _events = MutableSharedEmitterImpl<CoordinatorEvent>();
@@ -164,6 +170,9 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
   @override
   Future<Result<None>> connect() {
     _logger.v(() => '[connect] no args');
+    // A refusal on this attempt sets it again in `_handleApiError`, which
+    // runs before the socket's close reaches `_reconnect`.
+    _staticTokenRefused = false;
     connectionState = ConnectionState.connecting;
     healthMonitor.start();
     return super.connect();
@@ -319,12 +328,17 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
       _logger.i(() => '[handleApiError] token related error: ${apiError.code}');
       _refreshToken = true;
     }
+    if (tokenManager.isStatic &&
+        OpenApiErrorCode.tokenNotRetriable.contains(apiError.code)) {
+      _staticTokenRefused = true;
+    }
   }
 
   void _handleConnectedEvent(open.ConnectedEvent event) {
     _logger.i(() => '[handleConnectedEvent] no args');
     _reconnectAttempt = 0;
     _refreshToken = false;
+    _staticTokenRefused = false;
     connectionState = ConnectionState.connected;
     healthMonitor.onPongReceived();
     userId ??= event.me.id;
@@ -362,6 +376,15 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
   int _reconnectAttempt = 0;
 
   Future<void> _reconnect() async {
+    // A static provider can only return the token the server just refused,
+    // so reconnecting would be refused again, forever. Stay disconnected
+    // until the next explicit connect.
+    if (_staticTokenRefused) {
+      _logger.e(() => '[reconnect] rejected (static token refused)');
+      healthMonitor.stop();
+      connectionState = ConnectionState.disconnected;
+      return;
+    }
     if (isConnecting || isReconnecting) {
       _logger.w(() => '[reconnect] rejected(already reconnecting/connecting)');
       return;

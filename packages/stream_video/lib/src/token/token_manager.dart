@@ -26,6 +26,9 @@ class TokenManager {
   /// User id to which this TokenManager is configured to
   String get userId => _userId;
 
+  /// Whether the current provider always returns the same token.
+  bool get isStatic => _provider.isStatic;
+
   /// Sets a token provider
   Future<Result<UserToken>> setTokenProvider(
     String userId, {
