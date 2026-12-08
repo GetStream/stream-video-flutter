@@ -11,6 +11,7 @@ export 'src/call/hls/hls_player.dart';
 /// The HLS player of [call], or null when the call is not on HLS or its
 /// player was released.
 ///
-/// It changes when the broadcast restarts: read it again whenever
-/// `CallState.playbackType` changes.
+/// It changes when the broadcast restarts and becomes null when playback
+/// fails: read it again whenever `CallState.playbackType` changes, which it
+/// does on both.
 HlsPlayer? hlsPlayerOf(Call call) => call.hlsPlayer;

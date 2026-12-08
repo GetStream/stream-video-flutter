@@ -16,11 +16,12 @@ const _playlistUrl = 'https://hls.example.com/live/playlist.m3u8';
 CoordinatorJoined _joined({
   PlaybackResponse? playback,
   List<CallPermission> ownCapabilities = const [],
+  CallMetadata? metadata,
 }) {
   final joined = SampleCallData.coordinatorJoinedSuccess;
   return CoordinatorJoined(
     wasCreated: joined.wasCreated,
-    metadata: joined.metadata,
+    metadata: metadata ?? joined.metadata,
     credentials: joined.credentials,
     members: joined.members,
     users: joined.users,
@@ -294,11 +295,26 @@ void main() {
     });
 
     test('clears the participants the coordinator listed', () async {
+      answer = () => _joined(
+        playback: _hlsGrant,
+        metadata: SampleCallData.createCallMetadata(
+          participants: const {
+            'host-session': CallParticipant(
+              userSessionId: 'host-session',
+              userId: 'host',
+              role: 'host',
+            ),
+          },
+          participantsCountByRole: const {'host': 1},
+        ),
+      );
       final call = harness.buildCall();
 
       await call.join(enableHlsPlayback: true);
 
       expect(call.state.value.callParticipants, isEmpty);
+      // The count still comes from the coordinator.
+      expect(call.state.value.participantCount, 1);
     });
 
     test('fails the join without retries when the player cannot be '
@@ -375,6 +391,14 @@ void main() {
       expect(player.resumed, 1);
     });
 
+    test('setHlsPlaybackPaused reports a player that fails to pause', () async {
+      player.controlError = StateError('no pause');
+
+      final result = await call.setHlsPlaybackPaused(true);
+
+      expect(result.isFailure, isTrue);
+    });
+
     test('the end of the session leaves the call', () async {
       harness.coordinatorEvents.emit(
         StreamCallSessionEndedEvent(
@@ -422,18 +446,20 @@ void main() {
       player.emitState(HlsPlaybackState.playing);
       const newUrl = 'https://hls.example.com/live/restarted.m3u8';
 
-      harness.stateManager.state = harness.stateManager.callState.copyWith(
-        egress: const CallEgress(hlsPlaylistUrl: newUrl, hlsStatus: 'running'),
-      );
+      setRunningEgress(harness.stateManager, newUrl);
       await pumpEventQueue();
 
       expect(player.disposed, isTrue);
       expect(playerFactory.players, hasLength(2));
       expect(playerFactory.last.playlistUrl, newUrl);
       expect(playerFactory.last.started, isTrue);
+      // The new player started at once, as the old one had.
       expect(
         call.state.value.playbackType,
-        const PlaybackType.hls(playlistUrl: newUrl),
+        const PlaybackType.hls(
+          playlistUrl: newUrl,
+          state: HlsPlaybackState.loading,
+        ),
       );
     });
 
@@ -460,11 +486,9 @@ void main() {
 
     test('a leave while the player restarts releases every player', () async {
       await player.start();
-      harness.stateManager.state = harness.stateManager.callState.copyWith(
-        egress: const CallEgress(
-          hlsPlaylistUrl: 'https://hls.example.com/live/restarted.m3u8',
-          hlsStatus: 'running',
-        ),
+      setRunningEgress(
+        harness.stateManager,
+        'https://hls.example.com/live/restarted.m3u8',
       );
 
       await call.leave();

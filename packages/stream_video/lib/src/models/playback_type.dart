@@ -18,8 +18,11 @@ sealed class PlaybackType extends Equatable {
   /// The call plays the HLS playlist at [playlistUrl]. There is no SFU
   /// connection: the participant list stays empty and no local media is
   /// published.
-  const factory PlaybackType.hls({required String playlistUrl}) =
-      PlaybackTypeHls;
+  const factory PlaybackType.hls({
+    required String playlistUrl,
+    HlsPlaybackState? state,
+    HlsPlaybackError? error,
+  }) = PlaybackTypeHls;
 
   /// Whether this is [PlaybackTypeHls].
   bool get isHls => this is PlaybackTypeHls;
@@ -38,7 +41,7 @@ final class PlaybackTypeWebRtc extends PlaybackType {
 
 /// The call plays an HLS playlist instead of connecting to an SFU.
 final class PlaybackTypeHls extends PlaybackType {
-  const PlaybackTypeHls({required this.playlistUrl});
+  const PlaybackTypeHls({required this.playlistUrl, this.state, this.error});
 
   /// The playlist the call plays, always https. It changes when the
   /// broadcast restarts.
@@ -46,11 +49,27 @@ final class PlaybackTypeHls extends PlaybackType {
   /// It may carry a signature, so it is left out of [toString].
   final String playlistUrl;
 
-  @override
-  List<Object?> get props => [playlistUrl];
+  /// What the player is doing once it has started; null before that. When
+  /// playback fails it keeps its last value: check [error] first.
+  final HlsPlaybackState? state;
+
+  /// The failure that stopped playback. A broadcast restart clears it.
+  final HlsPlaybackError? error;
+
+  /// This playlist with the player's [state] and [error], null included.
+  @internal
+  PlaybackTypeHls withPlayback({
+    required HlsPlaybackState? state,
+    required HlsPlaybackError? error,
+  }) => PlaybackTypeHls(playlistUrl: playlistUrl, state: state, error: error);
 
   @override
-  String toString() => 'PlaybackType.hls';
+  List<Object?> get props => [playlistUrl, state, error];
+
+  @override
+  String toString() =>
+      'PlaybackType.hls(state: ${state?.name}'
+      '${error == null ? '' : ', error: $error'})';
 }
 
 /// What the HLS player of a call is doing.

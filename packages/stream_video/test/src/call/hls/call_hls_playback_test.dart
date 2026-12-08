@@ -73,6 +73,29 @@ void main() {
       });
     });
 
+    test('does not run while paused before the first frame', () {
+      fakeAsync((async) {
+        final playback = createPlayback()..start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+
+        unawaited(playback.setPaused(true));
+        async.elapse(const Duration(minutes: 5));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        // Resuming gives the player the whole timeout again.
+        unawaited(playback.setPaused(false));
+        async.elapse(const Duration(seconds: 59));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        async
+          ..elapse(const Duration(seconds: 2))
+          ..flushMicrotasks();
+        expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+        expect(player.disposed, isTrue);
+      });
+    });
+
     test('does not start before the player does', () {
       fakeAsync((async) {
         createPlayback().start();
@@ -125,12 +148,7 @@ void main() {
 
   group('the broadcast restart', () {
     test('ignores an egress URL the call already had at the grant', () async {
-      stateManager.state = stateManager.callState.copyWith(
-        egress: const CallEgress(
-          hlsPlaylistUrl: 'https://hls.example.com/unsigned.m3u8',
-          hlsStatus: 'running',
-        ),
-      );
+      setRunningEgress(stateManager, 'https://hls.example.com/unsigned.m3u8');
       createPlayback().start();
       stateManager.state = stateManager.callState.copyWith(isRecording: true);
       await pumpEventQueue();
@@ -144,12 +162,7 @@ void main() {
 
     test('ignores an egress URL that is not https', () async {
       createPlayback().start();
-      stateManager.state = stateManager.callState.copyWith(
-        egress: const CallEgress(
-          hlsPlaylistUrl: 'http://hls.example.com/restarted.m3u8',
-          hlsStatus: 'running',
-        ),
-      );
+      setRunningEgress(stateManager, 'http://hls.example.com/restarted.m3u8');
       await pumpEventQueue();
 
       expect(playerFactory.players, hasLength(1));
@@ -159,12 +172,7 @@ void main() {
         'renderer', () async {
       createPlayback().start();
       playoutPaused.add(true);
-      stateManager.state = stateManager.callState.copyWith(
-        egress: const CallEgress(
-          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
-          hlsStatus: 'running',
-        ),
-      );
+      setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
       await pumpEventQueue();
 
       expect(playerFactory.players, hasLength(2));
@@ -176,12 +184,7 @@ void main() {
       createPlayback().start();
       await playerFactory.last.start();
       for (final name in ['a', 'b']) {
-        stateManager.state = stateManager.callState.copyWith(
-          egress: CallEgress(
-            hlsPlaylistUrl: 'https://hls.example.com/$name.m3u8',
-            hlsStatus: 'running',
-          ),
-        );
+        setRunningEgress(stateManager, 'https://hls.example.com/$name.m3u8');
       }
       await pumpEventQueue();
 
@@ -193,12 +196,7 @@ void main() {
     test('reports a player that cannot be created', () async {
       createPlayback().start();
       playerFactory.createError = StateError('no player');
-      stateManager.state = stateManager.callState.copyWith(
-        egress: const CallEgress(
-          hlsPlaylistUrl: 'https://hls.example.com/restarted.m3u8',
-          hlsStatus: 'running',
-        ),
-      );
+      setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
       await pumpEventQueue();
 
       expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
@@ -215,11 +213,35 @@ void main() {
       code: 'http_404',
     );
 
-    player.emit(const HlsPlayerFailed(error));
+    // The events stay open while the player is disposed.
+    player
+      ..disposeGate = Completer<void>()
+      ..emit(const HlsPlayerFailed(error))
+      ..emitState(HlsPlaybackState.playing);
     await pumpEventQueue();
 
     expect(stateManager.callState.hlsPlaybackError, error);
+    expect(stateManager.callState.hlsPlaybackState, HlsPlaybackState.loading);
     expect(player.disposed, isTrue);
+    player.disposeGate!.complete();
+  });
+
+  test('a pause or resume the player fails keeps the previous '
+      'intent', () async {
+    final playback = createPlayback()..start();
+    final player = playerFactory.last;
+    await player.start();
+    player.controlError = StateError('no pause');
+
+    await expectLater(playback.setPaused(true), throwsStateError);
+
+    // A new player after a restart is not paused.
+    player.controlError = null;
+    setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
+    await pumpEventQueue();
+    await playerFactory.last.start();
+    await pumpEventQueue();
+    expect(playerFactory.last.paused, isFalse);
   });
 
   test('an error on the player events fails playback', () async {
