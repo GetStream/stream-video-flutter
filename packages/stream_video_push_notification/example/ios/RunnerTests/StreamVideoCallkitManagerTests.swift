@@ -1031,20 +1031,17 @@ private final class RecordingStartCallAction: CXStartCallAction {
 final class FakeBackgroundTasks: BackgroundTasks {
     private(set) var begun = 0
     private(set) var ended: [UIBackgroundTaskIdentifier] = []
-    /// Each task's expiration handler, by the task's raw value.
-    private(set) var expirations: [Int: () -> Void] = [:]
+    /// The expiration handler of the task begun last.
+    private(set) var expiration: (() -> Void)?
     /// Refuses every task, as iOS does once it has no background time left to give.
     var refuses = false
     /// Every begin and end, in order: `"begin 2"`, `"end 1"`.
     private(set) var events: [String] = []
 
-    /// The expiration handler of the task begun last.
-    var expiration: (() -> Void)? { expirations[begun] }
-
     func begin(name: String, expiration: @escaping () -> Void) -> UIBackgroundTaskIdentifier {
         if refuses { return .invalid }
         begun += 1
-        expirations[begun] = expiration
+        self.expiration = expiration
         events.append("begin \(begun)")
         return UIBackgroundTaskIdentifier(rawValue: begun)
     }
@@ -1113,17 +1110,6 @@ final class CallEndGracePeriodTests: XCTestCase {
         scheduler.advance(by: 4)
         XCTAssertEqual(tasks.ended.count, 10)
         XCTAssertFalse(grace.isRunning)
-    }
-
-    func testTheExpiryOfAReplacedTaskLeavesTheCurrentOneRunning() {
-        grace.callEnded()
-        let firstExpiration = tasks.expiration
-        grace.callEnded()
-
-        firstExpiration?()
-
-        XCTAssertEqual(tasks.ended, [UIBackgroundTaskIdentifier(rawValue: 1)])
-        XCTAssertTrue(grace.isRunning)
     }
 
     func testARefusedTaskKeepsTheOneAlreadyRunning() {

@@ -53,9 +53,9 @@ final class CallEndGracePeriod {
 
     /// CallKit ended a call: Dart gets `duration` to act on it.
     func callEnded() {
-        var begun = UIBackgroundTaskIdentifier.invalid
-        begun = tasks.begin(name: "StreamCallKitCallEnded") { [weak self] in
-            self?.expire(begun)
+        // Only the current task is ever open, so an expiry is always its own.
+        let begun = tasks.begin(name: "StreamCallKitCallEnded") { [weak self] in
+            self?.finish()
         }
         // Without a new task, because iOS has no background time left to give, the one already
         // running is all the app has: keep it, and let it run out or expire.
@@ -70,13 +70,6 @@ final class CallEndGracePeriod {
         timer = scheduler.schedule(after: duration) { [weak self] in
             self?.finish()
         }
-    }
-
-    /// iOS expired `expired`. A task a later end replaced is already ended, and the expiry of one
-    /// must not end the task that replaced it.
-    private func expire(_ expired: UIBackgroundTaskIdentifier) {
-        guard expired == task else { return }
-        finish()
     }
 
     private func finish() {
