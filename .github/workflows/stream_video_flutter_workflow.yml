@@ -515,8 +515,9 @@ jobs:
       - name: 🔗 Check the stream_core Pin
         run: |
           pin() { grep -A4 '^  stream_core:' "$1" | awk '/ref:/ {print $2}'; }
-          if [[ -z "$(pin pubspec.yaml)" || "$(pin pubspec.yaml)" != "$(pin tools/flutter_free_check/pubspec.yaml)" ]]; then
-            echo "tools/flutter_free_check/pubspec.yaml pins another stream_core than pubspec.yaml, or no pin was found."
+          # Both empty when the workspace uses a released stream_core.
+          if [[ "$(pin pubspec.yaml)" != "$(pin tools/flutter_free_check/pubspec.yaml)" ]]; then
+            echo "tools/flutter_free_check/pubspec.yaml pins another stream_core than pubspec.yaml."
             exit 1
           fi
 
