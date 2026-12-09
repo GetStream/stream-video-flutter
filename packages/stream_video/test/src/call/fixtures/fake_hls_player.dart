@@ -19,6 +19,10 @@ class FakeHlsPlayerFactory implements HlsPlayerFactory {
   /// Thrown by [create] when set.
   Error? createError;
 
+  /// Given to every player [create] makes from then on, which throws it
+  /// from [FakeHlsPlayer.start].
+  Object? startError;
+
   @override
   final bool isSupported;
 
@@ -29,7 +33,7 @@ class FakeHlsPlayerFactory implements HlsPlayerFactory {
   @override
   HlsPlayer create({required String playlistUrl}) {
     if (createError case final error?) throw error;
-    final player = FakeHlsPlayer(playlistUrl);
+    final player = FakeHlsPlayer(playlistUrl)..startError = startError;
     players.add(player);
     return player;
   }
@@ -51,6 +55,9 @@ class FakeHlsPlayer implements HlsPlayer {
   bool disposed = false;
   HlsPlayerMetrics nextMetrics = const HlsPlayerMetrics();
 
+  /// Thrown by [start] when set.
+  Object? startError;
+
   /// Thrown by [pause] and [resume] when set.
   Object? controlError;
 
@@ -71,6 +78,7 @@ class FakeHlsPlayer implements HlsPlayer {
   @override
   Future<void> start() async {
     if (started) return;
+    if (startError case final error?) throw error;
     started = true;
     emitState(HlsPlaybackState.loading);
   }
