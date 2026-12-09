@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_video/src/call/media/local_media_filters.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_publish_options.dart';
 import 'package:stream_video/src/webrtc/audio/adm_microphone_mute.dart';
 import 'package:stream_video/src/webrtc/media/capture_dimension.dart';
@@ -752,6 +753,44 @@ void main() {
         expect(old.stopped, isTrue);
       });
 
+      test('a camera muted and unmuted keeps its video filter on the new '
+          'capture', () async {
+        when(
+          () => pc.addVideoTransceiver(
+            track: any(named: 'track'),
+            encodings: any(named: 'encodings'),
+            degradationPreference: any(named: 'degradationPreference'),
+          ),
+        ).thenAnswer((invocation) async {
+          final track =
+              invocation.namedArguments[#track] as rtc.MediaStreamTrack;
+          return Result.success(FakeTransceiver(FakeSender(track)));
+        });
+        final filter = _RecordingVideoFilter();
+        final filters = LocalMediaFilters();
+        await filters.setVideoFilter(filter);
+        final rtcPublisher = publisher(publishOptions: [_camera])
+          ..onLocalCapture = filters.apply
+          ..onLocalCaptureReleased = filters.release;
+        final camera = FakeMediaStreamTrack('cam', kind: 'video');
+        final track = (await rtcPublisher.publishTrack(
+          localCamera().withMedia(
+            stream: FakeMediaStream([camera]),
+            track: camera,
+            capturedStream: null,
+          ),
+        )).getDataOrNull()!;
+
+        await rtcPublisher.muteTrack(trackId: track.trackId);
+        final unmuted = await rtcPublisher.unmuteTrack(trackId: track.trackId);
+
+        final recaptured = unmuted.getDataOrNull()!;
+        expect(recaptured.mediaTrack.id, isNot('cam'));
+        expect(filter.applied, ['cam', recaptured.mediaTrack.id]);
+        expect(filter.stopped, ['cam']);
+        expect(filter.attached, {recaptured.mediaTrack.id});
+      });
+
       test('a new capture the filters reject is stopped, not sent', () async {
         final rtcPublisher = publisher();
         final track = (await rtcPublisher.publishAudioTrack(
@@ -1029,4 +1068,26 @@ void main() {
       expect(creates, 2);
     });
   });
+}
+
+/// Records the tracks it is applied to and stopped on, like a native effect
+/// attached to the captured track itself.
+final class _RecordingVideoFilter extends rtc.VideoFilter {
+  final applied = <String>[];
+  final stopped = <String>[];
+
+  /// The tracks it runs on now.
+  Set<String> get attached => {...applied}..removeAll(stopped);
+
+  @override
+  Future<rtc.MediaStreamFilterResult> apply(
+    rtc.MediaStreamFilterInput input,
+  ) async {
+    final trackId = input.stream.getVideoTracks().first.id!;
+    applied.add(trackId);
+    return rtc.MediaStreamFilterResult(
+      input.stream,
+      stop: (_) async => stopped.add(trackId),
+    );
+  }
 }

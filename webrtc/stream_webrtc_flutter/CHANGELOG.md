@@ -4,6 +4,7 @@
 * **Breaking:** [Android] uses the repackaged WebRTC build, `stream-video-webrtc-android-repackaged`. Its classes are in `io.getstream.webrtc` instead of `org.webrtc`.
 * **Breaking:** [Android] an app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the repackaged build is only published to that repository.
 * [Android/iOS/macOS] WebRTC ignores loopback network adapters by default, as native WebRTC does.
+* [Android] fix: cloning a local video track no longer removes the video effects running on its source, so an effect set before the track is sent, as on a camera turned back on or switched, stays applied.
 * [Android] fix: `networkIgnoreMask` is built correctly when an adapter is listed twice or together with `adapterTypeAny`.
 * **Breaking:** [iOS/macOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 * Added `NativeWebRtcEngine`, the `WebRtcEngine` of the native platforms.

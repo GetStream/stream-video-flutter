@@ -179,8 +179,14 @@ class LocalMediaFilters {
         );
       }
 
+      final chain = _chainFor(kind);
+      _logger.d(
+        () =>
+            '[apply] $kind capture ${track.capturedTrack.id}: '
+            '${chain.map((it) => it.filter).toList()}',
+      );
       final applied = await _AppliedChain.run(
-        _chainFor(kind),
+        chain,
         source: source,
         capture: track.capturedStream ?? track.mediaStream,
         captureTrack: track.capturedTrack,
@@ -204,6 +210,9 @@ class LocalMediaFilters {
       final applied = _applied[kind];
       if (applied == null || !applied.holds(track)) return;
 
+      _logger.d(
+        () => '[release] $kind capture ${applied.captureTrack.id}',
+      );
       _applied.remove(kind);
       await applied.stop(
         rtc.MediaStreamFilterStopReason.captureReleased,

@@ -123,6 +123,11 @@ public class GetUserMediaImpl {
     private final Map<String, VideoCapturerInfoEx> mVideoCapturers = new HashMap<>();
     private final Map<String, SurfaceTextureHelper> mSurfaceTextureHelpers = new HashMap<>();
     private final Map<String, VideoSource> mVideoSources = new HashMap<>();
+    /**
+     * The video sources running effects. A source has one processor, so a clone
+     * of a track must not replace these with its own.
+     */
+    private final Map<VideoSource, VideoEffectProcessor> mVideoEffectProcessors = new HashMap<>();
     private final Map<String, AudioSource> mAudioSources = new HashMap<>();
 
     /**
@@ -1146,7 +1151,11 @@ public class GetUserMediaImpl {
             VideoTrack track = pcFactory.createVideoTrack(newTrackId, videoSource);
             LocalVideoTrack localVideoTrack = new LocalVideoTrack(track);
 
-            videoSource.setVideoProcessor(localVideoTrack);
+            // The clone shares the source, so it already gets the effects
+            // running on it. Taking the source's processor would drop them.
+            if (!mVideoEffectProcessors.containsKey(videoSource)) {
+                videoSource.setVideoProcessor(localVideoTrack);
+            }
             stateProvider.putLocalTrack(track.id(),localVideoTrack);
 
             trackParams.putBoolean("enabled", track.enabled());
@@ -1430,7 +1439,8 @@ public class GetUserMediaImpl {
                     helper.stopListening();
                     helper.dispose();
                     mSurfaceTextureHelpers.remove(id);
-                    mVideoSources.remove(id);
+                    VideoSource source = mVideoSources.remove(id);
+                    if (source != null) mVideoEffectProcessors.remove(source);
                 }
             }
         }
@@ -1466,9 +1476,10 @@ public class GetUserMediaImpl {
             
             VideoEffectProcessor videoEffectProcessor = new VideoEffectProcessor(processors, surfaceTextureHelper);
             videoSource.setVideoProcessor(videoEffectProcessor);
-
+            mVideoEffectProcessors.put(videoSource, videoEffectProcessor);
         } else {
             videoSource.setVideoProcessor(null);
+            mVideoEffectProcessors.remove(videoSource);
         }
     }
 
