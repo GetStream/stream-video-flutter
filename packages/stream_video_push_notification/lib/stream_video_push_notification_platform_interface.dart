@@ -115,13 +115,14 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
   }
 
   /// Ends the incoming or outgoing call [id] on the system call UI: CallKit
-  /// on iOS, the ringing notification and Telecom on Android.
+  /// on iOS, and on Android the ringing notification, and Telecom while the
+  /// Telecom integration is on.
   Future<void> endCall(String id) {
     throw UnimplementedError('endCall() has not been implemented.');
   }
 
   /// Tells the system call UI that the call [id] connected: CallKit on iOS,
-  /// Telecom on Android.
+  /// and on Android Telecom while the Telecom integration is on.
   Future<void> setCallConnected(String id) {
     throw UnimplementedError('setCallConnected() has not been implemented.');
   }
@@ -223,7 +224,7 @@ abstract class StreamVideoPushNotificationPlatform extends PlatformInterface {
 
   /// Stops ringing events from reaching [onEvent] until [unsilenceEvents].
   /// The native side still acts on them; events that arrive meanwhile are
-  /// dropped, not delivered later.
+  /// dropped, not delivered later. On iOS, push token updates are dropped too.
   Future<void> silenceEvents() {
     throw UnimplementedError('silenceEvents() has not been implemented.');
   }

@@ -198,4 +198,9 @@ final class CallDataTests: XCTestCase {
     func testABase64HandleThatIsNotEncryptedDecryptsToNothing() {
         XCTAssertTrue("bm90IGpzb24=".getDecryptHandle().isEmpty)
     }
+
+    func testAComplexHandleOfJSONThatIsNotAnObjectDecryptsToNothing() {
+        XCTAssertTrue("[1]".encryptHandle().getDecryptHandle().isEmpty)
+        XCTAssertTrue("\"ada\"".encryptHandle().getDecryptHandle().isEmpty)
+    }
 }

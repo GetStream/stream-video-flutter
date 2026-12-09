@@ -41,6 +41,7 @@
 - [Android] `StreamVideoPushNotificationPlatform.hideIncomingCall` is removed, along with the method channel's `hideIncomingCall`. End a ring with `StreamVideoPushNotificationPlatform.endCall`, or `StreamVideoPushNotificationManager.endCallByCid` or `dismissRingingCallByCid`.
 - [Android] `IncomingCallActivity`, `IncomingCallBroadcastReceiver` and `IncomingCallNotificationService` are no longer exported, so only the app itself can start or broadcast to them; the app's own intents reach them as before. `IncomingCallActivity.getIntentEnded` is internal.
 - The unused `BackgroundVoipCallHandler` typedef is removed.
+- `StreamVideoPushHandler.resolutionGrace`, `ownsClientLifecycle` and `releaseForTesting()`, which were `@visibleForTesting`, are removed.
 - [Android] `AppUtils` and `Utils` are internal, and `Utils.getGsonInstance()` is removed. `IncomingCallConstants` and `StreamVideoPushNotificationPlugin.EXTRA_CALL_CALL_DATA` stay public, for the extras of the intents the plugin sends.
 - [Android] The unused string resources `text_calling`, `text_hang_up` and `explanation_for_special_use` are removed.
 

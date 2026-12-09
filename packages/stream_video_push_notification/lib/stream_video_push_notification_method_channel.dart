@@ -129,14 +129,15 @@ class MethodChannelStreamVideoPushNotification
   }
 
   /// Ends the incoming or outgoing call [id] on the system call UI: CallKit
-  /// on iOS, the ringing notification and Telecom on Android.
+  /// on iOS, and on Android the ringing notification, and Telecom while the
+  /// Telecom integration is on.
   @override
   Future<void> endCall(String id) async {
     await methodChannel.invokeMethod('endCall', {'id': id});
   }
 
   /// Tells the system call UI that the call [id] connected: CallKit on iOS,
-  /// Telecom on Android.
+  /// and on Android Telecom while the Telecom integration is on.
   @override
   Future<void> setCallConnected(String id) async {
     await methodChannel.invokeMethod('callConnected', {'id': id});
