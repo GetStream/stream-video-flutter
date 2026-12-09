@@ -42,7 +42,7 @@ CoordinatorJoined _joinedWithSettings(
     ),
     ownCapabilities: ownCapabilities,
     metadata: _metadataWithSettings(settings),
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
   );
 }
 

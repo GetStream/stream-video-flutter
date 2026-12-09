@@ -20,8 +20,7 @@ sealed class PlaybackType extends Equatable {
   /// published.
   const factory PlaybackType.hls({
     required String playlistUrl,
-    HlsPlaybackState? state,
-    HlsPlaybackError? error,
+    HlsPlaybackStatus status,
   }) = PlaybackTypeHls;
 
   /// Whether this is [PlaybackTypeHls].
@@ -41,7 +40,10 @@ final class PlaybackTypeWebRtc extends PlaybackType {
 
 /// The call plays an HLS playlist instead of connecting to an SFU.
 final class PlaybackTypeHls extends PlaybackType {
-  const PlaybackTypeHls({required this.playlistUrl, this.state, this.error});
+  const PlaybackTypeHls({
+    required this.playlistUrl,
+    this.status = const HlsPlaybackNotStarted(),
+  });
 
   /// The playlist the call plays, always https. It changes when the
   /// broadcast restarts.
@@ -49,27 +51,64 @@ final class PlaybackTypeHls extends PlaybackType {
   /// It may carry a signature, so it is left out of [toString].
   final String playlistUrl;
 
-  /// What the player is doing once it has started; null before that. When
-  /// playback fails it keeps its last value: check [error] first.
-  final HlsPlaybackState? state;
+  /// Whether the player has started, what it is doing, or why it failed.
+  final HlsPlaybackStatus status;
 
-  /// The failure that stopped playback. A broadcast restart clears it.
-  final HlsPlaybackError? error;
-
-  /// This playlist with the player's [state] and [error], null included.
+  /// This playlist with the player's [status].
   @internal
-  PlaybackTypeHls withPlayback({
-    required HlsPlaybackState? state,
-    required HlsPlaybackError? error,
-  }) => PlaybackTypeHls(playlistUrl: playlistUrl, state: state, error: error);
+  PlaybackTypeHls withStatus(HlsPlaybackStatus status) =>
+      PlaybackTypeHls(playlistUrl: playlistUrl, status: status);
 
   @override
-  List<Object?> get props => [playlistUrl, state, error];
+  List<Object?> get props => [playlistUrl, status];
 
   @override
-  String toString() =>
-      'PlaybackType.hls(state: ${state?.name}'
-      '${error == null ? '' : ', error: $error'})';
+  String toString() => 'PlaybackType.hls($status)';
+}
+
+/// Where the HLS player of a call is: not started, playing in some
+/// [HlsPlaybackState], or failed.
+@immutable
+sealed class HlsPlaybackStatus extends Equatable {
+  const HlsPlaybackStatus();
+}
+
+/// The player has not started yet: no renderer has shown it.
+final class HlsPlaybackNotStarted extends HlsPlaybackStatus {
+  const HlsPlaybackNotStarted();
+
+  @override
+  List<Object?> get props => const [];
+
+  @override
+  String toString() => 'notStarted';
+}
+
+/// The player has started and is in [state].
+final class HlsPlaybackActive extends HlsPlaybackStatus {
+  const HlsPlaybackActive(this.state);
+
+  final HlsPlaybackState state;
+
+  @override
+  List<Object?> get props => [state];
+
+  @override
+  String toString() => state.name;
+}
+
+/// Playback stopped for good with [error]. The player is released; a
+/// broadcast restart starts a new one.
+final class HlsPlaybackFailed extends HlsPlaybackStatus {
+  const HlsPlaybackFailed(this.error);
+
+  final HlsPlaybackError error;
+
+  @override
+  List<Object?> get props => [error];
+
+  @override
+  String toString() => 'failed($error)';
 }
 
 /// What the HLS player of a call is doing.

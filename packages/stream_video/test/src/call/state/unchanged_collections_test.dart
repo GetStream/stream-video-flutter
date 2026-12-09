@@ -24,7 +24,7 @@ void main() {
   CallJoinedData joined(CallMetadata metadata) => CallJoinedData(
     callCid: SampleCallData.defaultCid,
     wasCreated: false,
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
     statsOptions: const StatsOptions(
       enableRtcStats: false,
       reportingIntervalMs: 500,

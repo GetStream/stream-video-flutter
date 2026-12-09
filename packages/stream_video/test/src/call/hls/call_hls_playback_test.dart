@@ -221,7 +221,7 @@ void main() {
     await pumpEventQueue();
 
     expect(stateManager.callState.hlsPlaybackError, error);
-    expect(stateManager.callState.hlsPlaybackState, HlsPlaybackState.loading);
+    expect(stateManager.callState.hlsPlaybackState, isNull);
     expect(player.disposed, isTrue);
     player.disposeGate!.complete();
   });

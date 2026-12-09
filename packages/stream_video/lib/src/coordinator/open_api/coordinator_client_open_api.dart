@@ -783,7 +783,13 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
               members: data.members,
               ownCapabilities: data.ownCapabilities,
             ),
-            credentials: data.credentials.toCallCredentials(),
+            // With a playback grant the credentials are blank.
+            transport: switch (data.playback) {
+              final playback? => CallJoinTransportHls(playback),
+              null => CallJoinTransportSfu(
+                data.credentials.toCallCredentials(),
+              ),
+            },
             members: data.members.toCallMembers(),
             users: data.members.toCallUsers(),
             duration: data.duration,
@@ -791,7 +797,6 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
             ownCapabilities: data.ownCapabilities
                 .map(CallPermission.fromAlias)
                 .toList(),
-            playback: data.playback,
           ),
         ),
         onFailure: (error, stackTrace) => Result.failure(
