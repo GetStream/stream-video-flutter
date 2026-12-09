@@ -1,20 +1,25 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart' as chat;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_hls/stream_video_hls.dart';
 
 import '../app/user_auth_controller.dart';
 import '../core/model/environment.dart';
 import '../core/repos/app_preferences.dart';
+import '../core/repos/user_chat_repository.dart';
 import '../di/injector.dart';
 import '../router/routes.dart';
 import '../utils/app_call.dart';
 import '../utils/call_encryption.dart';
 import '../utils/call_lookup.dart';
+import '../widgets/side_panel/chat_panel_body.dart';
 import 'call_screen.dart';
 import 'lobby_screen.dart';
 
@@ -83,6 +88,10 @@ class _CallRoutePageState extends State<CallRoutePage> {
   /// livestream player instead of the lobby and the call screen.
   bool _isLivestreamViewer = false;
 
+  /// The call's chat channel, shown beside the livestream player once it is
+  /// watched.
+  chat.Channel? _chatChannel;
+
   /// Why the call could not be opened, null while it can.
   String? _error;
 
@@ -144,6 +153,7 @@ class _CallRoutePageState extends State<CallRoutePage> {
         _callExists = callExists;
         _isLivestreamViewer = callExists && _watchesOnly(call);
       });
+      if (_isLivestreamViewer) unawaited(_watchChat(call));
     } catch (e, stk) {
       debugPrint('Could not open call ${widget.callId}: $e');
       debugPrintStack(stackTrace: stk);
@@ -162,11 +172,38 @@ class _CallRoutePageState extends State<CallRoutePage> {
     return !capabilities.contains(CallPermission.sendVideo);
   }
 
+  /// Connects the viewer to chat and watches [call]'s chat channel, with the
+  /// same chat user as the call screen.
+  Future<void> _watchChat(Call call) async {
+    try {
+      final chatRepo = locator.get<UserChatRepository>();
+      final user = locator.get<UserAuthController>().currentUser;
+      if (user == null) return;
+      final environment = locator.get<AppPreferences>().environment;
+      if (chatRepo.currentUser == null) {
+        await chatRepo.connectUser(
+          chat.User(
+            id: md5.convert(utf8.encode(user.id)).toString(),
+            name: user.name,
+            image: user.image,
+          ),
+          environment,
+        );
+      }
+      final channel = await chatRepo.createChannel(call.id, environment);
+      if (mounted) setState(() => _chatChannel = channel);
+    } catch (e, stk) {
+      debugPrint('Could not watch the livestream chat: $e');
+      debugPrintStack(stackTrace: stk);
+    }
+  }
+
   @override
   void dispose() {
     // Leaving this page any way at all (system back included) leaves the
     // call as the user, so the player is told not to leave it itself.
     if (_isLivestreamViewer) {
+      unawaited(locator.get<UserChatRepository>().disconnectUser());
       unawaited(
         _call?.leave(
           reason: const DisconnectReason.left(initiator: LeaveInitiator.user),
@@ -265,7 +302,7 @@ class _CallRoutePageState extends State<CallRoutePage> {
     }
 
     if (_isLivestreamViewer) {
-      return LivestreamPlayer(
+      final player = LivestreamPlayer(
         call: call,
         onCallDisconnected: _onViewerDisconnected,
         // Closing the page leaves the call; see [dispose].
@@ -280,6 +317,28 @@ class _CallRoutePageState extends State<CallRoutePage> {
           icon: Icon(context.streamIcons.xmark),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: _close,
+        ),
+      );
+      final channel = _chatChannel;
+      if (channel == null) return player;
+      final chatPanel = Material(child: ChatPanelBody(channel: channel));
+      return Scaffold(
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => constraints.maxWidth > 700
+                ? Row(
+                    children: [
+                      Expanded(child: player),
+                      SizedBox(width: 360, child: chatPanel),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      Expanded(flex: 3, child: player),
+                      Expanded(flex: 2, child: chatPanel),
+                    ],
+                  ),
+          ),
         ),
       );
     }
