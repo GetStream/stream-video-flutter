@@ -273,6 +273,8 @@
 
 ### 🐞 Fixed
 
+- The lobby stops a camera preview's filters before the camera track, so a native filter can still detach from it.
+- `StreamIncomingVideoQualityButton` and `StreamDeviceSettings` no longer log an error when the quality cannot be sent while the call reconnects.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
 - `CallFeatureButton` reports a feature that is on as selected, to assistive technology and to a custom `button` builder.

@@ -196,7 +196,8 @@ class LocalMediaFilters {
     });
   }
 
-  /// Stops the filters of [track]'s capture, once that capture is stopped.
+  /// Stops the filters of [track]'s capture. Called before that capture is
+  /// stopped, so a filter can still detach from it.
   Future<void> release(RtcLocalTrack track) {
     final kind = track.trackType;
     return _lockFor(kind).synchronized(() async {

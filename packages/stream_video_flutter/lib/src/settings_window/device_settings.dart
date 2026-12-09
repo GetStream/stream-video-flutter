@@ -221,7 +221,15 @@ class _IncomingVideoQualitySelectState
   Future<void> _setQuality(IncomingVideoQuality quality) async {
     final result = await call.setIncomingVideoQuality(quality);
     if (result case Failure(:final error)) {
-      _logger.e(() => 'Setting the incoming video quality failed: $error');
+      // The quality is kept and sent again once the call reconnects.
+      final status = call.state.value.status;
+      if (status.isReconnecting || status.isMigrating) {
+        _logger.i(
+          () => 'Incoming video quality not sent while reconnecting: $error',
+        );
+      } else {
+        _logger.e(() => 'Setting the incoming video quality failed: $error');
+      }
     }
   }
 

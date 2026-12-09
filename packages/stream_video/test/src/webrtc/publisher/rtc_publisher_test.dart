@@ -510,6 +510,23 @@ void main() {
       expect(released, ['mic']);
     });
 
+    test('a muted capture releases its filters before it is stopped, so a '
+        'filter can still detach from it', () async {
+      final rtcPublisher = publisher();
+      bool? stoppedWhenReleased;
+      rtcPublisher.onLocalCaptureReleased = (track) async {
+        stoppedWhenReleased = fakeMediaOf(track).stopped;
+      };
+      final track = (await rtcPublisher.publishAudioTrack(
+        track: localMic(),
+      )).getDataOrNull()!;
+
+      await rtcPublisher.muteTrack(trackId: track.trackId);
+
+      expect(stoppedWhenReleased, isFalse);
+      expect(fakeMediaOf(track).stopped, isTrue);
+    });
+
     group('refilterTrack', () {
       test('sends what the filters now make of the held track', () async {
         final rtcPublisher = publisher();
@@ -716,6 +733,25 @@ void main() {
         expect(recaptured.mediaTrack.id, isNot('mic'));
       });
 
+      test('a recaptured track releases the filters of its old capture before '
+          'that capture is stopped', () async {
+        final rtcPublisher = publisher();
+        final track = (await rtcPublisher.publishAudioTrack(
+          track: localMic(),
+        )).getDataOrNull()!;
+        final old = fakeMediaOf(track);
+        final released = <(String, bool)>[];
+        rtcPublisher.onLocalCaptureReleased = (released_) async {
+          released.add((released_.mediaTrack.id!, old.stopped));
+        };
+
+        final result = await rtcPublisher.recapture(track.trackId, tag: 'test');
+
+        expect(result.isSuccess, isTrue);
+        expect(released, [('mic', false)]);
+        expect(old.stopped, isTrue);
+      });
+
       test('a new capture the filters reject is stopped, not sent', () async {
         final rtcPublisher = publisher();
         final track = (await rtcPublisher.publishAudioTrack(
@@ -755,7 +791,9 @@ void main() {
         final unmuted = await rtcPublisher.unmuteTrack(trackId: track.trackId);
 
         expect(unmuted.isFailure, isTrue);
-        expect(released, hasLength(2));
+        // The muted capture is reported at the mute and again by the
+        // recapture; releasing a released capture does nothing.
+        expect(released.toSet(), hasLength(2));
         expect(released.first, 'mic');
         expect(released.last, isNot('mic'));
       });

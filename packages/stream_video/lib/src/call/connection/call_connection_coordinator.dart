@@ -383,7 +383,8 @@ class CallConnectionCoordinator {
     if (_isLeftOrLeaving) return _rejectJoinOfLeftCall();
 
     if (_call.state.value.status is CallStatusConnected) {
-      _call._logger.w(() => '[join] rejected (connected)');
+      // Expected when a widget that joins on mount mounts again.
+      _call._logger.d(() => '[join] rejected (connected)');
       return const Result.success(none);
     }
 
@@ -1097,7 +1098,7 @@ class CallConnectionCoordinator {
       );
     }
 
-    _call._logger.w(
+    _call._logger.d(
       () => '[joinIfNeeded] rejected (already joined): $_credentials',
     );
     return Result.success(credentials);

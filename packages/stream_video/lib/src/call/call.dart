@@ -1029,8 +1029,8 @@ class Call {
   Future<RtcLocalTrack> applyLocalFilters(RtcLocalTrack track) =>
       _media.filters.apply(track);
 
-  /// Stops the filters run on [track] by [applyLocalFilters], once its
-  /// capture is stopped.
+  /// Stops the filters run on [track] by [applyLocalFilters]. Call it before
+  /// stopping the capture, so a filter can still detach from it.
   @internal
   Future<void> releaseLocalFilters(RtcLocalTrack track) =>
       _media.filters.release(track);

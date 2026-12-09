@@ -29,6 +29,7 @@ void main() {
   late MockCall call;
   late _MockDynascaleManager dynascale;
   late StreamController<IncomingVideoSettings?> incomingVideo;
+  late MockCallState callState;
 
   MockCall callAt(IncomingVideoSettings? settings) {
     final call = MockCall();
@@ -58,6 +59,12 @@ void main() {
     when(
       () => call.setIncomingVideoEnabled(any()),
     ).thenAnswer((_) async => const Result.success(none));
+
+    callState = MockCallState();
+    final state = MockStateEmitter<CallState>();
+    when(() => call.state).thenAnswer((_) => state);
+    when(() => state.value).thenReturn(callState);
+    when(() => callState.status).thenReturn(CallStatus.connected());
   });
 
   tearDown(() => incomingVideo.close());
@@ -136,6 +143,52 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Auto'), findsOneWidget);
+  });
+
+  group('a quality the call fails to send', () {
+    late List<(Priority, String)> logs;
+
+    setUp(() {
+      logs = [];
+      StreamLog()
+        ..logger = _RecordingLogger(logs)
+        ..priority = Priority.verbose;
+      addTearDown(
+        () => StreamLog()
+          ..logger = const SilentStreamLogger()
+          ..priority = Priority.none,
+      );
+      when(
+        () => call.setPreferredIncomingVideoResolution(any()),
+      ).thenAnswer((_) async => failureWithError('reconnecting'));
+    });
+
+    Future<void> pick720p(WidgetTester tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Auto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('HD 720p'));
+      await tester.pumpAndSettle();
+    }
+
+    List<Priority> qualityLogs() => [
+      for (final (priority, message) in logs)
+        if (message.contains('ncoming video quality')) priority,
+    ];
+
+    testWidgets('is an error while the call is connected', (tester) async {
+      await pick720p(tester);
+
+      expect(qualityLogs(), [Priority.error]);
+    });
+
+    testWidgets('is not an error while the call reconnects', (tester) async {
+      when(() => callState.status).thenReturn(CallStatus.reconnecting(1));
+
+      await pick720p(tester);
+
+      expect(qualityLogs(), [Priority.info]);
+    });
   });
 
   testWidgets('the menu marks the current choice', (tester) async {
@@ -247,4 +300,19 @@ void main() {
       ),
     );
   }
+}
+
+class _RecordingLogger extends StreamLogger {
+  _RecordingLogger(this.logs);
+
+  final List<(Priority, String)> logs;
+
+  @override
+  void log(
+    Priority priority,
+    String tag,
+    MessageBuilder message, [
+    Object? error,
+    StackTrace? stk,
+  ]) => logs.add((priority, message()));
 }

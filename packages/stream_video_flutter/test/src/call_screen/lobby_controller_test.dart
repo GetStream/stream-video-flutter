@@ -671,6 +671,19 @@ void main() {
 
         verify(() => call.releaseLocalFilters(tracks.camera)).called(1);
       });
+
+      test('releases the filters before the preview is stopped', () async {
+        final tracks = fakeTracks();
+        final controller = build(openCameraTrack: (_) async => tracks.camera);
+        await controller.toggleCamera();
+
+        await controller.toggleCamera();
+
+        verifyInOrder([
+          () => call.releaseLocalFilters(tracks.camera),
+          tracks.camera.stop,
+        ]);
+      });
     });
 
     group('switching camera', () {
@@ -856,6 +869,8 @@ void main() {
         expect(controller.tracksHandedOver, isFalse);
 
         controller.dispose();
+        // The camera stops once its filters are released.
+        await pumpEventQueue();
 
         verify(tracks.microphone.stop).called(1);
         verify(tracks.camera.stop).called(1);
@@ -883,6 +898,7 @@ void main() {
         verifyNever(tracks.camera.stop);
 
         controller.reclaimTracks();
+        await pumpEventQueue();
 
         // The join never happened, so the microphone and camera go off rather
         // than staying live with nothing left to own them.
@@ -901,6 +917,8 @@ void main() {
         await controller.toggleMicrophone();
         await controller.toggleCamera();
         controller.dispose();
+        // The camera stops once its filters are released.
+        await pumpEventQueue();
 
         verify(tracks.microphone.stop).called(1);
         verify(tracks.camera.stop).called(1);

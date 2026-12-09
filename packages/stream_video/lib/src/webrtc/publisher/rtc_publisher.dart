@@ -290,16 +290,25 @@ class RtcPublisher {
     if (identical(handedOver, track.mediaTrack)) {
       await track.stopClones();
     } else {
-      await track.stop();
-      await _releaseCapture(track);
+      await _stopCapture(track);
     }
   }
 
   /// Stops [track], a capture that is not sent, and reports it released.
   Future<void> _discardCapture(RtcLocalTrack? track) async {
     if (track == null) return;
-    await track.stop();
-    await _releaseCapture(track);
+    await _stopCapture(track);
+  }
+
+  /// Stops [track] and the filters run on it. The filters stop first, while
+  /// the capture they run on is still live: a native effect is detached
+  /// from the track, which fails once the track is gone.
+  Future<void> _stopCapture(RtcLocalTrack track) async {
+    try {
+      await _releaseCapture(track);
+    } finally {
+      await track.stop();
+    }
   }
 
   Future<void> _releaseCapture(RtcLocalTrack track) async {
@@ -749,8 +758,7 @@ class RtcPublisher {
       tracks.remove(registered.trackId);
     }
 
-    await acquired.stop();
-    await _releaseCapture(acquired);
+    await _stopCapture(acquired);
   }
 
   /// Publishes a microphone or screen share audio track.
@@ -1347,8 +1355,7 @@ class RtcPublisher {
       await _admMute.setMuted(true);
     } else if (track.stopTrackOnMute) {
       // Releases the track and stops the permission indicator.
-      await track.stop();
-      await _releaseCapture(track);
+      await _stopCapture(track);
     }
 
     onLocalTrackMuted?.call(track, true);
@@ -1487,7 +1494,8 @@ class RtcPublisher {
   ) async {
     final track = getPublisherTrackByType(SfuTrackType.video);
     if (track == null) {
-      _logger.w(() => '[setVideoInputDevice] rejected (track is null)');
+      // Expected while the camera is off.
+      _logger.d(() => '[setVideoInputDevice] rejected (track is null)');
       return failureWithError('Track is null');
     }
 
@@ -1570,6 +1578,11 @@ class RtcPublisher {
 
       RtcLocalTrack? captured;
       try {
+        // The filters stop while the old capture is still live, so a native
+        // effect can detach from it; the new capture runs them afresh. A
+        // capture already released at a mute is reported again, which
+        // releases nothing.
+        await _releaseCapture(current);
         captured = await current.recapture(
           mediaConstraints: constraintsFor?.call(current),
         );

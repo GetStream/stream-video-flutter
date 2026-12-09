@@ -151,8 +151,28 @@ class LocalTrackAcquirer {
 
       return Result.success(screenShareTrack);
     } catch (e, stk) {
-      _logger.e(() => '[createScreenShareTrack] rejected: $e');
+      if (CurrentPlatform.isWeb && isScreenSharePickerDismissed(e)) {
+        _logger.i(() => '[createScreenShareTrack] picker dismissed: $e');
+      } else {
+        _logger.e(() => '[createScreenShareTrack] rejected: $e');
+      }
       return Result.failure(StreamVideoExceptions.compose(e, stk), stk);
     }
   }
+}
+
+/// Whether [error], thrown by the browser's `getDisplayMedia`, means the user
+/// closed the screen picker without choosing a source.
+///
+/// Browsers report that as a `NotAllowedError`. Chrome uses the same name
+/// for the system refusing the capture ("by system"), such as a missing
+/// macOS screen recording permission, and for a permissions policy blocking
+/// it ("disallowed by permissions policy"), neither of which is the user's
+/// choice.
+@visibleForTesting
+bool isScreenSharePickerDismissed(Object error) {
+  final message = error.toString();
+  return message.contains('NotAllowedError') &&
+      !message.contains('by system') &&
+      !message.contains('policy');
 }
