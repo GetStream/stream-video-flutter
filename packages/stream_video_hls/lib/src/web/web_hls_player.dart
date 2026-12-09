@@ -79,9 +79,7 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
   web.HTMLVideoElement? _video;
   HlsJs? _hls;
   HlsPlaybackState? _state;
-  bool _started = false;
-  bool _disposed = false;
-  bool _failed = false;
+  _Lifecycle _lifecycle = _Lifecycle.created;
   bool _hasPlayed = false;
   bool _hasRecoveredMedia = false;
 
@@ -106,8 +104,8 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
 
   @override
   Future<void> start() async {
-    if (_started || _disposed) return;
-    _started = true;
+    if (_lifecycle != _Lifecycle.created) return;
+    _lifecycle = _Lifecycle.started;
     _setState(HlsPlaybackState.loading);
     try {
       await _start();
@@ -366,7 +364,7 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
 
   void _fail(String code, HlsPlaybackErrorReason reason, [String? message]) {
     if (_stopped) return;
-    _failed = true;
+    _lifecycle = _Lifecycle.failed;
     _hls?.stopLoad();
     _add(
       HlsPlayerFailed(
@@ -375,7 +373,10 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
     );
   }
 
-  bool get _stopped => _disposed || _failed;
+  bool get _stopped =>
+      _lifecycle == _Lifecycle.failed || _lifecycle == _Lifecycle.disposed;
+
+  bool get _disposed => _lifecycle == _Lifecycle.disposed;
 
   void _add(HlsPlayerEvent event) {
     if (!_events.isClosed) _events.add(event);
@@ -569,7 +570,7 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
   @override
   Future<void> dispose() async {
     if (_disposed) return;
-    _disposed = true;
+    _lifecycle = _Lifecycle.disposed;
     final video = _video;
     _hls?.destroy();
     _hls = null;
@@ -591,4 +592,19 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
     _frame.value = null;
     frame?.dispose();
   }
+}
+
+/// Where a player is in its life. Each step only moves forward.
+enum _Lifecycle {
+  /// Not started yet.
+  created,
+
+  /// Loading or playing.
+  started,
+
+  /// Gave up; reports nothing more.
+  failed,
+
+  /// Disposed.
+  disposed,
 }
