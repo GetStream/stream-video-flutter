@@ -169,19 +169,19 @@ class CallHlsPlayback {
 
     switch (event) {
       case HlsPlayerStateChanged(state: HlsPlaybackState.loading)
-          when !session.started:
-        session.started = true;
+          when session.stage == _HlsLoadStage.created:
+        session.stage = _HlsLoadStage.loading;
         _updateLoadTimer(session);
         _setPlayback(HlsPlaybackState.loading, _currentError);
         if (_paused) _run('pause', session.player.pause());
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
-        session.loaded = true;
+        session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
         _setPlayback(HlsPlaybackState.playing, null);
       case HlsPlayerStateChanged(:final state):
         _setPlayback(state, _currentError);
       case HlsPlayerFirstFrame():
-        session.loaded = true;
+        session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
       case HlsPlayerFailed(:final error):
         _fail(session, error);
@@ -190,7 +190,7 @@ class CallHlsPlayback {
 
   /// Runs the load timer of [session] while it loads and is not paused.
   void _updateLoadTimer(_HlsPlayerSession session) {
-    final loading = session.started && !session.loaded && !_paused;
+    final loading = session.stage == _HlsLoadStage.loading && !_paused;
     session.setLoadTimer(
       loading ? loadTimeout : null,
       onTimeout: () {
@@ -318,17 +318,25 @@ HlsPlaybackError _playerError(Object error) => HlsPlaybackError(
   message: '$error',
 );
 
+/// How far a player got towards showing the stream.
+enum _HlsLoadStage {
+  /// Reported nothing yet.
+  created,
+
+  /// Reported its first `loading`, and showed nothing yet.
+  loading,
+
+  /// Showed a frame or played.
+  loaded,
+}
+
 /// One player and what is tied to it, from its creation until [release].
 class _HlsPlayerSession {
   _HlsPlayerSession(this.player);
 
   final HlsPlayer player;
 
-  /// Whether the player reported its first `loading`.
-  bool started = false;
-
-  /// Whether the player showed a frame or played.
-  bool loaded = false;
+  _HlsLoadStage stage = _HlsLoadStage.created;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions
