@@ -5,11 +5,11 @@ import 'package:collection/collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:system_info2/system_info2.dart';
-import 'package:thermal/thermal.dart';
 
 const _tag = 'SV:FlutterPlatform';
 
@@ -30,7 +30,11 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
   final DeviceInfoPlugin _deviceInfo;
 
   late final _battery = Battery();
-  late final _thermal = Thermal();
+  static const _thermalChannel = MethodChannel('stream_video_flutter/thermal');
+  static const _thermalEvents = EventChannel(
+    'stream_video_flutter/thermal/events',
+  );
+
   late final _connectivityChanges = Connectivity().onConnectivityChanged.map(
     (_) {},
   );
@@ -94,17 +98,28 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
   @override
   Future<DeviceThermalStatus?> thermalStatus() async {
     if (!_readsThermal) return null;
-    final status = await _thermal.thermalStatus;
-    return status.toDeviceThermalStatus();
+    final name = await _thermalChannel.invokeMethod<String>('getThermalStatus');
+    return _thermalStatusByName[name];
   }
 
+  // Android reports the current status again when the listener is added.
   @override
-  Stream<DeviceThermalStatus> thermalStatusChanges() {
-    if (!_readsThermal) return const Stream.empty();
-    return _thermal.onThermalStatusChanged.map(
-      (status) => status.toDeviceThermalStatus(),
-    );
+  Stream<DeviceThermalStatus> thermalStatusChanges() =>
+      _thermalStatuses().distinct();
+
+  Stream<DeviceThermalStatus> _thermalStatuses() async* {
+    if (!_readsThermal) return;
+
+    final current = await thermalStatus();
+    if (current != null) yield current;
+
+    await for (final name in _thermalEvents.receiveBroadcastStream()) {
+      final status = _thermalStatusByName[name];
+      if (status != null) yield status;
+    }
   }
+
+  static final _thermalStatusByName = DeviceThermalStatus.values.asNameMap();
 
   @override
   Stream<void> connectivityChanges() => _connectivityChanges;
@@ -242,20 +257,6 @@ extension on AppLifecycleState {
       AppLifecycleState.hidden => VideoLifecycleState.hidden,
       AppLifecycleState.paused => VideoLifecycleState.paused,
       AppLifecycleState.detached => VideoLifecycleState.detached,
-    };
-  }
-}
-
-extension on ThermalStatus {
-  DeviceThermalStatus toDeviceThermalStatus() {
-    return switch (this) {
-      ThermalStatus.none => DeviceThermalStatus.none,
-      ThermalStatus.light => DeviceThermalStatus.light,
-      ThermalStatus.moderate => DeviceThermalStatus.moderate,
-      ThermalStatus.severe => DeviceThermalStatus.severe,
-      ThermalStatus.critical => DeviceThermalStatus.critical,
-      ThermalStatus.emergency => DeviceThermalStatus.emergency,
-      ThermalStatus.shutdown => DeviceThermalStatus.shutdown,
     };
   }
 }
