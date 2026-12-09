@@ -253,22 +253,14 @@ internal class RingingController(
      * Shows the missed-call notification of the call in [data] and ends the rings of the stored
      * calls it is about that were not accepted, the ones with its call cid or, without one, its
      * id: dismisses each as missed, which reports it so Dart stops following the ring. Without
-     * such a stored call, clears the ring of the id in [data] and reports nothing.
+     * such a stored call nothing rings for it here, such as a call that rang in the app over its
+     * own connection, so the notification is all it shows: Telecom never had the id in [data].
      */
     fun showMissedCall(data: Bundle) = step {
         val missed = CallPayloadMapper.fromBundle(data)
         val stored = missed.callCid?.let { store.byCallCid(it) }
             ?: listOfNotNull(store.byId(missed.id))
-        val ringing = stored.filter { !it.isAccepted }
-
-        if (ringing.isEmpty()) {
-            ringTimer.cancel(missed.id)
-            notifications.clearIncomingNotification(CallPayloadMapper.toBundle(missed), false)
-            store.remove(missed.id)
-            telecom.disconnect(missed.id, DisconnectCause.MISSED)
-        } else {
-            ringing.forEach { dismiss(it, DismissReason.MISSED) }
-        }
+        stored.filter { !it.isAccepted }.forEach { dismiss(it, DismissReason.MISSED) }
         notifications.showMissCallNotification(data)
     }
 
