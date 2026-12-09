@@ -186,6 +186,39 @@ class IncomingCallNotificationManagerTest {
         }
 
     @Test
+    fun `a ring that takes the ringing service over posts the ring it replaced`() =
+        withRingingService {
+            manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+            manager.showIncomingNotification(CallPayloadMapper.toBundle(call("b")))
+
+            // The service posts only the current ring, so the one it never got to is posted here.
+            assertEquals(listOf("a".hashCode()), notifications.activeNotifications.map { it.id })
+            assertEquals("b".hashCode(), manager.currentIncomingNotification?.id)
+        }
+
+    @Test
+    fun `a call cleared before the ringing service posts is not posted`() = withRingingService {
+        val data = CallPayloadMapper.toBundle(call("a"))
+        manager.showIncomingNotification(data)
+        manager.clearIncomingNotification(data, false)
+
+        manager.postCurrentIncomingNotification()
+
+        assertEquals(emptyList<Int>(), notifications.activeNotifications.map { it.id })
+    }
+
+    @Test
+    fun `with notifications off a call is posted without ringing`() = withRingingService {
+        shadowOf(notifications).setNotificationsEnabled(false)
+
+        manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
+
+        assertEquals("a", callIdOf("a"))
+        verify(exactly = 0) { ringtone.play(any()) }
+        verify(exactly = 0) { IncomingCallNotificationService.startRinging(any(), any()) }
+    }
+
+    @Test
     fun `a call rung without the ringing service is posted and rung here`() {
         manager.showIncomingNotification(CallPayloadMapper.toBundle(call("a")))
 

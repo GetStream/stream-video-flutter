@@ -60,6 +60,12 @@ internal class IncomingCallNotificationManager(
     fun showIncomingNotification(data: Bundle) {
         val content = incomingBuilder.build(data)
         val notification = IncomingCallNotification(content.id, content.notification)
+
+        // A ring that arrives before the ringing service posted the previous one takes the service
+        // over, so the previous ring's notification is posted here instead.
+        currentIncomingNotification
+            ?.takeIf { it.id == servicePostPendingId && it.id != content.id }
+            ?.let { notificationManager.notify(it.id, it.notification) }
         currentIncomingNotification = notification
 
         // Every post redraws the heads-up, and a second one while it slides in makes it blink, so

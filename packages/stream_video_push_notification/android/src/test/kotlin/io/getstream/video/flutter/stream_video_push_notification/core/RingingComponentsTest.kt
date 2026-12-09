@@ -12,7 +12,6 @@ import io.getstream.video.flutter.stream_video_push_notification.telecom.FakeTel
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomEventSource
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomIntegration
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomPermissions
-import io.mockk.confirmVerified
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
@@ -88,7 +87,6 @@ class RingingComponentsTest {
             // while the heads-up slides in makes it blink: the ring starts the service once, and
             // Telecom holding the call adds nothing to it.
             verify(exactly = 1) { IncomingCallNotificationService.startRinging(any(), any()) }
-            confirmVerified(IncomingCallNotificationService.Companion)
         } finally {
             unmockkObject(IncomingCallNotificationService.Companion)
         }

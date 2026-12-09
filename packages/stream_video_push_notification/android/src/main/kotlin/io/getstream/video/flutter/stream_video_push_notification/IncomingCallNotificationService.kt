@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
+import io.getstream.video.flutter.stream_video_push_notification.notification.NotificationIds
 
 class IncomingCallNotificationService : Service() {
 
@@ -84,11 +85,15 @@ class IncomingCallNotificationService : Service() {
             // This start is delivered asynchronously, so the call may already have been
             // accepted, declined or cancelled by now. Ringing then would start a ringtone with no
             // notification and no service left to stop it.
-            if (incomingCallNotificationManager.currentIncomingNotification == null) {
+            val current = incomingCallNotificationManager.currentIncomingNotification
+            if (current == null) {
                 Log.w(TAG, "Incoming call notification is already gone, not ringing")
                 stopSelf()
                 return START_NOT_STICKY
             }
+            // A newer ring took over before this start ran. Its own start promotes the service
+            // and rings, and promoting here as well would post its notification twice.
+            if (current.id != NotificationIds.incoming(data)) return START_NOT_STICKY
             // Ring either way: when the foreground service could not be started the playback may
             // still be muted by the system, but that is no worse than not attempting it at all.
             val inForeground = startRingingForeground()
