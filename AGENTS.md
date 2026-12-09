@@ -266,12 +266,14 @@ agent's terminal, which has no camera entitlement. `getUserMedia` then fails
 with `NotAllowedError` and no prompt appears, even when the microphone works.
 
 Build the app first, then launch it through LaunchServices so it asks for
-permission itself:
+permission itself. From `dogfooding/`:
 
 ```bash
-flutter build macos --debug        # or --profile
+flutter build macos --debug
 open -n build/macos/Build/Products/Debug/dogfooding.app
 ```
+
+A `--profile` build goes to `build/macos/Build/Products/Profile/` instead.
 
 `flutter attach` cannot find an app launched that way. To reach its VM service,
 for Marionette or the profiler, pass engine switches as environment variables:
