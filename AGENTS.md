@@ -351,6 +351,16 @@ findings as inline comments.
   `NoAdmMicrophoneMute`) and `AudioInputSwitcher`. A single, simple check may
   read the capability directly, and so may a yes/no question such as
   `supportsAudioOutputSelection`, to show a control or refuse a request.
+- **State must not allow impossible combinations.** When some combinations of
+  fields cannot happen or mean nothing — `loaded` without `started`, a failed
+  player that still reports `playing`, blank credentials next to an HLS grant
+  — model the state as one type. Use an enum for steps that only move forward,
+  a sealed class whose cases carry the data that exists only in that state,
+  or one nullable object for fields that are set and cleared together. A
+  method returns a small class, not a positional record. Facts that really
+  are independent, such as a pause the user asked for and an autoplay block,
+  stay separate fields. The same goes for Kotlin (sealed class) and Swift
+  (enum with associated values).
 
 ## CI Runners
 
