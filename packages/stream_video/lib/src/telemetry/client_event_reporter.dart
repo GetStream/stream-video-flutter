@@ -243,21 +243,9 @@ class _ClientEventReporterImpl implements ClientEventReporter {
   /// stage_id -> pending pair (both call- and connection-scoped).
   final Map<String, _PendingStage> _pending = {};
 
-  /// Calls unregistered since they last registered, so a stage something
-  /// still begins for one as it tears down is dropped quietly. Only the
-  /// latest [_maxUnregisteredCalls] are kept.
-  final _unregistered = <String>{};
-  static const _maxUnregisteredCalls = 16;
-
-  /// Stages [abort] completed, whose owner may still complete them later.
-  /// Only the latest [_maxAbortedStages] are kept.
-  final _aborted = <String>{};
-  static const _maxAbortedStages = 64;
-
   @override
   void registerCall(StreamCallCid cid) {
     _calls[cid.value] = _CallState(cid, _generateId());
-    _unregistered.remove(cid.value);
     _logger.d(() => '[registerCall] cid: ${cid.value}');
   }
 
@@ -273,10 +261,6 @@ class _ClientEventReporterImpl implements ClientEventReporter {
       ),
     );
     _calls.remove(cid.value);
-    _unregistered.add(cid.value);
-    while (_unregistered.length > _maxUnregisteredCalls) {
-      _unregistered.remove(_unregistered.first);
-    }
     _logger.d(() => '[unregisterCall] cid: ${cid.value}');
   }
 
@@ -333,7 +317,7 @@ class _ClientEventReporterImpl implements ClientEventReporter {
   }) {
     final call = _calls[cid.value];
     if (call == null) {
-      _logNotRegistered('beginStage', cid);
+      _logger.w(() => '[beginStage] cid not registered: ${cid.value}');
       return '';
     }
 
@@ -372,11 +356,7 @@ class _ClientEventReporterImpl implements ClientEventReporter {
 
     final pending = _pending.remove(stageId);
     if (pending == null) {
-      if (_aborted.remove(stageId)) {
-        _logger.v(() => '[completeStage] already aborted: $stageId');
-      } else {
-        _logger.w(() => '[completeStage] unknown stageId: $stageId');
-      }
+      _logger.w(() => '[completeStage] unknown stageId: $stageId');
       return;
     }
 
@@ -443,7 +423,7 @@ class _ClientEventReporterImpl implements ClientEventReporter {
   }) {
     final call = _calls[cid.value];
     if (call == null) {
-      _logNotRegistered('reportEvent', cid);
+      _logger.w(() => '[reportEvent] cid not registered: ${cid.value}');
       return;
     }
     _dispatch(
@@ -474,20 +454,6 @@ class _ClientEventReporterImpl implements ClientEventReporter {
 
     for (final MapEntry(key: stageId, value: pending) in stages) {
       failStage(stageId, failure: failure, details: pending.details);
-      _aborted.add(stageId);
-    }
-    while (_aborted.length > _maxAbortedStages) {
-      _aborted.remove(_aborted.first);
-    }
-  }
-
-  // A call that left is expected to have stragglers; a call never registered
-  // is not.
-  void _logNotRegistered(String method, StreamCallCid cid) {
-    if (_unregistered.contains(cid.value)) {
-      _logger.v(() => '[$method] dropped (call unregistered): ${cid.value}');
-    } else {
-      _logger.w(() => '[$method] cid not registered: ${cid.value}');
     }
   }
 
@@ -495,8 +461,6 @@ class _ClientEventReporterImpl implements ClientEventReporter {
   void dispose() {
     _calls.clear();
     _pending.clear();
-    _unregistered.clear();
-    _aborted.clear();
     transport.close();
   }
 

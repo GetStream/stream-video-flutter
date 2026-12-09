@@ -7,8 +7,6 @@ import 'package:stream_video/src/telemetry/client_event_reporter.dart';
 import 'package:stream_video/src/telemetry/client_event_transport.dart';
 import 'package:stream_video/src/telemetry/client_event_types.dart';
 
-import '../logger/impl/test_logger.dart';
-
 /// A `Dio` whose request interceptor captures the posted events and short-
 /// circuits with a canned response — no real network.
 Dio capturingDio(List<Map<String, dynamic>> captured, {int status = 201}) {
@@ -173,57 +171,6 @@ void main() {
       expect(completed['sfu_id'], 'sfu-1');
     },
   );
-
-  test('a late completion of an aborted stage sends nothing quietly', () async {
-    final logger = installRecordingLogger();
-    reporter.registerCall(cid);
-    final stageId = reporter.beginStage(
-      cid,
-      ClientEventStage.peerConnectionConnect,
-      details: const ClientEventDetails(
-        peerConnectionRole: ClientEventPeerConnectionRole.publish,
-      ),
-    );
-    reporter
-      ..unregisterCall(cid)
-      ..completeStage(stageId, outcome: ClientEventOutcome.success);
-    await flush();
-
-    expect(
-      captured.where((e) => e['event_type'] == 'completed'),
-      hasLength(1),
-    );
-    expect(logger.warnings, isEmpty);
-  });
-
-  test(
-    'a stage begun after its call unregistered is dropped quietly',
-    () async {
-      final logger = installRecordingLogger();
-      reporter
-        ..registerCall(cid)
-        ..unregisterCall(cid);
-
-      final stageId = reporter.beginStage(
-        cid,
-        ClientEventStage.peerConnectionConnect,
-      );
-      reporter.reportEvent(cid, ClientEventStage.joinInitiated);
-      await flush();
-
-      expect(stageId, isEmpty);
-      expect(captured, isEmpty);
-      expect(logger.warnings, isEmpty);
-    },
-  );
-
-  test('a stage begun for a call never registered is warned about', () async {
-    final logger = installRecordingLogger();
-
-    reporter.beginStage(cid, ClientEventStage.peerConnectionConnect);
-
-    expect(logger.warnings.single, contains('cid not registered'));
-  });
 
   test('a failure without a leave sends no leave fields', () async {
     reporter.registerCall(cid);
