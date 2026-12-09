@@ -137,16 +137,21 @@
     _videoTrack = videoTrack;
     _renderingTrack = nil;
     os_unfair_lock_unlock(&_lock);
-    _isFirstFrameRendered = false;
-    _frameSize = CGSizeZero;
-    _renderSize = CGSizeZero;
-    _rotation = -1;
     // The queue is serial, so the attach and detach calls run in the order the
     // track changed, and the renderer ends up attached to the last track only.
     dispatch_async([FlutterRTCVideoRenderer trackQueue], ^{
+      // Returns once a frame of the old track that is being delivered is done,
+      // so none of its writes lands after the reset below.
       [oldValue removeRenderer:self];
+      // Queued ahead of the main-thread work of any frame of the new track.
+      dispatch_async(dispatch_get_main_queue(), ^{
+        self->_isFirstFrameRendered = false;
+      });
       [videoTrack addRenderer:self];
       os_unfair_lock_lock(&self->_lock);
+      self->_frameSize = CGSizeZero;
+      self->_renderSize = CGSizeZero;
+      self->_rotation = -1;
       if (self->_videoTrack == videoTrack) {
         self->_renderingTrack = videoTrack;
       }

@@ -1322,10 +1322,13 @@ static FlutterWebRTCPlugin* sharedSingleton;
       RTCVideoTrack* videoTrack = [FlutterWebRTCPlugin videoTrackInStream:stream
                                                                  withId:trackId];
       dispatch_async(dispatch_get_main_queue(), ^{
-        // A later call for this renderer, its disposal, or the stream's removal
-        // takes precedence over this one.
+        // A later call for this renderer, its disposal, or the removal of the
+        // stream or of a local track takes precedence over this one.
+        BOOL localTrackDisposed = videoTrack != nil && self.localStreams[streamId] == stream &&
+                                  self.localTracks[videoTrack.trackId] == nil;
         if (render.srcObjectRequest == request && self.renders[textureId] == render &&
-            [self rendererStreamForId:streamId ownerTag:ownerTag] == stream) {
+            [self rendererStreamForId:streamId ownerTag:ownerTag] == stream &&
+            !localTrackDisposed) {
           [self rendererSetSrcObject:render stream:videoTrack];
         }
         result(nil);
