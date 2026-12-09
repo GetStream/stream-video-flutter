@@ -1,28 +1,76 @@
-import CryptoSwift
+import CommonCrypto
 import Foundation
+
+/// AES in CBC mode with PKCS#7 padding, the cipher of every complex handle, including those stored
+/// in Recents by earlier versions. The key's UTF-8 bytes pick AES-128, -192 or -256 by
+/// their length; the IV has to be 16 bytes. Nil when the key or IV does not fit, or the input does
+/// not decrypt.
+private func aesCBC(_ operation: CCOperation, _ input: [UInt8], key: String, iv: String) -> [UInt8]? {
+    let keyBytes = [UInt8](key.utf8)
+    let ivBytes = [UInt8](iv.utf8)
+    guard [kCCKeySizeAES128, kCCKeySizeAES192, kCCKeySizeAES256].contains(keyBytes.count),
+        ivBytes.count == kCCBlockSizeAES128
+    else {
+        return nil
+    }
+
+    var output = [UInt8](repeating: 0, count: input.count + kCCBlockSizeAES128)
+    var written = 0
+    let status = CCCrypt(
+        operation, CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionPKCS7Padding),
+        keyBytes, keyBytes.count, ivBytes, input, input.count,
+        &output, output.count, &written)
+    guard status == CCCryptorStatus(kCCSuccess) else { return nil }
+    return Array(output.prefix(written))
+}
+
+/// The bytes of a hex string, or nil when it is not one.
+private func bytes(fromHex hex: String) -> [UInt8]? {
+    func nibble(_ digit: UInt8) -> UInt8? {
+        switch digit {
+        case UInt8(ascii: "0")...UInt8(ascii: "9"): return digit - UInt8(ascii: "0")
+        case UInt8(ascii: "a")...UInt8(ascii: "f"): return digit - UInt8(ascii: "a") + 10
+        case UInt8(ascii: "A")...UInt8(ascii: "F"): return digit - UInt8(ascii: "A") + 10
+        default: return nil
+        }
+    }
+
+    let digits = [UInt8](hex.utf8)
+    guard digits.count % 2 == 0 else { return nil }
+    var result: [UInt8] = []
+    result.reserveCapacity(digits.count / 2)
+    var index = 0
+    while index < digits.count {
+        guard let high = nibble(digits[index]), let low = nibble(digits[index + 1]) else {
+            return nil
+        }
+        result.append(high << 4 | low)
+        index += 2
+    }
+    return result
+}
 
 extension String {
 
     func encrypt(
         encryptionKey: String = "xrBixqjjMhHifSDgSJ8O4QJYMZ1UHs45", iv: String = "lmYSgP3vixDAiBzW"
     ) -> String {
-        if let aes = try? AES(key: encryptionKey, iv: iv),
-            let encrypted = try? aes.encrypt([UInt8](self.utf8))
-        {
-            return encrypted.toHexString()
+        guard let encrypted = aesCBC(CCOperation(kCCEncrypt), [UInt8](self.utf8), key: encryptionKey, iv: iv)
+        else {
+            return ""
         }
-        return ""
+        return encrypted.map { String(format: "%02x", $0) }.joined()
     }
 
     func decrypt(
         encryptionKey: String = "xrBixqjjMhHifSDgSJ8O4QJYMZ1UHs45", iv: String = "lmYSgP3vixDAiBzW"
     ) -> String {
-        if let aes = try? AES(key: encryptionKey, iv: iv),
-            let decrypted = try? aes.decrypt([UInt8](hex: self))
-        {
-            return String(data: Foundation.Data(decrypted), encoding: .utf8) ?? ""
+        guard let input = bytes(fromHex: self),
+            let decrypted = aesCBC(CCOperation(kCCDecrypt), input, key: encryptionKey, iv: iv)
+        else {
+            return ""
         }
-        return ""
+        return String(data: Foundation.Data(decrypted), encoding: .utf8) ?? ""
     }
 
     func fromBase64() -> String {
@@ -56,8 +104,8 @@ extension String {
         }
         if let data = self.decryptHandle().data(using: .utf8) {
             do {
-                return try
-                    (JSONSerialization.jsonObject(with: data, options: []) as? [String: Any])!
+                return try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any]
+                    ?? [:]
             } catch {
                 print(error.localizedDescription)
             }
