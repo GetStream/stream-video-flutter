@@ -60,7 +60,6 @@ class CallHlsPlayback {
   /// Reports whether the autoplay policy blocks the player, with what resumes
   /// it from a gesture, or null once it no longer does.
   final void Function(Future<void> Function()? resume)? _setPlaybackBlocked;
-  bool _blocked = false;
   String? _audioOutputId;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
@@ -228,7 +227,7 @@ class CallHlsPlayback {
   Future<void> _releaseSession() {
     final session = _session;
     _session = null;
-    _setBlocked(false);
+    if (session != null) _setBlocked(session, false);
     // Events the player reports while it stops are dropped: the session is
     // released.
     final release = session?.release(
@@ -257,7 +256,7 @@ class CallHlsPlayback {
         if (_paused) _run('pause', session.player.pause());
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         session.stage = _HlsLoadStage.loaded;
-        _setBlocked(false);
+        _setBlocked(session, false);
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
         unawaited(_catchUpIfBehind(session));
@@ -276,7 +275,7 @@ class CallHlsPlayback {
       case HlsPlayerRecoverableError(:final code):
         session.tracer.onError(code);
       case HlsPlayerAutoplayBlocked():
-        _setBlocked(true);
+        _setBlocked(session, true);
         _updateLoadTimer(session);
       case HlsPlayerFailed(:final error):
         _fail(session, error);
@@ -318,7 +317,10 @@ class CallHlsPlayback {
   /// before its first frame, and while it waits for data after it.
   void _updateLoadTimer(_HlsPlayerSession session) {
     final stall = switch (session.stage) {
-      _ when _paused || _blocked || session.state == HlsPlaybackState.paused =>
+      _
+          when _paused ||
+              session.blocked ||
+              session.state == HlsPlaybackState.paused =>
         null,
       _HlsLoadStage.created => null,
       _HlsLoadStage.loading => _HlsStall.load,
@@ -352,10 +354,10 @@ class CallHlsPlayback {
     );
   }
 
-  /// Reports whether the current player waits for a gesture to play.
-  void _setBlocked(bool blocked) {
-    if (blocked == _blocked) return;
-    _blocked = blocked;
+  /// Reports whether the player of [session] waits for a gesture to play.
+  void _setBlocked(_HlsPlayerSession session, bool blocked) {
+    if (blocked == session.blocked) return;
+    session.blocked = blocked;
     _setPlaybackBlocked?.call(blocked ? _resumeBlocked : null);
   }
 
@@ -367,7 +369,7 @@ class CallHlsPlayback {
     // The call left, or the player was replaced, while it resumed.
     if (_disposed || !identical(session, _session)) return;
     // The player reports a new block when the browser still refuses.
-    _setBlocked(false);
+    _setBlocked(session, false);
     _updateLoadTimer(session);
   }
 
@@ -538,6 +540,10 @@ class _HlsPlayerSession {
   /// The closest to the live edge the player played, the reference for
   /// falling behind. A player can start far behind it, and seek closer.
   int? closestLiveEdgeOffsetMs;
+
+  /// Whether the autoplay policy keeps the player from playing until a
+  /// gesture.
+  bool blocked = false;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions
