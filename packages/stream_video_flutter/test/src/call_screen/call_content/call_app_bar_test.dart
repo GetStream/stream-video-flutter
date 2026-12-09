@@ -397,18 +397,20 @@ void main() {
       );
     }
 
-    testWidgets('runs the bar along the top beside the pill on iOS', (
+    testWidgets('sits the bar level with the pill, beside it, on iOS', (
       tester,
     ) async {
       await pumpDuo(tester);
 
       final barRect = tester.getRect(find.byType(CallAppBar));
       expect(barRect.top, 0);
-      expect(barRect.height, 72);
-      expect(
-        tester.getRect(find.byKey(const Key('leave'))).right,
-        lessThanOrEqualTo(535),
-      );
+      expect(barRect.height, 82);
+
+      // The bar fills the bottom 72 of the band, so its controls centre 36
+      // above the band's bottom edge.
+      final leave = tester.getRect(find.byKey(const Key('leave')));
+      expect(leave.center.dy, 82 - 36);
+      expect(leave.right, lessThanOrEqualTo(535));
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets(
