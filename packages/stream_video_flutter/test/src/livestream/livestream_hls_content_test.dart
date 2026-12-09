@@ -30,8 +30,11 @@ void main() {
     isWebAudioPlaybackBlocked: blocked,
     playbackType: PlaybackType.hls(
       playlistUrl: playlistUrl,
-      state: state,
-      error: error,
+      status: error != null
+          ? HlsPlaybackFailed(error)
+          : state == null
+          ? const HlsPlaybackNotStarted()
+          : HlsPlaybackActive(state),
     ),
   );
 
@@ -267,7 +270,7 @@ void main() {
         child: LivestreamPlayer(
           call: call,
           joinBehaviour: LivestreamJoinBehaviour.manualJoin,
-          hlsVideoBuilder: video,
+          hls: LivestreamHlsOptions(videoBuilder: video),
         ),
       ),
     );
@@ -285,7 +288,7 @@ void main() {
         child: LivestreamPlayer(
           call: call,
           joinBehaviour: LivestreamJoinBehaviour.manualJoin,
-          hlsVideoBuilder: video,
+          hls: LivestreamHlsOptions(videoBuilder: video),
           allowDiagnostics: allowDiagnostics,
         ),
       ),

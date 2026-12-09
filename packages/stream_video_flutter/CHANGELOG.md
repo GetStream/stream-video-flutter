@@ -2,7 +2,7 @@
 
 ### ✅ Added
 
-- Added HLS playback to the livestream UI, through `LivestreamPlayer.enableHlsPlayback` and `hlsVideoBuilder`, `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent`.
+- Added HLS playback to the livestream UI, through `LivestreamPlayer.hls` and `LivestreamHlsOptions`, `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent`.
 - Added `livestreamPlaybackFailed`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
 - `resolveVideoFit` is public, so other renderers can resolve `VideoFit.adaptive` the same way.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.

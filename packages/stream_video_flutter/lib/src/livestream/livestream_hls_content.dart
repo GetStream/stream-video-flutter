@@ -12,6 +12,17 @@ typedef LivestreamHlsVideoBuilder =
       LivestreamHlsVideoProperties properties,
     );
 
+/// How `LivestreamPlayer` plays a livestream over HLS.
+@immutable
+class LivestreamHlsOptions {
+  /// Creates HLS options that show the stream with [videoBuilder].
+  const LivestreamHlsOptions({required this.videoBuilder});
+
+  /// Builds the video while the call plays the livestream over HLS, such as
+  /// `StreamHlsVideoRenderer` from the `stream_video_hls` package.
+  final LivestreamHlsVideoBuilder videoBuilder;
+}
+
 /// What a [LivestreamHlsVideoBuilder] builds the HLS video of.
 final class LivestreamHlsVideoProperties {
   /// Creates the properties of [call]'s HLS video.
