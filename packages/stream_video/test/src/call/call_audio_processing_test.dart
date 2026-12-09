@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:stream_video/debug.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../test_helpers.dart';
 import 'fixtures/call_test_helpers.dart';
+import 'fixtures/connection_harness.dart' show waitUntil;
 import 'fixtures/data.dart';
 
 CallMetadata _metadataWithSettings(CallSettings settings) {
@@ -63,6 +65,38 @@ Future<void> _waitForMockCall(
   }
   // Final attempt — let it throw if still not called.
   verify(mockCall).called(greaterThanOrEqualTo(1));
+}
+
+/// Has [call] rejoin, as an SFU error asking for it would, and waits until
+/// the rejoin has started [callSession] a second time and the call is
+/// connected again.
+Future<void> _rejoin(Call call, MockCallSession callSession) async {
+  var starts = 1;
+  when(
+    () => callSession.start(
+      reconnectDetails: any(named: 'reconnectDetails'),
+      onRtcManagerCreatedCallback: any(named: 'onRtcManagerCreatedCallback'),
+      isAnonymousUser: any(named: 'isAnonymousUser'),
+      capabilities: any(named: 'capabilities'),
+      unifiedSessionId: any(named: 'unifiedSessionId'),
+      clientEventRetryCount: any(named: 'clientEventRetryCount'),
+    ),
+  ).thenAnswer((_) async {
+    starts++;
+    return Result.success(
+      (
+        callState: createTestSfuCallState(),
+        fastReconnectDeadline: Duration.zero,
+      ),
+    );
+  });
+
+  call.debugReceiveSfuError(SfuReconnectionStrategy.rejoin);
+
+  await waitUntil(
+    () => starts >= 2 && call.state.value.status is CallStatusConnected,
+  );
+  await pumpEventQueue();
 }
 
 void main() {
@@ -1042,9 +1076,20 @@ void main() {
       );
 
       test(
-        'does not rebind when audio processing was not active',
+        'rebinds after a rejoin once the rejoin has completed',
         () async {
           when(mockStreamVideo.isAudioProcessorConfigured).thenReturn(true);
+          when(
+            () => mockPermissionsManager.hasPermission(
+              CallPermission.enableNoiseCancellation,
+            ),
+          ).thenReturn(true);
+          when(
+            () => mockStreamVideo.setAudioProcessingEnabled(any()),
+          ).thenAnswer((_) async => const Result.success(none));
+          when(
+            callSession.notifyNoiseCancellationStarted,
+          ).thenAnswer((_) async => const Result.success(none));
 
           final call = createTestCall(
             networkMonitor: setupMockInternetConnection(
@@ -1053,23 +1098,65 @@ void main() {
             coordinatorClient: coordinatorClient,
             sessionFactory: setupMockSessionFactory(callSession: callSession),
             streamVideo: mockStreamVideo,
+            permissionManager: mockPermissionsManager,
           );
 
-          final joinResult = await call.join();
-          expect(joinResult.isSuccess, isTrue);
-          expect(call.state.value.isAudioProcessing, isFalse);
+          await call.join();
+          await call.startAudioProcessing();
+          verify(
+            () => mockStreamVideo.setAudioProcessingEnabled(true),
+          ).called(1);
 
-          // No calls so far
-          verifyNever(() => mockStreamVideo.setAudioProcessingEnabled(any()));
+          await _rejoin(call, callSession);
 
-          internetStatusController.add(InternetStatus.disconnected);
-          await Future<void>.delayed(Duration.zero);
-          internetStatusController.add(InternetStatus.connected);
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-
-          // Still no calls — processing was not active so nothing to rebind
-          verifyNever(() => mockStreamVideo.setAudioProcessingEnabled(any()));
+          verify(
+            () => mockStreamVideo.setAudioProcessingEnabled(true),
+          ).called(1);
         },
+        timeout: const Timeout(Duration(seconds: 20)),
+      );
+
+      test(
+        'does not rebind when audio processing was stopped before a rejoin',
+        () async {
+          when(mockStreamVideo.isAudioProcessorConfigured).thenReturn(true);
+          when(
+            () => mockPermissionsManager.hasPermission(
+              CallPermission.enableNoiseCancellation,
+            ),
+          ).thenReturn(true);
+          when(
+            () => mockStreamVideo.setAudioProcessingEnabled(any()),
+          ).thenAnswer((_) async => const Result.success(none));
+          when(
+            callSession.notifyNoiseCancellationStarted,
+          ).thenAnswer((_) async => const Result.success(none));
+          when(
+            callSession.notifyNoiseCancellationStopped,
+          ).thenAnswer((_) async => const Result.success(none));
+
+          final call = createTestCall(
+            networkMonitor: setupMockInternetConnection(
+              statusStream: internetStatusController,
+            ),
+            coordinatorClient: coordinatorClient,
+            sessionFactory: setupMockSessionFactory(callSession: callSession),
+            streamVideo: mockStreamVideo,
+            permissionManager: mockPermissionsManager,
+          );
+
+          await call.join();
+          await call.startAudioProcessing();
+          await call.stopAudioProcessing();
+          verify(
+            () => mockStreamVideo.setAudioProcessingEnabled(true),
+          ).called(1);
+
+          await _rejoin(call, callSession);
+
+          verifyNever(() => mockStreamVideo.setAudioProcessingEnabled(true));
+        },
+        timeout: const Timeout(Duration(seconds: 20)),
       );
 
       test(
@@ -1089,13 +1176,11 @@ void main() {
           final joinResult = await call.join();
           expect(joinResult.isSuccess, isTrue);
 
-          internetStatusController.add(InternetStatus.disconnected);
-          await Future<void>.delayed(Duration.zero);
-          internetStatusController.add(InternetStatus.connected);
-          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await _rejoin(call, callSession);
 
           verifyNever(() => mockStreamVideo.setAudioProcessingEnabled(any()));
         },
+        timeout: const Timeout(Duration(seconds: 20)),
       );
     });
 
