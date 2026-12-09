@@ -10,10 +10,8 @@ import io.flutter.view.TextureRegistry
 
 /** Plays HLS playlists into Flutter textures for `stream_video_hls`. */
 class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
-    private var channel: MethodChannel? = null
-    private var context: Context? = null
-    private var messenger: BinaryMessenger? = null
-    private var textures: TextureRegistry? = null
+    /** The engine the plugin is attached to, or null while detached. */
+    private var engine: Engine? = null
     private val players = mutableMapOf<Long, HlsTexturePlayer>()
     private var nextPlayerId = 0L
 
@@ -21,22 +19,21 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var isolate: Long? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        context = binding.applicationContext
-        messenger = binding.binaryMessenger
-        textures = binding.textureRegistry
-        channel = MethodChannel(binding.binaryMessenger, CHANNEL).also {
-            it.setMethodCallHandler(this)
-        }
+        engine = Engine(
+            context = binding.applicationContext,
+            messenger = binding.binaryMessenger,
+            textures = binding.textureRegistry,
+            channel = MethodChannel(binding.binaryMessenger, CHANNEL).also {
+                it.setMethodCallHandler(this)
+            },
+        )
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        channel?.setMethodCallHandler(null)
-        channel = null
+        engine?.channel?.setMethodCallHandler(null)
+        engine = null
         players.values.forEach(HlsTexturePlayer::release)
         players.clear()
-        context = null
-        messenger = null
-        textures = null
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -74,14 +71,12 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private fun create(call: MethodCall, result: MethodChannel.Result) {
         val url = call.argument<String>("url")
-        val context = context
-        val messenger = messenger
-        val textures = textures
+        val engine = engine
         if (url == null) {
             result.error("bad_arguments", "No playlist url", null)
             return
         }
-        if (context == null || messenger == null || textures == null) {
+        if (engine == null) {
             result.error("unavailable", "The plugin is not attached to an engine", null)
             return
         }
@@ -93,12 +88,12 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             this.isolate = isolate
         }
         val playerId = nextPlayerId++
-        val surfaceProducer = textures.createSurfaceProducer()
+        val surfaceProducer = engine.textures.createSurfaceProducer()
         players[playerId] = HlsTexturePlayer(
-            context = context,
+            context = engine.context,
             playlistUrl = url,
             surfaceProducer = surfaceProducer,
-            eventChannel = EventChannel(messenger, "$CHANNEL/events/$playerId"),
+            eventChannel = EventChannel(engine.messenger, "$CHANNEL/events/$playerId"),
         )
         updateAudioFocus()
         result.success(mapOf("playerId" to playerId, "textureId" to surfaceProducer.id()))
@@ -109,6 +104,14 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val newest = players.keys.maxOrNull()
         players.forEach { (id, player) -> player.setHandlesAudioFocus(id == newest) }
     }
+
+    /** What the plugin uses from the engine it is attached to. */
+    private class Engine(
+        val context: Context,
+        val messenger: BinaryMessenger,
+        val textures: TextureRegistry,
+        val channel: MethodChannel,
+    )
 
     companion object {
         const val CHANNEL = "io.getstream.video.flutter/stream_video_hls"
