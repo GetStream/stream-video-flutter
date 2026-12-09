@@ -115,8 +115,7 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
       return LivestreamPlayer(
         call: call,
         backButtonBuilder: _closeButton,
-        enableHlsPlayback: true,
-        hlsVideoBuilder: buildHlsVideo,
+        hls: const LivestreamHlsOptions(videoBuilder: buildHlsVideo),
         pictureInPictureConfiguration: const PictureInPictureConfiguration(
           enablePictureInPicture: true,
         ),
