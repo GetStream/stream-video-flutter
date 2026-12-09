@@ -4,7 +4,8 @@ import PackageDescription
 let package = Package(
     name: "stream_video_filters",
     platforms: [
-        .iOS("14.0")
+        .iOS("14.0"),
+        .macOS("11.0"),
     ],
     products: [
         .library(
@@ -13,7 +14,7 @@ let package = Package(
     ],
     dependencies: [
         // When built via Flutter's SPM integration, these packages live as siblings under
-        // ios/Flutter/ephemeral/Packages/.packages/
+        // ios/ or macos/Flutter/ephemeral/Packages/.packages/
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(name: "stream_webrtc_flutter", path: "../stream_webrtc_flutter"),
     ],

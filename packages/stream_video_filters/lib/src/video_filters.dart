@@ -125,7 +125,7 @@ final class FullFrameBlurFilter extends NativeVideoFilter {
 /// Every filter's registering, attaching and detaching waits for it, so it
 /// has to complete, and must not call
 /// [StreamVideoFilters.unregisterAllFilters], which waits for it too.
-/// Android and iOS only; on web, see `CustomWebVideoFilter` in
+/// Android, iOS and macOS only; on web, see `CustomWebVideoFilter` in
 /// `package:stream_video_filters/web.dart`.
 final class CustomVideoFilter extends NativeVideoFilter {
   CustomVideoFilter(this.effectName, {required this.onRegister});

@@ -3,9 +3,7 @@
 //
 
 import CoreImage
-import Flutter
 import Foundation
-import UIKit
 import stream_webrtc_flutter
 
 /// A video filter that applies a custom image as the background.
@@ -13,7 +11,7 @@ import stream_webrtc_flutter
 /// This filter uses a provided image taken from `backgroundImageUrl` as the background and combines it with
 /// the foreground objects using a filter processor. It caches processed background images to optimize
 /// performance for matching input sizes and orientations.
-@available(iOS 15.0, *)
+@available(iOS 15.0, macOS 12.0, *)
 final class ImageBackgroundVideoFrameProcessor: VideoFilter {
 
     private struct CacheValue: Hashable {
@@ -122,8 +120,8 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
 
     private func loadBackgroundImage() {
         // Check if it's a Flutter asset first.
-        if let bgUIImage = UIImage.flutterImage(named: backgroundImageUrl) {
-            setBackgroundImage(bgUIImage)
+        if let bgImage = PlatformImage.flutterImage(named: backgroundImageUrl) {
+            setBackgroundImage(bgImage)
             return
         }
         // If it's not a local asset, try to fetch it as a remote asset. Only hand
@@ -152,7 +150,7 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
             // `[weak self]`: if the processor is released while the task is in flight
             // (deinit calls cancel()), the closure no-ops and the task is freed.
             guard let self = self else { return }
-            guard let data = data, let bgUIImage = UIImage(data: data) else {
+            guard let data = data, let bgImage = PlatformImage(data: data) else {
                 // URLs may carry signed-access query tokens; log only the host.
                 let host = url.host ?? "local"
                 let status = (response as? HTTPURLResponse).map { " status=\($0.statusCode)" } ?? ""
@@ -162,15 +160,16 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
                 NSLog("Failed to load virtual-background image (host=\(host)\(status)): \(reason)")
                 return
             }
-            self.setBackgroundImage(bgUIImage)
+            self.setBackgroundImage(bgImage)
         }
         backgroundImageTask = task
         task.resume()
     }
 
-    private func setBackgroundImage(_ image: UIImage) {
+    private func setBackgroundImage(_ image: PlatformImage) {
+        let ciImage = image.asCIImage
         backgroundImageLock.lock()
-        _backgroundCIImage = CIImage(image: image)
+        _backgroundCIImage = ciImage
         backgroundImageLock.unlock()
     }
 
@@ -216,26 +215,5 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
             )
             return cachedBackgroundImage
         }
-    }
-}
-
-extension UIImage {
-    static func flutterImage(named name: String) -> UIImage? {
-        let filename = (name as NSString).lastPathComponent
-        let path = (name as NSString).deletingLastPathComponent
-
-        // Starts at the sharpest variant Flutter bundles, whatever the screen
-        // scale.
-        let maxScale = 3
-        for scale in stride(from: maxScale, to: 1, by: -1) {
-            let assetPath = "\(path)/\(scale).0x/\(filename)"
-            let key = FlutterDartProject.lookupKey(forAsset: assetPath)
-            if let image = UIImage(named: key, in: Bundle.main, compatibleWith: nil) {
-                return image
-            }
-        }
-
-        let key = FlutterDartProject.lookupKey(forAsset: name)
-        return UIImage(named: key, in: Bundle.main, compatibleWith: nil)
     }
 }
