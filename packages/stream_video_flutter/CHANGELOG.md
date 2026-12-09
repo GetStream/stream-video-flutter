@@ -237,7 +237,7 @@
 
 ### 🔄 Changed
 
-- `CallAppBar` runs along the top edge beside a status pill reported as a cutout in a top corner, as on an iPhone Duo held upright, rather than below the full-width top inset.
+- `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
 - `StreamAddReactionButton` opens its reactions in the design system's menu, with raising a hand as a button below the emoji, and as a bottom sheet on Android and iOS. A `:raise-hand:` reaction shows the raise-hand icon and a localized label instead of its own emoji.
