@@ -53,7 +53,7 @@ CoordinatorJoined _autoOnJoined() {
       users: const {},
       members: const {},
     ),
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
   );
 }
 

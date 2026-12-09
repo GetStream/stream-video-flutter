@@ -12,33 +12,63 @@ class CallJoinedData extends Equatable {
     required this.callCid,
     required this.wasCreated,
     required this.metadata,
-    required this.credentials,
+    required this.transport,
     required this.statsOptions,
-    this.playback,
   });
 
   final StreamCallCid callCid;
   final bool wasCreated;
   final CallMetadata metadata;
-  final CallCredentials credentials;
-  final StatsOptions statsOptions;
 
-  /// The playback the coordinator granted instead of an SFU connection.
-  final PlaybackResponse? playback;
+  /// Where the call's media comes from: an SFU, or an HLS playlist.
+  final CallJoinTransport transport;
+  final StatsOptions statsOptions;
 
   @override
   List<Object?> get props => [
     callCid,
     wasCreated,
     metadata,
-    credentials,
+    transport,
     statsOptions,
-    playback,
   ];
 
   @override
   String toString() {
     return 'CallJoined{callCid: $callCid, wasCreated: $wasCreated, '
-        'metadata: $metadata, credentials: $credentials, statsOptions: $statsOptions, playback: ${playback?.type}}';
+        'metadata: $metadata, transport: $transport, statsOptions: $statsOptions}';
   }
+}
+
+/// Where a joined call's media comes from.
+@immutable
+sealed class CallJoinTransport extends Equatable {
+  const CallJoinTransport();
+}
+
+/// The call connects to the SFU these [credentials] point at.
+final class CallJoinTransportSfu extends CallJoinTransport {
+  const CallJoinTransportSfu(this.credentials);
+
+  final CallCredentials credentials;
+
+  @override
+  List<Object?> get props => [credentials];
+
+  @override
+  String toString() => 'CallJoinTransport.sfu($credentials)';
+}
+
+/// The call plays the HLS [playback] the coordinator granted, without an SFU.
+final class CallJoinTransportHls extends CallJoinTransport {
+  const CallJoinTransportHls(this.playback);
+
+  final PlaybackResponse playback;
+
+  @override
+  List<Object?> get props => [playback];
+
+  // The playlist URL may carry a signature.
+  @override
+  String toString() => 'CallJoinTransport.hls(${playback.type})';
 }

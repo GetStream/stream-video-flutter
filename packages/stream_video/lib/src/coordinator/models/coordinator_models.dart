@@ -19,40 +19,35 @@ class CoordinatorJoined extends CoordinatorModel {
   const CoordinatorJoined({
     required this.wasCreated,
     required this.metadata,
-    required this.credentials,
+    required this.transport,
     required this.members,
     required this.users,
     required this.duration,
     required this.statsOptions,
     required this.ownCapabilities,
-    this.playback,
   });
 
   final bool wasCreated;
   final CallMetadata metadata;
 
-  /// The SFU to connect to. Blank when [playback] is set.
-  final CallCredentials credentials;
+  /// The SFU to connect to, or the playback the coordinator granted instead
+  /// when the join declared a playback capability.
+  final CallJoinTransport transport;
   final Map<String, CallMember> members;
   final Map<String, CallUser> users;
   final String duration;
   final StatsOptions statsOptions;
   final List<CallPermission> ownCapabilities;
 
-  /// The playback the coordinator granted instead of an SFU connection, when
-  /// the join declared a playback capability.
-  final PlaybackResponse? playback;
-
   @override
   List<Object?> get props => [
     wasCreated,
     metadata,
-    credentials,
+    transport,
     members,
     users,
     duration,
     statsOptions,
-    playback,
   ];
 }
 

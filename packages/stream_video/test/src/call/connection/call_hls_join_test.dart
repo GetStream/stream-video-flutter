@@ -22,13 +22,14 @@ CoordinatorJoined _joined({
   return CoordinatorJoined(
     wasCreated: joined.wasCreated,
     metadata: metadata ?? joined.metadata,
-    credentials: joined.credentials,
+    transport: playback == null
+        ? joined.transport
+        : CallJoinTransportHls(playback),
     members: joined.members,
     users: joined.users,
     duration: joined.duration,
     statsOptions: joined.statsOptions,
     ownCapabilities: ownCapabilities,
-    playback: playback,
   );
 }
 
@@ -378,7 +379,7 @@ void main() {
       );
 
       expect(call.state.value.hlsPlaybackError, error);
-      expect(call.state.value.hlsPlaybackState, HlsPlaybackState.playing);
+      expect(call.state.value.hlsPlaybackState, isNull);
       expect(call.state.value.status, isA<CallStatusConnected>());
     });
 
@@ -458,7 +459,7 @@ void main() {
         call.state.value.playbackType,
         const PlaybackType.hls(
           playlistUrl: newUrl,
-          state: HlsPlaybackState.loading,
+          status: HlsPlaybackActive(HlsPlaybackState.loading),
         ),
       );
     });

@@ -808,18 +808,19 @@ class CallConnectionCoordinator {
       return const JoinCancelled();
     }
 
-    if (joinedResult is! Success<_CoordinatorJoinResult>) {
+    if (joinedResult is! Success<CallJoinTransport>) {
       _call._logger.e(() => '[join] coordinator joining failed: $joinedResult');
 
       final failure = joinedResult as Failure;
       return JoinRetry(failure.videoError, failure.stackTrace);
     }
 
-    final joined = joinedResult.data;
-    _credentials = joined.credentials;
-
-    final hlsPlayback = joined.hlsPlayback;
-    if (hlsPlayback != null) return _joinHls(hlsPlayback);
+    switch (joinedResult.data) {
+      case CallJoinTransportHls(:final playback):
+        return _joinHls(playback);
+      case CallJoinTransportSfu(:final credentials):
+        _credentials = credentials;
+    }
 
     final previousSession = _session;
     final sessionLeft = performingMigration
@@ -1055,7 +1056,7 @@ class CallConnectionCoordinator {
   }
 
   /// Joins on the coordinator unless the credentials can be reused.
-  Future<Result<_CoordinatorJoinResult>> _joinIfNeeded({
+  Future<Result<CallJoinTransport>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
     String? forceMigratingFrom,
@@ -1122,12 +1123,7 @@ class CallConnectionCoordinator {
           );
           _session?.setTraceEnabled(_sfuStatsOptions!.enableRtcStats);
 
-          return Result.success(
-            _CoordinatorJoinResult(
-              success.data.credentials,
-              hlsPlayback: success.data.playback,
-            ),
-          );
+          return Result.success(success.data.transport);
         },
         failure: (failure) {
           _call._logger.e(() => '[joinIfNeeded] failed: $failure');
@@ -1140,7 +1136,7 @@ class CallConnectionCoordinator {
     _call._logger.w(
       () => '[joinIfNeeded] rejected (already joined): $_credentials',
     );
-    return Result.success(_CoordinatorJoinResult(credentials));
+    return Result.success(CallJoinTransportSfu(credentials));
   }
 
   Future<Result<CallJoinedData>> _performJoinCallRequest({
@@ -1221,7 +1217,10 @@ class CallConnectionCoordinator {
       return failureWithError('call was left');
     }
 
-    final playback = joinResult.data.playback;
+    final playback = switch (joinResult.data.transport) {
+      CallJoinTransportHls(:final playback) => playback,
+      CallJoinTransportSfu() => null,
+    };
     final playbackError = playback == null
         ? null
         : _validatePlayback(playback, allowed: allowHlsPlayback);
@@ -1277,9 +1276,8 @@ class CallConnectionCoordinator {
       callCid: _call.callCid,
       wasCreated: joinResult.data.wasCreated,
       metadata: joinResult.data.metadata,
-      credentials: joinResult.data.credentials,
+      transport: joinResult.data.transport,
       statsOptions: joinResult.data.statsOptions,
-      playback: playback,
     );
 
     _call._stateManager.lifecycleCallJoined(
@@ -2992,13 +2990,4 @@ class CallConnectionCoordinator {
       await track.stop();
     }
   }
-}
-
-/// The credentials a coordinator join gave, with the HLS playback the
-/// coordinator granted, if any.
-class _CoordinatorJoinResult {
-  const _CoordinatorJoinResult(this.credentials, {this.hlsPlayback});
-
-  final CallCredentials credentials;
-  final PlaybackResponse? hlsPlayback;
 }

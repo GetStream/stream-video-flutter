@@ -42,6 +42,10 @@ class CallHlsPlayback {
   bool _paused = false;
   bool _disposed = false;
 
+  /// Whether any player of the call started, so a restarted one starts at
+  /// once.
+  bool _hasStarted = false;
+
   /// Bumped on every restart, so a restart that a newer one overtook stops.
   int _generation = 0;
 
@@ -171,15 +175,16 @@ class CallHlsPlayback {
       case HlsPlayerStateChanged(state: HlsPlaybackState.loading)
           when session.stage == _HlsLoadStage.created:
         session.stage = _HlsLoadStage.loading;
+        _hasStarted = true;
         _updateLoadTimer(session);
-        _setPlayback(HlsPlaybackState.loading, _currentError);
+        _setStatus(const HlsPlaybackActive(HlsPlaybackState.loading));
         if (_paused) _run('pause', session.player.pause());
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
-        _setPlayback(HlsPlaybackState.playing, null);
+        _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
       case HlsPlayerStateChanged(:final state):
-        _setPlayback(state, _currentError);
+        _setStatus(HlsPlaybackActive(state));
       case HlsPlayerFirstFrame():
         session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
@@ -207,24 +212,21 @@ class CallHlsPlayback {
     );
   }
 
-  HlsPlaybackError? get _currentError =>
-      _stateManager.callState.hlsPlaybackError;
-
-  void _setPlayback(HlsPlaybackState? state, HlsPlaybackError? error) {
+  void _setStatus(HlsPlaybackStatus status) {
     final current = _stateManager.callState;
     if (current.playbackType case final PlaybackTypeHls hls) {
       _stateManager.state = current.copyWith(
-        playbackType: hls.withPlayback(state: state, error: error),
+        playbackType: hls.withStatus(status),
       );
     }
   }
 
   /// Playback of [session] stopped for good: reports [error] and releases
-  /// the player. `CallState.hlsPlaybackState` keeps its last value.
+  /// the player.
   void _fail(_HlsPlayerSession session, HlsPlaybackError error) {
     if (!identical(session, _session)) return;
     _logger.e(() => '[fail] playback failed: $error');
-    _setPlayback(_stateManager.callState.hlsPlaybackState, error);
+    _setStatus(HlsPlaybackFailed(error));
     unawaited(_releaseSession());
   }
 
@@ -270,11 +272,10 @@ class CallHlsPlayback {
     _egressUrl = url;
     _playlistUrl = url;
     final generation = ++_generation;
-    final hadStarted = _stateManager.callState.hlsPlaybackState != null;
-    unawaited(_restart(generation, hadStarted: hadStarted));
+    unawaited(_restart(generation));
   }
 
-  Future<void> _restart(int generation, {required bool hadStarted}) async {
+  Future<void> _restart(int generation) async {
     await _releaseSession();
     if (_disposed || generation != _generation) return;
 
@@ -287,7 +288,7 @@ class CallHlsPlayback {
       _stateManager.state = _stateManager.callState.copyWith(
         playbackType: PlaybackType.hls(
           playlistUrl: _playlistUrl,
-          error: _playerError(error),
+          status: HlsPlaybackFailed(_playerError(error)),
         ),
       );
       return;
@@ -299,7 +300,7 @@ class CallHlsPlayback {
     // A renderer shows the new player once the playback type changes; a
     // player that had started starts at once, so the audio goes on.
     final session = _session;
-    if (!hadStarted || session == null) return;
+    if (!_hasStarted || session == null) return;
     try {
       await session.player.start();
     } catch (error, stackTrace) {

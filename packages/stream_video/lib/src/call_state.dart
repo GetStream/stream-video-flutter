@@ -235,10 +235,9 @@ class CallState extends Equatable {
   final PlaybackType playbackType;
 
   /// What the HLS player is doing, while the call is on HLS and its player
-  /// has started; null otherwise. When playback fails it keeps its last
-  /// value: check [hlsPlaybackError] first.
+  /// has started; null otherwise, and once playback failed.
   HlsPlaybackState? get hlsPlaybackState => switch (playbackType) {
-    PlaybackTypeHls(:final state) => state,
+    PlaybackTypeHls(status: HlsPlaybackActive(:final state)) => state,
     _ => null,
   };
 
@@ -248,7 +247,7 @@ class CallState extends Equatable {
   ///
   /// The call stays joined after a failure; leaving is up to the app.
   HlsPlaybackError? get hlsPlaybackError => switch (playbackType) {
-    PlaybackTypeHls(:final error) => error,
+    PlaybackTypeHls(status: HlsPlaybackFailed(:final error)) => error,
     _ => null,
   };
 
