@@ -183,6 +183,8 @@ class _StreamDogFoodingAppContentState
   }
 
   void _observeFcmMessages() {
+    if (!kFirebaseSupported) return;
+
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     _compositeSubscription.add(
       FirebaseMessaging.onMessage.listen(
