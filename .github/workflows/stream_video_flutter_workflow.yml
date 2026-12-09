@@ -514,7 +514,20 @@ jobs:
 
       - name: 🔗 Check the stream_core Pin
         run: |
+          files=(pubspec.yaml tools/flutter_free_check/pubspec.yaml)
+          # The ref of a stream_core git override; empty when there is none.
           pin() { grep -A4 '^  stream_core:' "$1" | awk '/ref:/ {print $2}'; }
+          git_override() { grep -A1 '^  stream_core:' "$1" | grep -q 'git:'; }
+          for file in "${files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "$file not found."
+              exit 1
+            fi
+            if git_override "$file" && [[ -z "$(pin "$file")" ]]; then
+              echo "$file overrides stream_core with git but pins no ref."
+              exit 1
+            fi
+          done
           # Both empty when the workspace uses a released stream_core.
           if [[ "$(pin pubspec.yaml)" != "$(pin tools/flutter_free_check/pubspec.yaml)" ]]; then
             echo "tools/flutter_free_check/pubspec.yaml pins another stream_core than pubspec.yaml."
