@@ -197,7 +197,7 @@
 
 ### 🐞 Fixed
 
-- Noise cancellation is now reported to the SFU only once the SFU has answered the join, so noise cancellation turned on by `autoOn` or before joining is no longer refused. After a rejoin or migration, the new SFU session is told again that it is running. When leaving, the stop is sent before the leave, while the SFU still knows the participant.
+- Noise cancellation is now reported to the SFU when joining, after a rejoin or migration, and before leaving.
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
 - A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.
 - [iOS] A screen share broadcast started outside the app, such as from Control Center, is now shared in the active call.

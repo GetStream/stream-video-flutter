@@ -42,8 +42,8 @@ class CallNoiseCancellation {
   @visibleForTesting
   static const stopBeforeLeaveTimeout = Duration(seconds: 3);
 
-  /// Runs starts and stops one at a time, across every call, since they
-  /// share the client's audio processor.
+  // Runs starts and stops one at a time, across every call, since they
+  // share the client's audio processor.
   static final _lock = Lock();
 
   /// Whether [settings] start noise cancellation as the call joins.
@@ -53,31 +53,32 @@ class CallNoiseCancellation {
   final CallHost _host;
   final CallStateNotifier _stateManager;
 
-  /// Whether the user may turn noise cancellation on in this call.
+  // Whether the user may turn noise cancellation on in this call.
   final bool Function() _hasPermission;
 
-  /// Whether another active call uses the audio processor or will start it.
+  // Whether another active call uses the audio processor or will start it.
   final bool Function() _isUsedByAnotherCall;
 
   final TaggedLogger _logger;
 
-  /// Whether it was on when the microphone switched to music, so leaving
-  /// music restores exactly that. Null while not in music.
+  // Whether it was on when the microphone switched to music, so leaving
+  // music restores exactly that. Null while not in music.
   bool? _beforeMusic;
 
-  /// Whether the restore when leaving music stands in for the autoOn start
-  /// skipped on join, and so keeps autoOn's device check.
+  // Whether the restore when leaving music stands in for the autoOn start
+  // skipped on join, and so keeps autoOn's device check.
   bool _restoreIsAutoOn = false;
 
-  /// The session whose SFU join was answered last; the SFU is told about no
-  /// other.
+  // The session whose SFU join was answered last; the SFU is told about no
+  // other.
   CallSession? _joined;
 
-  /// The session told noise cancellation started, until it is told it
-  /// stopped, or is left or replaced.
+  // The session told noise cancellation started, until it is told it
+  // stopped or the call leaves. A replaced session stays here until the new
+  // one's first report.
   CallSession? _reportedTo;
 
-  /// The reports to the SFU, sent one after the other.
+  // The reports to the SFU, sent one after the other.
   Future<void> _reports = Future.value();
 
   /// Whether the client was given an audio processor.
@@ -117,9 +118,12 @@ class CallNoiseCancellation {
 
   /// The SFU answered [session]'s join: the SFU is told about it from now
   /// on. After a rejoin or migration, which may leave iOS without the audio
-  /// filter, the processor is enabled again.
-  void onSessionJoined(CallSession session, {required bool reconnected}) {
-    if (reconnected && isConfigured) unawaited(_reenable());
+  /// filter, the processor is enabled again if noise cancellation is on.
+  void onSessionJoined(
+    CallSession session, {
+    required bool rejoinedOrMigrated,
+  }) {
+    if (rejoinedOrMigrated && isConfigured) unawaited(_reenable());
     if (!identical(_joined, session)) {
       // A report the previous session never answers does not hold this one
       // up. Reports still queued for it do nothing, and one still running
@@ -151,8 +155,9 @@ class CallNoiseCancellation {
     }
   }
 
-  /// Tells the SFU noise cancellation stopped, while it still knows the
-  /// participant, and tells it nothing more until another session joins.
+  /// Tells the SFU noise cancellation stopped, if it was told it started,
+  /// while it still knows the participant, and tells it nothing more until
+  /// another session joins.
   ///
   /// Waits at most [stopBeforeLeaveTimeout], and leaves without the stop
   /// after that. Assumed, to confirm with the SFU team: the SFU stops metering
@@ -176,9 +181,9 @@ class CallNoiseCancellation {
       }
     } on TimeoutException {
       _logger.w(() => '[noiseCancellation] SFU slow, leaving without the stop');
-    } catch (e) {
+    } catch (e, stk) {
       // The leave goes on whatever happens to the stop.
-      _logger.w(() => '[noiseCancellation] SFU not told it stopped: $e');
+      _logger.e(() => '[noiseCancellation] SFU not told it stopped: $e\n$stk');
     }
   }
 
@@ -201,14 +206,16 @@ class CallNoiseCancellation {
             return _stop();
           })
           .then(_logFailure)
-          .catchError((Object e) {
-            _logger.w(() => '[noiseCancellation] not stopped on leave: $e');
+          .catchError((Object e, StackTrace stk) {
+            _logger.e(
+              () => '[noiseCancellation] not stopped on leave: $e\n$stk',
+            );
           }),
     );
   }
 
-  /// Enables the processor again if noise cancellation is on, in turn with
-  /// starts and stops, so it does not undo one that ran meanwhile.
+  // Enables the processor again if noise cancellation is on, in turn with
+  // starts and stops, so it does not undo one that ran meanwhile.
   Future<void> _reenable() async {
     final result = await _lock.synchronized(
       () => _isActive
@@ -267,9 +274,9 @@ class CallNoiseCancellation {
     return result;
   }
 
-  /// Tells the joined session whether noise cancellation runs, after the
-  /// reports before it. Each report sends the state as it is when it runs,
-  /// so quick toggles end on the latest one.
+  // Tells the joined session whether noise cancellation runs, after the
+  // reports before it. Each report sends the state as it is when it runs,
+  // so quick toggles end on the latest one.
   void _report() {
     final session = _joined;
     if (session == null) return;
@@ -281,8 +288,8 @@ class CallNoiseCancellation {
     });
   }
 
-  /// Reports to [joined], unless another session joined or the call left
-  /// since the report was asked for.
+  // Reports to `joined`, unless another session joined or the call left
+  // since the report was asked for.
   Future<void> _sendReport(CallSession joined) async {
     if (!identical(_joined, joined)) return;
 
@@ -290,7 +297,7 @@ class CallNoiseCancellation {
       if (identical(_reportedTo, joined)) return;
       final result = await joined.notifyNoiseCancellationStarted();
       if (result case Failure(:final error)) {
-        // Sent again as the next session joins or the state changes.
+        // Sent again on the next start or session join.
         _logger.w(() => '[noiseCancellation] SFU not told it started: $error');
         return;
       }

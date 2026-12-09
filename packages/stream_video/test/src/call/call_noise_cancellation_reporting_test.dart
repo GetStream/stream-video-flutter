@@ -203,7 +203,7 @@ void main() {
       },
     );
 
-    test('a start the SFU refused is sent again on the next toggle', () async {
+    test('a start the SFU refused is sent again on the next start', () async {
       setUpHarness();
       var refuse = true;
       when(harness.session.notifyNoiseCancellationStarted).thenAnswer((

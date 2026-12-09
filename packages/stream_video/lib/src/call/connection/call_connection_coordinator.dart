@@ -999,13 +999,14 @@ class CallConnectionCoordinator {
       _publishStatus();
     }
 
-    // The SFU knows this participant only now. A rejoin or migration made a
-    // new one, which is told whether noise cancellation runs.
+    // The SFU knows this participant only now, so it is told from here
+    // whether noise cancellation runs; a rejoin or migration tells the new
+    // session again.
     if (!_isLeftOrLeaving) {
       if (_session case final session?) {
         _call._noiseCancellation.onSessionJoined(
           session,
-          reconnected: performingRejoin || performingMigration,
+          rejoinedOrMigrated: performingRejoin || performingMigration,
         );
       }
     }
@@ -2765,8 +2766,8 @@ class CallConnectionCoordinator {
       await _flushAndStopSfuStatsReporter();
       _cancelables.cancelAll();
 
-      // The SFU was told before the leave. The processor stays on if another
-      // active call still uses it.
+      // Any stop owed to the SFU was sent before the leave. The processor
+      // stays on if another active call still uses it.
       _call._noiseCancellation.releaseOnLeave();
 
       _call._resetStereoPlayoutPreference();

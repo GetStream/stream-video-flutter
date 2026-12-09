@@ -13,6 +13,7 @@ import 'package:stream_video/stream_video.dart';
 
 import '../../test_helpers.dart';
 import 'fixtures/call_test_helpers.dart';
+import 'fixtures/connection_harness.dart' show waitUntil;
 import 'fixtures/data.dart';
 
 CallMetadata _metadataWithSettings(CallSettings settings) {
@@ -92,11 +93,9 @@ Future<void> _rejoin(Call call, MockCallSession callSession) async {
 
   call.debugReceiveSfuError(SfuReconnectionStrategy.rejoin);
 
-  final deadline = DateTime.now().add(const Duration(seconds: 10));
-  while (starts < 2 || call.state.value.status is! CallStatusConnected) {
-    if (DateTime.now().isAfter(deadline)) fail('the call did not rejoin');
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  }
+  await waitUntil(
+    () => starts >= 2 && call.state.value.status is CallStatusConnected,
+  );
   await pumpEventQueue();
 }
 
