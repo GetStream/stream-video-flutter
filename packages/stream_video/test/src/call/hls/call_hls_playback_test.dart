@@ -18,12 +18,15 @@ void main() {
   late StreamController<StreamCallEvent> callEvents;
   late StreamController<bool> playoutPaused;
 
-  CallHlsPlayback createPlayback() => CallHlsPlayback(
+  CallHlsPlayback createPlayback({
+    Duration loadTimeout = CallHlsPlayback.defaultLoadTimeout,
+  }) => CallHlsPlayback(
     stateManager: stateManager,
     playerFactory: playerFactory,
     playlistUrl: _url,
     callEvents: callEvents.stream,
     audioPlayoutPaused: playoutPaused.stream,
+    loadTimeout: loadTimeout,
   );
 
   setUp(() {
@@ -200,6 +203,37 @@ void main() {
       await pumpEventQueue();
 
       expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
+    });
+
+    test('fails playback when the new player cannot start', () async {
+      createPlayback().start();
+      await playerFactory.last.start();
+      playerFactory.startError = StateError('no start');
+      setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
+      await pumpEventQueue();
+
+      expect(playerFactory.players, hasLength(2));
+      expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
+      expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('gives the new player its own load timeout', () async {
+      const loadTimeout = Duration(milliseconds: 100);
+      createPlayback(loadTimeout: loadTimeout).start();
+      final first = playerFactory.last;
+      await first.start();
+      first.emit(const HlsPlayerFirstFrame());
+
+      setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
+      await pumpEventQueue();
+      final restarted = playerFactory.last;
+      expect(restarted, isNot(same(first)));
+      expect(restarted.started, isTrue);
+      expect(stateManager.callState.hlsPlaybackError, isNull);
+
+      await Future<void>.delayed(loadTimeout * 2);
+      expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+      expect(restarted.disposed, isTrue);
     });
   });
 
