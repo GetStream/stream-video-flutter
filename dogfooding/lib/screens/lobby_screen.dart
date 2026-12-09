@@ -8,7 +8,6 @@ import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../app/user_auth_controller.dart';
 import '../di/injector.dart';
-import '../utils/app_features.dart';
 import '../utils/call_encryption.dart';
 import '../utils/e2ee.dart';
 import '../utils/random_words.dart';
@@ -128,17 +127,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void initState() {
     super.initState();
     _lobbyController = StreamLobbyController(call: widget.call);
-    if (AppFeature.backgroundBlur.isSupported) {
-      unawaited(
-        StreamVideoFilters.isSupported().then((supported) {
-          if (!supported) return;
-          // Downloads the video effects while the user sets up the call, so
-          // the first one applies quickly. Only does work on web.
-          unawaited(StreamVideoFilters.preload());
-          if (mounted) setState(() => _blurSupported = true);
-        }),
-      );
-    }
+    unawaited(
+      StreamVideoFilters.isSupported().then((supported) {
+        if (!supported) return;
+        // Downloads the video effects while the user sets up the call, so
+        // the first one applies quickly. Only does work on web.
+        unawaited(StreamVideoFilters.preload());
+        if (mounted) setState(() => _blurSupported = true);
+      }),
+    );
 
     // An invite that carries a key is an invite to an encrypted call, so the
     // user has nothing to fill in. For a call that does not exist yet, it also

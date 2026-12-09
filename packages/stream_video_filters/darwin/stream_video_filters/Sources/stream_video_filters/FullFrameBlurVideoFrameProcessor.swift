@@ -1,7 +1,7 @@
 import Foundation
 import stream_webrtc_flutter
 
-@available(iOS 15.0, *)
+@available(iOS 15.0, macOS 12.0, *)
 final class FullFrameBlurVideoFrameProcessor: VideoFilter {
 
     @available(*, unavailable)

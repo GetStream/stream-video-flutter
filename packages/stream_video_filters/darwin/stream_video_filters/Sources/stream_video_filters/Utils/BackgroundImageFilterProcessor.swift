@@ -14,7 +14,7 @@ import Vision
 /// completed mask and only kicks a new Vision request if one isn't already in flight.
 /// This keeps the capture thread unblocked; the mask can lag a few frames behind the
 /// frame it is composited onto.
-@available(iOS 15.0, *)
+@available(iOS 15.0, macOS 12.0, *)
 final class BackgroundImageFilterProcessor {
     // Cap on the short side of the segmentation input, so portrait and landscape
     // frames are segmented at the same pixel count (960x540 either way for 1080p).

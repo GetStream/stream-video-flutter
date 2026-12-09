@@ -1,6 +1,11 @@
-import Flutter
-import UIKit
+import Foundation
 import stream_webrtc_flutter
+
+#if os(iOS)
+  import Flutter
+#elseif os(macOS)
+  import FlutterMacOS
+#endif
 
 public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
   // Names we add to the global ProcessorProvider, so unregisterAllFilters can
@@ -8,8 +13,13 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
   private static var registeredNames = Set<String>()
 
   public static func register(with registrar: FlutterPluginRegistrar) {
+    #if os(iOS)
+      let messenger = registrar.messenger()
+    #else
+      let messenger = registrar.messenger
+    #endif
     let channel = FlutterMethodChannel(
-      name: "stream_video_filters", binaryMessenger: registrar.messenger())
+      name: "stream_video_filters", binaryMessenger: messenger)
     let instance = StreamVideoFiltersPlugin()
     registrar.addMethodCallDelegate(instance, channel: channel)
   }
@@ -17,13 +27,13 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "isBackgroundEffectSupported":
-      if #available(iOS 15.0, *) {
+      if #available(iOS 15.0, macOS 12.0, *) {
         result(true)
       } else {
         result(false)
       }
     case "registerBlurEffectProcessors":
-      if #available(iOS 15.0, *) {
+      if #available(iOS 15.0, macOS 12.0, *) {
         ProcessorProvider.addProcessor(
           BlurBackgroundVideoFrameProcessor(blurIntensity: BlurIntensity.light),
           forName: "BackgroundBlurLight")
@@ -41,7 +51,7 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
         result(Self.unsupported("Background blur effects"))
       }
     case "registerImageEffectProcessors":
-      guard #available(iOS 15.0, *) else {
+      guard #available(iOS 15.0, macOS 12.0, *) else {
         result(Self.unsupported("Image overlay effects"))
         return
       }
@@ -69,7 +79,7 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
 
       result(nil)
     case "registerFullFrameBlurEffectProcessor":
-      if #available(iOS 15.0, *) {
+      if #available(iOS 15.0, macOS 12.0, *) {
         ProcessorProvider.addProcessor(
           FullFrameBlurVideoFrameProcessor(),
           forName: "FullFrameBlur")
@@ -94,8 +104,14 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
   private static func unsupported(_ effect: String) -> FlutterError {
     return FlutterError(
       code: "UNSUPPORTED",
-      message: "\(effect) are not supported on iOS versions earlier than 15.0",
+      message: "\(effect) are not supported \(unsupportedOSDescription)",
       details: nil
     )
   }
+
+  #if os(iOS)
+    private static let unsupportedOSDescription = "on iOS versions earlier than 15.0"
+  #else
+    private static let unsupportedOSDescription = "on macOS versions earlier than 12.0"
+  #endif
 }
