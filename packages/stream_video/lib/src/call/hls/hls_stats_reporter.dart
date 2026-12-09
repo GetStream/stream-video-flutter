@@ -249,22 +249,29 @@ class HlsStatsReporter {
       );
       if (result is! Failure) return;
 
-      final status = result.videoError.apiStatusCode;
-      if (status == 403) {
-        _logger.w(() => '[send] stats token refused, stopping the reports');
-        _isTokenRefused = true;
-        if (_phase case _Started(:final timer)) timer.cancel();
-      }
-      final retryable =
-          status == null || status == 408 || status == 429 || status >= 500;
-      if (retryable) _tracer.rollback(events);
-
+      final retryable = _onSendFailed(result, events);
       if (!retry || !retryable || attempt >= retryDelays.length) {
         _logger.w(() => '[send] $type failed: ${result.error}');
         return;
       }
       await Future<void>.delayed(retryDelays[attempt]);
     }
+  }
+
+  /// Handles a report the backend refused: a refused token stops the reports,
+  /// and a failure worth retrying puts [events] back for the next report.
+  /// Returns whether the report may be retried.
+  bool _onSendFailed(Failure failure, List<HLSPlayerEvent> events) {
+    final status = failure.videoError.apiStatusCode;
+    if (status == 403) {
+      _logger.w(() => '[send] stats token refused, stopping the reports');
+      _isTokenRefused = true;
+      if (_phase case _Started(:final timer)) timer.cancel();
+    }
+    final retryable =
+        status == null || status == 408 || status == 429 || status >= 500;
+    if (retryable) _tracer.rollback(events);
+    return retryable;
   }
 
   Future<HLSPlaybackStats> _sample() async {
