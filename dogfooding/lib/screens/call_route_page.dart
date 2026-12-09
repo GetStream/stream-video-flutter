@@ -270,8 +270,7 @@ class _CallRoutePageState extends State<CallRoutePage> {
         onCallDisconnected: _onViewerDisconnected,
         // Closing the page leaves the call; see [dispose].
         leaveCallOnDispose: false,
-        enableHlsPlayback: true,
-        hlsVideoBuilder: buildHlsVideo,
+        hls: const LivestreamHlsOptions(videoBuilder: buildHlsVideo),
         pictureInPictureConfiguration: const PictureInPictureConfiguration(
           enablePictureInPicture: true,
         ),
