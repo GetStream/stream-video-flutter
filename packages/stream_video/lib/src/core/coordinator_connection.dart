@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:synchronized/synchronized.dart';
 
+import '../../globals.dart' show videoEnvironmentManager;
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/models/coordinator_events.dart';
 import '../errors/stream_video_exception_composer.dart';
@@ -123,6 +124,9 @@ class CoordinatorConnection {
     _disconnected = false;
     _pushDeviceUnregistered = false;
 
+    // The socket url carries the X-Stream-Client header.
+    final environmentCollected = videoEnvironmentManager.ensureCollected();
+
     final user = _state.user.value;
     final Result<None> result;
     final UserToken token;
@@ -140,6 +144,7 @@ class CoordinatorConnection {
       }
       token = tokenResult.data;
 
+      await environmentCollected;
       _logger.v(() => '[connect] currentUser.id : ${user.id}');
       result = await _client.connectUser(
         user.toUserInfo(),
