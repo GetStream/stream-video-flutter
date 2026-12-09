@@ -431,6 +431,12 @@
 - `StreamLobbyView` is restyled onto the design system — its typography, spacing and icons come from `StreamTheme`, and the close action is a ghost `StreamButton` instead of a Material `IconButton`.
 - Requires `stream_core_flutter` 0.5.0 for the button styles, error badge and theme accessors the components above use.
 
+## Upcoming (minor)
+
+### 🐞 Fixed
+
+- `LivestreamPlayer` no longer lists the call's recordings again each time its ended view rebuilds.
+
 ## 1.8.0
 
 ### ✅ Added

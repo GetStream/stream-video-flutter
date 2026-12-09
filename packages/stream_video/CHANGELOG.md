@@ -285,6 +285,14 @@
 - An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
 - `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
 
+## Upcoming (minor)
+
+### 🐞 Fixed
+
+- The coordinator WebSocket no longer reconnects forever when the server refuses a static token (for example an expired one). It now stays disconnected until the next `connect()`. To refresh expired tokens, use a token loader.
+- `Call.callDurationStream` now emits the current duration as soon as it is listened to.
+- The first coordinator connect now sends the full device and app info in the `X-Stream-Client` header.
+
 ## 1.8.0
 
 ### ✅ Added

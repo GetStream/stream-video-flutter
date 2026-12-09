@@ -40,6 +40,7 @@ jobs:
             push
             samples
             webrtc
+            hls
           requireScope: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,7 +59,8 @@ jobs:
             {
               "llc": "packages/stream_video",
               "ui": "packages/stream_video_flutter",
-              "push": "packages/stream_video_push_notification"
+              "push": "packages/stream_video_push_notification",
+              "hls": "packages/stream_video_hls"
             }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
