@@ -158,6 +158,7 @@
 - Added `DisconnectReasonUnsupportedNetwork`, the reason a call disconnects with when the network cannot carry WebRTC, so an app can tell the user their network blocks calls rather than that the connection dropped.
 - Added `CallPreferences.maxIceFailuresWithoutConnect`, how many reconnects for sessions in which ICE never connected end the call with `DisconnectReasonUnsupportedNetwork`. `DefaultCallPreferences` defaults it to 2. If your app implements `CallPreferences` directly, add the getter to your implementation.
 - Added `RetryConfig.rpcTimeout`, how long a coordinator request may wait to connect and then for its response (10 seconds by default).
+- Added `RetryConfig.sfuConnectTimeout`, how long an SFU signalling request may take to open its connection before it is retried (4 seconds by default). Not applied on web.
 - Added `StreamCallStatsReportReadyEvent`, delivered when the stats report of a call session is ready. The `call.stats_report_ready` event used to be dropped as unknown.
 - Added `CallPermission.sendData` for the `send-data` capability, which used to be read as `CallPermission.unknown` with a warning.
 - Added `CallState.isAudioInterrupted`, whether the platform is interrupting the call's audio, such as for a phone call, an alarm or another app playing audio.
@@ -213,6 +214,7 @@
 - The client reconnects after a network loss again, instead of the coordinator connection staying stuck closing and refusing every reconnect.
 - A ring the current user accepted or rejected on another device, or through another `Call` for the same call, now ends here without sending a reject, and a second `Call` for the same call that stops ringing no longer ends the one being joined.
 - `Call.accept()` succeeds when the server applied the accept even though its response failed, such as on a timeout, instead of reverting it and then ending the call when the accept came back from the server.
+- [Android/iOS] Media resumes sooner after a reconnect caused by a network change. The first SFU requests of the new connection, such as ICE candidates and mute states, could wait the full 10 seconds on a connection that never opened while the call already showed as connected. They now give up after 4 seconds and are retried on a new connection, and a request that times out closes its connection instead of leaving it open.
 - A participant who joins mid-call keeps their participant source, so the speaker, livestream and picture-in-picture layouts put an RTMP or SRT ingest that starts or reconnects during the call ahead of the host.
 - Remote audio on Safari and other WebKit browsers no longer goes silent when another participant joins.
 - Safari and other WebKit browsers always play remote audio on the system default output; `Call.checkIfAudioOutputChangeSupported` returns false there.
