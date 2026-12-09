@@ -171,7 +171,7 @@ Read them from the context extensions — `context.streamColorScheme`,
 belong to the older system.
 
 One trap: the barrel re-exports core as
-`export 'package:stream_core_flutter/core.dart' hide StreamTextTheme;`. Naming
+`export 'package:stream_core_flutter/video.dart' hide StreamTextTheme;`. Naming
 `StreamTextTheme` in a file that also imports core directly is therefore
 ambiguous — let the accessors infer instead. `StreamIcons` used to be hidden the
 same way, because this repo shipped a three-icon class of that name; that class
@@ -184,8 +184,8 @@ Shadows come from `StreamElevation` through a `Material`, not a hand-painted
 `BoxShadow`. Material clips with `PhysicalShape`, so draw borders in a
 `DecoratedBox` outside it.
 
-`src/widgets/design_system_candidates/` holds components that implement a design
-the core package does not ship yet, staged to graduate to core later.
+Components from the design system come from `stream_core_flutter`; the
+experimental ones are exported through its `video.dart` library.
 
 ## Reading call state in widgets
 
