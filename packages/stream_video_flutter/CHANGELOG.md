@@ -254,6 +254,7 @@
 
 ### 🐞 Fixed
 
+- On web, the reported browser version is the version number, not most of the user agent.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
 - `CallFeatureButton` reports a feature that is on as selected, to assistive technology and to a custom `button` builder.

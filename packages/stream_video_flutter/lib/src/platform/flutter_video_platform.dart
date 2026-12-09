@@ -11,6 +11,9 @@ import 'package:stream_video/stream_video.dart';
 import 'package:system_info2/system_info2.dart';
 import 'package:thermal/thermal.dart';
 
+import 'browser_brands.dart';
+import 'web_browser.dart';
+
 const _tag = 'SV:FlutterPlatform';
 
 /// Registers [FlutterVideoPlatform] as stream_video's platform services,
@@ -24,10 +27,14 @@ void registerFlutterVideoPlatform() {
 /// stream_video's platform services on Flutter.
 @internal
 final class FlutterVideoPlatform extends StreamVideoPlatform {
-  FlutterVideoPlatform({@visibleForTesting DeviceInfoPlugin? deviceInfo})
-    : _deviceInfo = deviceInfo ?? DeviceInfoPlugin();
+  FlutterVideoPlatform({
+    @visibleForTesting DeviceInfoPlugin? deviceInfo,
+    @visibleForTesting Future<List<WebBrowser>?> Function()? browserBrands,
+  }) : _deviceInfo = deviceInfo ?? DeviceInfoPlugin(),
+       _browserBrands = browserBrands ?? readBrowserBrands;
 
   final DeviceInfoPlugin _deviceInfo;
+  final Future<List<WebBrowser>?> Function() _browserBrands;
 
   late final _battery = Battery();
   late final _thermal = Thermal();
@@ -214,12 +221,29 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     String? appVersion,
   ) async {
     final info = await _deviceInfo.webBrowserInfo;
+    final browser = await _browserFromBrands() ?? _browserFromUserAgent(info);
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
-      browserName: info.browserName.name,
-      browserVersion: info.appVersion,
+      browserName: browser?.name ?? info.browserName.name,
+      browserVersion: browser?.version,
     );
+  }
+
+  /// The browser from the client hints, which Chromium browsers have.
+  Future<WebBrowser?> _browserFromBrands() async {
+    try {
+      final brands = await _browserBrands();
+      return brands == null ? null : webBrowserFromBrands(brands);
+    } catch (e, stk) {
+      streamLog.w(_tag, () => '[environment] client hints failed: $e\n$stk');
+      return null;
+    }
+  }
+
+  static WebBrowser? _browserFromUserAgent(WebBrowserInfo info) {
+    final userAgent = info.userAgent;
+    return userAgent == null ? null : webBrowserFromUserAgent(userAgent);
   }
 }
 
