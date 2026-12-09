@@ -1044,7 +1044,6 @@ class CallConnectionCoordinator {
     return JoinSucceeded(migrationComplete: migrationComplete);
   }
 
-  /// Joins on the coordinator unless the credentials can be reused.
   /// Takes the SFU credentials of a coordinator join and returns null, or
   /// returns how the join ends without an SFU: on HLS, or with a retry.
   JoinOutcome? _takeCoordinatorJoin(Result<_CoordinatorJoinResult> result) {
@@ -1060,6 +1059,7 @@ class CallConnectionCoordinator {
     }
   }
 
+  /// Joins on the coordinator unless the credentials can be reused.
   Future<Result<_CoordinatorJoinResult>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
