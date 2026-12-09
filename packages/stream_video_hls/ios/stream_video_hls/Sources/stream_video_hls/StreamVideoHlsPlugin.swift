@@ -61,6 +61,14 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
                 ))
                 return
             }
+        case "setPictureInPictureFrame":
+            func value(_ key: String) -> CGFloat {
+                CGFloat((arguments?[key] as? NSNumber)?.doubleValue ?? 0)
+            }
+            player.setPictureInPictureFrame(
+                CGRect(x: value("x"), y: value("y"), width: value("width"), height: value("height")),
+                fill: arguments?["fill"] as? Bool ?? false
+            )
         case "metrics":
             result(player.metrics())
             return
