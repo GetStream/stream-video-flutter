@@ -236,30 +236,14 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
     final fatal = (data['fatal'] as JSBoolean?)?.toDart ?? false;
     final status =
         ((data['response'] as JSObject?)?['code'] as JSNumber?)?.toDartInt;
-    final isNetwork = type == 'networkError';
 
-    if (isNetwork &&
-        const {
-          'manifestLoadError',
-          'levelLoadError',
-          'audioTrackLoadError',
-        }.contains(details) &&
-        status != null &&
-        isPermanentHttpError(status)) {
+    if (_isPermanentLoadError(type, details, status)) {
       hls.stopLoad();
       _fail('$details $status', HlsPlaybackErrorReason.source);
       return;
     }
     if (!fatal) {
-      if (isNetwork) {
-        _reportRecoverable(
-          status != null && status >= 400 ? '$details $status' : details,
-        );
-      } else if (type == 'otherError') {
-        // Such as an exception hls.js caught in one of its listeners.
-        _logger.w(() => '[hls] $details: ${data['error']}');
-        _reportRecoverable(details);
-      }
+      _onRecoverableHlsError(type, details, status, data['error']);
       return;
     }
     if (type == 'mediaError' && !_hasRecoveredMedia) {
@@ -270,14 +254,27 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
       _play();
       return;
     }
-    _fail(
-      details,
-      isNetwork
-          ? HlsPlaybackErrorReason.network
-          : type == 'mediaError'
-          ? HlsPlaybackErrorReason.decoder
-          : HlsPlaybackErrorReason.other,
-    );
+    _fail(details, _fatalHlsErrorReason(type));
+  }
+
+  /// Reports an error hls.js recovers from on its own. Errors of other types
+  /// are left out.
+  void _onRecoverableHlsError(
+    String? type,
+    String details,
+    int? status,
+    JSAny? error,
+  ) {
+    switch (type) {
+      case 'networkError':
+        _reportRecoverable(
+          status != null && status >= 400 ? '$details $status' : details,
+        );
+      case 'otherError':
+        // Such as an exception hls.js caught in one of its listeners.
+        _logger.w(() => '[hls] $details: $error');
+        _reportRecoverable(details);
+    }
   }
 
   void _onNativeError() {
@@ -319,29 +316,41 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
   void _onVideoEvent(web.Event event) {
     final video = _video;
     if (video == null || _stopped) return;
-    final paused = video.paused;
-    if (event.type == 'playing' && paused) return;
     if (event.type == 'seeked') {
-      if (paused) {
-        if (_hasPlayed) _setState(HlsPlaybackState.paused);
-      } else if (video.readyState >= _haveFutureData) {
-        _setState(HlsPlaybackState.playing);
-      }
+      _onSeeked(video);
       return;
     }
-    var state = _videoStates[event.type];
-    if (state == null) return;
+    final state = _stateForVideoEvent(event.type, paused: video.paused);
+    if (state != null) _setState(state);
+  }
+
+  /// A finished seek resumes the state the video is in.
+  void _onSeeked(web.HTMLVideoElement video) {
+    if (video.paused) {
+      if (_hasPlayed) _setState(HlsPlaybackState.paused);
+    } else if (video.readyState >= _haveFutureData) {
+      _setState(HlsPlaybackState.playing);
+    }
+  }
+
+  /// The state a video event of [type] moves the player to, or null when it
+  /// changes nothing.
+  HlsPlaybackState? _stateForVideoEvent(String type, {required bool paused}) {
+    if (type == 'playing' && paused) return null;
+    final state = _videoStates[type];
+    if (state == null) return null;
+    // A seek buffers on its own; it ends with `seeked`.
     if (state == HlsPlaybackState.buffering &&
         _state == HlsPlaybackState.seeking) {
-      return;
+      return null;
     }
-    if (!_hasPlayed &&
-        (state == HlsPlaybackState.buffering ||
-            state == HlsPlaybackState.seeking)) {
-      if (_state == HlsPlaybackState.paused && paused) return;
-      state = HlsPlaybackState.loading;
-    }
-    _setState(state);
+    final isWaiting =
+        state == HlsPlaybackState.buffering ||
+        state == HlsPlaybackState.seeking;
+    if (_hasPlayed || !isWaiting) return state;
+    // Before it played, waiting is still loading, unless paused.
+    if (_state == HlsPlaybackState.paused && paused) return null;
+    return HlsPlaybackState.loading;
   }
 
   void _setState(HlsPlaybackState state) {
@@ -608,3 +617,22 @@ enum _Lifecycle {
   /// Disposed.
   disposed,
 }
+
+/// Whether hls.js could not load a playlist because the server refused it
+/// for good.
+bool _isPermanentLoadError(String? type, String details, int? status) =>
+    type == 'networkError' &&
+    const {
+      'manifestLoadError',
+      'levelLoadError',
+      'audioTrackLoadError',
+    }.contains(details) &&
+    status != null &&
+    isPermanentHttpError(status);
+
+/// Why a fatal hls.js error of [type] stopped playback.
+HlsPlaybackErrorReason _fatalHlsErrorReason(String? type) => switch (type) {
+  'networkError' => HlsPlaybackErrorReason.network,
+  'mediaError' => HlsPlaybackErrorReason.decoder,
+  _ => HlsPlaybackErrorReason.other,
+};
