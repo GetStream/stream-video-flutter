@@ -1,0 +1,25 @@
+name: flutter_free_check
+description: >-
+  Compiles stream_video with plain Dart for the web, so that a Flutter
+  dependency cannot come back.
+publish_to: none
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  stream_video:
+    path: ../../packages/stream_video
+
+# The same sources the workspace resolves. CI checks that the stream_core
+# pin matches the root pubspec.yaml.
+dependency_overrides:
+  stream_core:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core
+      ref: b11ffa97e6285fe7c15c77ad322142fabe0cdee5
+  stream_dart_webrtc:
+    path: ../../webrtc/stream_dart_webrtc
+  stream_webrtc_interface:
+    path: ../../webrtc/stream_webrtc_interface

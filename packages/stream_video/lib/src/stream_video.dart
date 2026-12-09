@@ -29,9 +29,6 @@ import 'internal/_instance_holder.dart';
 import 'latency/latency_service.dart';
 import 'latency/latency_settings.dart';
 import 'lifecycle/app_lifecycle_controller.dart';
-import 'lifecycle/lifecycle_utils.dart'
-    if (dart.library.io) 'lifecycle/lifecycle_utils_io.dart'
-    as lifecycle;
 import 'lifecycle/video_lifecycle_state.dart';
 import 'logger/core_log_bridge.dart';
 import 'logger/impl/console_logger.dart';
@@ -53,6 +50,7 @@ import 'models/stream_video_event.dart';
 import 'models/user.dart';
 import 'models/user_info.dart';
 import 'network_monitor_settings.dart';
+import 'platform/stream_video_platform.dart';
 import 'push_notification/push_notification_manager.dart';
 import 'retry/retry_policy.dart';
 import 'ring_state_polling_settings.dart';
@@ -287,6 +285,15 @@ class StreamVideo extends Disposable implements CallHost {
          multiCallAudioPolicy: options.multiCallAudioPolicy,
        ) {
     ensureWebRtcEngine();
+    if (!StreamVideoPlatform.isRegistered && !_warnedNoPlatform) {
+      _warnedNoPlatform = true;
+      _logger.w(
+        () =>
+            'No StreamVideoPlatform registered: the app lifecycle, screen '
+            'size, battery, thermal state, device info and connectivity '
+            'changes are unknown',
+      );
+    }
     _networkMonitor = networkMonitor ?? _options.networkMonitorSettings.build();
 
     _clientEventReporter = ClientEventReporter.create(
@@ -433,6 +440,10 @@ class StreamVideo extends Disposable implements CallHost {
   }
 
   final _logger = taggedLogger(tag: _tag);
+
+  /// Whether a client already warned that no [StreamVideoPlatform] is
+  /// registered.
+  static bool _warnedNoPlatform = false;
 
   final StreamVideoOptions _options;
   @override
@@ -656,9 +667,11 @@ class StreamVideo extends Disposable implements CallHost {
       _subscriptions.add(_idEvents, _client.events.listen(_onEvent));
       _subscriptions.add(
         _idAppState,
-        (_appStateOverride?.call() ?? lifecycle.appState).listen(
-          _lifecycle.onAppState,
-        ),
+        (_appStateOverride?.call() ??
+                StreamVideoPlatform.instance.appLifecycleStates())
+            .listen(
+              _lifecycle.onAppState,
+            ),
       );
     },
     onDisconnected: () async {

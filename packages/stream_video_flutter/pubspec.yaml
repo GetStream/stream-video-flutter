@@ -16,15 +16,21 @@ environment:
 resolution: workspace
 
 dependencies:
+  battery_plus: ^7.0.0
   cached_network_image: ^3.4.1
   characters: ^1.4.0
   collection: ^1.19.1
+  connectivity_plus: ^7.0.0
+  device_info_plus: ">=12.1.0 <14.0.0"
   equatable: ^2.0.7
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   intl: ">=0.18.1 <=0.21.0"
+  package_info_plus: ">=9.0.0 <11.0.0"
   permission_handler: ^12.0.1
   plugin_platform_interface: ^2.1.8
   rate_limiter: ^1.0.0
@@ -32,7 +38,9 @@ dependencies:
   stream_core_flutter: ^0.5.5
   stream_video: ^2.0.0-alpha
   stream_webrtc_flutter: ^5.0.0
+  system_info2: ^4.0.0
   theme_extensions_builder_annotation: ^7.1.0
+  thermal: ^1.1.11
   visibility_detector: ^0.4.0+2
 
 dev_dependencies:
@@ -67,21 +75,24 @@ flutter:
       android:
         package: io.getstream.video.flutter.stream_video_flutter
         pluginClass: StreamVideoFlutterPlugin
-        dartPluginClass: StreamVideoFlutterEngineRegistrant
-        dartFileName: src/webrtc_engine_registrant.dart
+        dartPluginClass: StreamVideoFlutterRegistrant
+        dartFileName: src/plugin_registrant.dart
       ios:
         pluginClass: StreamVideoFlutterPlugin
-        dartPluginClass: StreamVideoFlutterEngineRegistrant
-        dartFileName: src/webrtc_engine_registrant.dart
+        dartPluginClass: StreamVideoFlutterRegistrant
+        dartFileName: src/plugin_registrant.dart
       linux:
-        dartPluginClass: StreamVideoFlutterEngineRegistrant
-        dartFileName: src/webrtc_engine_registrant.dart
+        dartPluginClass: StreamVideoFlutterRegistrant
+        dartFileName: src/plugin_registrant.dart
       macos:
-        dartPluginClass: StreamVideoFlutterEngineRegistrant
-        dartFileName: src/webrtc_engine_registrant.dart
+        dartPluginClass: StreamVideoFlutterRegistrant
+        dartFileName: src/plugin_registrant.dart
+      web:
+        pluginClass: StreamVideoFlutterWebRegistrant
+        fileName: src/plugin_registrant_web.dart
       windows:
-        dartPluginClass: StreamVideoFlutterEngineRegistrant
-        dartFileName: src/webrtc_engine_registrant.dart
+        dartPluginClass: StreamVideoFlutterRegistrant
+        dartFileName: src/plugin_registrant.dart
 
 topics:
   - video

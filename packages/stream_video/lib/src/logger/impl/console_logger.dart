@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import '../../platform/stream_video_platform.dart';
 import '../logger_api.dart';
 
 class ConsoleStreamLogger extends StreamLogger {
@@ -14,6 +14,8 @@ class ConsoleStreamLogger extends StreamLogger {
   ]) {
     final emoji = super.emoji(priority);
     final name = super.name(priority);
-    debugPrint('${DateTime.now()} $emoji ($name/$tag): ${message()}');
+    StreamVideoPlatform.instance.printLine(
+      '${DateTime.now()} $emoji ($name/$tag): ${message()}',
+    );
   }
 }

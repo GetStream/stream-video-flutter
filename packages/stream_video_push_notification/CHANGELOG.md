@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking
 
+- An app that uses this package without `stream_video_flutter` registers no platform services for `stream_video`, so the app lifecycle, battery, thermal state, device info and connectivity changes are unknown; depend on `stream_video_flutter` or register a `StreamVideoPlatform`.
 - The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; an app that relied on it for them adds them to its own `pubspec.yaml`.
 - An app that receives Stream's pushes through Firebase, as every Android app that rings does, keeps initialising Firebase and registering its background message handler as before.
 - `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
