@@ -11,10 +11,11 @@ final _logger = taggedLogger(tag: 'SV:PNManager');
 /// Native call commands callable on any [PushNotificationManager], such as
 /// `StreamVideo.pushNotificationManager`.
 ///
-/// Each forwards to the [StreamVideoPushNotificationManager] the client was
-/// created with. A manager of the app's own gets the call if it has a method
-/// of that name; if it has none, nothing is done, a warning is logged, and
-/// [getDevicePushTokenVoIP] answers null.
+/// Each runs on the manager itself when it is a
+/// [StreamVideoPushNotificationManager]. A manager of the app's own gets the
+/// call if it has a method of that name and signature; if it has none,
+/// nothing is done, a warning is logged, and [getDevicePushTokenVoIP] answers
+/// null.
 extension PushNotificationManagerCommands on PushNotificationManager {
   Future<T?> _forward<T>(
     String command,
@@ -25,21 +26,25 @@ extension PushNotificationManagerCommands on PushNotificationManager {
     if (manager is StreamVideoPushNotificationManager) return sdk(manager);
 
     // Only the invocation is guarded: a missing method throws here, while an
-    // error inside the manager's own command reaches the caller.
+    // error from an `async` command reaches the caller through its future. A
+    // command that is not `async` and throws a NoSuchMethodError itself is
+    // logged as missing too.
     final Object? result;
     try {
       result = other(manager);
       // A manager without the command is a supported case, not a bug.
       // ignore: avoid_catching_errors
-    } on NoSuchMethodError catch (error) {
+    } on NoSuchMethodError catch (error, stackTrace) {
       _logger.w(
         () =>
-            '[$command] ${manager.runtimeType} has no such method, so '
-            'nothing is done: $error',
+            '[$command] ${manager.runtimeType} has no matching $command, so '
+            'nothing is done: $error\n$stackTrace',
       );
       return null;
     }
-    return await (result as Future<Object?>?) as T?;
+    // A command may answer with a plain value as well as a future.
+    final value = result is Future<Object?> ? await result : result;
+    return value as T?;
   }
 
   @Deprecated(

@@ -89,6 +89,11 @@ class _AppManagerWithCommands extends _AppManager {
   Future<String?> getDevicePushTokenVoIP() async => 'app-token';
 }
 
+/// A manager of the app's own whose command answers without a future.
+class _SyncAppManager extends _AppManager {
+  String? getDevicePushTokenVoIP() => 'sync-token';
+}
+
 /// A manager of the app's own whose command fails inside.
 class _FailingAppManager extends _AppManager {
   Future<void> endAllCalls() async {
@@ -183,6 +188,12 @@ void main() {
     final PushNotificationManager manager = _FailingAppManager();
 
     await expectLater(manager.endAllCalls(), throwsNoSuchMethodError);
+  });
+
+  test("an app's command may answer with a plain value", () async {
+    final PushNotificationManager manager = _SyncAppManager();
+
+    expect(await manager.getDevicePushTokenVoIP(), 'sync-token');
   });
 
   test("an app's manager without the commands gets nothing done and no "

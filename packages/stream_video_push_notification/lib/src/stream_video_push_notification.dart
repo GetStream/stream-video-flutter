@@ -236,7 +236,9 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   }
 
   /// Reports an outgoing call to the native call UI: to CallKit on iOS, and
-  /// on Android to Telecom while the Telecom integration is on. With
+  /// on Android to Telecom while the Telecom integration is on. Without it,
+  /// the plugin still tracks the call until it ends, so it is listed in
+  /// `activeCalls()`. With
   /// `reportOutgoingCalls` on, the SDK reports the calls the current user
   /// starts itself, so do not call this for them too.
   Future<void> startOutgoingCall({
