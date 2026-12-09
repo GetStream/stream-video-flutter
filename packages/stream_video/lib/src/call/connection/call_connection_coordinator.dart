@@ -591,8 +591,7 @@ class CallConnectionCoordinator {
         lastError = error;
         lastStackTrace = outcome.stackTrace;
 
-        if (error is UnsupportedPlaybackException ||
-            _isUnrecoverableCoordinatorError(error)) {
+        if (_isUnrecoverableCoordinatorError(error)) {
           _call._logger.e(
             () => '[join] unrecoverable coordinator error, not retrying',
           );
@@ -705,9 +704,10 @@ class CallConnectionCoordinator {
   }
 
   /// Whether the coordinator API refused the join in a way that will not
-  /// change.
+  /// change, or granted a playback this join cannot use.
   bool _isUnrecoverableCoordinatorError(StreamVideoException? error) {
     if (error == null) return false;
+    if (error is UnsupportedPlaybackException) return true;
 
     // The server can declare that retrying will not help, which settles it.
     if (error.isUnrecoverable) return true;
@@ -797,19 +797,8 @@ class CallConnectionCoordinator {
       return const JoinCancelled();
     }
 
-    if (joinedResult is! Success<_CoordinatorJoinResult>) {
-      _call._logger.e(() => '[join] coordinator joining failed: $joinedResult');
-
-      final failure = joinedResult as Failure;
-      return JoinRetry(failure.videoError, failure.stackTrace);
-    }
-
-    switch (joinedResult.data) {
-      case final _HlsGrant grant:
-        return _joinHls(grant);
-      case _SfuJoin(:final credentials):
-        _credentials = credentials;
-    }
+    final notOnSfu = _takeCoordinatorJoin(joinedResult);
+    if (notOnSfu != null) return notOnSfu;
 
     final previousSession = _session;
     final sessionLeft = performingMigration
@@ -1045,6 +1034,21 @@ class CallConnectionCoordinator {
   }
 
   /// Joins on the coordinator unless the credentials can be reused.
+  /// Takes the SFU credentials of a coordinator join and returns null, or
+  /// returns how the join ends without an SFU: on HLS, or with a retry.
+  JoinOutcome? _takeCoordinatorJoin(Result<_CoordinatorJoinResult> result) {
+    switch (result) {
+      case Success(data: _SfuJoin(:final credentials)):
+        _credentials = credentials;
+        return null;
+      case Success(data: final _HlsGrant grant):
+        return _joinHls(grant);
+      case final Failure failure:
+        _call._logger.e(() => '[join] coordinator joining failed: $failure');
+        return JoinRetry(failure.videoError, failure.stackTrace);
+    }
+  }
+
   Future<Result<_CoordinatorJoinResult>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
@@ -1152,16 +1156,7 @@ class CallConnectionCoordinator {
       return failureWithError('call was left');
     }
 
-    // Only a first join may move the viewer to HLS, and only before it set up
-    // an SFU session: a retry after a failed SFU connection, a rejoin and a
-    // migration stay on WebRTC.
-    final hlsPlayerFactory = _call._host.options.hlsPlayerFactory;
-    final allowHlsPlayback =
-        _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
-        _session == null &&
-        _supersededSessions.isEmpty &&
-        enableHlsPlayback &&
-        (hlsPlayerFactory?.isSupported ?? false);
+    final allowHlsPlayback = _allowsHlsPlayback(enabled: enableHlsPlayback);
     _unifiedSessionId ??= const Uuid().v4();
 
     final reporter = _call._host.clientEventReporter;
@@ -1209,13 +1204,11 @@ class CallConnectionCoordinator {
       return failureWithError('call was left');
     }
 
-    final playback = switch (joinResult.data.transport) {
-      CallJoinTransportHls(:final playback) => playback,
-      CallJoinTransportSfu() => null,
-    };
-    final playbackError = playback == null
-        ? null
-        : _validatePlayback(playback, allowed: allowHlsPlayback);
+    final transport = joinResult.data.transport;
+    final playbackError = _validateTransport(
+      transport,
+      allowHls: allowHlsPlayback,
+    );
     if (playbackError != null) {
       _call._logger.e(() => '[joinCall] ${playbackError.message}');
       reporter.failStageWithError(
@@ -1243,10 +1236,7 @@ class CallConnectionCoordinator {
       ),
     );
 
-    // Apply call settings to connect options only when not reconnecting. An
-    // HLS viewer publishes nothing, so its devices are left alone.
-    if (_reconnectStrategy == SfuReconnectionStrategy.unspecified &&
-        playback == null) {
+    if (_appliesJoinSettings(transport)) {
       await _call._media.applyJoinSettings(
         receivedOrCreated.data.metadata.settings,
         joinOptions: connectOptions,
@@ -1278,7 +1268,7 @@ class CallConnectionCoordinator {
     );
 
     // An HLS viewer sends no audio, so noise cancellation stays off.
-    if (playback == null) {
+    if (transport is CallJoinTransportSfu) {
       _call._noiseCancellation.onCoordinatorJoined(
         joinResult.data.metadata.settings,
         isFirstJoin: _reconnectStrategy == SfuReconnectionStrategy.unspecified,
@@ -1288,6 +1278,36 @@ class CallConnectionCoordinator {
     _call._logger.v(() => '[joinCall] completed: $joined');
     return Result.success(joined);
   }
+
+  /// Whether this join may ask for HLS: when [enabled], with a supported HLS
+  /// player. Only a first join may move the viewer to HLS, and only before it
+  /// set up an SFU session: a retry after a failed SFU connection, a rejoin
+  /// and a migration stay on WebRTC.
+  bool _allowsHlsPlayback({required bool enabled}) =>
+      enabled &&
+      _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
+      _session == null &&
+      _supersededSessions.isEmpty &&
+      (_call._host.options.hlsPlayerFactory?.isSupported ?? false);
+
+  /// Whether the join applies the call settings to the connect options: only
+  /// when not reconnecting. An HLS viewer publishes nothing, so its devices
+  /// are left alone.
+  bool _appliesJoinSettings(CallJoinTransport transport) =>
+      _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
+      transport is CallJoinTransportSfu;
+
+  /// Why the join cannot use [transport], or null when it can.
+  UnsupportedPlaybackException? _validateTransport(
+    CallJoinTransport transport, {
+    required bool allowHls,
+  }) => switch (transport) {
+    CallJoinTransportSfu() => null,
+    CallJoinTransportHls(:final playback) => _validatePlayback(
+      playback,
+      allowed: allowHls,
+    ),
+  };
 
   /// Why the join cannot use [playback], or null when it can. A grant comes
   /// without SFU credentials, so the join cannot fall back to WebRTC.
