@@ -333,4 +333,28 @@ void main() {
     final pip = calls.where((c) => c.method == 'setPictureInPictureEnabled');
     expect(pip.map((c) => (c.arguments as Map)['enabled']), [true, false]);
   });
+
+  test('sends the picture-in-picture frame on iOS only', () async {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final player = MethodChannelHlsPlayer(playlistUrl: _url);
+    const frame = Rect.fromLTWH(10, 20, 300, 200);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await player.setPictureInPictureFrame(frame, fill: false);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await player.setPictureInPictureFrame(frame, fill: true);
+    await player.dispose();
+
+    final frames = calls.where((c) => c.method == 'setPictureInPictureFrame');
+    expect(frames.map((c) => c.arguments), [
+      {
+        'playerId': 7,
+        'x': 10.0,
+        'y': 20.0,
+        'width': 300.0,
+        'height': 200.0,
+        'fill': true,
+      },
+    ]);
+  });
 }
