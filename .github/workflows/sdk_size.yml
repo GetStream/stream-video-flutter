@@ -79,11 +79,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # Pinned, so a runner image update doesn't change the iOS numbers.
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
-        with:
-          xcode-version: "27.1"
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
