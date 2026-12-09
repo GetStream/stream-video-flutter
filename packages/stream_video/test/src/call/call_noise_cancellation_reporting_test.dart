@@ -518,6 +518,6 @@ CoordinatorJoined _joinedWithSettings(CallSettings settings) {
       users: const {},
       members: const {},
     ),
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
   );
 }
