@@ -380,11 +380,11 @@ class StreamVideo extends Disposable {
 
   async.CancelableOperation<Result<UserToken>>? _connectOperation;
 
-  /// Incremented by each [_connect] and [_disconnect], so a stale connect can
-  /// tell it was cancelled or replaced.
+  /// Incremented by each [_connect], [_disconnect] and [dispose], so a stale
+  /// connect can tell it was cancelled or replaced.
   int _connectAttempt = 0;
 
-  /// The [_connectAttempt] value set by the last [_disconnect].
+  /// The [_connectAttempt] value set by the last [_disconnect] or [dispose].
   int? _disconnectAttempt;
   async.CancelableOperation<Result<None>>? _disconnectOperation;
 
@@ -467,10 +467,13 @@ class StreamVideo extends Disposable {
     final tokenResult = await _tokenManager.getToken();
     if (tokenResult is! Success<UserToken>) {
       _logger.e(() => '[connect] token fetching failed: $tokenResult');
-      _connectionState = ConnectionState.failed(
-        _state.currentUser.id,
-        error: (tokenResult as Failure).error,
-      );
+      // A disconnect or a newer connect keeps its own state.
+      if (attempt == _connectAttempt && !_connectionState.isDisconnected) {
+        _connectionState = ConnectionState.failed(
+          _state.currentUser.id,
+          error: (tokenResult as Failure).error,
+        );
+      }
       return tokenResult;
     }
 
@@ -591,6 +594,9 @@ class StreamVideo extends Disposable {
   @override
   Future<void> dispose() async {
     _logger.i(() => '[dispose]');
+
+    _disconnectAttempt = ++_connectAttempt;
+    await _connectOperation?.cancel();
 
     if (!_connectionState.isDisconnected) {
       await _client.disconnectUser();

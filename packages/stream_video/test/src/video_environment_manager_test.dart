@@ -181,6 +181,60 @@ void main() {
       },
     );
 
+    test('a dispose during the wait keeps the WS closed', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+
+      final streamVideo = StreamVideo.create(
+        'test-api-key',
+        user: User.regular(userId: 'test-user'),
+        userToken: _token,
+        options: StreamVideoOptions(
+          autoConnect: false,
+          coordinatorWsUrl:
+              'ws://${server.address.host}:${server.port}/video/connect',
+        ),
+      );
+
+      final connect = streamVideo.connect();
+      await pumpEventQueue();
+      await streamVideo.dispose();
+
+      collection.complete(_collected);
+      expect(await connect, isA<Failure>());
+      await pumpEventQueue();
+      expect(streamVideo.state.connection.value.isConnected, isFalse);
+      await waitForStrayRequest();
+      expect(wsRequest.isCompleted, isFalse);
+    });
+
+    test(
+      'a token failure after a disconnect keeps StreamVideo disconnected',
+      () async {
+        final token = Completer<String>();
+
+        final streamVideo = StreamVideo.create(
+          'test-api-key',
+          user: User.regular(userId: 'test-user'),
+          tokenLoader: (_) => token.future,
+          options: StreamVideoOptions(
+            autoConnect: false,
+            coordinatorWsUrl:
+                'ws://${server.address.host}:${server.port}/video/connect',
+          ),
+        );
+
+        final connect = streamVideo.connect();
+        await pumpEventQueue();
+        await streamVideo.disconnect();
+
+        token.completeError(Exception('token fetch failed'));
+        expect(await connect, isA<Failure>());
+        await pumpEventQueue();
+        expect(streamVideo.state.connection.value.isDisconnected, isTrue);
+      },
+    );
+
     test('a stale connect keeps a newer connect connecting', () async {
       final collection = Completer<VideoEnvironment>();
       VideoEnvironmentCollector.override = () => collection.future;
