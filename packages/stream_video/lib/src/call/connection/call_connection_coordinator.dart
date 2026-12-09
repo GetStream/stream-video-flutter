@@ -797,7 +797,7 @@ class CallConnectionCoordinator {
       return const JoinCancelled();
     }
 
-    if (joinedResult is! Success<CallJoinTransport>) {
+    if (joinedResult is! Success<_CoordinatorJoinResult>) {
       _call._logger.e(() => '[join] coordinator joining failed: $joinedResult');
 
       final failure = joinedResult as Failure;
@@ -805,9 +805,9 @@ class CallConnectionCoordinator {
     }
 
     switch (joinedResult.data) {
-      case CallJoinTransportHls(:final playback):
-        return _joinHls(playback);
-      case CallJoinTransportSfu(:final credentials):
+      case final _HlsGrant grant:
+        return _joinHls(grant);
+      case _SfuJoin(:final credentials):
         _credentials = credentials;
     }
 
@@ -1045,7 +1045,7 @@ class CallConnectionCoordinator {
   }
 
   /// Joins on the coordinator unless the credentials can be reused.
-  Future<Result<CallJoinTransport>> _joinIfNeeded({
+  Future<Result<_CoordinatorJoinResult>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
     String? forceMigratingFrom,
@@ -1112,7 +1112,10 @@ class CallConnectionCoordinator {
           );
           _session?.setTraceEnabled(_sfuStatsOptions!.enableRtcStats);
 
-          return Result.success(success.data.transport);
+          return Result.success(switch (success.data.transport) {
+            CallJoinTransportSfu(:final credentials) => _SfuJoin(credentials),
+            CallJoinTransportHls(:final playback) => _HlsGrant(playback),
+          });
         },
         failure: (failure) {
           _call._logger.e(() => '[joinIfNeeded] failed: $failure');
@@ -1125,7 +1128,7 @@ class CallConnectionCoordinator {
     _call._logger.w(
       () => '[joinIfNeeded] rejected (already joined): $_credentials',
     );
-    return Result.success(CallJoinTransportSfu(credentials));
+    return Result.success(_SfuJoin(credentials));
   }
 
   Future<Result<CallJoinedData>> _performJoinCallRequest({
@@ -1310,13 +1313,15 @@ class CallConnectionCoordinator {
   /// Completes a join the coordinator sent to HLS: no SFU session, peer
   /// connections, local media or RTC stats. The coordinator socket keeps
   /// delivering the call's events.
-  JoinOutcome _joinHls(PlaybackResponse grant) {
-    _call._logger.i(() => '[join] joined over HLS (reason: ${grant.reason})');
+  JoinOutcome _joinHls(_HlsGrant grant) {
+    _call._logger.i(
+      () => '[join] joined over HLS (reason: ${grant.playback.reason})',
+    );
 
     final hls = CallHlsPlayback(
       stateManager: _call._stateManager,
       playerFactory: _call._host.options.hlsPlayerFactory!,
-      playlistUrl: grant.playlistUrl,
+      playlistUrl: grant.playback.playlistUrl,
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
@@ -2974,4 +2979,23 @@ class CallConnectionCoordinator {
       await track.stop();
     }
   }
+}
+
+/// What a coordinator join gave: an SFU to connect to, or an HLS grant.
+sealed class _CoordinatorJoinResult {
+  const _CoordinatorJoinResult();
+}
+
+/// The credentials of the SFU to connect to.
+final class _SfuJoin extends _CoordinatorJoinResult {
+  const _SfuJoin(this.credentials);
+
+  final CallCredentials credentials;
+}
+
+/// The HLS playback the coordinator granted at join.
+final class _HlsGrant extends _CoordinatorJoinResult {
+  const _HlsGrant(this.playback);
+
+  final PlaybackResponse playback;
 }
