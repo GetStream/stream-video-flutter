@@ -6,7 +6,6 @@ import 'package:stream_video_hls/stream_video_hls.dart';
 
 import '../core/model/environment.dart';
 import '../core/repos/token_service.dart';
-import '../widgets/hls_video.dart';
 import 'login_screen.dart';
 
 class LivestreamDemoScreen extends StatefulWidget {
@@ -115,7 +114,9 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
       return LivestreamPlayer(
         call: call,
         backButtonBuilder: _closeButton,
-        hls: const LivestreamHlsOptions(videoBuilder: buildHlsVideo),
+        hls: const LivestreamHlsOptions(
+          videoBuilder: StreamHlsVideoRenderer.builder,
+        ),
         pictureInPictureConfiguration: const PictureInPictureConfiguration(
           enablePictureInPicture: true,
         ),
