@@ -57,12 +57,12 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
       );
     } else {
       pendingForPrefix[trackType] =
-          (TrackState.remote(
-                    subscribed: true,
-                    received: true,
-                  )
-                  as RemoteTrackState)
-              .copyWith(receivedMediaId: receivedMediaId);
+          TrackState.remote(
+                subscribed: true,
+                received: true,
+                receivedMediaId: receivedMediaId,
+              )
+              as RemoteTrackState;
 
       _logger.d(
         () => '[updatePendingSubscriberTrack] Added: $trackIdPrefix:$trackType',

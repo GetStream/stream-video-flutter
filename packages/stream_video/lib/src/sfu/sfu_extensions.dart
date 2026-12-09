@@ -62,19 +62,14 @@ TrackState _restoredTrackState(
     return TrackState.base(isLocal: isLocal);
   }
 
-  final restored =
-      TrackState.remote(
-            subscribed: previous.subscribed,
-            videoDimension: previous.videoDimension,
-            received: subscriberReused && previous.received,
-          )
-          as RemoteTrackState;
-
-  // The media received on a reused subscriber is still the same, so the
-  // participant stays equal and its video is not rebuilt for nothing.
-  return subscriberReused
-      ? restored.copyWith(receivedMediaId: previous.receivedMediaId)
-      : restored;
+  return TrackState.remote(
+    subscribed: previous.subscribed,
+    videoDimension: previous.videoDimension,
+    received: subscriberReused && previous.received,
+    // The media received on a reused subscriber is still the same, so the
+    // participant stays equal and its video is not rebuilt for nothing.
+    receivedMediaId: subscriberReused ? previous.receivedMediaId : null,
+  );
 }
 
 extension SfuParticipantListX on Iterable<SfuParticipant> {

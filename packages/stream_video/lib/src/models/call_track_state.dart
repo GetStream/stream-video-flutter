@@ -27,6 +27,7 @@ abstract class TrackState extends Equatable {
     bool received = false,
     RtcMediaDevice? audioSinkDevice,
     RtcVideoDimension? videoDimension,
+    @internal String? receivedMediaId,
   }) {
     return RemoteTrackState._(
       muted: muted,
@@ -34,6 +35,7 @@ abstract class TrackState extends Equatable {
       received: received,
       audioSinkDevice: audioSinkDevice,
       videoDimension: videoDimension,
+      receivedMediaId: receivedMediaId,
     );
   }
 
