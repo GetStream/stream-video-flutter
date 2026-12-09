@@ -47,7 +47,6 @@ class CallHlsPlayback {
   /// Reports whether the autoplay policy blocks the player, with what resumes
   /// it from a gesture, or null once it no longer does.
   final void Function(Future<void> Function()? resume)? _setPlaybackBlocked;
-  bool _blocked = false;
   String? _audioOutputId;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
@@ -192,7 +191,7 @@ class CallHlsPlayback {
   Future<void> _releaseSession() async {
     final session = _session;
     _session = null;
-    _setBlocked(false);
+    if (session != null) _setBlocked(session, false);
     // Events the player reports while it stops are dropped: the session is
     // released.
     await session?.release(
@@ -218,7 +217,7 @@ class CallHlsPlayback {
         if (_paused) _run('pause', session.player.pause());
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         session.stage = _HlsLoadStage.loaded;
-        _setBlocked(false);
+        _setBlocked(session, false);
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
       case HlsPlayerStateChanged(state: HlsPlaybackState.ended):
@@ -234,7 +233,7 @@ class CallHlsPlayback {
       case HlsPlayerRecoverableError(:final code):
         session.tracer.onError(code);
       case HlsPlayerAutoplayBlocked():
-        _setBlocked(true);
+        _setBlocked(session, true);
         _updateLoadTimer(session);
       case HlsPlayerFailed(:final error):
         _fail(session, error);
@@ -245,7 +244,7 @@ class CallHlsPlayback {
   /// not wait for a gesture: neither is a slow load.
   void _updateLoadTimer(_HlsPlayerSession session) {
     final loading =
-        session.stage == _HlsLoadStage.loading && !_paused && !_blocked;
+        session.stage == _HlsLoadStage.loading && !_paused && !session.blocked;
     session.setLoadTimer(
       loading ? loadTimeout : null,
       onTimeout: () {
@@ -262,10 +261,10 @@ class CallHlsPlayback {
     );
   }
 
-  /// Reports whether the current player waits for a gesture to play.
-  void _setBlocked(bool blocked) {
-    if (blocked == _blocked) return;
-    _blocked = blocked;
+  /// Reports whether the player of [session] waits for a gesture to play.
+  void _setBlocked(_HlsPlayerSession session, bool blocked) {
+    if (blocked == session.blocked) return;
+    session.blocked = blocked;
     _setPlaybackBlocked?.call(blocked ? _resumeBlocked : null);
   }
 
@@ -277,7 +276,7 @@ class CallHlsPlayback {
     // The call left, or the player was replaced, while it resumed.
     if (_disposed || !identical(session, _session)) return;
     // The player reports a new block when the browser still refuses.
-    _setBlocked(false);
+    _setBlocked(session, false);
     _updateLoadTimer(session);
   }
 
@@ -417,6 +416,10 @@ class _HlsPlayerSession {
   final HlsStatsReporter? reporter;
 
   _HlsLoadStage stage = _HlsLoadStage.created;
+
+  /// Whether the autoplay policy keeps the player from playing until a
+  /// gesture.
+  bool blocked = false;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions
