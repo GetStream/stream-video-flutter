@@ -119,6 +119,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
 
     private var pictureInPicture = PictureInPicture.disabled
 
+    /// Where the app shows the video, in the key window's points, and how
+    /// the video fills it. The window returns there when it closes.
+    private var restoreFrame: (frame: CGRect, gravity: AVLayerVideoGravity)?
+
+    /// The player layer's frame while the app shows the video itself.
+    private static let hiddenLayerFrame = CGRect(x: 0, y: 0, width: 1, height: 1)
+
     /// Lets the video move to a picture-in-picture window when the app goes
     /// to the background, or stops that. The window plays from a player layer
     /// on the same player, kept at a 1-point size in the key window's root
@@ -151,7 +158,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         // Inside the root view controller's view: iOS does not start the
         // window automatically for a layer hosted by the window itself.
         let host = window.rootViewController?.view ?? window
-        layer.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+        layer.frame = Self.hiddenLayerFrame
         layer.videoGravity = .resizeAspect
         host.layer.addSublayer(layer)
 
@@ -182,6 +189,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         }
     }
 
+    /// Sets where the app shows the video, so the picture-in-picture window
+    /// shrinks back into it when it closes. `frame` is in the key window's
+    /// points; `fill` is whether the video covers it rather than fits in it.
+    func setPictureInPictureFrame(_ frame: CGRect, fill: Bool) {
+        restoreFrame = (frame, fill ? .resizeAspectFill : .resizeAspect)
+    }
+
     /// Whether the picture-in-picture window can start now.
     var isPictureInPicturePossible: Bool {
         guard case let .ready(_, controller) = pictureInPicture else { return false }
@@ -209,8 +223,36 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         _ pictureInPictureController: AVPictureInPictureController,
         restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
     ) {
-        // The app's own view still shows the video.
+        // The window animates back into the layer's frame, so the layer
+        // takes the video's place in the app until the window has closed.
+        if case let .ready(layer, _) = pictureInPicture, let restoreFrame {
+            // The frame is in the window's points; the layer's host is the
+            // root view, which usually covers the window.
+            let frame = Self.keyWindow().flatMap { window in
+                layer.superlayer?.convert(restoreFrame.frame, from: window.layer)
+            } ?? restoreFrame.frame
+            setLayer(layer, frame: frame, gravity: restoreFrame.gravity)
+        }
         completionHandler(true)
+    }
+
+    func pictureInPictureControllerDidStopPictureInPicture(
+        _ pictureInPictureController: AVPictureInPictureController
+    ) {
+        // The app's own view shows the video again.
+        if case let .ready(layer, _) = pictureInPicture {
+            setLayer(layer, frame: Self.hiddenLayerFrame, gravity: .resizeAspect)
+        }
+    }
+
+    /// Moves and resizes `layer` at once, without Core Animation's implicit
+    /// animation.
+    private func setLayer(_ layer: AVPlayerLayer, frame: CGRect, gravity: AVLayerVideoGravity) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.frame = frame
+        layer.videoGravity = gravity
+        CATransaction.commit()
     }
 
     func pictureInPictureController(

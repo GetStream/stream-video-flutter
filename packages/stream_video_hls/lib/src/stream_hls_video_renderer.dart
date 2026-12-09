@@ -97,13 +97,14 @@ class _HlsVideo extends StatefulWidget {
   State<_HlsVideo> createState() => _HlsVideoState();
 }
 
-class _HlsVideoState extends State<_HlsVideo> {
+class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
     unawaited(widget.player.start());
     widget.player.videoSize.addListener(_reportSize);
     _setPictureInPicture();
+    WidgetsBinding.instance.addObserver(this);
     // A renderer that mounts after the size is known gets no listener call.
     WidgetsBinding.instance.addPostFrameCallback((_) => _reportSize());
   }
@@ -140,6 +141,40 @@ class _HlsVideoState extends State<_HlsVideo> {
     );
   }
 
+  // The app becomes inactive before iOS opens the picture-in-picture window,
+  // so the window knows where to return to when it closes.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive) _reportPictureInPictureFrame();
+  }
+
+  void _reportPictureInPictureFrame() {
+    final player = _pictureInPicturePlayer;
+    final box = context.findRenderObject();
+    if (player == null || box is! RenderBox || !box.hasSize) return;
+    final videoSize = widget.player.videoSize.value;
+    final fit = videoSize == null || videoSize.isEmpty
+        ? widget.videoFit
+        : resolveVideoFit(
+            widget.videoFit,
+            videoAspectRatio: videoSize.aspectRatio,
+            viewSize: box.size,
+          );
+    unawaited(
+      player
+          .setPictureInPictureFrame(
+            box.localToGlobal(Offset.zero) & box.size,
+            fill: fit == VideoFit.cover,
+          )
+          .catchError(
+            (Object e) => streamLog.w(
+              'SV:StreamHlsVideoRenderer',
+              () => 'Reporting the picture-in-picture frame failed: $e',
+            ),
+          ),
+    );
+  }
+
   /// Withdraws this renderer's request from [player], if it made one.
   void _withdrawPictureInPicture(HlsPlayer? player) {
     if (player == null || !identical(player, _pictureInPicturePlayer)) return;
@@ -171,6 +206,7 @@ class _HlsVideoState extends State<_HlsVideo> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     // The player outlives the renderer; its window goes with this request.
     _withdrawPictureInPicture(_pictureInPicturePlayer);
     widget.player.videoSize.removeListener(_reportSize);

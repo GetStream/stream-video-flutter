@@ -17,6 +17,7 @@ import 'stream_hls_player.dart';
 /// - `start`, `pause`, `resume`, `dispose`
 /// - `setMuted {muted}`
 /// - `setPictureInPictureEnabled {enabled}` (iOS)
+/// - `setPictureInPictureFrame {x, y, width, height, fill}` (iOS)
 /// - `isPictureInPicturePossible` → bool (iOS, for tests)
 /// - `isPictureInPictureSupported` → bool, without a `playerId` (iOS, for
 ///   tests)
@@ -207,6 +208,24 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
     if (--_pictureInPictureRequests == 0) {
       await _setPictureInPictureEnabled(false);
     }
+  }
+
+  /// Tells iOS where the video is on screen, in logical pixels from the top
+  /// left of the Flutter view, so the picture-in-picture window returns
+  /// there when it closes. [fill] is whether the video covers [frame],
+  /// cropping its edges, rather than fitting inside it.
+  Future<void> setPictureInPictureFrame(
+    Rect frame, {
+    required bool fill,
+  }) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    await _call('setPictureInPictureFrame', {
+      'x': frame.left,
+      'y': frame.top,
+      'width': frame.width,
+      'height': frame.height,
+      'fill': fill,
+    });
   }
 
   Future<void> _setPictureInPictureEnabled(bool enabled) async {

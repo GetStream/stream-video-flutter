@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
+import 'package:stream_video_hls/src/method_channel_hls_player.dart';
 import 'package:stream_video_hls/src/stream_hls_player.dart';
 import 'package:stream_video_hls/stream_video_hls.dart';
 
@@ -16,6 +18,7 @@ void main() {
     WidgetTester tester, {
     VideoFit videoFit = VideoFit.adaptive,
     Size size = const Size(400, 800),
+    bool enablePictureInPicture = false,
   }) async {
     await tester.pumpWidget(
       Directionality(
@@ -23,7 +26,11 @@ void main() {
         child: Center(
           child: SizedBox.fromSize(
             size: size,
-            child: StreamHlsVideoRenderer(call: call, videoFit: videoFit),
+            child: StreamHlsVideoRenderer(
+              call: call,
+              videoFit: videoFit,
+              enablePictureInPicture: enablePictureInPicture,
+            ),
           ),
         ),
       ),
@@ -69,7 +76,7 @@ void main() {
     await pumpRenderer(tester);
 
     expect(find.byKey(_FakePlayer.videoKey), findsNothing);
-    expect(call.player!.starts, 0);
+    expect((call.player! as _FakePlayer).starts, 0);
   });
 
   testWidgets('starts the player once and shows its video', (tester) async {
@@ -124,6 +131,87 @@ void main() {
     expect(find.byKey(_FakePlayer.videoKey), findsOneWidget);
   });
 
+  group('picture in picture on iOS', () {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel(hlsChannelName);
+    late List<MethodCall> calls;
+
+    setUp(() {
+      calls = [];
+      messenger.setMockMethodCallHandler(channel, (methodCall) async {
+        calls.add(methodCall);
+        if (methodCall.method == 'create') {
+          return {'playerId': 7, 'textureId': 42};
+        }
+        return null;
+      });
+    });
+
+    tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    Future<void> goInactive(WidgetTester tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await tester.pump();
+    }
+
+    Iterable<Object?> sentFrames() => calls
+        .where((c) => c.method == 'setPictureInPictureFrame')
+        .map((c) => c.arguments);
+
+    testWidgets(
+      'reports where the video is when the app goes inactive',
+      (
+        tester,
+      ) async {
+        // Not disposed: closing its unheard events would never complete.
+        final player = MethodChannelHlsPlayer(playlistUrl: _url);
+        call.player = player;
+        await pumpRenderer(
+          tester,
+          videoFit: VideoFit.cover,
+          size: const Size(400, 300),
+          enablePictureInPicture: true,
+        );
+
+        await goInactive(tester);
+
+        // Centred in the 800x600 test view.
+        expect(sentFrames(), [
+          {
+            'playerId': 7,
+            'x': 200.0,
+            'y': 150.0,
+            'width': 400.0,
+            'height': 300.0,
+            'fill': true,
+          },
+        ]);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'reports nothing without picture in picture',
+      (tester) async {
+        // Not disposed: closing its unheard events would never complete.
+        final player = MethodChannelHlsPlayer(playlistUrl: _url);
+        call.player = player;
+        await pumpRenderer(tester, size: const Size(400, 300));
+
+        await goInactive(tester);
+
+        expect(sentFrames(), isEmpty);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  });
+
   testWidgets('shows nothing once playback failed', (tester) async {
     call.player = _FakePlayer();
     await pumpRenderer(tester);
@@ -155,7 +243,7 @@ class _FakeCall extends Fake implements Call {
     sync: true,
   );
 
-  _FakePlayer? player;
+  HlsPlayer? player;
 
   set playbackType(PlaybackType value) =>
       _state.value = _state.value.copyWith(playbackType: value);
