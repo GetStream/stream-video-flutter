@@ -2,7 +2,7 @@
 
 * [Linux/Windows] Fixed a `FormatException` when creating a microphone track.
 * [Linux/Windows] `getUserMedia` now selects the audio devices by the ids `getSources` reports.
-* [iOS/macOS] fix: attaching a video renderer to a track no longer blocks the main thread while a call starts.
+* [iOS/macOS] fix: attaching a texture video renderer to a track no longer blocks the main thread while a call starts.
 * Updated WebRTC to 156.0.7 on Android, iOS and macOS, and to m150.7871.09 on Windows and Linux.
 * **Breaking:** [Android] uses the repackaged WebRTC build, `stream-video-webrtc-android-repackaged`. Its classes are in `io.getstream.webrtc` instead of `org.webrtc`.
 * **Breaking:** [Android] an app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the repackaged build is only published to that repository.
