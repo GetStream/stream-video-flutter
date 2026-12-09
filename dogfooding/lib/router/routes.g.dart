@@ -19,11 +19,13 @@ List<RouteBase> get $appRoutes => [
 RouteBase get $homeRoute => GoRouteData.$route(
   path: '/',
   name: 'home',
+  hasOverriddenOnExit: false,
   factory: $HomeRoute._fromState,
   routes: [
     GoRouteData.$route(
       path: 'join/:callId',
       name: 'join',
+      hasOverriddenOnExit: false,
       factory: $JoinRoute._fromState,
     ),
   ],
@@ -76,6 +78,7 @@ mixin $JoinRoute on GoRouteData {
 RouteBase get $loginRoute => GoRouteData.$route(
   path: '/login',
   name: 'login',
+  hasOverriddenOnExit: false,
   factory: $LoginRoute._fromState,
 );
 
@@ -102,6 +105,7 @@ mixin $LoginRoute on GoRouteData {
 RouteBase get $lobbyRoute => GoRouteData.$route(
   path: '/lobby',
   name: 'lobby',
+  hasOverriddenOnExit: false,
   factory: $LobbyRoute._fromState,
 );
 
@@ -135,6 +139,7 @@ mixin $LobbyRoute on GoRouteData {
 RouteBase get $livestreamRoute => GoRouteData.$route(
   path: '/livestream',
   name: 'livestream',
+  hasOverriddenOnExit: false,
   factory: $LivestreamRoute._fromState,
 );
 
@@ -166,6 +171,7 @@ mixin $LivestreamRoute on GoRouteData {
 RouteBase get $callRoute => GoRouteData.$route(
   path: '/call',
   name: 'call',
+  hasOverriddenOnExit: false,
   factory: $CallRoute._fromState,
 );
 
@@ -205,6 +211,7 @@ mixin $CallRoute on GoRouteData {
 RouteBase get $callParticipantsRoute => GoRouteData.$route(
   path: '/call/participants',
   name: 'participants',
+  hasOverriddenOnExit: false,
   factory: $CallParticipantsRoute._fromState,
 );
 
@@ -236,6 +243,7 @@ mixin $CallParticipantsRoute on GoRouteData {
 RouteBase get $callStatsRoute => GoRouteData.$route(
   path: '/call/stats',
   name: 'stats',
+  hasOverriddenOnExit: false,
   factory: $CallStatsRoute._fromState,
 );
 
