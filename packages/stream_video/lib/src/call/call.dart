@@ -1937,12 +1937,6 @@ class Call {
       applied = false;
     }
 
-    // The call may have started leaving while the visibility was written.
-    if (_dropsViewportUpdates) {
-      _logger.v(() => '[applyViewportAggregate] dropped (call left): $track');
-      return false;
-    }
-
     // A viewport can measure a track for somebody the call does not have yet,
     // or has already lost, such as a tile hidden as its participant leaves.
     // Not applied, so it is driven again.
@@ -1977,25 +1971,16 @@ class Call {
       );
     }
 
-    if (subscriptionResult.isFailure) {
-      // A request in flight as the call leaves, or one cancelled when the
-      // call is disposed, fails; so does one the SFU no longer knows the
-      // session of.
-      if (_dropsViewportUpdates) {
-        _logger.d(
-          () => '[applyViewportAggregate] subscription dropped (call left)',
-        );
-      } else {
-        _logger.w(
-          () =>
-              '[applyViewportAggregate] subscription failed: '
-              '$subscriptionResult',
-        );
-      }
-      applied = false;
+    // A request cancelled when the call is disposed fails too, which is
+    // expected once it leaves.
+    if (subscriptionResult.isFailure && !_dropsViewportUpdates) {
+      _logger.w(
+        () =>
+            '[applyViewportAggregate] subscription failed: $subscriptionResult',
+      );
     }
 
-    return applied;
+    return applied && subscriptionResult.isSuccess;
   }
 
   CallParticipantState? _participantBySessionId(String sessionId) {

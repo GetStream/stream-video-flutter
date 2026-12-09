@@ -136,11 +136,6 @@ class DynascaleManager {
       () => '[setSubscriptions] subscriptionChanges: $subscriptionChanges',
     );
 
-    // Disposed with the call.
-    if (_currentTrackSubscriptionsSubject.isClosed) {
-      return const Result.success(none);
-    }
-
     final participants = stateManager.callState.callParticipants;
     final exclude = {SfuTrackType.video, SfuTrackType.screenShare};
     final subscriptions = <String, SfuSubscriptionDetails>{
@@ -159,12 +154,7 @@ class DynascaleManager {
     _currentTrackSubscriptionsSubject.add(subscriptions);
 
     // Without a session, or once the call leaves, nothing goes to the SFU.
-    if (!_hasSession) return const Result.success(none);
-
-    final result = await sfuClient.update(
-      sessionId: sessionId,
-      subscriptions: getTrackSubscriptions().values,
-    );
+    final result = await applyTrackSubscriptions();
 
     _logger.v(() => '[setSubscriptions] result: $result');
     return result;
