@@ -13,9 +13,7 @@ import 'hls_player.dart';
 /// loading, seeking or pausing is not a stall.
 @internal
 class HlsStatsTracer {
-  HlsStatsTracer() {
-    _stateSince = _now;
-  }
+  HlsStatsTracer() : _span = _StateSpan(HlsPlaybackState.loading, _clockMs());
 
   /// The events one report carries at most.
   static const maxEventsPerReport = 100;
@@ -25,19 +23,19 @@ class HlsStatsTracer {
 
   final _events = <HLSPlayerEvent>[];
 
-  HlsPlaybackState _state = HlsPlaybackState.loading;
-  late int _stateSince;
+  /// What the player has been doing since when; null once stopped.
+  _Span? _span;
 
   int _watchMs = 0;
   int _stallCount = 0;
   int _stallMs = 0;
   int _maxStallMs = 0;
-  bool _isStalled = false;
-  bool _isStopped = false;
   bool _sawFirstFrame = false;
   String? _errorCode;
 
-  int get _now => clock.now().millisecondsSinceEpoch;
+  int get _now => _clockMs();
+
+  static int _clockMs() => clock.now().millisecondsSinceEpoch;
 
   /// The code the session ends with: the failure, or the error playback has
   /// not recovered from, if any.
@@ -48,23 +46,25 @@ class HlsStatsTracer {
 
   /// The player moved to [next].
   void onState(HlsPlaybackState next) {
-    if (_isStopped || next == _state) return;
+    final span = _span;
+    if (span == null || next == span.state) return;
 
-    _closeSpan();
+    final now = _closeSpan(span);
     if (next == HlsPlaybackState.playing) _errorCode = null;
     if (next == HlsPlaybackState.buffering &&
-        _state == HlsPlaybackState.playing) {
-      _isStalled = true;
+        span.state == HlsPlaybackState.playing) {
       _stallCount++;
       _trace('stall_start');
+      _span = _StallSpan(now);
+    } else {
+      _span = _StateSpan(next, now);
     }
     if (next == HlsPlaybackState.ended) _trace('stream_ended');
-    _state = next;
   }
 
   /// The player rendered its first frame.
   void onFirstFrame() {
-    if (_isStopped || _sawFirstFrame) return;
+    if (_span == null || _sawFirstFrame) return;
     _sawFirstFrame = true;
     _trace('first_frame');
   }
@@ -72,7 +72,7 @@ class HlsStatsTracer {
   /// An error the player still retries. The session ends with it unless
   /// playback recovers; a repeat of the current code is not traced again.
   void onError(String code) {
-    if (_isStopped) return;
+    if (_span == null) return;
     if (code != _errorCode) _trace('error', {'code': code});
     _errorCode = code;
   }
@@ -83,9 +83,10 @@ class HlsStatsTracer {
 
   /// Stops counting. The totals stay as they are.
   void stop() {
-    if (_isStopped) return;
-    _closeSpan();
-    _isStopped = true;
+    final span = _span;
+    if (span == null) return;
+    _closeSpan(span);
+    _span = null;
   }
 
   /// The totals so far, the span in progress included.
@@ -96,9 +97,10 @@ class HlsStatsTracer {
     int maxStallDurationMs,
   })
   sample() {
-    final open = _isStopped ? 0 : _now - _stateSince;
-    final watching = _state == HlsPlaybackState.playing ? open : 0;
-    final stalled = _isStalled ? open : 0;
+    final span = _span;
+    final open = span == null ? 0 : _now - span.since;
+    final watching = span?.state == HlsPlaybackState.playing ? open : 0;
+    final stalled = span is _StallSpan ? open : 0;
     return (
       watchDurationMs: _watchMs + watching,
       stallCount: _stallCount,
@@ -134,18 +136,48 @@ class HlsStatsTracer {
     if (excess > 0) _events.removeRange(0, excess);
   }
 
-  void _closeSpan() {
+  /// Adds [span] to the totals and returns when it closed.
+  int _closeSpan(_Span span) {
     final now = _now;
-    final elapsed = now - _stateSince;
-    _stateSince = now;
-    if (_state == HlsPlaybackState.playing) _watchMs += elapsed;
-    if (_isStalled) {
-      _isStalled = false;
-      _stallMs += elapsed;
-      if (elapsed > _maxStallMs) _maxStallMs = elapsed;
-      _trace('stall_end', {'duration_ms': elapsed});
+    final elapsed = now - span.since;
+    switch (span) {
+      case _StateSpan(state: HlsPlaybackState.playing):
+        _watchMs += elapsed;
+      case _StateSpan():
+        break;
+      case _StallSpan():
+        _stallMs += elapsed;
+        if (elapsed > _maxStallMs) _maxStallMs = elapsed;
+        _trace('stall_end', {'duration_ms': elapsed});
     }
+    return now;
   }
+}
+
+/// A stretch of time the player spent in one state.
+sealed class _Span {
+  const _Span(this.since);
+
+  /// When the span started, in milliseconds since the epoch.
+  final int since;
+
+  HlsPlaybackState get state;
+}
+
+/// The player in [state], which is not a stall.
+final class _StateSpan extends _Span {
+  const _StateSpan(this.state, super.since);
+
+  @override
+  final HlsPlaybackState state;
+}
+
+/// The player buffering after it played.
+final class _StallSpan extends _Span {
+  const _StallSpan(super.since);
+
+  @override
+  HlsPlaybackState get state => HlsPlaybackState.buffering;
 }
 
 /// The playback stats of [metrics] and the totals of a tracer's sample.
