@@ -379,7 +379,7 @@ void main() {
       return CoordinatorJoined(
         wasCreated: joined.wasCreated,
         metadata: SampleCallData.createCallMetadata(sessionId: 'call-session'),
-        credentials: joined.credentials,
+        transport: joined.transport,
         members: joined.members,
         users: joined.users,
         duration: joined.duration,
@@ -389,7 +389,6 @@ void main() {
           enableHlsStats: enabled,
         ),
         ownCapabilities: const [],
-        playback: _hlsGrant,
       );
     }
 
