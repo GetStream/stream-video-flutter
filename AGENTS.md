@@ -258,6 +258,44 @@ Flutter's defaults instead of the pinned theme, platform and locale.
 - `pumpBeforeTest` defaults to `onlyPumpAndSettle`, which never returns against a
   repeating animation. Pump an explicit duration instead.
 
+## Running the macOS app
+
+A macOS app started by `flutter run -d macos` from an agent's shell gets no
+camera: macOS checks the permission against the process that launched it, the
+agent's terminal, which has no camera entitlement. `getUserMedia` then fails
+with `NotAllowedError` and no prompt appears, even when the microphone works.
+
+Build the app first, then launch it through LaunchServices so it asks for
+permission itself:
+
+```bash
+flutter build macos --debug        # or --profile
+open -n build/macos/Build/Products/Debug/dogfooding.app
+```
+
+`flutter attach` cannot find an app launched that way. To reach its VM service,
+for Marionette or the profiler, pass engine switches as environment variables:
+
+```bash
+open -n \
+  --env FLUTTER_ENGINE_SWITCHES=3 \
+  --env FLUTTER_ENGINE_SWITCH_1=vm-service-port=8199 \
+  --env FLUTTER_ENGINE_SWITCH_2=disable-service-auth-codes \
+  --env FLUTTER_ENGINE_SWITCH_3=enable-dart-profiling \
+  build/macos/Build/Products/Debug/dogfooding.app
+```
+
+The VM service is then at `http://127.0.0.1:8199`, and Marionette connects to
+`ws://127.0.0.1:8199/ws` in debug builds. `enable-dart-profiling` is only needed
+for CPU samples.
+
+- If an earlier launch was refused, the user runs
+  `tccutil reset Camera io.getstream.video.flutter.dogfooding`, then allows the
+  camera and microphone when the app asks.
+- The TestFlight build and a local build share the bundle id but not the
+  permission. After a reset, each asks again.
+- Changing the permission in System Settings quits the app; launch it again.
+
 ## Ready for review
 
 When the human author of a PR says it is ready for review, the agent may:
