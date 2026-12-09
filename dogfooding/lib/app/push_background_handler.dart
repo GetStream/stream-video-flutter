@@ -9,10 +9,10 @@ import '../di/injector.dart';
 import '../firebase_options.dart';
 
 /// Builds the client for the push plugin's background engine, which runs
-/// Stream's ring pushes on Android when no app screen is in front and
-/// unlocked to take them, so the app needs no firebase_messaging. Returns nothing when nobody
-/// is logged in. That engine never ran main(), so the app is set up from
-/// scratch; the SDK owns the client's lifecycle from there.
+/// Stream's ring and missed-call pushes on Android while the app is in the
+/// background, locked or not running. Returns null when nobody is logged in.
+/// That engine never ran main(), so the app is set up from scratch; the SDK
+/// owns the client's lifecycle from there.
 @pragma('vm:entry-point')
 Future<StreamVideo?> createPushStreamVideo() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

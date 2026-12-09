@@ -13,15 +13,16 @@ create (or `Firebase.initializeApp`, in an app that has `firebase_core`). The ap
 pushes itself.
 
 ```dart
-/// Builds the client for a push. It runs in a background engine that never ran `main()`, so it
-/// sets up what the client needs, reads the stored credentials and fetches a token. Returns null
-/// if nobody is logged in.
+/// Builds the client for a push. It runs in a background engine that never
+/// ran `main()`, so it sets up what the client needs, reads the stored
+/// credentials and fetches a token. Returns null if nobody is logged in.
 @pragma('vm:entry-point')
 Future<StreamVideo?> createPushStreamVideo() async {
   // ...
 }
 
-/// Tears down what createPushStreamVideo set up, once the SDK is done with the client.
+/// Tears down what [createPushStreamVideo] set up, once the SDK is done with
+/// the client.
 @pragma('vm:entry-point')
 Future<void> disposePushStreamVideo() async {
   // ...
@@ -37,9 +38,9 @@ await StreamVideoPushHandler.registerBackgroundHandler(
 Both functions have to be top-level or static and keep the `@pragma('vm:entry-point')`, or a
 release build drops them. The registration is kept across launches and app updates until
 `StreamVideoPushHandler.unregisterBackgroundHandler`; registering on every start-up keeps it
-pointing at the current functions. It does nothing on iOS. An app that drops `firebase_messaging` in
-an update has no registration until the updated app first runs, so pushes that arrive before the
-user opens it do not ring.
+pointing at the current functions. `registerBackgroundHandler` does nothing on iOS. An app that
+drops `firebase_messaging` in an update has no registration until the updated app first runs, so
+pushes that arrive before the user opens it do not ring.
 
 The plugin's `StreamPushReceiver` gets every Firebase message next to the app's own handling and
 takes only the pushes that ring or end a ring, `call.ring` and `call.missed`. With the app in the
@@ -48,10 +49,10 @@ running, it goes to a background Flutter engine of the plugin's own, which runs
 `createPushStreamVideo`, checks the call still rings, and disposes the client once the ring is
 over.
 
-An app that keeps `firebase_messaging` for pushes of its own registers the handler too, and can
-keep passing Stream's pushes to `StreamVideoPushHandler.handleBackgroundMessage` from its background
-handler: a push the plugin already runs rings once, and one the plugin could not run, for example
-because the client could not be built, is run there instead.
+An app that keeps `firebase_messaging` for its own pushes registers the background handler as well
+and can keep passing Stream's pushes to `StreamVideoPushHandler.handleBackgroundMessage`. A push
+the plugin already ran is not run again, and one the plugin handed back, for example because
+`createPushStreamVideo` threw, runs there instead.
 
 An app that has its own `FirebaseMessagingService` and wants to route Stream's pushes itself can
 remove the receiver from its manifest (with `xmlns:tools="http://schemas.android.com/tools"` on the
@@ -72,11 +73,9 @@ override fun onMessageReceived(remoteMessage: RemoteMessage) {
 }
 ```
 
-While the app runs, a new FCM token is registered with Stream as soon as Firebase issues it, as
-long as Firebase hands new tokens to the plugin's messaging service: in an app without
-`firebase_messaging` or another messaging service of its own or of another library. Otherwise, and
-for a token issued while the app is not running, the SDK registers it the next time the client
-connects.
+In an app without `firebase_messaging` or another `FirebaseMessagingService`, a new FCM token is
+registered with Stream as soon as Firebase issues it. Otherwise, and for a token issued while the
+app is not running, the SDK registers it the next time the client connects.
 
 Without a registered handler, the app hands Stream's pushes to the SDK from `firebase_messaging`'s
 background handler, as before, registered at start-up with

@@ -105,10 +105,10 @@ class _StreamDogFoodingAppContentState
 
     // Observe call kit events.
     _observeRingingEvents();
-    // Stream's ring pushes: the push plugin delivers them itself on Android,
-    // to the running client when the app is on screen and otherwise through
-    // createPushStreamVideo in a background engine of its own. Does nothing
-    // on other platforms; on iOS, PushKit and CallKit ring.
+    // Stream's ring and missed-call pushes: the push plugin delivers them
+    // itself on Android, to the running client when the app is on screen and
+    // otherwise through createPushStreamVideo in a background engine of its
+    // own. Does nothing on other platforms; on iOS, PushKit and CallKit ring.
     unawaited(
       StreamVideoPushHandler.registerBackgroundHandler(
         createPushStreamVideo,
