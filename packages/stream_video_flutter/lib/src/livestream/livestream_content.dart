@@ -123,8 +123,7 @@ class LivestreamContent extends StatefulWidget {
   final Call call;
 
   /// Builds the video while the call plays the livestream over HLS, such as
-  /// `StreamHlsVideoRenderer(call: call)` from the `stream_video_hls`
-  /// package. On HLS the call has no participants to show.
+  /// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package. On HLS the call has no participants to show.
   final LivestreamHlsVideoBuilder? hlsVideoBuilder;
 
   /// [WidgetBuilder] used to build an action button over the top start
