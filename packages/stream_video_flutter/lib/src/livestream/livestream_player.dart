@@ -97,13 +97,9 @@ class LivestreamPlayer extends StatefulWidget {
     this.videoFit = VideoFit.adaptive,
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
-    this.enableHlsPlayback = false,
-    this.hlsVideoBuilder,
+    this.hls,
     this.leaveCallOnDispose = true,
-  }) : assert(
-         !enableHlsPlayback || hlsVideoBuilder != null,
-         'enableHlsPlayback needs an hlsVideoBuilder to show the HLS video.',
-       );
+  });
 
   /// The livestream call to display.
   final Call call;
@@ -276,17 +272,12 @@ class LivestreamPlayer extends StatefulWidget {
   /// Configuration for picture-in-picture mode.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
 
-  /// Whether the backend may send this viewer to HLS instead of WebRTC when
-  /// the player joins the call. Takes effect only with a
+  /// How the player shows a livestream the call plays over HLS. When set,
+  /// the backend may also send this viewer to HLS instead of WebRTC when the
+  /// player joins the call; that takes effect only with a
   /// `StreamVideoOptions.hlsPlayerFactory`, such as `StreamHlsPlayerFactory`
-  /// from the `stream_video_hls` package, and with [hlsVideoBuilder] to show
-  /// the stream.
-  final bool enableHlsPlayback;
-
-  /// Builds the video while the call plays the livestream over HLS, such as
-  /// `StreamHlsVideoRenderer(call: call)` from the `stream_video_hls`
-  /// package.
-  final LivestreamHlsVideoBuilder? hlsVideoBuilder;
+  /// from the `stream_video_hls` package.
+  final LivestreamHlsOptions? hls;
 
   @override
   State<LivestreamPlayer> createState() => _LivestreamPlayerState();
@@ -567,7 +558,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       layoutMode: widget.layoutMode,
       screenShareMode: widget.screenShareMode,
       pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
-      hlsVideoBuilder: widget.hlsVideoBuilder,
+      hlsVideoBuilder: widget.hls?.videoBuilder,
     );
 
     // Wrapped in both modes, so toggling fullscreen keeps the video's
@@ -727,7 +718,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       _joinedCall = call;
       final result = await call.join(
         connectOptions: connectOptions,
-        enableHlsPlayback: widget.enableHlsPlayback,
+        enableHlsPlayback: widget.hls != null,
       );
       if (result case Failure(:final error)) {
         _logger.w(() => '[connect] failed: $error');

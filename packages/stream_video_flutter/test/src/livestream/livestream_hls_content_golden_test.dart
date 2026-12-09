@@ -28,13 +28,16 @@ void main() {
     isWebAudioPlaybackBlocked: blocked,
     playbackType: PlaybackType.hls(
       playlistUrl: 'https://hls.example.com/live.m3u8',
-      state: state,
-      error: failed
-          ? const HlsPlaybackError(
-              reason: HlsPlaybackErrorReason.network,
-              code: 'load_timeout',
+      status: failed
+          ? const HlsPlaybackFailed(
+              HlsPlaybackError(
+                reason: HlsPlaybackErrorReason.network,
+                code: 'load_timeout',
+              ),
             )
-          : null,
+          : state == null
+          ? const HlsPlaybackNotStarted()
+          : HlsPlaybackActive(state),
     ),
   );
 

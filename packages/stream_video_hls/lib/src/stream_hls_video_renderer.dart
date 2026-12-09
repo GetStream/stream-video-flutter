@@ -17,10 +17,11 @@ import 'stream_hls_player.dart';
 /// ```dart
 /// LivestreamPlayer(
 ///   call: call,
-///   enableHlsPlayback: true,
-///   hlsVideoBuilder: (context, properties) => StreamHlsVideoRenderer(
-///     call: properties.call,
-///     videoFit: properties.videoFit,
+///   hls: LivestreamHlsOptions(
+///     videoBuilder: (context, properties) => StreamHlsVideoRenderer(
+///       call: properties.call,
+///       videoFit: properties.videoFit,
+///     ),
 ///   ),
 /// )
 /// ```

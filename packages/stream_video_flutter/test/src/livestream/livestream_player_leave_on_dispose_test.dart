@@ -95,8 +95,11 @@ void main() {
               call: call,
               joinBehaviour: joinBehaviour,
               leaveCallOnDispose: leaveCallOnDispose,
-              enableHlsPlayback: enableHlsPlayback,
-              hlsVideoBuilder: (_, _) => const SizedBox(),
+              hls: enableHlsPlayback
+                  ? LivestreamHlsOptions(
+                      videoBuilder: (_, _) => const SizedBox(),
+                    )
+                  : null,
               // Rendering a livestream needs far more of a client than these
               // tests are about, and the state above reports it as ended.
               livestreamEndedWidgetBuilder: (_, _) => const Text('stream'),
@@ -130,7 +133,7 @@ void main() {
     verify(() => call.leave(reason: leftByApp)).called(1);
   });
 
-  testWidgets('joins with HLS allowed only when enableHlsPlayback is set', (
+  testWidgets('joins with HLS allowed only when hls is set', (
     tester,
   ) async {
     await pumpPlayerRoute(tester);
