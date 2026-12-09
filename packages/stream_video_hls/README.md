@@ -49,11 +49,8 @@ the backend sends the viewer to HLS, or the WebRTC video otherwise:
 ```dart
 LivestreamPlayer(
   call: call,
-  hls: LivestreamHlsOptions(
-    videoBuilder: (context, properties) => StreamHlsVideoRenderer(
-      call: properties.call,
-      videoFit: properties.videoFit,
-    ),
+  hls: const LivestreamHlsOptions(
+    videoBuilder: StreamHlsVideoRenderer.builder,
   ),
 );
 ```

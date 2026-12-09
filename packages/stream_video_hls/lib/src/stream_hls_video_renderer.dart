@@ -12,16 +12,13 @@ import 'stream_hls_player.dart';
 /// playing when the renderer goes away; leaving the call stops it. Shows
 /// nothing while the call is not on HLS.
 ///
-/// In the livestream UI, pass it as the HLS video builder:
+/// In the livestream UI, pass [builder] as the HLS video builder:
 ///
 /// ```dart
 /// LivestreamPlayer(
 ///   call: call,
-///   hls: LivestreamHlsOptions(
-///     videoBuilder: (context, properties) => StreamHlsVideoRenderer(
-///       call: properties.call,
-///       videoFit: properties.videoFit,
-///     ),
+///   hls: const LivestreamHlsOptions(
+///     videoBuilder: StreamHlsVideoRenderer.builder,
 ///   ),
 /// )
 /// ```
@@ -32,6 +29,16 @@ class StreamHlsVideoRenderer extends StatelessWidget {
     required this.call,
     this.videoFit = VideoFit.adaptive,
   });
+
+  /// A [LivestreamHlsVideoBuilder] that shows the renderer with the
+  /// livestream player's [properties].
+  static Widget builder(
+    BuildContext context,
+    LivestreamHlsVideoProperties properties,
+  ) => StreamHlsVideoRenderer(
+    call: properties.call,
+    videoFit: properties.videoFit,
+  );
 
   /// The call whose stream is shown.
   final Call call;
