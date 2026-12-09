@@ -99,9 +99,11 @@ void main() {
       ..player = null
       ..playbackType = const PlaybackType.hls(
         playlistUrl: _url,
-        error: HlsPlaybackError(
-          reason: HlsPlaybackErrorReason.network,
-          code: 'load_timeout',
+        status: HlsPlaybackFailed(
+          HlsPlaybackError(
+            reason: HlsPlaybackErrorReason.network,
+            code: 'load_timeout',
+          ),
         ),
       );
     await tester.pump();
