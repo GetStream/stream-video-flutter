@@ -5,7 +5,7 @@ import '../l10n/localization_extension.dart';
 import 'livestream_status_card.dart';
 
 /// Builds the video of a livestream the call plays over HLS, such as
-/// `StreamHlsVideoRenderer` from the `stream_video_hls` package.
+/// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package.
 typedef LivestreamHlsVideoBuilder =
     Widget Function(
       BuildContext context,
@@ -19,7 +19,7 @@ class LivestreamHlsOptions {
   const LivestreamHlsOptions({required this.videoBuilder});
 
   /// Builds the video while the call plays the livestream over HLS, such as
-  /// `StreamHlsVideoRenderer` from the `stream_video_hls` package.
+  /// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package.
   final LivestreamHlsVideoBuilder videoBuilder;
 }
 

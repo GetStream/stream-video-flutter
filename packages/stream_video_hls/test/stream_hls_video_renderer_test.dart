@@ -30,6 +30,33 @@ void main() {
     );
   }
 
+  testWidgets('builder shows the renderer with the player properties', (
+    tester,
+  ) async {
+    late Widget built;
+    await tester.pumpWidget(
+      Builder(
+        builder: (context) {
+          built = StreamHlsVideoRenderer.builder(
+            context,
+            LivestreamHlsVideoProperties(
+              call: call,
+              videoFit: VideoFit.cover,
+            ),
+          );
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+
+    expect(
+      built,
+      isA<StreamHlsVideoRenderer>()
+          .having((r) => r.call, 'call', call)
+          .having((r) => r.videoFit, 'videoFit', VideoFit.cover),
+    );
+  });
+
   testWidgets('shows nothing while the call is not on HLS', (tester) async {
     call.player = _FakePlayer();
     call.playbackType = const PlaybackType.webRtc();
