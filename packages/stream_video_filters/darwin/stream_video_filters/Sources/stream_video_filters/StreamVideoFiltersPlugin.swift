@@ -104,14 +104,14 @@ public class StreamVideoFiltersPlugin: NSObject, FlutterPlugin {
   private static func unsupported(_ effect: String) -> FlutterError {
     return FlutterError(
       code: "UNSUPPORTED",
-      message: "\(effect) are not supported \(minimumOSVersion)",
+      message: "\(effect) are not supported \(unsupportedOSDescription)",
       details: nil
     )
   }
 
   #if os(iOS)
-    private static let minimumOSVersion = "on iOS versions earlier than 15.0"
+    private static let unsupportedOSDescription = "on iOS versions earlier than 15.0"
   #else
-    private static let minimumOSVersion = "on macOS versions earlier than 12.0"
+    private static let unsupportedOSDescription = "on macOS versions earlier than 12.0"
   #endif
 }

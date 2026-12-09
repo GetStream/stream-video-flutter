@@ -120,7 +120,7 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
 
     private func loadBackgroundImage() {
         // Check if it's a Flutter asset first.
-        if let bgImage = PlatformImage.flutterImage(named: backgroundImageUrl) {
+        if let bgImage = PlatformImage.flutterAsset(named: backgroundImageUrl) {
             setBackgroundImage(bgImage)
             return
         }
@@ -150,7 +150,7 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
             // `[weak self]`: if the processor is released while the task is in flight
             // (deinit calls cancel()), the closure no-ops and the task is freed.
             guard let self = self else { return }
-            guard let data = data, let bgImage = PlatformImage(data: data) else {
+            guard let data = data, let bgImage = PlatformImage.decode(data) else {
                 // URLs may carry signed-access query tokens; log only the host.
                 let host = url.host ?? "local"
                 let status = (response as? HTTPURLResponse).map { " status=\($0.statusCode)" } ?? ""
@@ -166,10 +166,9 @@ final class ImageBackgroundVideoFrameProcessor: VideoFilter {
         task.resume()
     }
 
-    private func setBackgroundImage(_ image: PlatformImage) {
-        let ciImage = image.asCIImage
+    private func setBackgroundImage(_ image: CIImage) {
         backgroundImageLock.lock()
-        _backgroundCIImage = ciImage
+        _backgroundCIImage = image
         backgroundImageLock.unlock()
     }
 

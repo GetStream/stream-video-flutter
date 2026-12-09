@@ -8,18 +8,13 @@ import Foundation
 #if os(iOS)
     import Flutter
     import UIKit
-
-    typealias PlatformImage = UIImage
 #elseif os(macOS)
-    import AppKit
     import FlutterMacOS
-
-    typealias PlatformImage = NSImage
 #endif
 
-extension PlatformImage {
+enum PlatformImage {
     /// Loads a bundled Flutter asset, preferring the sharpest resolution variant.
-    static func flutterImage(named name: String) -> PlatformImage? {
+    static func flutterAsset(named name: String) -> CIImage? {
         let filename = (name as NSString).lastPathComponent
         let path = (name as NSString).deletingLastPathComponent
 
@@ -36,25 +31,22 @@ extension PlatformImage {
         return bundledImage(forKey: FlutterDartProject.lookupKey(forAsset: name))
     }
 
-    private static func bundledImage(forKey key: String) -> PlatformImage? {
+    /// Decodes downloaded image data.
+    static func decode(_ data: Data) -> CIImage? {
         #if os(iOS)
-            return UIImage(named: key, in: Bundle.main, compatibleWith: nil)
+            return UIImage(data: data).flatMap { CIImage(image: $0) }
         #else
-            // The key is a path relative to the app bundle.
-            let url = Bundle.main.bundleURL.appendingPathComponent(key)
-            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-            return NSImage(contentsOf: url)
+            return CIImage(data: data)
         #endif
     }
 
-    var asCIImage: CIImage? {
+    private static func bundledImage(forKey key: String) -> CIImage? {
         #if os(iOS)
-            return CIImage(image: self)
+            return UIImage(named: key, in: Bundle.main, compatibleWith: nil)
+                .flatMap { CIImage(image: $0) }
         #else
-            guard let cgImage = cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-                return nil
-            }
-            return CIImage(cgImage: cgImage)
+            // The key is a path relative to the app bundle.
+            return CIImage(contentsOf: Bundle.main.bundleURL.appendingPathComponent(key))
         #endif
     }
 }
