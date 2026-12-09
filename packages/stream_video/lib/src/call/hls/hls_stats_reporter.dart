@@ -131,19 +131,19 @@ class HlsStatsReporter {
   /// How often a `stats` report goes out.
   final Duration interval;
 
-  Timer? _timer;
   Future<void> _sending = Future.value();
-  _ReporterPhase _phase = _ReporterPhase.idle;
-  Future<void>? _stopping;
+  _ReporterPhase _phase = const _Idle();
+
+  /// Whether the server refused the stats token: nothing more is sent.
   bool _isTokenRefused = false;
 
   /// Sends `started` and starts the `stats` reports.
   void start() {
-    if (_phase != _ReporterPhase.idle) return;
-    _phase = _ReporterPhase.started;
-
+    if (_phase is! _Idle) return;
+    _phase = _Started(
+      Timer.periodic(interval, (_) => unawaited(_sendStats())),
+    );
     unawaited(_enqueue(ReportHLSStatsRequestType.started, retry: true));
-    _timer = Timer.periodic(interval, (_) => unawaited(_sendStats()));
   }
 
   /// Sends `ended` if the session started, with `end_reason` `error` when
@@ -153,14 +153,20 @@ class HlsStatsReporter {
   /// Returns once the final stats are read from the player, so the player
   /// can be released then; the report itself goes out after that. A second
   /// call returns the same future.
-  Future<void> stop() => _stopping ??= _stop();
+  Future<void> stop() {
+    switch (_phase) {
+      case _Stopped(:final stopping):
+        return stopping;
+      case final phase:
+        final stopping = _stop(phase);
+        _phase = _Stopped(stopping);
+        return stopping;
+    }
+  }
 
-  Future<void> _stop() async {
-    final wasStarted = _phase == _ReporterPhase.started;
-    _phase = _ReporterPhase.stopped;
-    _timer?.cancel();
-    _timer = null;
-    if (!wasStarted) {
+  Future<void> _stop(_ReporterPhase phase) async {
+    if (phase case _Started(:final timer)) timer.cancel();
+    if (phase is! _Started) {
       _tracer.stop();
       return;
     }
@@ -192,7 +198,7 @@ class HlsStatsReporter {
 
   Future<void> _sendStats() async {
     final stats = await _sample();
-    if (_phase == _ReporterPhase.stopped) return;
+    if (_phase is _Stopped) return;
     await _enqueue(ReportHLSStatsRequestType.stats, stats: stats);
   }
 
@@ -247,8 +253,7 @@ class HlsStatsReporter {
       if (status == 403) {
         _logger.w(() => '[send] stats token refused, stopping the reports');
         _isTokenRefused = true;
-        _timer?.cancel();
-        _timer = null;
+        if (_phase case _Started(:final timer)) timer.cancel();
       }
       final retryable =
           status == null || status == 408 || status == 429 || status >= 500;
@@ -277,4 +282,25 @@ class HlsStatsReporter {
   }
 }
 
-enum _ReporterPhase { idle, started, stopped }
+/// Where a reporter is: not started, sending reports, or stopped.
+sealed class _ReporterPhase {
+  const _ReporterPhase();
+}
+
+final class _Idle extends _ReporterPhase {
+  const _Idle();
+}
+
+/// Sends a `stats` report on every tick of [timer].
+final class _Started extends _ReporterPhase {
+  const _Started(this.timer);
+
+  final Timer timer;
+}
+
+/// Stopped; [stopping] completes once the final stats are read.
+final class _Stopped extends _ReporterPhase {
+  const _Stopped(this.stopping);
+
+  final Future<void> stopping;
+}
