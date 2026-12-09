@@ -379,6 +379,13 @@ class StreamVideo extends Disposable {
   Stream<CoordinatorEvent> get events => _client.events.asStream();
 
   async.CancelableOperation<Result<UserToken>>? _connectOperation;
+
+  /// Incremented by each [_connect], [_disconnect] and [dispose], so a stale
+  /// connect can tell it was cancelled or replaced.
+  int _connectAttempt = 0;
+
+  /// The [_connectAttempt] value set by the last [_disconnect] or [dispose].
+  int? _disconnectAttempt;
   async.CancelableOperation<Result<None>>? _disconnectOperation;
 
   set _connectionState(ConnectionState newState) {
@@ -451,16 +458,29 @@ class StreamVideo extends Disposable {
     }
 
     _connectionState = ConnectionState.connecting(_state.currentUser.id);
+    final attempt = ++_connectAttempt;
+
+    // The coordinator WS url carries the X-Stream-Client header.
+    final environmentCollected = videoEnvironmentManager.ensureCollected();
 
     // guest user will be updated when token gets fetched
     final tokenResult = await _tokenManager.getToken();
     if (tokenResult is! Success<UserToken>) {
       _logger.e(() => '[connect] token fetching failed: $tokenResult');
-      _connectionState = ConnectionState.failed(
-        _state.currentUser.id,
-        error: (tokenResult as Failure).error,
-      );
+      // A disconnect or a newer connect keeps its own state.
+      if (attempt == _connectAttempt && !_connectionState.isDisconnected) {
+        _connectionState = ConnectionState.failed(
+          _state.currentUser.id,
+          error: (tokenResult as Failure).error,
+        );
+      }
       return tokenResult;
+    }
+
+    await environmentCollected;
+    if (attempt != _connectAttempt) {
+      _logger.w(() => '[connect] rejected (disconnected while connecting)');
+      return Result.error('connect was cancelled');
     }
 
     final user = _state.user.value;
@@ -473,11 +493,22 @@ class StreamVideo extends Disposable {
       );
       _logger.v(() => '[connect] completed: $result');
       if (result is Failure) {
-        _connectionState = ConnectionState.failed(
-          _state.currentUser.id,
-          error: result.error,
-        );
+        // A disconnect or a newer connect keeps its own state.
+        if (attempt == _connectAttempt && !_connectionState.isDisconnected) {
+          _connectionState = ConnectionState.failed(
+            _state.currentUser.id,
+            error: result.error,
+          );
+        }
         return result;
+      }
+      if (attempt != _connectAttempt) {
+        _logger.w(() => '[connect] rejected (disconnected while connecting)');
+        // A newer connect owns the client; after a disconnect, close it again.
+        if (_disconnectAttempt == _connectAttempt) {
+          await _client.disconnectUser();
+        }
+        return Result.error('connect was cancelled');
       }
       _connectionState = ConnectionState.connected(_state.currentUser.id);
       _subscriptions.add(_idEvents, _client.events.listen(_onEvent));
@@ -539,6 +570,7 @@ class StreamVideo extends Disposable {
       _clearRingingState();
       return const Result.success(none);
     }
+    _disconnectAttempt = ++_connectAttempt;
     try {
       await _connectOperation?.cancel();
 
@@ -562,6 +594,9 @@ class StreamVideo extends Disposable {
   @override
   Future<void> dispose() async {
     _logger.i(() => '[dispose]');
+
+    _disconnectAttempt = ++_connectAttempt;
+    await _connectOperation?.cancel();
 
     if (!_connectionState.isDisconnected) {
       await _client.disconnectUser();

@@ -1638,6 +1638,7 @@ class _Authentication extends open.Authentication {
     if (userToken.rawValue.isNotEmpty) {
       headerParams['Authorization'] = userToken.rawValue;
     }
+    await videoEnvironmentManager.ensureCollected();
     headerParams['X-Stream-Client'] = xStreamClientHeader;
     headerParams['x-client-request-id'] = const Uuid().v4();
   }
