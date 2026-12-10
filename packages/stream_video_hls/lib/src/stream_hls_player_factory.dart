@@ -14,7 +14,7 @@ final class StreamHlsPlayerFactory extends HlsPlayerFactory {
   /// Creates the factory.
   const StreamHlsPlayerFactory();
 
-  /// The platforms other than the web an HLS player is available on.
+  // The platforms other than the web an HLS player is available on.
   static const _supportedPlatforms = {
     TargetPlatform.android,
     TargetPlatform.iOS,
