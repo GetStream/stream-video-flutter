@@ -105,7 +105,7 @@ export 'src/livestream/livestream_hls_content.dart'
     hide hlsPictureInPictureConfiguration;
 export 'src/livestream/livestream_info.dart';
 export 'src/livestream/livestream_player.dart';
-export 'src/livestream/livestream_speakerphone_option.dart';
+export 'src/livestream/stream_livestream_mute_button.dart';
 export 'src/livestream/stream_live_indicator.dart';
 export 'src/livestream/stream_livestream_tile.dart';
 export 'src/livestream/stream_spectators_indicator.dart';

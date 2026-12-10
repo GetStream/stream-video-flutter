@@ -60,7 +60,7 @@ class StreamLivestreamTileThemeData with _$StreamLivestreamTileThemeData {
 ///
 /// Anything left null falls back to the tile's defaults: the design-system
 /// tokens for spacing and colours, `small` buttons, every indicator shown and
-/// the speakerphone toggle hidden.
+/// the mute toggle hidden.
 @themeGen
 @immutable
 class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
@@ -73,8 +73,13 @@ class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
     this.buttonSize,
     this.showLiveIndicator,
     this.showSpectatorsIndicator,
-    this.showSpeakerphoneToggle,
-  });
+    bool? showMuteToggle,
+    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
+  }) : assert(
+         showMuteToggle == null || showSpeakerphoneToggle == null,
+         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
+       ),
+       showMuteToggle = showMuteToggle ?? showSpeakerphoneToggle;
 
   /// Padding around the toolbar at the bottom of the tile.
   final EdgeInsetsGeometry? toolbarPadding;
@@ -85,10 +90,10 @@ class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
   /// Gap between the live indicator and the spectators indicator.
   final double? leadingSpacing;
 
-  /// Gap between the speakerphone and fullscreen buttons.
+  /// Gap between the mute and fullscreen buttons.
   final double? trailingSpacing;
 
-  /// Size of the speakerphone and fullscreen buttons.
+  /// Size of the mute and fullscreen buttons.
   ///
   /// The default toolbar insets and [trailingSpacing] assume `small`
   /// buttons, whose tap targets add the rest of the spacing. Set them too
@@ -105,10 +110,14 @@ class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
   /// [StreamLivestreamTileProps.showSpectatorsIndicator] wins over this.
   final bool? showSpectatorsIndicator;
 
-  /// Whether the toolbar shows [LivestreamSpeakerphoneOption].
+  /// Whether the toolbar shows [StreamLivestreamMuteButton].
   ///
-  /// [StreamLivestreamTileProps.showSpeakerphoneToggle] wins over this.
-  final bool? showSpeakerphoneToggle;
+  /// [StreamLivestreamTileProps.showMuteToggle] wins over this.
+  final bool? showMuteToggle;
+
+  /// Whether the toolbar shows [StreamLivestreamMuteButton].
+  @Deprecated('Use showMuteToggle instead.')
+  bool? get showSpeakerphoneToggle => showMuteToggle;
 
   /// Linearly interpolates between two [StreamLivestreamTileStyle]s.
   static StreamLivestreamTileStyle? lerp(
