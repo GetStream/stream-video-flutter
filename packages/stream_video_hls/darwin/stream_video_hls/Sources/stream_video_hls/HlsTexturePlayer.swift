@@ -177,7 +177,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
         #if os(iOS)
-        _ = pictureInPicture.setEnabled(false)
+        try? pictureInPicture.setEnabled(false)
         #endif
         player.pause()
         player.replaceCurrentItem(with: nil)
