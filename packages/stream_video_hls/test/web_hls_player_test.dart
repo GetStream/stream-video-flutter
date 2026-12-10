@@ -170,11 +170,15 @@ void main() {
           .isNotEmpty;
       final failures = events.whereType<HlsPlayerFailed>();
       if (native) {
-        // The browser plays the playlist itself. The fake playlist URL may
-        // still fail to load, but not because hls.js did not.
+        // The browser plays the playlist itself, with CORS for the frame
+        // copies. The fake playlist URL may still fail to load.
+        final videos = web.document.querySelectorAll('video');
+        final video = videos.item(videos.length - 1)! as web.HTMLVideoElement;
+        expect(video.src, _url);
+        expect(video.crossOrigin, 'anonymous');
         expect(
-          failures.where((f) => f.error.code == 'hlsJsLoadFailed'),
-          isEmpty,
+          failures.map((f) => f.error.code),
+          isNot(contains('hlsNotSupported')),
         );
       } else {
         expect(failures.single.error.code, 'hlsJsLoadFailed');
