@@ -6,6 +6,7 @@ import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../../../../test_utils/test_wrapper.dart';
 import '../../../mocks.dart';
+import 'fake_platform_views.dart';
 
 // The native picture-in-picture window draws a participant's track, so it is a
 // viewport like a grid tile: it reports what it draws to the call's registry
@@ -13,6 +14,7 @@ import '../../../mocks.dart';
 
 void main() {
   const channel = MethodChannel('stream_video_flutter_pip');
+  final platformViews = FakePlatformViews();
 
   late MockCall call;
   late MockCallState callState;
@@ -26,6 +28,7 @@ void main() {
 
   setUp(() {
     ViewportVisibilityRegistry.defaultReleaseGrace = Duration.zero;
+    platformViews.install();
 
     aggregates = [];
     call = MockCall();
@@ -74,6 +77,7 @@ void main() {
   });
 
   tearDown(() {
+    platformViews.uninstall();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
   });

@@ -314,6 +314,7 @@
 - The lobby no longer adds and drops people on another call's events.
 - [iOS] Picture-in-picture now opens in the video's aspect ratio and shows rotated video, such as the local camera, upright.
 - [iOS] A participant's video no longer stays black after returning from picture-in-picture.
+- [iOS] `StreamPictureInPictureUiKitView` waits for its native view before giving the picture-in-picture window its participant. Sent earlier, right after joining, the update failed with a `MissingPluginException` and the window could show nobody until the participant changed. A failed update is now sent again on the next change of the participants.
 - [Android] The picture-in-picture window now takes the aspect ratio of the video it shows, within Android's 2.39:1 limit, and reshapes when that video's size or orientation changes. It used to be 9:16 or 16:9 depending on how the phone was held. It still falls back to that when the video's size isn't known yet or a custom `callPictureInPictureWidgetBuilder` is set.
 - [Android] The picture-in-picture window animates in from the tile of the participant it shows, instead of showing the app's icon until the app draws in the small window.
 - The incoming call screen shows the microphone and camera as on when the call settings turn them on, as the call then joins. It used to show them off. Toggling the microphone there no longer makes the join turn the camera off and switch it to the front camera.
