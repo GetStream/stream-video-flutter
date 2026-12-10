@@ -26,8 +26,8 @@ import 'package:stream_video/stream_video.dart';
 @internal
 const hlsChannelName = 'io.getstream.video.flutter/stream_video_hls';
 
-/// Tells the native players of this Dart isolate from those of an earlier
-/// one.
+// Tells the native players of this Dart isolate from those of an earlier
+// one.
 final _isolateId = DateTime.now().microsecondsSinceEpoch;
 
 // ignore: subtype_of_sealed_class
@@ -63,20 +63,18 @@ class MethodChannelHlsPlayer implements HlsPlayer {
   Stream<HlsPlayerEvent> get events => _events.stream;
 
   Future<int?> _create() async {
+    int? playerId;
     try {
       final result = await _channel.invokeMapMethod<String, Object?>(
         'create',
         {'url': playlistUrl, 'isolate': _isolateId},
       );
-      final playerId = result?['playerId'] as int?;
-      final textureId = result?['textureId'] as int?;
+      playerId = result?['playerId'] as int?;
       if (playerId == null) throw StateError('no player id');
       // Disposed meanwhile: dispose() releases the native player.
       if (_disposed) return playerId;
-      if (textureId == null) {
-        await _channel.invokeMethod<void>('dispose', {'playerId': playerId});
-        throw StateError('no texture id');
-      }
+      final textureId = result?['textureId'] as int?;
+      if (textureId == null) throw StateError('no texture id');
       _textureId.value = textureId;
       _nativeEvents = EventChannel('$hlsChannelName/events/$playerId')
           .receiveBroadcastStream()
@@ -86,6 +84,9 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       _logger.e(
         () => '[create] creating the native player failed: $error\n$stackTrace',
       );
+      // The native player exists but cannot be used: release it here, since
+      // dispose() gets no player id.
+      if (playerId != null) await _release(playerId);
       if (_disposed) return null;
       _events.add(
         HlsPlayerFailed(
@@ -175,6 +176,20 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       'playerId': playerId,
     });
     return parseHlsPlayerMetrics(raw ?? const {});
+  }
+
+  Future<void> _release(int playerId) async {
+    _textureId.value = null;
+    await _nativeEvents?.cancel();
+    _nativeEvents = null;
+    try {
+      await _channel.invokeMethod<void>('dispose', {'playerId': playerId});
+    } catch (error, stackTrace) {
+      _logger.e(
+        () =>
+            '[create] releasing the native player failed: $error\n$stackTrace',
+      );
+    }
   }
 
   @override

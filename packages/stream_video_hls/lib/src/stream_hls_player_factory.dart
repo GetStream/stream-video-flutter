@@ -13,7 +13,7 @@ final class StreamHlsPlayerFactory implements HlsPlayerFactory {
   /// Creates the factory.
   const StreamHlsPlayerFactory();
 
-  /// The platforms an HLS player is available on.
+  // The platforms an HLS player is available on.
   static const _supportedPlatforms = <TargetPlatform>{};
 
   @override
