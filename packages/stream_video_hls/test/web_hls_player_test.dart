@@ -170,7 +170,12 @@ void main() {
           .isNotEmpty;
       final failures = events.whereType<HlsPlayerFailed>();
       if (native) {
-        expect(failures, isEmpty);
+        // The browser plays the playlist itself. The fake playlist URL may
+        // still fail to load, but not because hls.js did not.
+        expect(
+          failures.where((f) => f.error.code == 'hlsJsLoadFailed'),
+          isEmpty,
+        );
       } else {
         expect(failures.single.error.code, 'hlsJsLoadFailed');
       }
