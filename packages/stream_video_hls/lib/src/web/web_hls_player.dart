@@ -96,6 +96,10 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
   double _loadedSeconds = 0;
   int _frameCopyFailures = 0;
 
+  // The mounted views of [buildVideo]. Frames are copied only while there is
+  // one to show them.
+  int _views = 0;
+
   /// Frame copies that may fail in a row before playback fails.
   static const _maxFrameCopyFailures = 10;
 
@@ -404,7 +408,10 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
     _playWanted = true;
     final video = _video;
     if (video == null || _stopped) return;
-    final live = _hls?.liveSyncPosition?.toDartDouble;
+    final seekable = video.seekable;
+    final live =
+        _hls?.liveSyncPosition?.toDartDouble ??
+        (seekable.length > 0 ? seekable.end(seekable.length - 1) : null);
     if (live != null && live > video.currentTime) video.currentTime = live;
     _play();
   }
@@ -512,8 +519,33 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
       _requestFrame(video);
       return;
     }
+    // Without a view nothing is copied, and the next view copies the frame
+    // it is shown with.
+    if (_views == 0) {
+      _reportFirstFrame();
+      _requestFrame(video);
+      return;
+    }
     _lastFrameTime = video.currentTime;
     unawaited(_capture(video).whenComplete(() => _requestFrame(video)));
+  }
+
+  // The first view copies the current frame itself: a paused video presents
+  // no new frame to copy.
+  void _addView() {
+    _views++;
+    final video = _video;
+    if (_views != 1 || video == null || _stopped || video.readyState < 2) {
+      return;
+    }
+    _lastFrameTime = video.currentTime;
+    unawaited(_capture(video));
+  }
+
+  void _reportFirstFrame() {
+    if (_sentFirstFrame) return;
+    _sentFirstFrame = true;
+    _add(const HlsPlayerFirstFrame());
   }
 
   Future<void> _capture(web.HTMLVideoElement video) async {
@@ -535,10 +567,7 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
       final previous = _frame.value;
       _frame.value = image;
       previous?.dispose();
-      if (!_sentFirstFrame) {
-        _sentFirstFrame = true;
-        _add(const HlsPlayerFirstFrame());
-      }
+      _reportFirstFrame();
     } catch (error) {
       _lastFrameTime = null;
       // Not enough data yet.
@@ -554,17 +583,7 @@ base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
   }
 
   @override
-  Widget buildVideo(BoxFit fit) {
-    return ValueListenableBuilder<ui.Image?>(
-      valueListenable: _frame,
-      builder: (context, image, _) {
-        if (image == null) return const SizedBox.expand();
-        return SizedBox.expand(
-          child: RawImage(image: image, fit: fit),
-        );
-      },
-    );
-  }
+  Widget buildVideo(BoxFit fit) => _WebHlsVideoView(player: this, fit: fit);
 
   void _listen(
     web.EventTarget target,
@@ -636,3 +655,50 @@ HlsPlaybackErrorReason _fatalHlsErrorReason(String? type) => switch (type) {
   'mediaError' => HlsPlaybackErrorReason.decoder,
   _ => HlsPlaybackErrorReason.other,
 };
+
+/// Shows a [WebHlsPlayer]'s frames, which it copies only while a view is
+/// mounted.
+class _WebHlsVideoView extends StatefulWidget {
+  const _WebHlsVideoView({required this.player, required this.fit});
+
+  final WebHlsPlayer player;
+  final BoxFit fit;
+
+  @override
+  State<_WebHlsVideoView> createState() => _WebHlsVideoViewState();
+}
+
+class _WebHlsVideoViewState extends State<_WebHlsVideoView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.player._addView();
+  }
+
+  @override
+  void didUpdateWidget(_WebHlsVideoView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.player == widget.player) return;
+    oldWidget.player._views--;
+    widget.player._addView();
+  }
+
+  @override
+  void dispose() {
+    widget.player._views--;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ui.Image?>(
+      valueListenable: widget.player._frame,
+      builder: (context, image, _) {
+        if (image == null) return const SizedBox.expand();
+        return SizedBox.expand(
+          child: RawImage(image: image, fit: widget.fit),
+        );
+      },
+    );
+  }
+}
