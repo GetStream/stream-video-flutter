@@ -1807,13 +1807,22 @@ class Call {
     return const Result.success(none);
   }
 
+  /// Whether the call is leaving or has left, so a viewport update for it
+  /// has nothing to act on.
+  bool get _dropsViewportUpdates =>
+      _connection._isLeftOrLeaving || state.value.status.isDisconnected;
+
   /// Acts on a track's aggregate, and answers whether it landed: the registry
   /// forgets one that did not, so the next measurement drives it again.
+  ///
+  /// Once the call is leaving, or the track's participant has left, there is
+  /// nothing to act on: the aggregate is dropped quietly, and no subscription
+  /// goes to the SFU.
   Future<bool> _applyViewportAggregate(ViewportAggregate aggregate) async {
     final track = aggregate.track;
 
-    if (state.value.status.isDisconnected) {
-      _logger.d(() => '[applyViewportAggregate] rejected (disconnected)');
+    if (_dropsViewportUpdates) {
+      _logger.v(() => '[applyViewportAggregate] dropped (call left): $track');
       return false;
     }
 
@@ -1836,10 +1845,11 @@ class Call {
     }
 
     // A viewport can measure a track for somebody the call does not have yet,
-    // or has already lost. Not applied, so it is driven again.
+    // or has already lost, such as a tile hidden as its participant leaves.
+    // Not applied, so it is driven again.
     final participant = _participantBySessionId(track.sessionId);
     if (participant == null) {
-      _logger.w(() => '[applyViewportAggregate] no participant for $track');
+      _logger.d(() => '[applyViewportAggregate] no participant for $track');
       return false;
     }
 
@@ -1868,15 +1878,16 @@ class Call {
       );
     }
 
-    if (subscriptionResult.isFailure) {
+    // A request cancelled when the call is disposed fails too, which is
+    // expected once it leaves.
+    if (subscriptionResult.isFailure && !_dropsViewportUpdates) {
       _logger.w(
         () =>
             '[applyViewportAggregate] subscription failed: $subscriptionResult',
       );
-      applied = false;
     }
 
-    return applied;
+    return applied && subscriptionResult.isSuccess;
   }
 
   CallParticipantState? _participantBySessionId(String sessionId) {
@@ -1964,8 +1975,8 @@ class Call {
     required SfuTrackTypeVideo trackType,
     RtcVideoDimension? videoDimension,
   }) async {
-    if (state.value.status.isDisconnected) {
-      _logger.d(() => '[updateSubscription] rejected (disconnected)');
+    if (_dropsViewportUpdates) {
+      _logger.d(() => '[updateSubscription] rejected (call left)');
       return const Result.success(none);
     }
 
@@ -2004,8 +2015,8 @@ class Call {
     required SfuTrackTypeVideo trackType,
     RtcVideoDimension? videoDimension,
   }) async {
-    if (state.value.status.isDisconnected) {
-      _logger.d(() => '[removeSubscription] rejected (disconnected)');
+    if (_dropsViewportUpdates) {
+      _logger.d(() => '[removeSubscription] rejected (call left)');
       return const Result.success(none);
     }
 

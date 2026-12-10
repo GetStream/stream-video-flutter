@@ -19,7 +19,12 @@ typedef PNManagerProvider =
       StreamVideo streamVideo,
     );
 
-/// Interface for managing push notifications related to call events.
+/// What the client needs from the native call UI and push notifications: the
+/// ringing events, device registration, the calls the native side shows, and
+/// what happened to a call as it rings, is answered and ends.
+///
+/// `StreamVideoPushNotificationManager` implements it, and adds the commands
+/// an app calls itself, such as starting, holding or ending a native call.
 abstract class PushNotificationManager {
   /// Stream of [RingingEvent] for call-related events.
   Stream<RingingEvent> get onCallEvent;
@@ -67,72 +72,19 @@ abstract class PushNotificationManager {
     bool hasVideo = true,
   });
 
-  /// Initiates an outgoing call.
-  ///
-  /// [uuid] is the unique identifier for the call.
-  /// [callCid] is the call's unique identifier.
-  /// [avatar] is the avatar of the caller.
-  /// [handle] is the handle of the caller.
-  /// [callerName] is the name of the caller.
-  /// [hasVideo] indicates whether the call has video (default is true).
-  Future<void> startOutgoingCall({
-    required String uuid,
-    required String callCid,
-    String? avatar,
-    String? handle,
-    String? callerName,
-    bool hasVideo = true,
-  });
-
-  /// Mutes or unmutes the call in the system call UI, where the platform
-  /// lets the app ask for it.
-  ///
-  /// [uuid] is the unique identifier for the call.
-  /// [isMuted] indicates whether the call is muted (default is true).
-  Future<void> muteCall(String uuid, {bool isMuted = true});
-
-  /// Holds or unholds the call in the system call UI, and reports
-  /// [ActionCallToggleHold] once the system has done it.
-  ///
-  /// [uuid] is the unique identifier for the call.
-  /// [isOnHold] indicates whether the call is on hold (default is true).
-  Future<void> holdCall(String uuid, {bool isOnHold = true});
-
-  /// Ends the call.
-  ///
-  /// [uuid] is the unique identifier for the call.
-  Future<void> endCall(String uuid);
-
-  /// Ends the call.
-  ///
-  /// [cid] is the call id for the call.
-  /// When [silent] is `true`, the reports that the native calls of [cid]
-  /// ended (decline, ended, timeout, dismissed) are suppressed, while events
-  /// of other calls still arrive. Use it when the ringing flow is already
-  /// resolved and ending the native call must not trigger the decline/ended
-  /// handling again.
-  Future<void> endCallByCid(String cid, {bool silent = false});
-
   /// Tells the native call UI that the ring of [cid] is over before the user
   /// answered it on this device: the backend ended the call, the caller
   /// cancelled, the user answered or declined it elsewhere, or the app
   /// rejected or dropped the ring.
   ///
-  /// The native ring ends without its end being reported as the user
+  /// The native ring has to end without its end being reported as the user
   /// declining it. A ring the user answered on the native call screen stays,
-  /// for the client that takes it over. By default this keeps a ring that
-  /// [activeCalls] lists as accepted, and otherwise calls [endCallByCid]
-  /// silently.
-  Future<void> onRingEnded(String cid) async {
-    final calls = await activeCalls();
-    if (calls.any((call) => call.callCid == cid && call.isAccepted)) return;
-
-    await endCallByCid(cid, silent: true);
-  }
+  /// for the client that takes it over.
+  Future<void> onRingEnded(String cid);
 
   /// Tells the native call UI that this device is done with [cid], a call
-  /// this device joined or accepted. By default this calls [endCallByCid].
-  Future<void> onCallLeft(String cid) => endCallByCid(cid);
+  /// this device joined or accepted, so its native call ends.
+  Future<void> onCallLeft(String cid);
 
   /// Tells the native call UI that the user accepted [cid] in the app on
   /// this device. A ring the native side still shows unanswered goes away
@@ -152,14 +104,6 @@ abstract class PushNotificationManager {
   /// it is: the failed accept ends it through [onCallLeft]. Does nothing by
   /// default, as [onCallAccepted] does.
   Future<void> onCallAcceptFailed(String cid) async {}
-
-  /// Ends all ongoing calls.
-  Future<void> endAllCalls();
-
-  /// Sets the call status to connected.
-  ///
-  /// [uuid] is the unique identifier for the call.
-  Future<void> setCallConnected(String uuid);
 
   /// Sets call as muted/unmuted (iOS only).
   Future<void> setCallMutedByCid(String cid, bool isMuted);
@@ -196,9 +140,6 @@ abstract class PushNotificationManager {
 
   /// Retrieves a list of active calls.
   Future<List<CallData>> activeCalls();
-
-  /// Obtains the device's push token for VoIP.
-  Future<String?> getDevicePushTokenVoIP();
 
   /// Disposes of the notification manager.
   Future<void> dispose();

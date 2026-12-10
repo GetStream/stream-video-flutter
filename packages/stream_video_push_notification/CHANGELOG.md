@@ -4,7 +4,7 @@
 
 - An app that uses this package without `stream_video_flutter` registers no platform services for `stream_video`, so the app lifecycle, battery, thermal state, device info and connectivity changes are unknown; depend on `stream_video_flutter` or register a `StreamVideoPlatform`.
 - The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; an app that relied on it for them adds them to its own `pubspec.yaml`.
-- An app that receives Stream's pushes through Firebase, as every Android app that rings does, keeps initialising Firebase and registering its background message handler as before.
+- [Android] An app that rings either registers `StreamVideoPushHandler.registerBackgroundHandler` at start-up or keeps `firebase_messaging` and its background message handler; with neither, it rings only while open. After an update that drops `firebase_messaging`, pushes ring in the background only once the updated app has run.
 - `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
 - `StreamVideoPushProvider.firebase` registers the FCM token on Android only; an iOS app that registers one passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
 - A custom `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, which the SDK reads the VoIP, APNs and FCM tokens from.
@@ -48,6 +48,7 @@
 
 ### ⚠️ Deprecated
 
+- Calling `startOutgoingCall`, `muteCall`, `holdCall`, `endCall`, `endCallByCid`, `endAllCalls`, `setCallConnected` or `getDevicePushTokenVoIP` on `StreamVideo.pushNotificationManager` is deprecated; cast it to `StreamVideoPushNotificationManager` and call them there.
 - `StreamVideoPushNotificationPlatform.getDevicePushTokenVoIP` is deprecated in favour of `getPushToken(PushTokenKind.voip)`, which `dart fix --apply` migrates to.
 - [iOS] `StreamVideoPKDelegateManager` is renamed `VoIPPushRegistryHandler`. The old name still works as a deprecated alias with the same members, so an `AppDelegate` that calls `StreamVideoPKDelegateManager.shared.registerForPushNotifications()` compiles and rings unchanged, with a deprecation warning.
 - `IOSPushConfiguration.audioSessionActive` and `IOSParams.audioSessionActive`, and on iOS `CallData.audioSessionActive`, have no effect: CallKit activates the audio session. `dart fix --apply` removes the Dart arguments.

@@ -5,6 +5,8 @@ import 'package:meta/meta.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:uuid/uuid.dart';
 
+import 'stream_video_push_notification.dart';
+
 /// Reports each ringing call the current user starts to the native call UI as an outgoing call,
 /// and keeps the native call in step with the Stream call until either ends: CallKit on iOS, the
 /// Telecom integration on Android. Below, "CallKit" stands for either.
@@ -22,7 +24,7 @@ import 'package:uuid/uuid.dart';
 @internal
 class OutgoingCallReporter {
   OutgoingCallReporter({
-    required PushNotificationManager manager,
+    required StreamVideoPushNotificationManager manager,
     required Stream<Call?> outgoingCalls,
     required this._isActive,
     String Function()? newUuid,
@@ -33,7 +35,7 @@ class OutgoingCallReporter {
       ..add(manager.onCallEvent.listen(_onRingingEvent));
   }
 
-  final PushNotificationManager _manager;
+  final StreamVideoPushNotificationManager _manager;
   final bool Function(Call call) _isActive;
   final String Function() _newUuid;
 

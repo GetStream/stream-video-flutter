@@ -254,6 +254,7 @@
 
 ### 🐞 Fixed
 
+- On web, the reported browser name and version are the browser's own, such as `Google Chrome` `158.0.8127.108`.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
 - `CallFeatureButton` reports a feature that is on as selected, to assistive technology and to a custom `button` builder.

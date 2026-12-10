@@ -25,8 +25,9 @@
 - `PushNotificationManager` has a new method, `setCallAudioOutputDeviceByCid`. A class that `implements` it has to add it; one that `extends` it inherits a no-op.
 - `PushNotificationManager` has a new getter, `systemManagedCallCids`. A class that `implements` it has to add it; one that `extends` it inherits one that reports no calls.
 - `PushNotificationManager` has a new getter, `systemAudioOutputs`. A class that `implements` it has to add it; one that `extends` it inherits one that reports none.
-- `PushNotificationManager` has four new methods that a call uses to tell the native call UI what happened: `onRingEnded` when its ring is over before the user answered it on this device, `onCallLeft` when a call this device joined or accepted is left, `onCallAccepted` when the user accepts it in the app, and `onCallAcceptFailed` when that accept fails. A class that `implements` it has to add them; one that `extends` it inherits `onRingEnded` and `onCallLeft` calling `endCallByCid`, silently for `onRingEnded`, and an `onCallAccepted` and `onCallAcceptFailed` that do nothing.
+- `PushNotificationManager` has four new methods that a call uses to tell the native call UI what happened: `onRingEnded` when its ring is over before the user answered it on this device, `onCallLeft` when a call this device joined or accepted is left, `onCallAccepted` when the user accepts it in the app, and `onCallAcceptFailed` when that accept fails. A class that `implements` it has to add them; one that `extends` it has to add `onRingEnded` and `onCallLeft`, and inherits an `onCallAccepted` and `onCallAcceptFailed` that do nothing.
 - `RingingEvent` has a new subtype, `ActionCallDismissed`, so an exhaustive `switch` over ringing events needs a case for it. `disposeAfterResolvingRinging` no longer disposes on `ActionCallTimeout`, which iOS sends when CallKit's ring times out and Android now sends when a ring times out natively, so the client's own ring timeout can still reject the call.
+- `PushNotificationManager` no longer declares `startOutgoingCall`, `muteCall`, `holdCall`, `endCall`, `endCallByCid`, `endAllCalls`, `setCallConnected` and `getDevicePushTokenVoIP`; call them on `StreamVideoPushNotificationManager`.
 - `PushNotificationManager.showIncomingCall` takes a `ringTimeout`, so a custom implementation has to add it. `handleRingingFlowNotifications` passes the call's `autoRejectTimeout`.
 - `ActionCallToggleGroup` is removed. It was never sent: CallKit is never offered a merge of calls, and refuses a merge it attempts anyway.
 - Test mocks that implement `StreamVideo` get a `subtype_of_sealed_class` warning, because `StreamVideo` implements the `@sealed` `CallHost`; add `// ignore: subtype_of_sealed_class` to them.
@@ -203,6 +204,7 @@
 
 - A call is left only once, also when the app leaves it after it ended or was rejected.
 - Call telemetry sent while a peer connection is still connecting is no longer rejected.
+- A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
 - Noise cancellation is now reported to the SFU when joining, after a rejoin or migration, and before leaving.
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
 - A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.

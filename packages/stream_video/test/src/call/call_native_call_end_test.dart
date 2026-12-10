@@ -57,10 +57,6 @@ void main() {
   void verifyNothingTold() {
     verifyNever(() => manager.onRingEnded(any()));
     verifyNever(() => manager.onCallLeft(any()));
-    // Core says what happened; ending is the manager's.
-    verifyNever(
-      () => manager.endCallByCid(any(), silent: any(named: 'silent')),
-    );
   }
 
   /// A ring of [cid] the current user has not answered, or has.
@@ -613,51 +609,19 @@ void main() {
 
     setUp(() {
       defaults = _DefaultsManager();
-      when(
-        () => defaults.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(defaults.activeCalls).thenAnswer((_) async => const []);
-    });
-
-    test('end a ring that is over silently', () async {
-      await defaults.onRingEnded(cid);
-
-      verify(() => defaults.endCallByCid(cid, silent: true)).called(1);
-    });
-
-    test('keep a ring answered on the native call screen', () async {
-      when(defaults.activeCalls).thenAnswer(
-        (_) async => [CallData(callCid: cid, isAccepted: true)],
-      );
-
-      await defaults.onRingEnded(cid);
-
-      verifyNever(
-        () => defaults.endCallByCid(any(), silent: any(named: 'silent')),
-      );
-    });
-
-    test('end a call left', () async {
-      await defaults.onCallLeft(cid);
-
-      verify(() => defaults.endCallByCid(cid)).called(1);
-    });
-
-    test('do nothing for a failed accept', () async {
-      await defaults.onCallAcceptFailed(cid);
-
-      verifyNever(
-        () => defaults.endCallByCid(any(), silent: any(named: 'silent')),
-      );
     });
 
     test('do nothing for an accept', () async {
       await defaults.onCallAccepted(cid);
 
       verifyNever(defaults.activeCalls);
-      verifyNever(
-        () => defaults.endCallByCid(any(), silent: any(named: 'silent')),
-      );
+    });
+
+    test('do nothing for a failed accept', () async {
+      await defaults.onCallAcceptFailed(cid);
+
+      verifyNever(defaults.activeCalls);
     });
   });
 }

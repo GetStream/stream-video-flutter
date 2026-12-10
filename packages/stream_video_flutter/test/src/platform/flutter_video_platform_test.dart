@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:stream_video_flutter/src/platform/flutter_video_platform.dart';
+import 'package:stream_video_flutter/src/platform/web_browser.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 void main() {
@@ -276,6 +277,87 @@ void main() {
 
         expect(environment.osVersion, '27.1');
         expect(environment.deviceModel, 'iPhone17,1');
+      });
+
+      group('on web', () {
+        DeviceInfoPlugin browser(String userAgent) {
+          return DeviceInfoPlugin.setMockInitialValues(
+            webBrowserInfo: WebBrowserInfo(
+              appCodeName: 'Mozilla',
+              appName: 'Netscape',
+              // Most of the user agent, longer than the coordinator accepts.
+              appVersion: userAgent.substring('Mozilla/'.length),
+              deviceMemory: null,
+              language: 'en-US',
+              languages: const ['en-US'],
+              platform: 'MacIntel',
+              product: 'Gecko',
+              productSub: '20030107',
+              userAgent: userAgent,
+              vendor: 'Google Inc.',
+              vendorSub: '',
+              maxTouchPoints: 0,
+              hardwareConcurrency: 8,
+            ),
+          );
+        }
+
+        const chrome =
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+            'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 '
+            'Safari/537.36';
+
+        setUp(
+          () => CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web,
+        );
+
+        test('reports the browser from the client hints', () async {
+          final environment = await FlutterVideoPlatform(
+            deviceInfo: browser(chrome),
+            browserBrands: () async => const [
+              WebBrowser('Not)A;Brand', '8.0.0.0'),
+              WebBrowser('Chromium', '158.0.8127.108'),
+              WebBrowser('Google Chrome', '158.0.8127.108'),
+            ],
+          ).environment();
+
+          expect(environment.appName, 'app');
+          expect(environment.browserName, 'Google Chrome');
+          expect(environment.browserVersion, '158.0.8127.108');
+        });
+
+        test('reads the user agent without client hints', () async {
+          final environment = await FlutterVideoPlatform(
+            deviceInfo: browser(
+              'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) '
+              'Gecko/20100101 Firefox/146.0',
+            ),
+            browserBrands: () async => null,
+          ).environment();
+
+          expect(environment.browserName, 'Firefox');
+          expect(environment.browserVersion, '146.0');
+        });
+
+        test('reads the user agent when the client hints fail', () async {
+          final environment = await FlutterVideoPlatform(
+            deviceInfo: browser(chrome),
+            browserBrands: () => Future.error(StateError('no hints')),
+          ).environment();
+
+          expect(environment.browserName, 'Chrome');
+          expect(environment.browserVersion, '158.0.0.0');
+        });
+
+        test('sends no version for an unknown browser', () async {
+          final environment = await FlutterVideoPlatform(
+            deviceInfo: browser('Mozilla/5.0 (X11; Linux x86_64) Unknown/1.0'),
+            browserBrands: () async => null,
+          ).environment();
+
+          expect(environment.browserName, 'unknown');
+          expect(environment.browserVersion, isNull);
+        });
       });
 
       test('keeps the app info when the device info fails', () async {

@@ -2762,6 +2762,9 @@ class CallConnectionCoordinator {
     try {
       // Events stop first, so none can arm a timer after it is cancelled.
       _call._subscriptions.cancelAll();
+      // Subscription changes stop with them: none goes to an SFU this call
+      // is leaving, not even one still waiting to be sent.
+      _call.dynascaleManager.detachSession();
       _call._reactions.cancelTimers();
       _call._closedCaptions.reset();
       await _call._audioInterruptions.reset();

@@ -22,10 +22,11 @@ final backgroundPushRouter = BackgroundPushRouter();
 
 /// Runs a Stream ringing push through its whole background lifecycle.
 ///
-/// On Android, Firebase delivers background messages to an isolate that never
-/// ran `main()`, so nothing you set up at launch exists there. Everything
-/// from building the client to tearing it down again needs to happen inside the
-/// handler, and that is what this does.
+/// On Android, background messages are delivered to an isolate that never ran
+/// `main()`, either Firebase's or the plugin's own background engine's, so
+/// nothing you set up at launch exists there. Everything from building the
+/// client to tearing it down again needs to happen inside the handler, and
+/// that is what this does.
 ///
 /// Firebase spins up that background isolate on Android alone. On Apple
 /// platforms your handler is called on the app's own isolate instead, and only
@@ -60,10 +61,13 @@ final backgroundPushRouter = BackgroundPushRouter();
 /// You keep the parts that are genuinely yours, such as Firebase
 /// initialization and credential management, and hand the rest over.
 ///
-/// The `@pragma('vm:entry-point')` function remains your responsibility on
-/// purpose. It is the only thing the background isolate can reach, so the
-/// factory must be reachable from inside it—a factory registered at app launch
-/// would simply not be there.
+/// With `firebase_messaging`, the `@pragma('vm:entry-point')` handler is the
+/// only thing Firebase's background isolate can reach, so it calls this with
+/// the factory.
+///
+/// On Android, an app can instead register the factory with
+/// [registerBackgroundHandler], and the plugin delivers Stream's pushes itself,
+/// without `firebase_messaging` or a background message handler.
 class StreamVideoPushHandler {
   const StreamVideoPushHandler._();
 
@@ -85,6 +89,11 @@ class StreamVideoPushHandler {
   /// its own background notifications as usual.
   ///
   /// Handles multiple concurrent calls; the client stays alive until all calls finish.
+  ///
+  /// On Android, a push the plugin already ran through the handler registered
+  /// with [registerBackgroundHandler] is not run again, and this returns the
+  /// plugin's answer. While the plugin is still deciding, this waits for it,
+  /// up to 40 seconds after its engine started running the push.
   static Future<bool> handleBackgroundMessage(
     Map<String, dynamic> data, {
     required CreateStreamVideo createStreamVideo,
