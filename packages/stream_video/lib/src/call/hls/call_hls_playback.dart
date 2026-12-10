@@ -217,7 +217,7 @@ class CallHlsPlayback {
   }
 
   void _onPlayerEvent(_HlsPlayerSession session, HlsPlayerEvent event) {
-    _logger.v(() => '[onPlayerEvent] $event');
+    _logger.d(() => '[onPlayerEvent] $event');
 
     if (event case HlsPlayerStateChanged(:final state)) {
       session.state = state;
