@@ -125,6 +125,19 @@ void main() {
       expectUnavailable(events);
       expect(calls.map((c) => c.method), ['create', 'dispose']);
     });
+
+    test(
+      'with a malformed texture is released and reported as failed',
+      () async {
+        final events = await createFailing(
+          () async => {'playerId': 3, 'textureId': 'not a number'},
+        );
+
+        expectUnavailable(events);
+        expect(calls.map((c) => c.method), ['create', 'dispose']);
+        expect(calls.last.arguments, {'playerId': 3});
+      },
+    );
   });
 
   test('reports a native start that fails', () async {
