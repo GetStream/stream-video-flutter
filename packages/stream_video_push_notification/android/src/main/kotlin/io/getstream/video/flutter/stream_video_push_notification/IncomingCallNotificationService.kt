@@ -91,9 +91,19 @@ class IncomingCallNotificationService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            // A newer ring took over before this start ran. Its own start promotes the service
-            // and rings, and promoting here as well would post its notification twice.
-            if (current.id != NotificationIds.incoming(data)) return START_NOT_STICKY
+            // A newer ring took over before this start ran. While that ring's own start is still
+            // coming, it promotes the service and rings, and promoting here as well would post its
+            // notification twice. Otherwise the newer ring rings from the manager and this is the
+            // only start, which still has to promote: a service started in the foreground that
+            // stops or times out before startForeground crashes the app.
+            if (current.id != NotificationIds.incoming(data)) {
+                if (!incomingCallNotificationManager.isServicePostPending(current.id) &&
+                    !startRingingForeground()
+                ) {
+                    stopSelf()
+                }
+                return START_NOT_STICKY
+            }
             // Ring either way: when the foreground service could not be started the playback may
             // still be muted by the system, but that is no worse than not attempting it at all.
             val inForeground = startRingingForeground()

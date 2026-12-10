@@ -124,4 +124,19 @@ class IncomingCallNotificationServiceTest {
 
         assertEquals("b".hashCode(), foregroundId)
     }
+
+    @Test
+    fun `a start a newer ring took over without the service still promotes`() {
+        val a = data("a")
+        val b = data("b")
+        ring(a)
+        // Below API 37 the ringing service does not start, so the manager rings b itself, as it
+        // does when the service start is refused or the incoming channel is off.
+        manager.showIncomingNotification(b)
+
+        start(a)
+
+        // Promoting is what keeps a service started in the foreground from crashing the app.
+        assertEquals("b".hashCode(), foregroundId)
+    }
 }

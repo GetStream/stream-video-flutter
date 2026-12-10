@@ -103,6 +103,9 @@ internal class IncomingCallNotificationManager(
         notificationManager.notify(current.id, current.notification)
     }
 
+    /** Whether [IncomingCallNotificationService] is still to post notification [id]. */
+    internal fun isServicePostPending(id: Int): Boolean = servicePostPendingId == id
+
     /**
      * Records that [IncomingCallNotificationService] posted the current incoming notification, so
      * an avatar that loads from now on is posted here.
