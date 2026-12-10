@@ -72,10 +72,12 @@ void main() {
     await call.join();
 
     await call.end();
+    // The end returns only once its leave has torn the call down.
+    verify(harness.session.dispose).called(1);
     await call.leave(reason: appLeave);
 
     expect(harness.reporter.aborts, hasLength(1));
-    verify(harness.session.dispose).called(1);
+    verifyNever(harness.session.dispose);
     verify(() => manager.onCallLeft(cid.value)).called(1);
   });
 
@@ -87,7 +89,11 @@ void main() {
     final second = call.leave(reason: const DisconnectReason.ended());
 
     expect((await second).isSuccess, isTrue);
-    expect(call.state.value.status, isA<CallStatusDisconnected>());
+    // The first leave's reason stands.
+    expect(
+      call.state.value.status,
+      const CallStatusDisconnected(reason: appLeave),
+    );
     expect((await first).isSuccess, isTrue);
     expect(harness.reporter.aborts, hasLength(1));
     verify(harness.session.dispose).called(1);
@@ -139,10 +145,26 @@ void main() {
       await expectLater(first, throwsStateError);
       final result = await second.timeout(const Duration(seconds: 5));
       expect(result.isSuccess, isTrue);
+      expect(
+        call.state.value.status,
+        const CallStatusDisconnected(reason: appLeave),
+      );
       expect(logger.errors, contains(contains('teardown failed')));
       expect(harness.reporter.aborts, hasLength(1));
     },
   );
+
+  test('a leave after an unjoined dispose touches no telemetry', () async {
+    final call = harness.buildCall();
+
+    await call.dispose();
+    final result = await call.leave(reason: appLeave);
+    await call.dispose();
+
+    expect(result.isSuccess, isTrue);
+    expect(harness.reporter.aborts, isEmpty);
+    verifyNever(() => manager.onCallLeft(any()));
+  });
 
   group('while a leave cancels an unanswered ring', () {
     late Completer<Result<None>> cancelAnswer;
@@ -182,14 +204,31 @@ void main() {
       expect(harness.reporter.registered, isEmpty);
     });
 
+    test('an end waits for it and does not end the call', () async {
+      final call = buildRingingCall();
+
+      final leave = call.leave(reason: appLeave);
+      final end = call.end();
+      cancelAnswer.complete(const Result.success(none));
+
+      expect((await end.timeout(const Duration(seconds: 5))).isSuccess, isTrue);
+      await leave;
+      verifyNever(harness.permissionsManager.endCall);
+      expect(
+        call.state.value.status,
+        const CallStatusDisconnected(reason: appLeave),
+      );
+    });
+
     test('a dispose waits for it and cancels the ring once', () async {
       final call = buildRingingCall();
 
       final leave = call.leave(reason: appLeave);
       final dispose = call.dispose();
       cancelAnswer.complete(const Result.success(none));
-      await leave;
+      // The dispose alone finishing shows that it waits for the leave.
       await dispose.timeout(const Duration(seconds: 5));
+      await leave;
 
       verify(
         () => harness.coordinatorClient.rejectCall(
