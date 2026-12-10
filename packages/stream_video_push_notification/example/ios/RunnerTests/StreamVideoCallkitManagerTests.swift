@@ -1103,8 +1103,9 @@ final class CallEndGracePeriodTests: XCTestCase {
             scheduler.advance(by: 6)
         }
 
-        XCTAssertEqual(tasks.begun, 10)
-        XCTAssertEqual(tasks.ended, (1...9).map { UIBackgroundTaskIdentifier(rawValue: $0) })
+        // Each task is ended right after the next one begins, so no more than two are ever open.
+        XCTAssertEqual(
+            tasks.events, ["begin 1"] + (2...10).flatMap { ["begin \($0)", "end \($0 - 1)"] })
         XCTAssertTrue(grace.isRunning)
 
         scheduler.advance(by: 4)
@@ -1125,6 +1126,17 @@ final class CallEndGracePeriodTests: XCTestCase {
         scheduler.advance(by: 4)
         XCTAssertEqual(tasks.ended, [UIBackgroundTaskIdentifier(rawValue: 1)])
         XCTAssertFalse(grace.isRunning)
+    }
+
+    func testARefusedTaskWithNoneRunningKeepsNothingRunning() {
+        tasks.refuses = true
+        grace.callEnded()
+
+        XCTAssertFalse(grace.isRunning)
+        XCTAssertTrue(tasks.events.isEmpty)
+        // No grace period was started, so nothing is ended later either.
+        scheduler.advance(by: 10)
+        XCTAssertTrue(tasks.events.isEmpty)
     }
 
     func testTheTaskEndsOnceWhenIOSExpiresIt() {
