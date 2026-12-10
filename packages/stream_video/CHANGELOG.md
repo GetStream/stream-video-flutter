@@ -201,6 +201,7 @@
 
 ### 🐞 Fixed
 
+- A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
 - Noise cancellation is now reported to the SFU when joining, after a rejoin or migration, and before leaving.
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
 - A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.
