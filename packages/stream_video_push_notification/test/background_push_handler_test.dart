@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_video/stream_video.dart';
-import 'package:stream_video_push_notification/stream_video_push_notification.dart';
+import 'package:stream_video_push_notification/src/background_push_handler.dart';
 
 class MockCall extends Mock implements Call {}
 
@@ -252,8 +252,8 @@ void main() {
   setUp(() {
     // Everything outside the group below is the Android background isolate:
     // the only place this handler owns a client.
-    StreamVideoPushHandler.ownsClientLifecycle = () => true;
-    StreamVideoPushHandler.resolutionGrace = grace;
+    backgroundPushRouter.ownsClientLifecycle = () => true;
+    backgroundPushRouter.resolutionGrace = grace;
     ringing = StreamController<RingingEvent>.broadcast();
     coordinatorEvents = StreamController<StreamVideoEvent>.broadcast();
     nativeCalls = [];
@@ -269,12 +269,11 @@ void main() {
   // and a release a test left scheduled on fake time never fires, so the
   // session a test kept is let go of here.
   tearDown(() async {
-    await StreamVideoPushHandler.releaseForTesting();
+    await backgroundPushRouter.releaseSession();
     await ringing.close();
     await coordinatorEvents.close();
-    StreamVideoPushHandler.resolutionGrace = const Duration(seconds: 1);
-    StreamVideoPushHandler.ownsClientLifecycle = () =>
-        CurrentPlatform.isAndroid;
+    backgroundPushRouter.resolutionGrace = const Duration(seconds: 1);
+    backgroundPushRouter.ownsClientLifecycle = () => CurrentPlatform.isAndroid;
   });
 
   group('StreamVideoPushHandler', () {
@@ -1305,7 +1304,7 @@ void main() {
       // platforms the handler is called where the app already lives, and the
       // device is registered for both a VoIP and a regular push, so a ring
       // arrives twice.
-      setUp(() => StreamVideoPushHandler.ownsClientLifecycle = () => false);
+      setUp(() => backgroundPushRouter.ownsClientLifecycle = () => false);
 
       test(
         'forwards a ringing push to the running client',

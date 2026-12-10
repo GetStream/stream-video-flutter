@@ -1,10 +1,20 @@
 #include "flutter_media_stream.h"
+#include "flutter_utf8.h"
 
 #define DEFAULT_WIDTH 1280
 #define DEFAULT_HEIGHT 720
 #define DEFAULT_FPS 30
 
 namespace stream_webrtc_flutter_plugin {
+
+namespace {
+
+// The id reported for an audio device: its GUID, or its name when it has none.
+std::string AudioDeviceId(const char* name, const char* guid) {
+  return strlen(guid) > 0 ? std::string(guid) : std::string(name);
+}
+
+}  // namespace
 
 FlutterMediaStream::FlutterMediaStream(FlutterWebRTCBase* base) : base_(base) {
   base_->audio_device_->OnDeviceChange([&] {
@@ -192,31 +202,38 @@ void FlutterMediaStream::GetUserAudio(const EncodableMap& constraints,
   // deviceId
 
   if (enable_audio) {
-    char strRecordingName[256];
-    char strRecordingGuid[256];
+    char strRecordingName[256] = {0};
+    char strRecordingGuid[256] = {0};
     int playout_devices = base_->audio_device_->PlayoutDevices();
     int recording_devices = base_->audio_device_->RecordingDevices();
 
     for (uint16_t i = 0; i < recording_devices; i++) {
-      base_->audio_device_->RecordingDeviceName(i, strRecordingName,
-                                                strRecordingGuid);
-      if (sourceId != "" && sourceId == strRecordingGuid) {
+      if (base_->audio_device_->RecordingDeviceName(i, strRecordingName,
+                                                    strRecordingGuid) != 0) {
+        continue;
+      }
+      if (sourceId != "" &&
+          sourceId == AudioDeviceId(strRecordingName, strRecordingGuid)) {
         base_->audio_device_->SetRecordingDevice(i);
       }
     }
 
-    if (sourceId == "") {
-      base_->audio_device_->RecordingDeviceName(0, strRecordingName,
-                                                strRecordingGuid);
-      sourceId = strRecordingGuid;
+    if (sourceId == "" && recording_devices > 0) {
+      if (base_->audio_device_->RecordingDeviceName(0, strRecordingName,
+                                                    strRecordingGuid) == 0) {
+        sourceId = AudioDeviceId(strRecordingName, strRecordingGuid);
+      }
     }
 
-    char strPlayoutName[256];
-    char strPlayoutGuid[256];
+    char strPlayoutName[256] = {0};
+    char strPlayoutGuid[256] = {0};
     for (uint16_t i = 0; i < playout_devices; i++) {
-      base_->audio_device_->PlayoutDeviceName(i, strPlayoutName,
-                                              strPlayoutGuid);
-      if (deviceId != "" && deviceId == strPlayoutGuid) {
+      if (base_->audio_device_->PlayoutDeviceName(i, strPlayoutName,
+                                                  strPlayoutGuid) != 0) {
+        continue;
+      }
+      if (deviceId != "" &&
+          deviceId == AudioDeviceId(strPlayoutName, strPlayoutGuid)) {
         base_->audio_device_->SetPlayoutDevice(i);
       }
     }
@@ -238,7 +255,8 @@ void FlutterMediaStream::GetUserAudio(const EncodableMap& constraints,
     track_info[EncodableValue("enabled")] = EncodableValue(track->enabled());
 
     EncodableMap settings;
-    settings[EncodableValue("deviceId")] = EncodableValue(sourceId);
+    settings[EncodableValue("deviceId")] =
+        EncodableValue(SanitizeUtf8(sourceId));
     settings[EncodableValue("kind")] = EncodableValue("audioinput");
     settings[EncodableValue("autoGainControl")] =
         EncodableValue(audio_options.auto_gain_control);
@@ -333,8 +351,8 @@ void FlutterMediaStream::GetUserVideo(const EncodableMap& constraints,
     fpsValue = findEncodableValue(video_mandatory, "frameRate");
 
   scoped_refptr<RTCVideoCapturer> video_capturer;
-  char strNameUTF8[256];
-  char strGuidUTF8[256];
+  char strNameUTF8[256] = {0};
+  char strGuidUTF8[256] = {0};
   int nb_video_devices = base_->video_device_->NumberOfDevices();
 
   int32_t width = toInt(widthValue, DEFAULT_WIDTH);
@@ -382,7 +400,8 @@ void FlutterMediaStream::GetUserVideo(const EncodableMap& constraints,
   info[EncodableValue("enabled")] = EncodableValue(track->enabled());
 
   EncodableMap settings;
-  settings[EncodableValue("deviceId")] = EncodableValue(sourceId);
+  settings[EncodableValue("deviceId")] =
+      EncodableValue(SanitizeUtf8(sourceId));
   settings[EncodableValue("kind")] = EncodableValue("videoinput");
   settings[EncodableValue("width")] = EncodableValue(width);
   settings[EncodableValue("height")] = EncodableValue(height);
@@ -408,8 +427,7 @@ void FlutterMediaStream::GetSources(std::unique_ptr<MethodResultProxy> result) {
 
   for (uint16_t i = 0; i < nb_audio_devices; i++) {
     base_->audio_device_->RecordingDeviceName(i, strNameUTF8, strGuidUTF8);
-    std::string device_id = strlen(strGuidUTF8) > 0 ? std::string(strGuidUTF8)
-                                                    : std::string(strNameUTF8);
+    std::string device_id = AudioDeviceId(strNameUTF8, strGuidUTF8);
     EncodableMap audio;
     audio[EncodableValue("label")] = EncodableValue(std::string(strNameUTF8));
     audio[EncodableValue("deviceId")] = EncodableValue(device_id);
@@ -421,8 +439,7 @@ void FlutterMediaStream::GetSources(std::unique_ptr<MethodResultProxy> result) {
   nb_audio_devices = base_->audio_device_->PlayoutDevices();
   for (uint16_t i = 0; i < nb_audio_devices; i++) {
     base_->audio_device_->PlayoutDeviceName(i, strNameUTF8, strGuidUTF8);
-    std::string device_id = strlen(strGuidUTF8) > 0 ? std::string(strGuidUTF8)
-                                                    : std::string(strNameUTF8);
+    std::string device_id = AudioDeviceId(strNameUTF8, strGuidUTF8);
     EncodableMap audio;
     audio[EncodableValue("label")] = EncodableValue(std::string(strNameUTF8));
     audio[EncodableValue("deviceId")] = EncodableValue(device_id);
@@ -456,9 +473,7 @@ void FlutterMediaStream::SelectAudioOutput(
   bool found = false;
   for (uint16_t i = 0; i < playout_devices; i++) {
     base_->audio_device_->PlayoutDeviceName(i, deviceName, deviceGuid);
-    std::string cur_device_id = strlen(deviceGuid) > 0
-                                    ? std::string(deviceGuid)
-                                    : std::string(deviceName);
+    std::string cur_device_id = AudioDeviceId(deviceName, deviceGuid);
     if (device_id != "" && device_id == cur_device_id) {
       base_->audio_device_->SetPlayoutDevice(i);
       found = true;
@@ -481,9 +496,7 @@ void FlutterMediaStream::SelectAudioInput(
   bool found = false;
   for (uint16_t i = 0; i < playout_devices; i++) {
     base_->audio_device_->RecordingDeviceName(i, deviceName, deviceGuid);
-    std::string cur_device_id = strlen(deviceGuid) > 0
-                                    ? std::string(deviceGuid)
-                                    : std::string(deviceName);
+    std::string cur_device_id = AudioDeviceId(deviceName, deviceGuid);
     if (device_id != "" && device_id == cur_device_id) {
       base_->audio_device_->SetRecordingDevice(i);
       found = true;

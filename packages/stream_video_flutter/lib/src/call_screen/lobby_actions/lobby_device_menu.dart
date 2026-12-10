@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/widgets.dart';
 
 import '../../../stream_video_flutter.dart';
@@ -21,7 +24,7 @@ extension LobbyDeviceMenus on StreamMediaDevicesController {
     if (audioInputs.isNotEmpty)
       StreamMenuSection(
         heading: context.translations.lobbyMicrophoneSection,
-        options: _options(
+        entries: _options(
           context,
           devices: audioInputs,
           selected: selectedAudioInput,
@@ -38,7 +41,7 @@ extension LobbyDeviceMenus on StreamMediaDevicesController {
     if (audioOutputs.isNotEmpty)
       StreamMenuSection(
         heading: context.translations.lobbySpeakerSection,
-        options: _options(
+        entries: _options(
           context,
           devices: audioOutputs,
           selected: selectedAudioOutput,
@@ -52,7 +55,7 @@ extension LobbyDeviceMenus on StreamMediaDevicesController {
     if (videoInputs.isNotEmpty)
       StreamMenuSection(
         heading: context.translations.lobbyCameraSection,
-        options: _options(
+        entries: _options(
           context,
           devices: videoInputs,
           selected: selectedVideoInput,
@@ -61,7 +64,7 @@ extension LobbyDeviceMenus on StreamMediaDevicesController {
       ),
   ];
 
-  List<StreamMenuOption> _options(
+  List<StreamMenuEntry> _options(
     BuildContext context, {
     required List<RtcMediaDevice> devices,
     required RtcMediaDevice? selected,
@@ -74,13 +77,13 @@ extension LobbyDeviceMenus on StreamMediaDevicesController {
     // does not, rather than offering a row that moves the radio button and
     // changes nothing.
     if (supportsSystemDefault)
-      StreamMenuOption(
+      StreamMenuEntry(
         label: context.translations.defaultDevice,
         selected: selected == null,
         onSelected: () => onSelected(null),
       ),
     for (final device in devices)
-      StreamMenuOption(
+      StreamMenuEntry(
         // A device the platform will not name is still pickable; its id is
         // the only handle there is.
         label: device.label.isNotEmpty ? device.label : device.id,

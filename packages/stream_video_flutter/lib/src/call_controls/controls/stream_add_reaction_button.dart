@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../../stream_video_flutter.dart';
@@ -5,17 +8,17 @@ import '../../l10n/localization_extension.dart';
 
 /// A call control that opens a [StreamCallReactionPicker].
 ///
-/// The picker opens through [StreamAdaptiveMenuAnchor]: a bottom sheet when
-/// the theme's platform is Android or iOS, mobile browsers included, and an
-/// anchored menu elsewhere, unless [StreamAdaptiveMenuAnchorThemeData.useSheet]
-/// says otherwise. On a folded window it stays in the half the button is in.
+/// The picker opens through [StreamAdaptiveMenuAnchor]: a bottom sheet in an
+/// Android or iOS app, and an anchored menu on desktop and the web, mobile
+/// browsers included, unless [StreamAdaptiveMenuAnchorThemeData.useSheet] says
+/// otherwise. On a folded window it stays in the half the button is in.
 class StreamAddReactionButton extends StatelessWidget {
   /// Creates a new instance of [StreamAddReactionButton].
   const StreamAddReactionButton({
     super.key,
     required this.call,
     this.reactionIcon,
-    this.menuDirection = StreamMenuDirection.up,
+    this.menuDirection = .up,
   });
 
   /// Represents a call.
@@ -28,7 +31,7 @@ class StreamAddReactionButton extends StatelessWidget {
 
   /// Which way the picker opens. Defaults to up, for a button in a control
   /// bar along the bottom of the screen.
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,7 @@ class StreamAddReactionButton extends StatelessWidget {
       direction: menuDirection,
       sections: [
         StreamMenuSection(
-          content: (context, handle) => Padding(
+          content: (context, menu) => Padding(
             padding: EdgeInsets.fromLTRB(
               spacing.sm,
               spacing.xs,
@@ -49,16 +52,16 @@ class StreamAddReactionButton extends StatelessWidget {
             ),
             child: StreamCallReactionPicker(
               call: call,
-              onReactionSent: handle.close,
+              onReactionSent: menu.close,
             ),
           ),
         ),
       ],
-      builder: (context, handle) => CallControlButton(
+      builder: (context, menu, _) => CallControlButton(
         icon: Icon(reactionIcon ?? context.streamIcons.emojiAddFill),
         tooltip: translations.callControlsReaction,
-        isSelected: handle.isOpen,
-        onPressed: handle.toggle,
+        isSelected: menu.isOpen,
+        onPressed: menu.toggle,
       ),
     );
   }

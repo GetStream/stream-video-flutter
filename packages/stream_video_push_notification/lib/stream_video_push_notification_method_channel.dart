@@ -74,9 +74,8 @@ class MethodChannelStreamVideoPushNotification
     );
   }
 
-  /// Start an Outgoing call.
-  /// On iOS, using Callkit(create a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Reports an outgoing call to the system: to CallKit on iOS, and on
+  /// Android to Telecom while the Telecom integration is on.
   @override
   Future<void> startCall(StreamVideoPushParams params) async {
     await methodChannel.invokeMethod('startCall', params.toJson());
@@ -129,17 +128,16 @@ class MethodChannelStreamVideoPushNotification
     return routed ?? false;
   }
 
-  /// End an Incoming/Outgoing call.
-  /// On iOS, using Callkit(update a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Ends the incoming or outgoing call [id] on the system call UI: CallKit
+  /// on iOS, and on Android the ringing notification, and Telecom while the
+  /// Telecom integration is on.
   @override
   Future<void> endCall(String id) async {
     await methodChannel.invokeMethod('endCall', {'id': id});
   }
 
-  /// Set call has been connected successfully.
-  /// On iOS, using Callkit(update a history into the Phone app).
-  /// On Android, Nothing(only callback event listener).
+  /// Tells the system call UI that the call [id] connected: CallKit on iOS,
+  /// and on Android Telecom while the Telecom integration is on.
   @override
   Future<void> setCallConnected(String id) async {
     await methodChannel.invokeMethod('callConnected', {'id': id});
@@ -264,13 +262,11 @@ class MethodChannelStreamVideoPushNotification
     await methodChannel.invokeMethod<void>('unregisterBackgroundHandler');
   }
 
-  /// Silence Ringing events
   @override
   Future<void> silenceEvents() async {
     return methodChannel.invokeMethod('silenceEvents', true);
   }
 
-  /// Unsilence Ringing events
   @override
   Future<void> unsilenceEvents() async {
     return methodChannel.invokeMethod('silenceEvents', false);

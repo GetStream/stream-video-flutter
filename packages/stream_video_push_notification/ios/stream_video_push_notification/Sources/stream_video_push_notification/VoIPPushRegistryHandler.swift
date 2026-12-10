@@ -1,6 +1,6 @@
-import Flutter
 import Foundation
 import PushKit
+import UIKit
 
 /// Receives VoIP pushes through PushKit and shows each as an incoming CallKit call.
 ///
@@ -11,7 +11,6 @@ public class VoIPPushRegistryHandler: NSObject, PKPushRegistryDelegate {
 
     private var pushRegistry: PKPushRegistry?
     private var defaultConfiguration: StreamVideoPushConfiguration?
-    private var mainChannel: FlutterMethodChannel?
 
     private override init() {
         super.init()
@@ -21,10 +20,6 @@ public class VoIPPushRegistryHandler: NSObject, PKPushRegistryDelegate {
         pushRegistry = PKPushRegistry(queue: DispatchQueue.main)
         pushRegistry?.delegate = self
         pushRegistry?.desiredPushTypes = [.voIP]
-    }
-
-    func initChannel(mainChannel: FlutterMethodChannel) {
-        self.mainChannel = mainChannel
     }
 
     func initData(data: [String: Any]) {

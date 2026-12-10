@@ -71,6 +71,7 @@ import 'events/call_coordinator_event_router.dart';
 import 'events/call_reactions.dart';
 import 'events/call_video_moderation.dart';
 import 'media/call_audio_interruptions.dart';
+import 'media/call_noise_cancellation.dart';
 import 'media/local_media_controller.dart';
 import 'permissions/permissions_manager.dart';
 import 'ringing/call_drop_if_alone.dart';
@@ -298,10 +299,7 @@ class Call {
   late final _logger = taggedLogger(tag: '$_tag-${_callSeq++}');
   late final _subscriptions = Subscriptions();
   late final _callInitLock = Lock();
-
-  /// Runs the starts and stops of audio processing one at a time, across
-  /// every call, since they share the client's audio processor.
-  static final _audioProcessingLock = Lock();
+  late final _audioBitrateProfileLock = Lock();
 
   final CoordinatorClient _coordinatorClient;
   final CallHost _host;
@@ -390,15 +388,6 @@ class Call {
 
   /// Audio track states captured at suspension time.
   final _suspendedTrackStates = <String, SuspendedTrackState>{};
-
-  /// Whether noise cancellation was on when the microphone switched to
-  /// [SfuAudioBitrateProfile.musicHighQuality], so leaving music restores
-  /// exactly that. Null while not in music.
-  bool? _audioProcessingBeforeMusic;
-
-  /// Whether the restore when leaving music stands in for the autoOn start
-  /// skipped on join, and so keeps autoOn's device-capability check.
-  bool _audioProcessingRestoreIsAutoOn = false;
 
   // The audio policy set for this call: the one in its preferences, else
   // the client's ringing policy for a ringing call, else the client's policy.
@@ -788,6 +777,23 @@ class Call {
     currentUserId: () => _host.currentUser.id,
     setMicrophoneEnabled: setMicrophoneEnabled,
     setCameraEnabled: setCameraEnabled,
+    logger: _logger,
+  );
+
+  /// Turns noise cancellation on and off, and tells the SFU.
+  late final _noiseCancellation = CallNoiseCancellation(
+    host: _host,
+    stateManager: _stateManager,
+    hasPermission: () => _permissionsManager.hasPermission(
+      CallPermission.enableNoiseCancellation,
+    ),
+    isUsedByAnotherCall: () => _host.state.activeCalls.value.any(
+      (other) =>
+          other.callCid != callCid &&
+          other.state.value.status is! CallStatusDisconnected &&
+          (other.state.value.isAudioProcessing ||
+              CallNoiseCancellation.isAutoOn(other.state.value.settings)),
+    ),
     logger: _logger,
   );
 
@@ -1633,114 +1639,19 @@ class Call {
 
   /// Whether the client was given an audio processor, without which
   /// [startAudioProcessing] fails.
-  bool get isAudioProcessorConfigured => _host.isAudioProcessorConfigured();
+  bool get isAudioProcessorConfigured => _noiseCancellation.isConfigured;
 
   /// Starts audio processing for the call, after the start or stop that is
-  /// running.
+  /// running. The SFU is told once it has answered the call's join.
   Future<Result<None>> startAudioProcessing({
     bool requireAdvancedAudioProcessingSupport = false,
-  }) {
-    return _audioProcessingLock.synchronized(
-      () => _startAudioProcessing(
-        requireAdvancedAudioProcessingSupport:
-            requireAdvancedAudioProcessingSupport,
-      ),
-    );
-  }
-
-  Future<Result<None>> _startAudioProcessing({
-    required bool requireAdvancedAudioProcessingSupport,
-  }) async {
-    if (!_host.isAudioProcessorConfigured()) {
-      _logger.w(() => '[startAudioProcessing] rejected (not configured)');
-      return failureWithError(
-        'Cannot start audio processing (not configured)',
-      );
-    }
-
-    if (!_permissionsManager.hasPermission(
-      CallPermission.enableNoiseCancellation,
-    )) {
-      _logger.w(() => '[startAudioProcessing] rejected (no permission)');
-      return failureWithError(
-        'Cannot start audio processing (no permission)',
-      );
-    }
-
-    if (requireAdvancedAudioProcessingSupport) {
-      final supportResult = await _host.deviceSupportsAdvancedAudioProcessing();
-
-      if (supportResult.isFailure) {
-        return failureWithError(
-          'Cannot start audio processing (faild to check advanced audio processing support)',
-        );
-      } else {
-        if (!(supportResult.getDataOrNull() ?? false)) {
-          return failureWithError(
-            'Cannot start audio processing (device does not support required advanced audio processing)',
-          );
-        }
-      }
-    }
-
-    final result = await _host.setAudioProcessingEnabled(true);
-
-    if (result.isSuccess) {
-      await _session?.notifyNoiseCancellationStarted();
-      _stateManager.setCallAudioProcessing(isAudioProcessing: true);
-    }
-
-    return result;
-  }
+  }) => _noiseCancellation.start(
+    requireAdvancedSupport: requireAdvancedAudioProcessingSupport,
+  );
 
   /// Stops audio processing for the call, after the start or stop that is
-  /// running. The SFU is told only when the call was processing audio.
-  Future<Result<None>> stopAudioProcessing() {
-    return _audioProcessingLock.synchronized(_stopAudioProcessing);
-  }
-
-  /// Stops audio processing as this call leaves, unless another active call
-  /// is processing audio or is set to start it automatically.
-  Future<Result<None>> _stopAudioProcessingOnLeave() {
-    return _audioProcessingLock.synchronized(() {
-      final shared = _host.state.activeCalls.value.any(
-        (other) =>
-            other.callCid != callCid &&
-            other.state.value.status is! CallStatusDisconnected &&
-            (other.state.value.isAudioProcessing ||
-                other.state.value.settings.audio.noiseCancellation?.mode ==
-                    FeatureActivationMode.autoOn),
-      );
-      if (shared) {
-        _logger.d(
-          () =>
-              '[clear] keeping audio processing on '
-              '(another active call uses it)',
-        );
-        return Future.value(const Result.success(none));
-      }
-      return _stopAudioProcessing();
-    });
-  }
-
-  Future<Result<None>> _stopAudioProcessing() async {
-    if (!_host.isAudioProcessorConfigured()) {
-      _logger.w(() => '[stopAudioProcessing] rejected (not configured)');
-      return failureWithError(
-        'Cannot stop audio processing (not configured)',
-      );
-    }
-
-    final wasProcessing = _stateManager.callState.isAudioProcessing;
-    final result = await _host.setAudioProcessingEnabled(false);
-
-    if (result.isSuccess) {
-      if (wasProcessing) await _session?.notifyNoiseCancellationStopped();
-      _stateManager.setCallAudioProcessing(isAudioProcessing: false);
-    }
-
-    return result;
-  }
+  /// running. The SFU is told only when it was told the processing started.
+  Future<Result<None>> stopAudioProcessing() => _noiseCancellation.stop();
 
   Future<Result<None>> setCameraPosition(CameraPosition cameraPosition) =>
       _media.setCameraPosition(cameraPosition);
@@ -1822,7 +1733,8 @@ class Call {
   Future<void> followSystemAudioOutput(RtcMediaDevice device) =>
       _media.followSystemAudioOutput(device);
 
-  /// Sets the audio bitrate profile used to publish the microphone.
+  /// Sets the audio bitrate profile used to publish the microphone, and
+  /// captures the live microphone again to match it.
   ///
   /// [SfuAudioBitrateProfile.musicHighQuality] turns voice processing and
   /// noise cancellation off; leaving it turns noise cancellation back on only
@@ -1831,7 +1743,12 @@ class Call {
   /// The profiles other than [SfuAudioBitrateProfile.voiceStandard] require
   /// HiFi audio to be enabled for the call. Going back to
   /// [SfuAudioBitrateProfile.voiceStandard] is always allowed.
-  Result<None> setAudioBitrateProfile(SfuAudioBitrateProfile profile) {
+  ///
+  /// Fails when the microphone could not be captured again; it is then
+  /// reported muted, and the new profile applies when it is unmuted.
+  Future<Result<None>> setAudioBitrateProfile(
+    SfuAudioBitrateProfile profile,
+  ) async {
     if (profile != SfuAudioBitrateProfile.voiceStandard &&
         !state.value.settings.audio.hifiAudioEnabled) {
       return failureWithError(
@@ -1839,40 +1756,30 @@ class Call {
       );
     }
 
-    _applyNoiseCancellationForProfile(profile);
     _stateManager.setAudioBitrateProfile(profile);
-    unawaited(_applyStereoPlayoutPreference());
-
-    _session?.rtcManager?.changeDefaultAudioConstraints(
-      AudioConstraints.forBitrateProfile(profile),
+    return _audioBitrateProfileLock.synchronized(
+      () => _switchAudioBitrateProfile(profile),
     );
-
-    return const Result.success(none);
   }
 
-  /// Turns noise cancellation off when entering music, and back to what it
-  /// was before when leaving it. A call that never entered music keeps
-  /// whatever the app or the user chose.
-  void _applyNoiseCancellationForProfile(SfuAudioBitrateProfile profile) {
-    if (!_host.isAudioProcessorConfigured()) return;
+  /// Applies [profile] step by step, and stops once the call is left or
+  /// leaving, so nothing is turned back on after the leave reset it.
+  Future<Result<None>> _switchAudioBitrateProfile(
+    SfuAudioBitrateProfile profile,
+  ) async {
+    const skipped = Result<None>.success(none);
+    if (_connection._isLeftOrLeaving) return skipped;
+    await _noiseCancellation.applyBitrateProfile(profile);
+    if (_connection._isLeftOrLeaving) return skipped;
+    await _applyStereoPlayoutPreference();
+    if (_connection._isLeftOrLeaving) return skipped;
 
-    if (profile == SfuAudioBitrateProfile.musicHighQuality) {
-      _audioProcessingBeforeMusic ??= state.value.isAudioProcessing;
-      unawaited(stopAudioProcessing());
-      return;
-    }
+    final rtcManager = _session?.rtcManager;
+    if (rtcManager == null) return const Result.success(none);
 
-    final restore = _audioProcessingBeforeMusic;
-    final restoreIsAutoOn = _audioProcessingRestoreIsAutoOn;
-    _audioProcessingBeforeMusic = null;
-    _audioProcessingRestoreIsAutoOn = false;
-    if (restore ?? false) {
-      unawaited(
-        startAudioProcessing(
-          requireAdvancedAudioProcessingSupport: restoreIsAutoOn,
-        ),
-      );
-    }
+    return rtcManager.changeDefaultAudioConstraints(
+      AudioConstraints.forBitrateProfile(profile),
+    );
   }
 
   /// Whether [setAudioOutputDevice] can route audio on this platform. See

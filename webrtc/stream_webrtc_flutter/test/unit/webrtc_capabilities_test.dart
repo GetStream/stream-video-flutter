@@ -98,7 +98,7 @@ void main() {
         ),
         'supportsVideoEffects': (
           (c) => c.supportsVideoEffects,
-          {_Platform.android, _Platform.ios},
+          {_Platform.android, _Platform.ios, _Platform.macos},
         ),
       };
 

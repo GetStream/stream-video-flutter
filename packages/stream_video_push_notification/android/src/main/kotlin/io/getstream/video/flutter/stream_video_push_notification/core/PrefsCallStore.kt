@@ -2,8 +2,8 @@ package io.getstream.video.flutter.stream_video_push_notification.core
 
 import android.content.Context
 import com.fasterxml.jackson.core.type.TypeReference
+import com.fasterxml.jackson.databind.ObjectMapper
 import io.getstream.video.flutter.stream_video_push_notification.PREFERENCES_FILE_NAME
-import io.getstream.video.flutter.stream_video_push_notification.Utils
 
 /**
  * A [CallStore] kept as a JSON list under [KEY] in the plugin's SharedPreferences file, which
@@ -51,12 +51,12 @@ internal class PrefsCallStore(context: Context) : CallStore {
     private fun read(): List<RingingCall> {
         val json = prefs.getString(KEY, null) ?: return emptyList()
         val entries: List<Map<String, Any?>> =
-            Utils.getGsonInstance().readValue(json, ENTRIES_TYPE)
+            mapper.readValue(json, ENTRIES_TYPE)
         return entries.map(CallPayloadMapper::fromStoredMap)
     }
 
     private fun write(calls: List<RingingCall>) {
-        val json = Utils.getGsonInstance()
+        val json = mapper
             .writeValueAsString(calls.map(CallPayloadMapper::toStoredMap))
         prefs.edit().putString(KEY, json).apply()
     }
@@ -65,6 +65,7 @@ internal class PrefsCallStore(context: Context) : CallStore {
         const val KEY = "ACTIVE_CALLS"
 
         private val lock = Any()
+        private val mapper = ObjectMapper()
         private val ENTRIES_TYPE = object : TypeReference<List<Map<String, Any?>>>() {}
     }
 }

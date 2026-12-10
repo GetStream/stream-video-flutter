@@ -1010,20 +1010,16 @@ class CallConnectionCoordinator {
       _publishStatus();
     }
 
-    // Re-bind audio filter after rejoin/migrate, as iOS may drop it.
-    if ((performingRejoin || performingMigration) &&
-        _call._host.isAudioProcessorConfigured() &&
-        _call.state.value.isAudioProcessing) {
-      unawaited(
-        _call._host.setAudioProcessingEnabled(true).then((result) {
-          if (result.isFailure) {
-            _call._logger.w(
-              () =>
-                  '[join] re-binding audio processing after reconnect failed: $result',
-            );
-          }
-        }),
-      );
+    // The SFU knows this participant only now, so it is told from here
+    // whether noise cancellation runs; a rejoin or migration tells the new
+    // session again.
+    if (!_isLeftOrLeaving) {
+      if (_session case final session?) {
+        _call._noiseCancellation.onSessionJoined(
+          session,
+          rejoinedOrMigrated: performingRejoin || performingMigration,
+        );
+      }
     }
     // A join response rebuilds every participant carrying no viewport
     // visibility, and viewports report only what changes about them.
@@ -1226,29 +1222,10 @@ class CallConnectionCoordinator {
       callConnectOptions: connectOptions,
     );
 
-    if (_call._host.isAudioProcessorConfigured() &&
-        joinResult.data.metadata.settings.audio.noiseCancellation?.mode ==
-            FeatureActivationMode.autoOn) {
-      if (_call._stateManager.callState.audioBitrateProfile ==
-          SfuAudioBitrateProfile.musicHighQuality) {
-        // Music keeps noise cancellation off. On the first join, leaving
-        // music starts it, as autoOn would have; this overrides the `false`
-        // recorded when music was chosen before joining. On a rejoin or
-        // migration, what was recorded before music stands.
-        if (_reconnectStrategy == SfuReconnectionStrategy.unspecified) {
-          _call._logger.d(() => '[joinCall] autoOn deferred (music profile)');
-          _call._audioProcessingBeforeMusic = true;
-          _call._audioProcessingRestoreIsAutoOn = true;
-        }
-      } else {
-        // AutoOn will enable noise cancellation if the device has sufficient processing power
-        unawaited(
-          _call.startAudioProcessing(
-            requireAdvancedAudioProcessingSupport: true,
-          ),
-        );
-      }
-    }
+    _call._noiseCancellation.onCoordinatorJoined(
+      joinResult.data.metadata.settings,
+      isFirstJoin: _reconnectStrategy == SfuReconnectionStrategy.unspecified,
+    );
 
     _call._logger.v(() => '[joinCall] completed: $joined');
     return Result.success(joined);
@@ -2745,6 +2722,8 @@ class CallConnectionCoordinator {
     _setPhase(const ConnectionLeaving());
 
     try {
+      // While the SFU still knows the participant, so it takes the stop.
+      await _call._noiseCancellation.stopReportingBeforeLeave();
       _session?.leave(reason: sfuLeaveReason);
       for (final session in _supersededSessions) {
         session.leave(reason: sfuLeaveReason);
@@ -2805,22 +2784,9 @@ class CallConnectionCoordinator {
       await _flushAndStopSfuStatsReporter();
       _cancelables.cancelAll();
 
-      // The audio processor is owned by StreamVideo, not by an individual
-      // Call, so stopping it on this call's teardown would silently drop noise
-      // cancellation on any other still-active call that also uses it. The
-      // stop is skipped when another active call is processing audio or is
-      // set to start it automatically.
-      if (_call._host.isAudioProcessorConfigured() &&
-          (_call.state.value.isAudioProcessing ||
-              _call.state.value.settings.audio.noiseCancellation?.mode ==
-                  FeatureActivationMode.autoOn)) {
-        unawaited(
-          _call._stopAudioProcessingOnLeave().catchError((Object e) {
-            _call._logger.w(() => '[clear] stopAudioProcessing failed: $e');
-            return const Result.success(none);
-          }),
-        );
-      }
+      // Any stop owed to the SFU was sent before the leave. The processor
+      // stays on if another active call still uses it.
+      _call._noiseCancellation.releaseOnLeave();
 
       _call._resetStereoPlayoutPreference();
 

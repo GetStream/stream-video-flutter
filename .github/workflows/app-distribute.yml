@@ -34,9 +34,11 @@ on:
         description: Web
         default: true
 
+# A new run waits for the running one to finish; a newer run replaces one that
+# is still waiting.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -71,9 +73,6 @@ jobs:
 
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
-        with:
-          # Pinned, so a runner image update doesn't change the Xcode that uploads to TestFlight.
-          xcode-version: "26.3.0"
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
@@ -90,7 +89,7 @@ jobs:
           echo "$APPSTORE_API_KEY" | base64 --decode > ~/.ssh/appstore_api_key
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           working-directory: dogfooding/ios
           bundler-cache: true
@@ -148,9 +147,6 @@ jobs:
 
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/select-xcode
-        with:
-          # Pinned, so a runner image update doesn't change the Xcode that uploads to TestFlight.
-          xcode-version: "26.3.0"
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
@@ -162,7 +158,7 @@ jobs:
         uses: ./.github/actions/setup-melos
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           working-directory: dogfooding/macos
           bundler-cache: true
@@ -217,7 +213,7 @@ jobs:
           echo "$CREDENTIAL_FILE_CONTENT" | base64 --decode | jq > dogfooding/android/google-play-service-account.json
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           working-directory: dogfooding/android
           bundler-cache: true
@@ -282,7 +278,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           app: video
           flavor: ${{ github.event_name == 'release' && 'prod' || inputs.flavor || 'beta' }}
@@ -296,7 +292,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}

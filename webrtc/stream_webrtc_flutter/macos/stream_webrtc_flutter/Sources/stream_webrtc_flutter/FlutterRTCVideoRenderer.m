@@ -25,6 +25,20 @@
   CVPixelBufferRef _currentBuffer;   // buffer handed to Flutter this frame
   uint8_t* _cropTempBuffer;          // reused scratch for cropAndScaleTo
   size_t _cropTempSize;
+  // The track frames are rendered from: `videoTrack` once this renderer is
+  // attached to it on the track queue, nil until then. Guarded by `_lock`.
+  RTCVideoTrack* _renderingTrack;
+}
+
++ (dispatch_queue_t)trackQueue {
+  static dispatch_queue_t queue;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    queue = dispatch_queue_create(
+        "io.getstream.webrtc.flutter.videoRendererTrack",
+        dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
+  });
+  return queue;
 }
 
 @synthesize textureId = _textureId;
@@ -121,17 +135,28 @@
   if (oldValue != videoTrack) {
     os_unfair_lock_lock(&_lock);
     _videoTrack = videoTrack;
+    _renderingTrack = nil;
     os_unfair_lock_unlock(&_lock);
-    _isFirstFrameRendered = false;
-    if (oldValue) {
+    // The queue is serial, so the attach and detach calls run in the order the
+    // track changed, and the renderer ends up attached to the last track only.
+    dispatch_async([FlutterRTCVideoRenderer trackQueue], ^{
+      // Returns once a frame of the old track that is being delivered is done,
+      // so none of its writes lands after the reset below.
       [oldValue removeRenderer:self];
-    }
-    _frameSize = CGSizeZero;
-    _renderSize = CGSizeZero;
-    _rotation = -1;
-    if (videoTrack) {
+      // Queued ahead of the main-thread work of any frame of the new track.
+      dispatch_async(dispatch_get_main_queue(), ^{
+        self->_isFirstFrameRendered = false;
+      });
       [videoTrack addRenderer:self];
-    }
+      os_unfair_lock_lock(&self->_lock);
+      self->_frameSize = CGSizeZero;
+      self->_renderSize = CGSizeZero;
+      self->_rotation = -1;
+      if (self->_videoTrack == videoTrack) {
+        self->_renderingTrack = videoTrack;
+      }
+      os_unfair_lock_unlock(&self->_lock);
+    });
   }
 }
 
@@ -245,7 +270,7 @@
 #pragma mark - RTCVideoRenderer methods
 - (void)renderFrame:(RTCVideoFrame*)frame {
   os_unfair_lock_lock(&_lock);
-  if (_videoTrack == nil) {
+  if (_renderingTrack == nil) {
     os_unfair_lock_unlock(&_lock);
     return;
   }

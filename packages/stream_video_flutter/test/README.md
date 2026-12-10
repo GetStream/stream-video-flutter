@@ -58,6 +58,4 @@ like.
 Snapshot the content widget directly, pumped like any other widget, rather than
 through the route or anchor that shows it. When that isn't possible — the panel
 of a `StreamContextMenuAnchor`, say, is built internally — assert its metrics in
-a widget test instead, as
-[`stream_context_menu_anchor_test.dart`](src/widgets/design_system_candidates/stream_context_menu_anchor_test.dart)
-does.
+a widget test instead.

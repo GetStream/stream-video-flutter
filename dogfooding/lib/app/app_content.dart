@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fluent_ui/fluent_ui.dart' as fluent show FluentLocalizations;
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:foldable/foldable.dart';
 import 'package:rxdart/rxdart.dart';
@@ -20,6 +20,7 @@ import '../router/routes.dart';
 import '../screens/call_route_page.dart';
 import '../utils/consts.dart';
 import '../widgets/dogfooding_participant_tile.dart';
+import '../widgets/web_fold/web_fold_features.dart';
 import 'app_design.dart';
 import 'app_display_settings.dart';
 import 'app_theme.dart';
@@ -182,6 +183,8 @@ class _StreamDogFoodingAppContentState
   }
 
   void _observeFcmMessages() {
+    if (!kFirebaseSupported) return;
+
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     _compositeSubscription.add(
       FirebaseMessaging.onMessage.listen(
@@ -242,16 +245,19 @@ class _StreamDogFoodingAppContentState
               // Above the router, so a snackbar shown from any route has a
               // messenger to reach and outlives the screen that showed it.
               child: StreamSnackbarScope(
-                // Publishes the iPhone Duo's fold in MediaQuery, as Flutter
-                // does on Android, so the SDK's layouts keep off it. Off
-                // elsewhere, where the package asserts rather than publish
-                // a fold Flutter already reports.
-                child: FoldableProvider(
-                  bridgeMode: defaultTargetPlatform == TargetPlatform.iOS
-                      ? DisplayFeatureBridgeMode.full
-                      : DisplayFeatureBridgeMode.none,
-                  child: child!,
-                ),
+                // Publishes the fold in MediaQuery, as Flutter does on
+                // Android, so the SDK's layouts keep off it: from the
+                // browser on web, and from the iPhone Duo in the iOS app.
+                // The package stays off elsewhere, where it asserts rather
+                // than publish a fold Flutter already reports.
+                child: kIsWeb
+                    ? WebFoldFeatures(child: child!)
+                    : FoldableProvider(
+                        bridgeMode: defaultTargetPlatform == TargetPlatform.iOS
+                            ? DisplayFeatureBridgeMode.full
+                            : DisplayFeatureBridgeMode.none,
+                        child: child!,
+                      ),
               ),
             ),
           );
