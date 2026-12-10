@@ -14,9 +14,9 @@
 - Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
-- Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.
-- Added `StreamLivestreamTile`, the livestream's video with its live, viewer count and fullscreen toolbar and an optional speakerphone toggle, used by both host and viewers, with `StreamLivestreamTileThemeData` on `StreamVideoTheme` and a `livestreamTile` builder in `streamVideoComponentBuilders`.
-- Added `type` and `size` to `LivestreamSpeakerphoneOption`.
+- Added `includeAnonymousParticipants`, `showLiveIndicator` and `showMuteToggle` to `LivestreamPlayer`.
+- Added `StreamLivestreamTile`, the livestream's video with its live, viewer count and fullscreen toolbar and an optional mute toggle, used by both host and viewers, with `StreamLivestreamTileThemeData` on `StreamVideoTheme` and a `livestreamTile` builder in `streamVideoComponentBuilders`.
+- Added `StreamLivestreamMuteButton`, the livestream's mute toggle, with `type` and `size`.
 - Added `StreamLiveIndicator` and `StreamSpectatorsIndicator`, the livestream's LIVE pill and viewer count, with `StreamLiveIndicatorThemeData` and `StreamSpectatorsIndicatorThemeData` on `StreamVideoTheme`.
 - Added `StreamCallParticipantsBadge` and `StreamCallLatencyBadge`, with `StreamCallParticipantsBadgeThemeData` and `StreamCallLatencyBadgeThemeData` on `StreamVideoTheme`.
 - Added `StreamCallBadgeThemeData` on `StreamVideoTheme`, and `StreamCallBadgeTheme`, to restyle the duration, participants and latency badges in one place.
@@ -321,6 +321,7 @@
 ### ⚠️ Deprecated
 
 - Deprecated `LivestreamInfo`; use `StreamLivestreamTile` instead.
+- Deprecated `LivestreamSpeakerphoneOption` and `showSpeakerphoneToggle`; use `StreamLivestreamMuteButton` and `showMuteToggle` instead, which `dart fix --apply` migrates.
 - Deprecated the `StreamLivestreamThemeData` colours, text styles, icon themes and `playPauseIconSize`.
 - Deprecated `StreamColorTheme.livestreamBackground`.
 - `StreamIncomingOutgoingCallThemeData`, `StreamIncomingOutgoingCallTheme` and `StreamVideoTheme.incomingCallTheme` / `outgoingCallTheme` are deprecated in favour of `StreamIncomingCallThemeData` and `StreamOutgoingCallThemeData`. The ringing screens are built on the design system now and no longer read them, so a theme set through them has no effect. The old pair also shared one inherited widget, so the two screens could never be themed apart.
