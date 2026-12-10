@@ -112,9 +112,6 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(_HlsVideo oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.player, widget.player)) {
-      _withdrawPictureInPicture(oldWidget.player);
-    }
     _setPictureInPicture();
   }
 
