@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 // 🎯 Dart imports:
 import 'dart:async';
 import 'dart:convert';
@@ -86,7 +89,6 @@ class _CallScreenState extends State<CallScreen>
   static const _snackbarCooldown = Duration(seconds: 5);
 
   Channel? _channel;
-  StreamSubscription<Event>? _chatConnectionRecoverySubscription;
   ParticipantLayoutMode _currentLayoutMode = ParticipantLayoutMode.auto;
 
   /// The panel the user asked for, or null once it starts closing.
@@ -183,7 +185,6 @@ class _CallScreenState extends State<CallScreen>
     _speakingWhileMutedSubscription.cancel();
     _speakingWhileMuted.dispose();
     _controlsMessenger.dispose();
-    _chatConnectionRecoverySubscription?.cancel();
     _devices.dispose();
     _panelAnimation.dispose();
     _panelController.dispose();
@@ -258,30 +259,14 @@ class _CallScreenState extends State<CallScreen>
       );
     }
 
-    // Create and watch channel for the call.
+    // Create and watch channel for the call. The repository re-watches it
+    // after a chat reconnect.
     _channel = await _userChatRepo.createChannel(
       widget.call.id,
       appPreferences.environment,
     );
 
     if (!mounted) return;
-
-    // A channel watch is bound to the chat websocket connection id, and
-    // StreamChatCore disables the client-level state recovery. After a
-    // reconnect (e.g. the network blip that also triggers a video fast
-    // reconnect) nothing re-watches the channel, so new messages silently stop
-    // reaching the device. Re-watch it ourselves.
-    _chatConnectionRecoverySubscription = _userChatRepo.chatClient
-        .on(EventType.connectionRecovered)
-        .listen((_) async {
-          try {
-            await _channel?.watch();
-          } catch (e) {
-            _logger.e(
-              () => 'Failed to re-watch chat channel after reconnect: $e',
-            );
-          }
-        });
 
     // Rebuild the widget to enable the chat button.
     setState(() {});
@@ -448,7 +433,7 @@ class _CallScreenState extends State<CallScreen>
   // The menu opens away from wherever the button sits: upwards out of the
   // control bar along the bottom, downwards out of the app bar.
   StreamLayoutButton _layoutToggle({
-    StreamMenuDirection menuDirection = StreamMenuDirection.up,
+    VerticalDirection menuDirection = .up,
   }) {
     // By width alone: a phone in landscape is small, but it is the speaker
     // strip at the side that suits its shape.
@@ -568,7 +553,7 @@ class _CallScreenState extends State<CallScreen>
         devices: _devices,
         // The bar sits along the bottom, so its menus come up rather than
         // down.
-        menuDirection: StreamMenuDirection.up,
+        menuDirection: .up,
         stopTrackOnMute: _stopTrackOnMute,
         onError: _reportDeviceFailure,
       );
@@ -577,7 +562,7 @@ class _CallScreenState extends State<CallScreen>
   StreamCameraSplitButton _cameraButton(Call call) => StreamCameraSplitButton(
     call: call,
     devices: _devices,
-    menuDirection: StreamMenuDirection.up,
+    menuDirection: .up,
     onError: _reportDeviceFailure,
   );
 
@@ -710,7 +695,7 @@ class _CallScreenState extends State<CallScreen>
           _screenShareOption(call),
           StreamIncomingVideoQualityButton(
             call: call,
-            menuDirection: StreamMenuDirection.up,
+            menuDirection: .up,
           ),
           StreamRecordingButton(call: call),
           StreamLeaveCallButton(
@@ -921,7 +906,7 @@ class _CallScreenState extends State<CallScreen>
                     children: [
                       if (isCompact && !_isLivestream)
                         _layoutToggle(
-                          menuDirection: StreamMenuDirection.down,
+                          menuDirection: .down,
                         ),
                       // A livestream host gets the go live button instead of
                       // the layout toggle.

@@ -312,11 +312,11 @@ void main() {
       expect(platform.unregisters, 0);
     });
 
-    test('is false on macOS', () async {
+    test('asks the device on macOS', () async {
       debugWebRtcCapabilitiesOverride = _capabilities(isMacOS: true);
 
-      expect(await StreamVideoFilters.isSupported(), isFalse);
-      expect(platform.supportChecks, 0);
+      expect(await StreamVideoFilters.isSupported(), isTrue);
+      expect(platform.supportChecks, 1);
     });
   });
 

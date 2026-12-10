@@ -1310,28 +1310,30 @@ static FlutterWebRTCPlugin* sharedSingleton;
                                  details:nil]);
       return;
     }
-    RTCMediaStream* stream = nil;
-    RTCVideoTrack* videoTrack = nil;
-    if ([ownerTag isEqualToString:@"local"]) {
-      stream = _localStreams[streamId];
-    }
+    RTCMediaStream* stream = [self rendererStreamForId:streamId ownerTag:ownerTag];
+    NSUInteger request = ++render.srcObjectRequest;
     if (!stream) {
-      stream = [self streamForId:streamId peerConnectionId:ownerTag];
+      [self rendererSetSrcObject:render stream:nil];
+      result(nil);
+      return;
     }
-    if (stream) {
-      NSArray* videoTracks = stream ? stream.videoTracks : nil;
-      videoTrack = videoTracks && videoTracks.count ? videoTracks[0] : nil;
-      for (RTCVideoTrack* track in videoTracks) {
-        if ([track.trackId isEqualToString:trackId]) {
-          videoTrack = track;
+    // Reading the stream's tracks waits for WebRTC's signaling thread.
+    dispatch_async([FlutterRTCVideoRenderer trackQueue], ^{
+      RTCVideoTrack* videoTrack = [FlutterWebRTCPlugin videoTrackInStream:stream
+                                                                 withId:trackId];
+      dispatch_async(dispatch_get_main_queue(), ^{
+        // A later call for this renderer, its disposal, or the removal of the
+        // stream or of a local track takes precedence over this one.
+        BOOL localTrackDisposed = videoTrack != nil && self.localStreams[streamId] == stream &&
+                                  self.localTracks[videoTrack.trackId] == nil;
+        if (render.srcObjectRequest == request && self.renders[textureId] == render &&
+            [self rendererStreamForId:streamId ownerTag:ownerTag] == stream &&
+            !localTrackDisposed) {
+          [self rendererSetSrcObject:render stream:videoTrack];
         }
-      }
-      if (!videoTrack) {
-        NSLog(@"Not found video track for RTCMediaStream: %@", streamId);
-      }
-    }
-    [self rendererSetSrcObject:render stream:videoTrack];
-    result(nil);
+        result(nil);
+      });
+    });
   }
 #if TARGET_OS_IPHONE
   else if ([@"videoPlatformViewRendererSetSrcObject" isEqualToString:call.method]) {
@@ -1347,27 +1349,9 @@ static FlutterWebRTCPlugin* sharedSingleton;
                                  details:nil]);
       return;
     }
-    RTCMediaStream* stream = nil;
-    RTCVideoTrack* videoTrack = nil;
-    if ([ownerTag isEqualToString:@"local"]) {
-      stream = _localStreams[streamId];
-    }
-    if (!stream) {
-      stream = [self streamForId:streamId peerConnectionId:ownerTag];
-    }
-    if (stream) {
-      NSArray* videoTracks = stream ? stream.videoTracks : nil;
-      videoTrack = videoTracks && videoTracks.count ? videoTracks[0] : nil;
-      for (RTCVideoTrack* track in videoTracks) {
-        if ([track.trackId isEqualToString:trackId]) {
-          videoTrack = track;
-        }
-      }
-      if (!videoTrack) {
-        NSLog(@"Not found video track for RTCMediaStream: %@", streamId);
-      }
-    }
-    render.videoTrack = videoTrack;
+    RTCMediaStream* stream = [self rendererStreamForId:streamId ownerTag:ownerTag];
+    render.videoTrack = stream ? [FlutterWebRTCPlugin videoTrackInStream:stream withId:trackId]
+                               : nil;
     result(nil);
   } else if ([@"videoPlatformViewRendererDispose" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
@@ -3212,6 +3196,39 @@ static FlutterWebRTCPlugin* sharedSingleton;
   } else {
     result(nil);
   }
+}
+
+/**
+ * The stream a renderer's `setSrcObject` names. Main thread only: it reads
+ * the plugin's own maps and makes no call into WebRTC.
+ */
+- (RTCMediaStream*)rendererStreamForId:(NSString*)streamId ownerTag:(NSString*)ownerTag {
+  RTCMediaStream* stream = nil;
+  if ([ownerTag isEqualToString:@"local"]) {
+    stream = _localStreams[streamId];
+  }
+  if (!stream) {
+    stream = [self streamForId:streamId peerConnectionId:ownerTag];
+  }
+  return stream;
+}
+
+/**
+ * The video track of `stream` with `trackId`, else its first video track.
+ * Waits for WebRTC's signaling thread.
+ */
++ (RTCVideoTrack*)videoTrackInStream:(RTCMediaStream*)stream withId:(NSString*)trackId {
+  NSArray<RTCVideoTrack*>* videoTracks = stream.videoTracks;
+  RTCVideoTrack* videoTrack = videoTracks.firstObject;
+  for (RTCVideoTrack* track in videoTracks) {
+    if ([track.trackId isEqualToString:trackId]) {
+      videoTrack = track;
+    }
+  }
+  if (!videoTrack) {
+    NSLog(@"Not found video track for RTCMediaStream: %@", stream.streamId);
+  }
+  return videoTrack;
 }
 
 - (RTCMediaStream*)streamForId:(NSString*)streamId peerConnectionId:(NSString*)peerConnectionId {

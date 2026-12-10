@@ -1,7 +1,6 @@
 import Foundation
 
 /// Constants for Stream Video Ringing actions and events
-@available(iOS 10.0, *)
 struct StreamVideoIncomingCallConstants {
 
     // MARK: - Push Token Events

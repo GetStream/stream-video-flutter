@@ -2,22 +2,11 @@ package io.getstream.video.flutter.stream_video_push_notification
 
 import android.content.Context
 import android.content.res.Resources
-import com.fasterxml.jackson.databind.ObjectMapper
 
 
-class Utils {
+internal class Utils {
 
     companion object {
-
-        private var mapper: ObjectMapper? = null
-
-
-        fun getGsonInstance(): ObjectMapper {
-            if (mapper == null) {
-                mapper = ObjectMapper()
-            }
-            return mapper!!
-        }
 
         @JvmStatic
         fun dpToPx(dp: Float): Float {

@@ -138,19 +138,22 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
     ).height;
 
     if (!primary) return height;
-    return height + _primaryInsets(context).top;
+    return height + _primaryInsets(context, height).top;
   }
 
-  /// The insets a [primary] bar clears: the window's top and side padding.
+  /// The insets a [primary] bar of [barHeight] clears: the window's top and
+  /// side padding.
   ///
   /// On an iPhone Duo held upright, iOS reserves a band across the whole top
   /// of the window for the status pill in one corner. When the window reports
-  /// that pill as a cutout covering the whole top inset, the bar runs along
-  /// the top edge instead and only keeps clear of the cutout's side.
+  /// that pill as a cutout covering the whole top inset, the bar sits at the
+  /// bottom of that band, level with the pill, and only keeps clear of the
+  /// cutout's side. Only a cutout narrower than half the window counts as the
+  /// pill; a wider one keeps the whole top inset.
   ///
   /// Only on iOS, where Flutter reports no cutouts of its own: on Android a
   /// notch reported in a corner still sits inside a full-width status bar.
-  static EdgeInsets _primaryInsets(BuildContext context) {
+  static EdgeInsets _primaryInsets(BuildContext context, double barHeight) {
     final padding = MediaQuery.paddingOf(context).copyWith(bottom: 0);
     if (defaultTargetPlatform != TargetPlatform.iOS || padding.top <= 0) {
       return padding;
@@ -159,31 +162,62 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
     final width = MediaQuery.sizeOf(context).width;
     for (final feature in MediaQuery.displayFeaturesOf(context)) {
       if (feature.type != DisplayFeatureType.cutout) continue;
-      final bounds = feature.bounds;
-      if (bounds.top > 0 || bounds.bottom < padding.top) continue;
-      // One inside a side inset, such as the iPhone Duo's status rail in
-      // landscape, is already cleared by that inset and is not what the top
-      // inset is for.
-      if (bounds.right <= padding.left ||
-          bounds.left >= width - padding.right) {
-        continue;
-      }
-
-      if (bounds.left <= 0) {
-        return padding.copyWith(
-          top: 0,
-          left: math.max(padding.left, bounds.right),
-        );
-      }
-      if (bounds.right >= width) {
-        return padding.copyWith(
-          top: 0,
-          right: math.max(padding.right, width - bounds.left),
-        );
-      }
+      final insets = _besideCornerPill(
+        feature.bounds,
+        padding: padding,
+        width: width,
+        barHeight: barHeight,
+      );
+      if (insets != null) return insets;
     }
 
     return padding;
+  }
+
+  /// The insets beside a status pill reported as the cutout [bounds], or null
+  /// when [bounds] is not such a pill.
+  static EdgeInsets? _besideCornerPill(
+    Rect bounds, {
+    required EdgeInsets padding,
+    required double width,
+    required double barHeight,
+  }) {
+    if (!_isCornerPill(bounds, padding: padding, width: width)) return null;
+
+    final top = math.max<double>(0, padding.top - barHeight);
+    if (bounds.left <= 0) {
+      return padding.copyWith(
+        top: top,
+        left: math.max(padding.left, bounds.right),
+      );
+    }
+    if (bounds.right >= width) {
+      return padding.copyWith(
+        top: top,
+        right: math.max(padding.right, width - bounds.left),
+      );
+    }
+    return null;
+  }
+
+  /// Whether [bounds] covers the whole top inset from one corner.
+  static bool _isCornerPill(
+    Rect bounds, {
+    required EdgeInsets padding,
+    required double width,
+  }) {
+    if (bounds.top > 0 || bounds.bottom < padding.top) return false;
+    // One inside a side inset, such as the iPhone Duo's status rail in
+    // landscape, is already cleared by that inset and is not what the top
+    // inset is for.
+    if (bounds.right <= padding.left || bounds.left >= width - padding.right) {
+      return false;
+    }
+    // The pill sits in one corner and takes a fraction of the width. A region
+    // reaching across the top, such as an iPhone's sensor housing reported
+    // edge to edge, is what the top inset is for, and running the bar beside
+    // it would leave the bar no width at all.
+    return bounds.width < width / 2;
   }
 
   @override
@@ -271,7 +305,7 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
 
     if (primary) {
-      final insets = _primaryInsets(context);
+      final insets = _primaryInsets(context, resolved.height);
       bar = MediaQuery.removePadding(
         context: context,
         removeTop: true,
@@ -319,7 +353,9 @@ class CallAppBar extends StatelessWidget implements PreferredSizeWidget {
     // The gradient is solid through the system inset and fades down through the
     // bar below it, so the status bar stays legible while the call shows
     // through the controls.
-    final safeAreaTop = primary ? _primaryInsets(context).top : 0.0;
+    final safeAreaTop = primary
+        ? _primaryInsets(context, style.height).top
+        : 0.0;
     final totalHeight = safeAreaTop + style.height;
 
     return streamFloatingFadeLinearGradient(

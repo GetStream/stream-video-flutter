@@ -10,7 +10,8 @@
 /// ringing experience.
 library stream_video_push_notification;
 
-export 'src/background_push_handler.dart';
+export 'src/background_push_handler.dart' hide backgroundPushRouter;
+export 'src/push_notification_manager_commands.dart';
 export 'src/stream_video_push_configuration.dart';
 export 'src/stream_video_push_notification.dart';
 export 'src/stream_video_push_params.dart';

@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
@@ -199,12 +202,12 @@ class _LanguageCard extends StatelessWidget {
           matchAnchorWidth: true,
           sections: [
             StreamMenuSection(
-              options: [
+              entries: [
                 for (final language in [
                   null,
                   ...TranscriptionSettingsLanguage.values,
                 ])
-                  StreamMenuOption(
+                  StreamMenuEntry(
                     label: _label(context, language),
                     selected: language == captions.language,
                     onSelected: () => _setLanguage(language),
@@ -212,12 +215,12 @@ class _LanguageCard extends StatelessWidget {
               ],
             ),
           ],
-          builder: (context, handle) => StreamSelectInput(
+          builder: (context, menu, _) => StreamSelectInput(
             labelText: translations.captionsSettingsLanguage,
             leading: Icon(context.streamIcons.translate),
-            value: _label(context, captions.language),
-            expanded: handle.isOpen,
-            onPressed: captions.canChangeLanguage ? handle.toggle : null,
+            valueText: _label(context, captions.language),
+            isOpen: menu.isOpen,
+            onPressed: captions.canChangeLanguage ? menu.toggle : null,
           ),
         ),
       ),

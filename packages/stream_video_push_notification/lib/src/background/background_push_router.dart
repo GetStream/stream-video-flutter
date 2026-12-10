@@ -31,7 +31,7 @@ typedef ResolveExistingClient = StreamVideo? Function();
 /// running, or to a session of its own that it builds, keeps while a ring
 /// waits on the user, and tears down again.
 ///
-/// One instance per isolate; `StreamVideoPushHandler` holds it.
+/// One instance per isolate: the top-level `backgroundPushRouter`.
 @internal
 class BackgroundPushRouter {
   BackgroundPushRouter({

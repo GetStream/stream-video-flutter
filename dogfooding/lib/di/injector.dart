@@ -33,8 +33,8 @@ class AppInjector {
   static Future<void> init({Environment? forceEnvironment}) async {
     // Google sign in. On web we use Firebase Auth's popup flow instead of the
     // google_sign_in plugin (see LoginScreen), so we only initialize the
-    // plugin on native platforms.
-    if (!kIsWeb) {
+    // plugin on the native platforms it supports.
+    if (!kIsWeb && kGoogleSignInSupported) {
       locator.registerSingletonAsync<GoogleSignIn>(() async {
         await GoogleSignIn.instance.initialize(hostedDomain: 'getstream.io');
         return GoogleSignIn.instance;

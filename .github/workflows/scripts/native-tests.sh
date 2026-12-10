@@ -5,6 +5,7 @@
 #   native-tests.sh android <package dir>   JVM unit tests in android/src/test
 #   native-tests.sh ios <package dir>       RunnerTests of example/ios, on a simulator
 #   native-tests.sh macos <package dir>     RunnerTests of example/macos
+#   native-tests.sh cpp <package dir>       CTest tests in common/cpp/test
 #
 # A package without tests for the platform is skipped, so the script can run
 # over every package. One with tests but no example app to run them in fails.
@@ -12,7 +13,7 @@
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
-  echo "Usage: $0 android|ios|macos <package dir>" >&2
+  echo "Usage: $0 android|ios|macos|cpp <package dir>" >&2
   exit 2
 fi
 
@@ -70,8 +71,17 @@ case "$platform" in
       CODE_SIGNING_ALLOWED=NO
     ;;
 
+  cpp)
+    # The shared C++ code's tests build without Flutter or libwebrtc.
+    [ -f "$package/common/cpp/test/CMakeLists.txt" ] || skip "no C++ unit tests"
+    build="$package/build/cpp_test"
+    cmake -S "$package/common/cpp/test" -B "$build"
+    cmake --build "$build"
+    ctest --test-dir "$build" --output-on-failure
+    ;;
+
   *)
-    echo "Unknown platform '$platform', expected android, ios or macos" >&2
+    echo "Unknown platform '$platform', expected android, ios, macos or cpp" >&2
     exit 2
     ;;
 esac

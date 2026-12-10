@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../../stream_video_flutter.dart';
@@ -15,7 +18,7 @@ class StreamLayoutButton extends StatelessWidget {
     required this.onLayoutModeChanged,
     this.layout = ParticipantLayoutMode.auto,
     this.layouts = defaultLayouts,
-    this.menuDirection = StreamMenuDirection.down,
+    this.menuDirection = .down,
     super.key,
   });
 
@@ -43,7 +46,7 @@ class StreamLayoutButton extends StatelessWidget {
   /// A control bar along the bottom of a call opens upwards; the default suits
   /// a control with room below it. The bottom sheet ignores this, and so does
   /// a button that toggles.
-  final StreamMenuDirection menuDirection;
+  final VerticalDirection menuDirection;
 
   /// Callback that is called when the layout mode is changed.
   ///
@@ -83,9 +86,9 @@ class StreamLayoutButton extends StatelessWidget {
       direction: menuDirection,
       sections: [
         StreamMenuSection(
-          options: [
+          entries: [
             for (final mode in layouts)
-              StreamMenuOption(
+              StreamMenuEntry(
                 label: mode.label(context),
                 leading: Icon(mode.icon(context)),
                 selected: mode.canonical == layout.canonical,
@@ -94,7 +97,7 @@ class StreamLayoutButton extends StatelessWidget {
           ],
         ),
       ],
-      builder: (context, handle) => _button(context, onPressed: handle.toggle),
+      builder: (context, menu, _) => _button(context, onPressed: menu.toggle),
     );
   }
 }

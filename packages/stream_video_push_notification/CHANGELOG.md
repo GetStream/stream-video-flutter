@@ -2,8 +2,9 @@
 
 ### ⚠️ Breaking
 
+- An app that uses this package without `stream_video_flutter` registers no platform services for `stream_video`, so the app lifecycle, battery, thermal state, device info and connectivity changes are unknown; depend on `stream_video_flutter` or register a `StreamVideoPlatform`.
 - The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; an app that relied on it for them adds them to its own `pubspec.yaml`.
-- An app that receives Stream's pushes through Firebase, as every Android app that rings does, keeps initialising Firebase and registering its background message handler as before.
+- [Android] An app that rings either registers `StreamVideoPushHandler.registerBackgroundHandler` at start-up or keeps `firebase_messaging` and its background message handler; with neither, it rings only while open. After an update that drops `firebase_messaging`, pushes ring in the background only once the updated app has run.
 - `StreamVideoPushHandler.handleBackgroundMessage` takes the push's data instead of a `RemoteMessage`: pass `message.data`.
 - `StreamVideoPushProvider.firebase` registers the FCM token on Android only; an iOS app that registers one passes its own `tokenStreamProvider`, for example one that yields `FirebaseMessaging.instance.getToken()` and then `onTokenRefresh`.
 - A custom `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, which the SDK reads the VoIP, APNs and FCM tokens from.
@@ -32,15 +33,22 @@
   - `endCall`, `endAllCalls`, `connectedCall`, `muteCall`, `holdCall` and `saveEndCall`: from Dart, `StreamVideoPushNotificationManager`'s `endCall` or `endCallByCid`, `endAllCalls`, `setCallConnected`, `muteCall` or `setCallMutedByCid`, `holdCall` and `reportCallEnded`. Natively, a `CXEndCallAction`, `CXSetMutedCallAction` or `CXSetHeldCallAction` through your own `CXCallController` reaches the plugin's provider as well.
   - `sendEventCustom`: none; use your app's own platform channel.
   - `initCallkitProvider`: none needed; the plugin sets up its provider when it registers.
-- [iOS] Only what an app calls from native code stays public: `CallData`, `VoIPPushRegistryHandler.shared` with `registerForPushNotifications()` and its `PKPushRegistryDelegate` methods, and the plugin's static `showIncomingCall`, `startOutgoingCall`, `activeCalls` and `setDevicePushTokenVoIP`. The native `StreamVideoPushConfiguration`, `StreamVideoIncomingCallConstants`, `VoIPPushRegistryHandler.initChannel` and `initData`, and the plugin's `sharedInstance` and instance VoIP token methods are internal: the plugin sets them up itself, and Dart receives the events.
+- [iOS] Only what an app calls from native code stays public: `CallData`, `VoIPPushRegistryHandler.shared` with `registerForPushNotifications()` and its `PKPushRegistryDelegate` methods, and the plugin's static `showIncomingCall`, `startOutgoingCall`, `activeCalls` and `setDevicePushTokenVoIP`. The native `StreamVideoPushConfiguration`, `StreamVideoIncomingCallConstants`, `initData`, and the plugin's `sharedInstance` and instance VoIP token methods are internal: the plugin sets them up itself, and Dart receives the events.
+- [iOS] `VoIPPushRegistryHandler.initChannel(mainChannel:)` is removed; the plugin sets up its channel itself.
+- [iOS] The plugin no longer brings in CryptoSwift; an app that imports it adds it to its own dependencies.
 - [iOS] `VoIPPushRegistryHandler` no longer conforms to `UNUserNotificationCenterDelegate`, whose methods it never implemented. An app that set `UNUserNotificationCenter.current().delegate = VoIPPushRegistryHandler.shared` no longer compiles; remove that line, or set a delegate of its own.
 - [Android] `IncomingCallBroadcastReceiver.silenceEvents` is removed. Silence ringing events from Dart with `StreamVideoPushNotificationPlatform.silenceEvents()` and `unsilenceEvents()`, as before.
 - [iOS] A `CXStartCallAction` an app requests through its own `CXCallController` is failed. Start outgoing calls with `StreamVideoPushNotificationPlugin.startOutgoingCall(data:)`, which registers them with the plugin first.
 - [Android] `StreamVideoPushNotificationPlatform.hideIncomingCall` is removed, along with the method channel's `hideIncomingCall`. End a ring with `StreamVideoPushNotificationPlatform.endCall`, or `StreamVideoPushNotificationManager.endCallByCid` or `dismissRingingCallByCid`.
 - [Android] `IncomingCallActivity`, `IncomingCallBroadcastReceiver` and `IncomingCallNotificationService` are no longer exported, so only the app itself can start or broadcast to them; the app's own intents reach them as before. `IncomingCallActivity.getIntentEnded` is internal.
+- The unused `BackgroundVoipCallHandler` typedef is removed.
+- `StreamVideoPushHandler.resolutionGrace`, `ownsClientLifecycle` and `releaseForTesting()`, which were `@visibleForTesting`, are removed.
+- [Android] `AppUtils` and `Utils` are internal, and `Utils.getGsonInstance()` is removed. `IncomingCallConstants` and `StreamVideoPushNotificationPlugin.EXTRA_CALL_CALL_DATA` stay public, for the extras of the intents the plugin sends.
+- [Android] The unused string resources `text_calling`, `text_hang_up` and `explanation_for_special_use` are removed.
 
 ### ⚠️ Deprecated
 
+- Calling `startOutgoingCall`, `muteCall`, `holdCall`, `endCall`, `endCallByCid`, `endAllCalls`, `setCallConnected` or `getDevicePushTokenVoIP` on `StreamVideo.pushNotificationManager` is deprecated; cast it to `StreamVideoPushNotificationManager` and call them there.
 - `StreamVideoPushNotificationPlatform.getDevicePushTokenVoIP` is deprecated in favour of `getPushToken(PushTokenKind.voip)`, which `dart fix --apply` migrates to.
 - [iOS] `StreamVideoPKDelegateManager` is renamed `VoIPPushRegistryHandler`. The old name still works as a deprecated alias with the same members, so an `AppDelegate` that calls `StreamVideoPKDelegateManager.shared.registerForPushNotifications()` compiles and rings unchanged, with a deprecation warning.
 - `IOSPushConfiguration.audioSessionActive` and `IOSParams.audioSessionActive`, and on iOS `CallData.audioSessionActive`, have no effect: CallKit activates the audio session. `dart fix --apply` removes the Dart arguments.
@@ -112,6 +120,7 @@
 
 ### 🐞 Fixed
 
+- [Android] A missed-call push for a call that never rang through the plugin, such as a call that rang inside the app, only shows its notification. It no longer asks Telecom to end a call it never had.
 - [iOS] A new or rotated PushKit VoIP token is registered with Stream as soon as PushKit issues it, rather than on the next launch, and a token PushKit issues before the plugin registers, as when the app delegate registers PushKit in `didFinishLaunching`, is no longer dropped.
 - [Android] An output Telecom routes a call to by itself, from the system's output switcher or a headset that connects, reaches the call, which `stream_video` follows.
 - [iOS] A VoIP push now calls PushKit's completion only once CallKit has accepted or refused the incoming call. It used to run right away, and iOS could suspend an app woken in the background before the call reached Dart or its ring timeout was scheduled.
@@ -152,6 +161,7 @@
 - [Android] The full-screen incoming call screen shows one call and closes only when that call's ring ends. A ring arriving while it is up now replaces the call it shows, so accept and decline act on the new call; they used to act on the first one. Once that call's ring ends the screen closes, and a call still ringing from before keeps only its notification. Ending, declining or timing out another call, such as the user's own outgoing call, no longer closes it, and no other app can close it.
 - [Android] The full-screen incoming call screen no longer times the ring out on its own; the ring's timeout closes it along with the notification, the ringtone and the Telecom call. A screen whose call's ring is already over when it comes up or comes back to the front closes, so it no longer stays up when the ring ended just before it opened. Recreating the screen, such as on a rotation, keeps the call it shows.
 - [Android 17+] Removing the app from the recent apps while a call rings no longer stops the ringtone and removes the notification. The ring goes on until it is answered, declined, ends or times out.
+- [iOS] `String.getDecryptHandle()` no longer crashes on a handle whose JSON is not an object.
 
 ## 1.8.0
 

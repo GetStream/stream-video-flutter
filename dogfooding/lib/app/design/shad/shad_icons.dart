@@ -41,7 +41,7 @@ final shadStreamIcons = const StreamIcons().copyWith(
   delete: LucideIcons.trash2,
   download: LucideIcons.download,
   edit: LucideIcons.pencil,
-  effectsFill: LucideIcons.sparkles,
+  sparkleFill: LucideIcons.sparkles,
   emoji: LucideIcons.smile,
   emojiAdd: LucideIcons.smilePlus,
   emojiAddFill: LucideIcons.smilePlus,

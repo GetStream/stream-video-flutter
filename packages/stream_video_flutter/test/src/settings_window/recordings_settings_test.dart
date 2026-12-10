@@ -185,24 +185,6 @@ void main() {
     });
   });
 
-  group('StreamEmptyState', () {
-    testWidgets('draws the icon, title and description', (tester) async {
-      await tester.pumpWidget(
-        const TestWrapper(
-          child: StreamEmptyState(
-            icon: Icon(Icons.inbox),
-            title: Text('Nothing here'),
-            description: Text('Things show up here.'),
-          ),
-        ),
-      );
-
-      expect(find.byIcon(Icons.inbox), findsOneWidget);
-      expect(find.text('Nothing here'), findsOneWidget);
-      expect(find.text('Things show up here.'), findsOneWidget);
-    });
-  });
-
   group('goldens', () {
     for (final brightness in Brightness.values) {
       streamGoldenTest(

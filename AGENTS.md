@@ -171,7 +171,7 @@ Read them from the context extensions — `context.streamColorScheme`,
 belong to the older system.
 
 One trap: the barrel re-exports core as
-`export 'package:stream_core_flutter/core.dart' hide StreamTextTheme;`. Naming
+`export 'package:stream_core_flutter/video.dart' hide StreamTextTheme;`. Naming
 `StreamTextTheme` in a file that also imports core directly is therefore
 ambiguous — let the accessors infer instead. `StreamIcons` used to be hidden the
 same way, because this repo shipped a three-icon class of that name; that class
@@ -184,8 +184,8 @@ Shadows come from `StreamElevation` through a `Material`, not a hand-painted
 `BoxShadow`. Material clips with `PhysicalShape`, so draw borders in a
 `DecoratedBox` outside it.
 
-`src/widgets/design_system_candidates/` holds components that implement a design
-the core package does not ship yet, staged to graduate to core later.
+Components from the design system come from `stream_core_flutter`; the
+experimental ones are exported through its `video.dart` library.
 
 ## Reading call state in widgets
 
@@ -258,6 +258,46 @@ Flutter's defaults instead of the pinned theme, platform and locale.
 - `pumpBeforeTest` defaults to `onlyPumpAndSettle`, which never returns against a
   repeating animation. Pump an explicit duration instead.
 
+## Running the macOS app
+
+A macOS app started by `flutter run -d macos` from an agent's shell gets no
+camera: macOS checks the permission against the process that launched it, the
+agent's terminal, which has no camera entitlement. `getUserMedia` then fails
+with `NotAllowedError` and no prompt appears, even when the microphone works.
+
+Build the app first, then launch it through LaunchServices so it asks for
+permission itself. From `dogfooding/`:
+
+```bash
+flutter build macos --debug
+open -n build/macos/Build/Products/Debug/dogfooding.app
+```
+
+A `--profile` build goes to `build/macos/Build/Products/Profile/` instead.
+
+`flutter attach` cannot find an app launched that way. To reach its VM service,
+for Marionette or the profiler, pass engine switches as environment variables:
+
+```bash
+open -n \
+  --env FLUTTER_ENGINE_SWITCHES=3 \
+  --env FLUTTER_ENGINE_SWITCH_1=vm-service-port=8199 \
+  --env FLUTTER_ENGINE_SWITCH_2=disable-service-auth-codes \
+  --env FLUTTER_ENGINE_SWITCH_3=enable-dart-profiling \
+  build/macos/Build/Products/Debug/dogfooding.app
+```
+
+The VM service is then at `http://127.0.0.1:8199`, and Marionette connects to
+`ws://127.0.0.1:8199/ws` in debug builds. `enable-dart-profiling` is only needed
+for CPU samples.
+
+- If an earlier launch was refused, the user runs
+  `tccutil reset Camera io.getstream.video.flutter.dogfooding`, then allows the
+  camera and microphone when the app asks.
+- The TestFlight build and a local build share the bundle id but not the
+  permission. After a reset, each asks again.
+- Changing the permission in System Settings quits the app; launch it again.
+
 ## Ready for review
 
 When the human author of a PR says it is ready for review, the agent may:
@@ -311,6 +351,16 @@ findings as inline comments.
   `NoAdmMicrophoneMute`) and `AudioInputSwitcher`. A single, simple check may
   read the capability directly, and so may a yes/no question such as
   `supportsAudioOutputSelection`, to show a control or refuse a request.
+- **State must not allow impossible combinations.** When some combinations of
+  fields cannot happen or mean nothing — `loaded` without `started`, a failed
+  player that still reports `playing`, blank credentials next to an HLS grant
+  — model the state as one type. Use an enum for steps that only move forward,
+  a sealed class whose cases carry the data that exists only in that state,
+  or one nullable object for fields that are set and cleared together. A
+  method returns a small class, not a positional record. Facts that really
+  are independent, such as a pause the user asked for and an autoplay block,
+  stay separate fields. The same goes for Kotlin (sealed class) and Swift
+  (enum with associated values).
 
 ## CI Runners
 
