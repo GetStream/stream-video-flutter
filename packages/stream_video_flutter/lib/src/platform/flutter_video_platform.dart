@@ -225,7 +225,7 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     return PlatformEnvironment(
       appName: appName,
       appVersion: appVersion,
-      browserName: browser?.name ?? info.browserName.name,
+      browserName: browser?.name ?? 'unknown',
       browserVersion: browser?.version,
     );
   }
