@@ -88,9 +88,20 @@ class CallConnectionCoordinator {
 
   bool get _isLeftOrLeaving => _phase.value.isLeftOrLeaving;
 
+  // Whether a leave has started, also before it reaches the disconnect: it
+  // has unregistered the call's telemetry already, so a join must not
+  // register it again.
+  bool get _leaveStarted => _leaveSettled != null || _isLeftOrLeaving;
+
   // The end this side is asking the server for, so a second end() joins it
   // rather than asking again.
   Future<Result<None>>? _endInFlight;
+
+  // Completes, without an error, when the first leave of this call has
+  // finished, so a later leave waits for it rather than leaving again.
+  Future<void>? _leaveSettled;
+  // Whether that first leave has finished, also when it failed.
+  var _leaveFinished = false;
 
   /// Runs [body] with a future that completes once the call is leaving.
   Future<T> _whileJoined<T>(Future<T> Function(Future<void> left) body) async {
@@ -376,11 +387,11 @@ class CallConnectionCoordinator {
     bool? hintHighScaleLivestreamPublisher,
   }) async {
     // Before init, so a left call does not observe anything again.
-    if (_isLeftOrLeaving) return _rejectJoinOfLeftCall();
+    if (_leaveStarted) return _rejectJoinOfLeftCall();
 
     await _call._init();
 
-    if (_isLeftOrLeaving) return _rejectJoinOfLeftCall();
+    if (_leaveStarted) return _rejectJoinOfLeftCall();
 
     if (_call.state.value.status is CallStatusConnected) {
       _call._logger.w(() => '[join] rejected (connected)');
@@ -440,14 +451,14 @@ class CallConnectionCoordinator {
       return e2eeResult;
     }
 
-    if (_isLeftOrLeaving) return _rejectJoinOfLeftCall();
+    if (_leaveStarted) return _rejectJoinOfLeftCall();
 
     await _call._host.state.setActiveCall(_call);
 
     // Marking the call active can wait on another call leaving. A leave of
-    // this call in that time has already cleaned up, so undo the marking
-    // rather than register a call nothing would unregister.
-    if (_isLeftOrLeaving) {
+    // this call in that time has already unregistered its telemetry, so undo
+    // the marking rather than register a call nothing would unregister.
+    if (_leaveStarted) {
       await _call._host.state.removeActiveCall(_call);
       return _rejectJoinOfLeftCall();
     }
@@ -2384,24 +2395,27 @@ class CallConnectionCoordinator {
     message: 'call disposed',
   );
 
-  /// Leaves the call unless it is left already, waits for a leave in progress
-  /// to finish, then closes [_phase].
+  /// Leaves the call, or waits for the leave that ran first, then closes
+  /// [_phase].
   ///
-  /// A call that never joined is not left: it only releases what this
+  /// A call that never joined or left is not left: it only releases what this
   /// instance holds, so a live call with the same cid is not touched.
   Future<void> dispose() async {
-    if (_phase.value is ConnectionIdle) {
+    // A leave already started is waited for, not skipped, so a ring it
+    // cancels is not released a second time.
+    if (_phase.value is ConnectionIdle && _leaveSettled == null) {
       _setPhase(const ConnectionDisconnected(_disposed));
+      // Counts as this call's leave, so a later leave or dispose does not
+      // abort the telemetry of a live call with the same cid.
+      _leaveSettled = Future.value();
+      _leaveFinished = true;
       await _releaseUnjoined();
     } else {
       try {
-        if (!_isLeftOrLeaving) {
-          await leave(reason: _disposed);
-        }
+        await leave(reason: _disposed);
       } catch (e, stk) {
         _call._logger.e(() => '[dispose] leave failed: $e\n$stk');
       }
-      await _awaitDisconnected();
     }
     await _phase.close();
   }
@@ -2503,12 +2517,41 @@ class CallConnectionCoordinator {
     }
   }
 
-  /// Leaves the call for [reason]. A [remote] leave follows a disconnect
-  /// written into the state from elsewhere, so the status is already
-  /// disconnected.
+  /// Leaves the call for [reason]. A [remote] leave does not cancel an
+  /// unanswered ring: the server ended the call already, or knows of it.
+  ///
+  /// The first leave wins. A later one, such as the app closing its call
+  /// screen after a remote end or a reject, runs nothing again: it waits for
+  /// the first to finish and succeeds, also when the first one threw.
   Future<Result<None>> _leave({
     required DisconnectReason reason,
     bool remote = false,
+  }) {
+    if (_leaveSettled case final settled?) {
+      _call._logger.v(() => '[leave] ignored, a leave ran first: $reason');
+      // A finished future answers in the zone it finished in, which may be
+      // gone, so a finished leave answers with a new one.
+      if (_leaveFinished) return Future.value(const Result.success(none));
+      return settled.then((_) => const Result.success(none));
+    }
+    final leave = _runLeave(reason: reason, remote: remote);
+    // An error does not cross into another error zone, so a later leave
+    // awaiting it from one would never complete: it waits on this instead.
+    // The error still reaches the first caller, and is logged here, since
+    // that caller may not await it.
+    _leaveSettled = leave.then<void>(
+      (_) => _leaveFinished = true,
+      onError: (Object e, StackTrace stk) {
+        _leaveFinished = true;
+        _call._logger.e(() => '[leave] failed: $e\n$stk');
+      },
+    );
+    return leave;
+  }
+
+  Future<Result<None>> _runLeave({
+    required DisconnectReason reason,
+    required bool remote,
   }) async {
     final attribution = _leaveAttribution(reason);
     _call._logger.i(
@@ -2535,10 +2578,7 @@ class CallConnectionCoordinator {
 
     final bool didDisconnect;
     try {
-      didDisconnect = await _disconnect(
-        sfuLeaveReason: attribution.message,
-        remote: remote,
-      );
+      didDisconnect = await _disconnect(sfuLeaveReason: attribution.message);
     } catch (_) {
       // A teardown that throws still leaves the call, and a later leave does
       // not disconnect again, so the native call is ended here.
@@ -2586,20 +2626,19 @@ class CallConnectionCoordinator {
       return failureWithError('invalid status: ${_call.state.value.status}');
     }
 
-    // A leave that is already disconnecting wins: the call is on its way out,
-    // and this instance no longer holds a session to end it from. It waits
-    // for that leave to finish, so it never returns while the call is still
-    // publishing.
-    if (_isLeftOrLeaving) {
-      _call._logger.v(() => '[end] rejected (already leaving)');
-      await _awaitDisconnected();
-      return const Result.success(none);
-    }
-
     final endReason = DisconnectReasonEnded(
       initiator: initiator,
       message: reason,
     );
+
+    // A leave already started wins, also while it still cancels an unanswered
+    // ring, before it disconnects: the call is on its way out, so the server
+    // is not asked to end it. This waits for that leave to finish, so it never
+    // returns while the call is still publishing.
+    if (_leaveStarted) {
+      _call._logger.v(() => '[end] rejected (already leaving)');
+      return _leave(reason: endReason);
+    }
 
     // The call's own `call.ended` can arrive before the response. While the
     // request runs, the state writes it as this end, not as one from
@@ -2635,9 +2674,6 @@ class CallConnectionCoordinator {
         return result;
     }
 
-    // A remote leave its own `call.ended` started may still be tearing down.
-    await _awaitDisconnected();
-
     _call._logger.v(() => '[end] completed: $result');
     return result;
   }
@@ -2654,13 +2690,6 @@ class CallConnectionCoordinator {
         code == ClientEventStandardCode.requestTimeout;
   }
 
-  /// Waits for a disconnect in progress to reach [ConnectionDisconnected].
-  /// Returns at once when the call is not leaving.
-  Future<void> _awaitDisconnected() async {
-    if (_phase.value is! ConnectionLeaving) return;
-    await _phase.firstWhere((phase) => phase is ConnectionDisconnected);
-  }
-
   /// Moves to [ConnectionDisconnected] and reports the call disconnected for
   /// [reason].
   void _settleDisconnected(DisconnectReason? reason) {
@@ -2672,32 +2701,16 @@ class CallConnectionCoordinator {
   ///
   /// Moves to [ConnectionLeaving], which stops in-flight join and reconnect
   /// work at its next check, sends the SFU leave message, and runs [_clear].
-  /// Returns `true` when the cleanup ran; `false` if the call had left or
-  /// another disconnect was already in flight. In the latter case it first
-  /// waits for that disconnect to finish, so the caller never returns while
-  /// the call is still publishing. A [remote] disconnect runs even though the
-  /// status already says disconnected, since that status is what started it.
-  Future<bool> _disconnect({
-    required String sfuLeaveReason,
-    bool remote = false,
-  }) async {
-    if (_phase.value is ConnectionLeaving) {
-      _call._logger.i(
-        () => '[disconnect] waiting for the in-flight disconnect',
-      );
-      await _awaitDisconnected();
-      return false;
-    }
-
-    final status = _call.state.value.status;
-    if (_phase.value is ConnectionDisconnected ||
-        (!remote && status is CallStatusDisconnected)) {
-      _setPhase(
-        ConnectionDisconnected(
-          status is CallStatusDisconnected ? status.reason : null,
-        ),
-      );
-      _call._logger.d(() => '[disconnect] rejected (status is disconnected)');
+  /// Returns `true` when the cleanup ran; `false` if the call had already
+  /// disconnected.
+  ///
+  /// Only the first leave gets here, so no other disconnect can be in
+  /// flight. A disconnect written into the status while that leave runs, such
+  /// as the rejection that follows a cancelled ring, starts no leave of its
+  /// own, so the phase decides.
+  Future<bool> _disconnect({required String sfuLeaveReason}) async {
+    if (_phase.value is ConnectionDisconnected) {
+      _call._logger.d(() => '[disconnect] rejected (already disconnected)');
       return false;
     }
 
