@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SipInboundCredentials {
-  /// Create a copy of SipInboundCredentials
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SipInboundCredentialsCopyWith<SipInboundCredentials> get copyWith =>
-      _$SipInboundCredentialsCopyWithImpl<SipInboundCredentials>(
-        this as SipInboundCredentials,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SipInboundCredentials;
@@ -69,79 +59,5 @@ mixin _$SipInboundCredentials {
   String toString() {
     final _this = this as SipInboundCredentials;
     return 'SipInboundCredentials(apiKey: ${_this.apiKey}, callCustomData: ${_this.callCustomData}, callId: ${_this.callId}, callType: ${_this.callType}, token: ${_this.token}, userCustomData: ${_this.userCustomData}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SipInboundCredentialsCopyWith<$Res> {
-  factory $SipInboundCredentialsCopyWith(
-    SipInboundCredentials value,
-    $Res Function(SipInboundCredentials) _then,
-  ) = _$SipInboundCredentialsCopyWithImpl;
-  @useResult
-  $Res call({
-    String apiKey,
-    Map<String, Object?> callCustomData,
-    String callId,
-    String callType,
-    String token,
-    Map<String, Object?> userCustomData,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$SipInboundCredentialsCopyWithImpl<$Res>
-    implements $SipInboundCredentialsCopyWith<$Res> {
-  _$SipInboundCredentialsCopyWithImpl(this._self, this._then);
-
-  final SipInboundCredentials _self;
-  final $Res Function(SipInboundCredentials) _then;
-
-  /// Create a copy of SipInboundCredentials
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? apiKey = null,
-    Object? callCustomData = null,
-    Object? callId = null,
-    Object? callType = null,
-    Object? token = null,
-    Object? userCustomData = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      SipInboundCredentials(
-        apiKey: null == apiKey
-            ? _self.apiKey
-            : apiKey // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callCustomData: null == callCustomData
-            ? _self.callCustomData
-            : callCustomData // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        callId: null == callId
-            ? _self.callId
-            : callId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        token: null == token
-            ? _self.token
-            : token // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userCustomData: null == userCustomData
-            ? _self.userCustomData
-            : userCustomData // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

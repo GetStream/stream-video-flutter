@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MuteUsersRequest {
-  /// Create a copy of MuteUsersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MuteUsersRequestCopyWith<MuteUsersRequest> get copyWith =>
-      _$MuteUsersRequestCopyWithImpl<MuteUsersRequest>(
-        this as MuteUsersRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MuteUsersRequest;
@@ -64,73 +54,5 @@ mixin _$MuteUsersRequest {
   String toString() {
     final _this = this as MuteUsersRequest;
     return 'MuteUsersRequest(audio: ${_this.audio}, muteAllUsers: ${_this.muteAllUsers}, screenshare: ${_this.screenshare}, screenshareAudio: ${_this.screenshareAudio}, userIds: ${_this.userIds}, video: ${_this.video})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MuteUsersRequestCopyWith<$Res> {
-  factory $MuteUsersRequestCopyWith(
-    MuteUsersRequest value,
-    $Res Function(MuteUsersRequest) _then,
-  ) = _$MuteUsersRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? audio,
-    bool? muteAllUsers,
-    bool? screenshare,
-    bool? screenshareAudio,
-    List<String>? userIds,
-    bool? video,
-  });
-}
-
-/// @nodoc
-class _$MuteUsersRequestCopyWithImpl<$Res>
-    implements $MuteUsersRequestCopyWith<$Res> {
-  _$MuteUsersRequestCopyWithImpl(this._self, this._then);
-
-  final MuteUsersRequest _self;
-  final $Res Function(MuteUsersRequest) _then;
-
-  /// Create a copy of MuteUsersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audio = freezed,
-    Object? muteAllUsers = freezed,
-    Object? screenshare = freezed,
-    Object? screenshareAudio = freezed,
-    Object? userIds = freezed,
-    Object? video = freezed,
-  }) {
-    return _then(
-      MuteUsersRequest(
-        audio: freezed == audio
-            ? _self.audio
-            : audio // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        muteAllUsers: freezed == muteAllUsers
-            ? _self.muteAllUsers
-            : muteAllUsers // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        screenshare: freezed == screenshare
-            ? _self.screenshare
-            : screenshare // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        screenshareAudio: freezed == screenshareAudio
-            ? _self.screenshareAudio
-            : screenshareAudio // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        userIds: freezed == userIds
-            ? _self.userIds
-            : userIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        video: freezed == video
-            ? _self.video
-            : video // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

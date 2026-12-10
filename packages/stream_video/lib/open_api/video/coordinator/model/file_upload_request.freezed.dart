@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$FileUploadRequest {
-  /// Create a copy of FileUploadRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FileUploadRequestCopyWith<FileUploadRequest> get copyWith =>
-      _$FileUploadRequestCopyWithImpl<FileUploadRequest>(
-        this as FileUploadRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as FileUploadRequest;
@@ -44,43 +34,5 @@ mixin _$FileUploadRequest {
   String toString() {
     final _this = this as FileUploadRequest;
     return 'FileUploadRequest(file: ${_this.file}, user: ${_this.user})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FileUploadRequestCopyWith<$Res> {
-  factory $FileUploadRequestCopyWith(
-    FileUploadRequest value,
-    $Res Function(FileUploadRequest) _then,
-  ) = _$FileUploadRequestCopyWithImpl;
-  @useResult
-  $Res call({String? file, OnlyUserID? user});
-}
-
-/// @nodoc
-class _$FileUploadRequestCopyWithImpl<$Res>
-    implements $FileUploadRequestCopyWith<$Res> {
-  _$FileUploadRequestCopyWithImpl(this._self, this._then);
-
-  final FileUploadRequest _self;
-  final $Res Function(FileUploadRequest) _then;
-
-  /// Create a copy of FileUploadRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? file = freezed, Object? user = freezed}) {
-    return _then(
-      FileUploadRequest(
-        file: freezed == file
-            ? _self.file
-            : file // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as OnlyUserID?,
-      ),
-    );
   }
 }

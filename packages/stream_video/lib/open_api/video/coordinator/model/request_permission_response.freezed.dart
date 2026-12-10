@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RequestPermissionResponse {
-  /// Create a copy of RequestPermissionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RequestPermissionResponseCopyWith<RequestPermissionResponse> get copyWith =>
-      _$RequestPermissionResponseCopyWithImpl<RequestPermissionResponse>(
-        this as RequestPermissionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RequestPermissionResponse;
@@ -44,39 +34,5 @@ mixin _$RequestPermissionResponse {
   String toString() {
     final _this = this as RequestPermissionResponse;
     return 'RequestPermissionResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RequestPermissionResponseCopyWith<$Res> {
-  factory $RequestPermissionResponseCopyWith(
-    RequestPermissionResponse value,
-    $Res Function(RequestPermissionResponse) _then,
-  ) = _$RequestPermissionResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$RequestPermissionResponseCopyWithImpl<$Res>
-    implements $RequestPermissionResponseCopyWith<$Res> {
-  _$RequestPermissionResponseCopyWithImpl(this._self, this._then);
-
-  final RequestPermissionResponse _self;
-  final $Res Function(RequestPermissionResponse) _then;
-
-  /// Create a copy of RequestPermissionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      RequestPermissionResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$WSAuthMessage {
-  /// Create a copy of WSAuthMessage
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $WSAuthMessageCopyWith<WSAuthMessage> get copyWith =>
-      _$WSAuthMessageCopyWithImpl<WSAuthMessage>(
-        this as WSAuthMessage,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as WSAuthMessage;
@@ -60,61 +50,5 @@ mixin _$WSAuthMessage {
   String toString() {
     final _this = this as WSAuthMessage;
     return 'WSAuthMessage(eventProtocol: ${_this.eventProtocol}, memberCustomInclude: ${_this.memberCustomInclude}, products: ${_this.products}, token: ${_this.token})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $WSAuthMessageCopyWith<$Res> {
-  factory $WSAuthMessageCopyWith(
-    WSAuthMessage value,
-    $Res Function(WSAuthMessage) _then,
-  ) = _$WSAuthMessageCopyWithImpl;
-  @useResult
-  $Res call({
-    int? eventProtocol,
-    List<String>? memberCustomInclude,
-    List<WSAuthMessageProducts>? products,
-    String token,
-  });
-}
-
-/// @nodoc
-class _$WSAuthMessageCopyWithImpl<$Res>
-    implements $WSAuthMessageCopyWith<$Res> {
-  _$WSAuthMessageCopyWithImpl(this._self, this._then);
-
-  final WSAuthMessage _self;
-  final $Res Function(WSAuthMessage) _then;
-
-  /// Create a copy of WSAuthMessage
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? eventProtocol = freezed,
-    Object? memberCustomInclude = freezed,
-    Object? products = freezed,
-    Object? token = null,
-  }) {
-    return _then(
-      WSAuthMessage(
-        eventProtocol: freezed == eventProtocol
-            ? _self.eventProtocol
-            : eventProtocol // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        memberCustomInclude: freezed == memberCustomInclude
-            ? _self.memberCustomInclude
-            : memberCustomInclude // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        products: freezed == products
-            ? _self.products
-            : products // ignore: cast_nullable_to_non_nullable
-                  as List<WSAuthMessageProducts>?,
-        token: null == token
-            ? _self.token
-            : token // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

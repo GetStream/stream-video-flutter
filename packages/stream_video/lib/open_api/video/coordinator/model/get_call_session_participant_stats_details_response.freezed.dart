@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GetCallSessionParticipantStatsDetailsResponse {
-  /// Create a copy of GetCallSessionParticipantStatsDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetCallSessionParticipantStatsDetailsResponseCopyWith<
-    GetCallSessionParticipantStatsDetailsResponse
-  >
-  get copyWith =>
-      _$GetCallSessionParticipantStatsDetailsResponseCopyWithImpl<
-        GetCallSessionParticipantStatsDetailsResponse
-      >(this as GetCallSessionParticipantStatsDetailsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as GetCallSessionParticipantStatsDetailsResponse;
@@ -75,102 +63,5 @@ mixin _$GetCallSessionParticipantStatsDetailsResponse {
   String toString() {
     final _this = this as GetCallSessionParticipantStatsDetailsResponse;
     return 'GetCallSessionParticipantStatsDetailsResponse(callId: ${_this.callId}, callSessionId: ${_this.callSessionId}, callType: ${_this.callType}, duration: ${_this.duration}, publisher: ${_this.publisher}, subscriber: ${_this.subscriber}, timeframe: ${_this.timeframe}, user: ${_this.user}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetCallSessionParticipantStatsDetailsResponseCopyWith<
-  $Res
-> {
-  factory $GetCallSessionParticipantStatsDetailsResponseCopyWith(
-    GetCallSessionParticipantStatsDetailsResponse value,
-    $Res Function(GetCallSessionParticipantStatsDetailsResponse) _then,
-  ) = _$GetCallSessionParticipantStatsDetailsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String callId,
-    String callSessionId,
-    String callType,
-    String duration,
-    ParticipantSeriesPublisherStats? publisher,
-    ParticipantSeriesSubscriberStats? subscriber,
-    ParticipantSeriesTimeframe? timeframe,
-    ParticipantSeriesUserStats? user,
-    String userId,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$GetCallSessionParticipantStatsDetailsResponseCopyWithImpl<$Res>
-    implements $GetCallSessionParticipantStatsDetailsResponseCopyWith<$Res> {
-  _$GetCallSessionParticipantStatsDetailsResponseCopyWithImpl(
-    this._self,
-    this._then,
-  );
-
-  final GetCallSessionParticipantStatsDetailsResponse _self;
-  final $Res Function(GetCallSessionParticipantStatsDetailsResponse) _then;
-
-  /// Create a copy of GetCallSessionParticipantStatsDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callId = null,
-    Object? callSessionId = null,
-    Object? callType = null,
-    Object? duration = null,
-    Object? publisher = freezed,
-    Object? subscriber = freezed,
-    Object? timeframe = freezed,
-    Object? user = freezed,
-    Object? userId = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      GetCallSessionParticipantStatsDetailsResponse(
-        callId: null == callId
-            ? _self.callId
-            : callId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callSessionId: null == callSessionId
-            ? _self.callSessionId
-            : callSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        publisher: freezed == publisher
-            ? _self.publisher
-            : publisher // ignore: cast_nullable_to_non_nullable
-                  as ParticipantSeriesPublisherStats?,
-        subscriber: freezed == subscriber
-            ? _self.subscriber
-            : subscriber // ignore: cast_nullable_to_non_nullable
-                  as ParticipantSeriesSubscriberStats?,
-        timeframe: freezed == timeframe
-            ? _self.timeframe
-            : timeframe // ignore: cast_nullable_to_non_nullable
-                  as ParticipantSeriesTimeframe?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as ParticipantSeriesUserStats?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

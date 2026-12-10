@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UserGroupResponse {
-  /// Create a copy of UserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserGroupResponseCopyWith<UserGroupResponse> get copyWith =>
-      _$UserGroupResponseCopyWithImpl<UserGroupResponse>(
-        this as UserGroupResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UserGroupResponse;
@@ -68,85 +58,5 @@ mixin _$UserGroupResponse {
   String toString() {
     final _this = this as UserGroupResponse;
     return 'UserGroupResponse(createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, description: ${_this.description}, id: ${_this.id}, members: ${_this.members}, name: ${_this.name}, teamId: ${_this.teamId}, updatedAt: ${_this.updatedAt})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserGroupResponseCopyWith<$Res> {
-  factory $UserGroupResponseCopyWith(
-    UserGroupResponse value,
-    $Res Function(UserGroupResponse) _then,
-  ) = _$UserGroupResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime createdAt,
-    String? createdBy,
-    String? description,
-    String id,
-    List<UserGroupMember>? members,
-    String name,
-    String? teamId,
-    DateTime updatedAt,
-  });
-}
-
-/// @nodoc
-class _$UserGroupResponseCopyWithImpl<$Res>
-    implements $UserGroupResponseCopyWith<$Res> {
-  _$UserGroupResponseCopyWithImpl(this._self, this._then);
-
-  final UserGroupResponse _self;
-  final $Res Function(UserGroupResponse) _then;
-
-  /// Create a copy of UserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? createdBy = freezed,
-    Object? description = freezed,
-    Object? id = null,
-    Object? members = freezed,
-    Object? name = null,
-    Object? teamId = freezed,
-    Object? updatedAt = null,
-  }) {
-    return _then(
-      UserGroupResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        createdBy: freezed == createdBy
-            ? _self.createdBy
-            : createdBy // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        description: freezed == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: freezed == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<UserGroupMember>?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        teamId: freezed == teamId
-            ? _self.teamId
-            : teamId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-      ),
-    );
   }
 }

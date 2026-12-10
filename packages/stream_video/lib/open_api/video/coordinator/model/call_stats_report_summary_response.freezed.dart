@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallStatsReportSummaryResponse {
-  /// Create a copy of CallStatsReportSummaryResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallStatsReportSummaryResponseCopyWith<CallStatsReportSummaryResponse>
-  get copyWith =>
-      _$CallStatsReportSummaryResponseCopyWithImpl<
-        CallStatsReportSummaryResponse
-      >(this as CallStatsReportSummaryResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallStatsReportSummaryResponse;
@@ -68,85 +58,5 @@ mixin _$CallStatsReportSummaryResponse {
   String toString() {
     final _this = this as CallStatsReportSummaryResponse;
     return 'CallStatsReportSummaryResponse(callCid: ${_this.callCid}, callDurationSeconds: ${_this.callDurationSeconds}, callSessionId: ${_this.callSessionId}, callStatus: ${_this.callStatus}, createdAt: ${_this.createdAt}, firstStatsTime: ${_this.firstStatsTime}, minUserRating: ${_this.minUserRating}, qualityScore: ${_this.qualityScore})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallStatsReportSummaryResponseCopyWith<$Res> {
-  factory $CallStatsReportSummaryResponseCopyWith(
-    CallStatsReportSummaryResponse value,
-    $Res Function(CallStatsReportSummaryResponse) _then,
-  ) = _$CallStatsReportSummaryResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String callCid,
-    int callDurationSeconds,
-    String callSessionId,
-    String callStatus,
-    DateTime? createdAt,
-    DateTime firstStatsTime,
-    int? minUserRating,
-    int? qualityScore,
-  });
-}
-
-/// @nodoc
-class _$CallStatsReportSummaryResponseCopyWithImpl<$Res>
-    implements $CallStatsReportSummaryResponseCopyWith<$Res> {
-  _$CallStatsReportSummaryResponseCopyWithImpl(this._self, this._then);
-
-  final CallStatsReportSummaryResponse _self;
-  final $Res Function(CallStatsReportSummaryResponse) _then;
-
-  /// Create a copy of CallStatsReportSummaryResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callCid = null,
-    Object? callDurationSeconds = null,
-    Object? callSessionId = null,
-    Object? callStatus = null,
-    Object? createdAt = freezed,
-    Object? firstStatsTime = null,
-    Object? minUserRating = freezed,
-    Object? qualityScore = freezed,
-  }) {
-    return _then(
-      CallStatsReportSummaryResponse(
-        callCid: null == callCid
-            ? _self.callCid
-            : callCid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callDurationSeconds: null == callDurationSeconds
-            ? _self.callDurationSeconds
-            : callDurationSeconds // ignore: cast_nullable_to_non_nullable
-                  as int,
-        callSessionId: null == callSessionId
-            ? _self.callSessionId
-            : callSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callStatus: null == callStatus
-            ? _self.callStatus
-            : callStatus // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: freezed == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        firstStatsTime: null == firstStatsTime
-            ? _self.firstStatsTime
-            : firstStatsTime // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        minUserRating: freezed == minUserRating
-            ? _self.minUserRating
-            : minUserRating // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        qualityScore: freezed == qualityScore
-            ? _self.qualityScore
-            : qualityScore // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }
