@@ -475,6 +475,6 @@ be built in parallel.
 
 - Dogfooding depends on `stream_video_hls` and registers `StreamHlsPlayerFactory` on its client and
   on the livestream demo's own client.
-- Both livestream viewers (the join route and the livestream demo) pass `enableHlsPlayback`, the
-  `StreamHlsVideoRenderer` as `hlsVideoBuilder`, and picture in picture. Viewers whose join the
-  backend keeps on WebRTC see no change.
+- Both livestream viewers (the join route and the livestream demo) pass `hls: LivestreamHlsOptions` with
+  `StreamHlsVideoRenderer.builder`, which opts the join in to HLS, and picture in picture. Viewers whose
+  join the backend keeps on WebRTC see no change.
