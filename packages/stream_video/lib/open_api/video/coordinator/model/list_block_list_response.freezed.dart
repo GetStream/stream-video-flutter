@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ListBlockListResponse {
-  /// Create a copy of ListBlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ListBlockListResponseCopyWith<ListBlockListResponse> get copyWith =>
-      _$ListBlockListResponseCopyWithImpl<ListBlockListResponse>(
-        this as ListBlockListResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ListBlockListResponse;
@@ -55,55 +45,5 @@ mixin _$ListBlockListResponse {
   String toString() {
     final _this = this as ListBlockListResponse;
     return 'ListBlockListResponse(blocklists: ${_this.blocklists}, duration: ${_this.duration}, nextCursor: ${_this.nextCursor})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ListBlockListResponseCopyWith<$Res> {
-  factory $ListBlockListResponseCopyWith(
-    ListBlockListResponse value,
-    $Res Function(ListBlockListResponse) _then,
-  ) = _$ListBlockListResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<BlockListResponse> blocklists,
-    String duration,
-    String? nextCursor,
-  });
-}
-
-/// @nodoc
-class _$ListBlockListResponseCopyWithImpl<$Res>
-    implements $ListBlockListResponseCopyWith<$Res> {
-  _$ListBlockListResponseCopyWithImpl(this._self, this._then);
-
-  final ListBlockListResponse _self;
-  final $Res Function(ListBlockListResponse) _then;
-
-  /// Create a copy of ListBlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? blocklists = null,
-    Object? duration = null,
-    Object? nextCursor = freezed,
-  }) {
-    return _then(
-      ListBlockListResponse(
-        blocklists: null == blocklists
-            ? _self.blocklists
-            : blocklists // ignore: cast_nullable_to_non_nullable
-                  as List<BlockListResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        nextCursor: freezed == nextCursor
-            ? _self.nextCursor
-            : nextCursor // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

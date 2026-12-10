@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSeriesSubscriberStats {
-  /// Create a copy of ParticipantSeriesSubscriberStats
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ParticipantSeriesSubscriberStatsCopyWith<ParticipantSeriesSubscriberStats>
-  get copyWith =>
-      _$ParticipantSeriesSubscriberStatsCopyWithImpl<
-        ParticipantSeriesSubscriberStats
-      >(this as ParticipantSeriesSubscriberStats, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as ParticipantSeriesSubscriberStats;
@@ -66,67 +56,5 @@ mixin _$ParticipantSeriesSubscriberStats {
   String toString() {
     final _this = this as ParticipantSeriesSubscriberStats;
     return 'ParticipantSeriesSubscriberStats(global: ${_this.global}, globalMeta: ${_this.globalMeta}, globalMetricsOrder: ${_this.globalMetricsOrder}, globalThresholds: ${_this.globalThresholds}, subscriptions: ${_this.subscriptions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ParticipantSeriesSubscriberStatsCopyWith<$Res> {
-  factory $ParticipantSeriesSubscriberStatsCopyWith(
-    ParticipantSeriesSubscriberStats value,
-    $Res Function(ParticipantSeriesSubscriberStats) _then,
-  ) = _$ParticipantSeriesSubscriberStatsCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, List<List<double>>>? global,
-    Map<String, MetricDescriptor>? globalMeta,
-    List<String>? globalMetricsOrder,
-    Map<String, List<MetricThreshold>>? globalThresholds,
-    List<ParticipantSeriesSubscriptionTrackMetrics>? subscriptions,
-  });
-}
-
-/// @nodoc
-class _$ParticipantSeriesSubscriberStatsCopyWithImpl<$Res>
-    implements $ParticipantSeriesSubscriberStatsCopyWith<$Res> {
-  _$ParticipantSeriesSubscriberStatsCopyWithImpl(this._self, this._then);
-
-  final ParticipantSeriesSubscriberStats _self;
-  final $Res Function(ParticipantSeriesSubscriberStats) _then;
-
-  /// Create a copy of ParticipantSeriesSubscriberStats
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? global = freezed,
-    Object? globalMeta = freezed,
-    Object? globalMetricsOrder = freezed,
-    Object? globalThresholds = freezed,
-    Object? subscriptions = freezed,
-  }) {
-    return _then(
-      ParticipantSeriesSubscriberStats(
-        global: freezed == global
-            ? _self.global
-            : global // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<List<double>>>?,
-        globalMeta: freezed == globalMeta
-            ? _self.globalMeta
-            : globalMeta // ignore: cast_nullable_to_non_nullable
-                  as Map<String, MetricDescriptor>?,
-        globalMetricsOrder: freezed == globalMetricsOrder
-            ? _self.globalMetricsOrder
-            : globalMetricsOrder // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        globalThresholds: freezed == globalThresholds
-            ? _self.globalThresholds
-            : globalThresholds // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<MetricThreshold>>?,
-        subscriptions: freezed == subscriptions
-            ? _self.subscriptions
-            : subscriptions // ignore: cast_nullable_to_non_nullable
-                  as List<ParticipantSeriesSubscriptionTrackMetrics>?,
-      ),
-    );
   }
 }

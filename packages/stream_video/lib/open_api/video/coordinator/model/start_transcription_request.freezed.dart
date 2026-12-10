@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartTranscriptionRequest {
-  /// Create a copy of StartTranscriptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartTranscriptionRequestCopyWith<StartTranscriptionRequest> get copyWith =>
-      _$StartTranscriptionRequestCopyWithImpl<StartTranscriptionRequest>(
-        this as StartTranscriptionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartTranscriptionRequest;
@@ -60,55 +50,5 @@ mixin _$StartTranscriptionRequest {
   String toString() {
     final _this = this as StartTranscriptionRequest;
     return 'StartTranscriptionRequest(enableClosedCaptions: ${_this.enableClosedCaptions}, language: ${_this.language}, transcriptionExternalStorage: ${_this.transcriptionExternalStorage})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartTranscriptionRequestCopyWith<$Res> {
-  factory $StartTranscriptionRequestCopyWith(
-    StartTranscriptionRequest value,
-    $Res Function(StartTranscriptionRequest) _then,
-  ) = _$StartTranscriptionRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? enableClosedCaptions,
-    TranscriptionLanguage? language,
-    String? transcriptionExternalStorage,
-  });
-}
-
-/// @nodoc
-class _$StartTranscriptionRequestCopyWithImpl<$Res>
-    implements $StartTranscriptionRequestCopyWith<$Res> {
-  _$StartTranscriptionRequestCopyWithImpl(this._self, this._then);
-
-  final StartTranscriptionRequest _self;
-  final $Res Function(StartTranscriptionRequest) _then;
-
-  /// Create a copy of StartTranscriptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? enableClosedCaptions = freezed,
-    Object? language = freezed,
-    Object? transcriptionExternalStorage = freezed,
-  }) {
-    return _then(
-      StartTranscriptionRequest(
-        enableClosedCaptions: freezed == enableClosedCaptions
-            ? _self.enableClosedCaptions
-            : enableClosedCaptions // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        language: freezed == language
-            ? _self.language
-            : language // ignore: cast_nullable_to_non_nullable
-                  as TranscriptionLanguage?,
-        transcriptionExternalStorage: freezed == transcriptionExternalStorage
-            ? _self.transcriptionExternalStorage
-            : transcriptionExternalStorage // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

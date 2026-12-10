@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CreatePollOptionRequest {
-  /// Create a copy of CreatePollOptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreatePollOptionRequestCopyWith<CreatePollOptionRequest> get copyWith =>
-      _$CreatePollOptionRequestCopyWithImpl<CreatePollOptionRequest>(
-        this as CreatePollOptionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CreatePollOptionRequest;
@@ -48,43 +38,5 @@ mixin _$CreatePollOptionRequest {
   String toString() {
     final _this = this as CreatePollOptionRequest;
     return 'CreatePollOptionRequest(custom: ${_this.custom}, text: ${_this.text})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreatePollOptionRequestCopyWith<$Res> {
-  factory $CreatePollOptionRequestCopyWith(
-    CreatePollOptionRequest value,
-    $Res Function(CreatePollOptionRequest) _then,
-  ) = _$CreatePollOptionRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String text});
-}
-
-/// @nodoc
-class _$CreatePollOptionRequestCopyWithImpl<$Res>
-    implements $CreatePollOptionRequestCopyWith<$Res> {
-  _$CreatePollOptionRequestCopyWithImpl(this._self, this._then);
-
-  final CreatePollOptionRequest _self;
-  final $Res Function(CreatePollOptionRequest) _then;
-
-  /// Create a copy of CreatePollOptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? custom = freezed, Object? text = null}) {
-    return _then(
-      CreatePollOptionRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        text: null == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$EgressRTMPResponse {
-  /// Create a copy of EgressRTMPResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $EgressRTMPResponseCopyWith<EgressRTMPResponse> get copyWith =>
-      _$EgressRTMPResponseCopyWithImpl<EgressRTMPResponse>(
-        this as EgressRTMPResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as EgressRTMPResponse;
@@ -55,61 +45,5 @@ mixin _$EgressRTMPResponse {
   String toString() {
     final _this = this as EgressRTMPResponse;
     return 'EgressRTMPResponse(name: ${_this.name}, startedAt: ${_this.startedAt}, streamKey: ${_this.streamKey}, streamUrl: ${_this.streamUrl})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $EgressRTMPResponseCopyWith<$Res> {
-  factory $EgressRTMPResponseCopyWith(
-    EgressRTMPResponse value,
-    $Res Function(EgressRTMPResponse) _then,
-  ) = _$EgressRTMPResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String name,
-    DateTime startedAt,
-    String? streamKey,
-    String? streamUrl,
-  });
-}
-
-/// @nodoc
-class _$EgressRTMPResponseCopyWithImpl<$Res>
-    implements $EgressRTMPResponseCopyWith<$Res> {
-  _$EgressRTMPResponseCopyWithImpl(this._self, this._then);
-
-  final EgressRTMPResponse _self;
-  final $Res Function(EgressRTMPResponse) _then;
-
-  /// Create a copy of EgressRTMPResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? name = null,
-    Object? startedAt = null,
-    Object? streamKey = freezed,
-    Object? streamUrl = freezed,
-  }) {
-    return _then(
-      EgressRTMPResponse(
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        startedAt: null == startedAt
-            ? _self.startedAt
-            : startedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        streamKey: freezed == streamKey
-            ? _self.streamKey
-            : streamKey // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        streamUrl: freezed == streamUrl
-            ? _self.streamUrl
-            : streamUrl // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

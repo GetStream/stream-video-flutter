@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PlaybackResponse {
-  /// Create a copy of PlaybackResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PlaybackResponseCopyWith<PlaybackResponse> get copyWith =>
-      _$PlaybackResponseCopyWithImpl<PlaybackResponse>(
-        this as PlaybackResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PlaybackResponse;
@@ -55,61 +45,5 @@ mixin _$PlaybackResponse {
   String toString() {
     final _this = this as PlaybackResponse;
     return 'PlaybackResponse(playlistUrl: ${_this.playlistUrl}, reason: ${_this.reason}, statsToken: ${_this.statsToken}, type: ${_this.type})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PlaybackResponseCopyWith<$Res> {
-  factory $PlaybackResponseCopyWith(
-    PlaybackResponse value,
-    $Res Function(PlaybackResponse) _then,
-  ) = _$PlaybackResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String playlistUrl,
-    PlaybackResponseReason reason,
-    String? statsToken,
-    PlaybackResponseType type,
-  });
-}
-
-/// @nodoc
-class _$PlaybackResponseCopyWithImpl<$Res>
-    implements $PlaybackResponseCopyWith<$Res> {
-  _$PlaybackResponseCopyWithImpl(this._self, this._then);
-
-  final PlaybackResponse _self;
-  final $Res Function(PlaybackResponse) _then;
-
-  /// Create a copy of PlaybackResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? playlistUrl = null,
-    Object? reason = null,
-    Object? statsToken = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      PlaybackResponse(
-        playlistUrl: null == playlistUrl
-            ? _self.playlistUrl
-            : playlistUrl // ignore: cast_nullable_to_non_nullable
-                  as String,
-        reason: null == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as PlaybackResponseReason,
-        statsToken: freezed == statsToken
-            ? _self.statsToken
-            : statsToken // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as PlaybackResponseType,
-      ),
-    );
   }
 }

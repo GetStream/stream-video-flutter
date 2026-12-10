@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ImageData {
-  /// Create a copy of ImageData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ImageDataCopyWith<ImageData> get copyWith =>
-      _$ImageDataCopyWithImpl<ImageData>(this as ImageData, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as ImageData;
@@ -54,64 +47,5 @@ mixin _$ImageData {
   String toString() {
     final _this = this as ImageData;
     return 'ImageData(frames: ${_this.frames}, height: ${_this.height}, size: ${_this.size}, url: ${_this.url}, width: ${_this.width})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ImageDataCopyWith<$Res> {
-  factory $ImageDataCopyWith(ImageData value, $Res Function(ImageData) _then) =
-      _$ImageDataCopyWithImpl;
-  @useResult
-  $Res call({
-    String frames,
-    String height,
-    String size,
-    String url,
-    String width,
-  });
-}
-
-/// @nodoc
-class _$ImageDataCopyWithImpl<$Res> implements $ImageDataCopyWith<$Res> {
-  _$ImageDataCopyWithImpl(this._self, this._then);
-
-  final ImageData _self;
-  final $Res Function(ImageData) _then;
-
-  /// Create a copy of ImageData
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? frames = null,
-    Object? height = null,
-    Object? size = null,
-    Object? url = null,
-    Object? width = null,
-  }) {
-    return _then(
-      ImageData(
-        frames: null == frames
-            ? _self.frames
-            : frames // ignore: cast_nullable_to_non_nullable
-                  as String,
-        height: null == height
-            ? _self.height
-            : height // ignore: cast_nullable_to_non_nullable
-                  as String,
-        size: null == size
-            ? _self.size
-            : size // ignore: cast_nullable_to_non_nullable
-                  as String,
-        url: null == url
-            ? _self.url
-            : url // ignore: cast_nullable_to_non_nullable
-                  as String,
-        width: null == width
-            ? _self.width
-            : width // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

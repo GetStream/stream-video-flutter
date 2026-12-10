@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AutoTranslationConfig {
-  /// Create a copy of AutoTranslationConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AutoTranslationConfigCopyWith<AutoTranslationConfig> get copyWith =>
-      _$AutoTranslationConfigCopyWithImpl<AutoTranslationConfig>(
-        this as AutoTranslationConfig,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as AutoTranslationConfig;
@@ -47,39 +37,5 @@ mixin _$AutoTranslationConfig {
   String toString() {
     final _this = this as AutoTranslationConfig;
     return 'AutoTranslationConfig(detectMemberLanguages: ${_this.detectMemberLanguages})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AutoTranslationConfigCopyWith<$Res> {
-  factory $AutoTranslationConfigCopyWith(
-    AutoTranslationConfig value,
-    $Res Function(AutoTranslationConfig) _then,
-  ) = _$AutoTranslationConfigCopyWithImpl;
-  @useResult
-  $Res call({DetectMemberLanguagesConfig? detectMemberLanguages});
-}
-
-/// @nodoc
-class _$AutoTranslationConfigCopyWithImpl<$Res>
-    implements $AutoTranslationConfigCopyWith<$Res> {
-  _$AutoTranslationConfigCopyWithImpl(this._self, this._then);
-
-  final AutoTranslationConfig _self;
-  final $Res Function(AutoTranslationConfig) _then;
-
-  /// Create a copy of AutoTranslationConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? detectMemberLanguages = freezed}) {
-    return _then(
-      AutoTranslationConfig(
-        detectMemberLanguages: freezed == detectMemberLanguages
-            ? _self.detectMemberLanguages
-            : detectMemberLanguages // ignore: cast_nullable_to_non_nullable
-                  as DetectMemberLanguagesConfig?,
-      ),
-    );
   }
 }

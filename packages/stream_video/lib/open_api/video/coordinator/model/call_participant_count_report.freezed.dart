@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallParticipantCountReport {
-  /// Create a copy of CallParticipantCountReport
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallParticipantCountReportCopyWith<CallParticipantCountReport>
-  get copyWith =>
-      _$CallParticipantCountReportCopyWithImpl<CallParticipantCountReport>(
-        this as CallParticipantCountReport,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallParticipantCountReport;
@@ -50,39 +39,5 @@ mixin _$CallParticipantCountReport {
   String toString() {
     final _this = this as CallParticipantCountReport;
     return 'CallParticipantCountReport(histogram: ${_this.histogram})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallParticipantCountReportCopyWith<$Res> {
-  factory $CallParticipantCountReportCopyWith(
-    CallParticipantCountReport value,
-    $Res Function(CallParticipantCountReport) _then,
-  ) = _$CallParticipantCountReportCopyWithImpl;
-  @useResult
-  $Res call({List<ReportByHistogramBucket> histogram});
-}
-
-/// @nodoc
-class _$CallParticipantCountReportCopyWithImpl<$Res>
-    implements $CallParticipantCountReportCopyWith<$Res> {
-  _$CallParticipantCountReportCopyWithImpl(this._self, this._then);
-
-  final CallParticipantCountReport _self;
-  final $Res Function(CallParticipantCountReport) _then;
-
-  /// Create a copy of CallParticipantCountReport
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? histogram = null}) {
-    return _then(
-      CallParticipantCountReport(
-        histogram: null == histogram
-            ? _self.histogram
-            : histogram // ignore: cast_nullable_to_non_nullable
-                  as List<ReportByHistogramBucket>,
-      ),
-    );
   }
 }

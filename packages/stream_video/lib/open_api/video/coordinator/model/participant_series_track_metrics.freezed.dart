@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSeriesTrackMetrics {
-  /// Create a copy of ParticipantSeriesTrackMetrics
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ParticipantSeriesTrackMetricsCopyWith<ParticipantSeriesTrackMetrics>
-  get copyWith =>
-      _$ParticipantSeriesTrackMetricsCopyWithImpl<
-        ParticipantSeriesTrackMetrics
-      >(this as ParticipantSeriesTrackMetrics, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as ParticipantSeriesTrackMetrics;
@@ -78,91 +68,5 @@ mixin _$ParticipantSeriesTrackMetrics {
   String toString() {
     final _this = this as ParticipantSeriesTrackMetrics;
     return 'ParticipantSeriesTrackMetrics(codec: ${_this.codec}, label: ${_this.label}, metrics: ${_this.metrics}, metricsMeta: ${_this.metricsMeta}, metricsOrder: ${_this.metricsOrder}, rid: ${_this.rid}, thresholds: ${_this.thresholds}, trackId: ${_this.trackId}, trackType: ${_this.trackType})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ParticipantSeriesTrackMetricsCopyWith<$Res> {
-  factory $ParticipantSeriesTrackMetricsCopyWith(
-    ParticipantSeriesTrackMetrics value,
-    $Res Function(ParticipantSeriesTrackMetrics) _then,
-  ) = _$ParticipantSeriesTrackMetricsCopyWithImpl;
-  @useResult
-  $Res call({
-    String? codec,
-    String? label,
-    Map<String, List<List<double>>>? metrics,
-    Map<String, MetricDescriptor>? metricsMeta,
-    List<String>? metricsOrder,
-    String? rid,
-    Map<String, List<MetricThreshold>>? thresholds,
-    String trackId,
-    String? trackType,
-  });
-}
-
-/// @nodoc
-class _$ParticipantSeriesTrackMetricsCopyWithImpl<$Res>
-    implements $ParticipantSeriesTrackMetricsCopyWith<$Res> {
-  _$ParticipantSeriesTrackMetricsCopyWithImpl(this._self, this._then);
-
-  final ParticipantSeriesTrackMetrics _self;
-  final $Res Function(ParticipantSeriesTrackMetrics) _then;
-
-  /// Create a copy of ParticipantSeriesTrackMetrics
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? codec = freezed,
-    Object? label = freezed,
-    Object? metrics = freezed,
-    Object? metricsMeta = freezed,
-    Object? metricsOrder = freezed,
-    Object? rid = freezed,
-    Object? thresholds = freezed,
-    Object? trackId = null,
-    Object? trackType = freezed,
-  }) {
-    return _then(
-      ParticipantSeriesTrackMetrics(
-        codec: freezed == codec
-            ? _self.codec
-            : codec // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        label: freezed == label
-            ? _self.label
-            : label // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        metrics: freezed == metrics
-            ? _self.metrics
-            : metrics // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<List<double>>>?,
-        metricsMeta: freezed == metricsMeta
-            ? _self.metricsMeta
-            : metricsMeta // ignore: cast_nullable_to_non_nullable
-                  as Map<String, MetricDescriptor>?,
-        metricsOrder: freezed == metricsOrder
-            ? _self.metricsOrder
-            : metricsOrder // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        rid: freezed == rid
-            ? _self.rid
-            : rid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        thresholds: freezed == thresholds
-            ? _self.thresholds
-            : thresholds // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<MetricThreshold>>?,
-        trackId: null == trackId
-            ? _self.trackId
-            : trackId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        trackType: freezed == trackType
-            ? _self.trackType
-            : trackType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

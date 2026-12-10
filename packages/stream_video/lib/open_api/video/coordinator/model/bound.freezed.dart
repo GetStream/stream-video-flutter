@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Bound {
-  /// Create a copy of Bound
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BoundCopyWith<Bound> get copyWith =>
-      _$BoundCopyWithImpl<Bound>(this as Bound, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Bound;
@@ -43,40 +36,5 @@ mixin _$Bound {
   String toString() {
     final _this = this as Bound;
     return 'Bound(inclusive: ${_this.inclusive}, value: ${_this.value})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BoundCopyWith<$Res> {
-  factory $BoundCopyWith(Bound value, $Res Function(Bound) _then) =
-      _$BoundCopyWithImpl;
-  @useResult
-  $Res call({bool inclusive, double value});
-}
-
-/// @nodoc
-class _$BoundCopyWithImpl<$Res> implements $BoundCopyWith<$Res> {
-  _$BoundCopyWithImpl(this._self, this._then);
-
-  final Bound _self;
-  final $Res Function(Bound) _then;
-
-  /// Create a copy of Bound
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? inclusive = null, Object? value = null}) {
-    return _then(
-      Bound(
-        inclusive: null == inclusive
-            ? _self.inclusive
-            : inclusive // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        value: null == value
-            ? _self.value
-            : value // ignore: cast_nullable_to_non_nullable
-                  as double,
-      ),
-    );
   }
 }

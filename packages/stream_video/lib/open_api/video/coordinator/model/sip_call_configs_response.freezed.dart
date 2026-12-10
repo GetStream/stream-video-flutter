@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPCallConfigsResponse {
-  /// Create a copy of SIPCallConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPCallConfigsResponseCopyWith<SIPCallConfigsResponse> get copyWith =>
-      _$SIPCallConfigsResponseCopyWithImpl<SIPCallConfigsResponse>(
-        this as SIPCallConfigsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPCallConfigsResponse;
@@ -49,39 +39,5 @@ mixin _$SIPCallConfigsResponse {
   String toString() {
     final _this = this as SIPCallConfigsResponse;
     return 'SIPCallConfigsResponse(customData: ${_this.customData})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPCallConfigsResponseCopyWith<$Res> {
-  factory $SIPCallConfigsResponseCopyWith(
-    SIPCallConfigsResponse value,
-    $Res Function(SIPCallConfigsResponse) _then,
-  ) = _$SIPCallConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?> customData});
-}
-
-/// @nodoc
-class _$SIPCallConfigsResponseCopyWithImpl<$Res>
-    implements $SIPCallConfigsResponseCopyWith<$Res> {
-  _$SIPCallConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final SIPCallConfigsResponse _self;
-  final $Res Function(SIPCallConfigsResponse) _then;
-
-  /// Create a copy of SIPCallConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? customData = null}) {
-    return _then(
-      SIPCallConfigsResponse(
-        customData: null == customData
-            ? _self.customData
-            : customData // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-      ),
-    );
   }
 }

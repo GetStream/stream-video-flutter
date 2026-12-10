@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReportHLSStatsResponse {
-  /// Create a copy of ReportHLSStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReportHLSStatsResponseCopyWith<ReportHLSStatsResponse> get copyWith =>
-      _$ReportHLSStatsResponseCopyWithImpl<ReportHLSStatsResponse>(
-        this as ReportHLSStatsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ReportHLSStatsResponse;
@@ -44,39 +34,5 @@ mixin _$ReportHLSStatsResponse {
   String toString() {
     final _this = this as ReportHLSStatsResponse;
     return 'ReportHLSStatsResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReportHLSStatsResponseCopyWith<$Res> {
-  factory $ReportHLSStatsResponseCopyWith(
-    ReportHLSStatsResponse value,
-    $Res Function(ReportHLSStatsResponse) _then,
-  ) = _$ReportHLSStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$ReportHLSStatsResponseCopyWithImpl<$Res>
-    implements $ReportHLSStatsResponseCopyWith<$Res> {
-  _$ReportHLSStatsResponseCopyWithImpl(this._self, this._then);
-
-  final ReportHLSStatsResponse _self;
-  final $Res Function(ReportHLSStatsResponse) _then;
-
-  /// Create a copy of ReportHLSStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      ReportHLSStatsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

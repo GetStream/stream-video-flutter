@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Incident {
-  /// Create a copy of Incident
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IncidentCopyWith<Incident> get copyWith =>
-      _$IncidentCopyWithImpl<Incident>(this as Incident, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Incident;
@@ -51,58 +44,5 @@ mixin _$Incident {
   String toString() {
     final _this = this as Incident;
     return 'Incident(from: ${_this.from}, peakConcurrency: ${_this.peakConcurrency}, to: ${_this.to}, viewersInterrupted: ${_this.viewersInterrupted})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IncidentCopyWith<$Res> {
-  factory $IncidentCopyWith(Incident value, $Res Function(Incident) _then) =
-      _$IncidentCopyWithImpl;
-  @useResult
-  $Res call({
-    String from,
-    int peakConcurrency,
-    String to,
-    int viewersInterrupted,
-  });
-}
-
-/// @nodoc
-class _$IncidentCopyWithImpl<$Res> implements $IncidentCopyWith<$Res> {
-  _$IncidentCopyWithImpl(this._self, this._then);
-
-  final Incident _self;
-  final $Res Function(Incident) _then;
-
-  /// Create a copy of Incident
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? from = null,
-    Object? peakConcurrency = null,
-    Object? to = null,
-    Object? viewersInterrupted = null,
-  }) {
-    return _then(
-      Incident(
-        from: null == from
-            ? _self.from
-            : from // ignore: cast_nullable_to_non_nullable
-                  as String,
-        peakConcurrency: null == peakConcurrency
-            ? _self.peakConcurrency
-            : peakConcurrency // ignore: cast_nullable_to_non_nullable
-                  as int,
-        to: null == to
-            ? _self.to
-            : to // ignore: cast_nullable_to_non_nullable
-                  as String,
-        viewersInterrupted: null == viewersInterrupted
-            ? _self.viewersInterrupted
-            : viewersInterrupted // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

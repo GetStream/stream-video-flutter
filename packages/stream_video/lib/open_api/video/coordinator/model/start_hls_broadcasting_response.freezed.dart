@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartHLSBroadcastingResponse {
-  /// Create a copy of StartHLSBroadcastingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartHLSBroadcastingResponseCopyWith<StartHLSBroadcastingResponse>
-  get copyWith =>
-      _$StartHLSBroadcastingResponseCopyWithImpl<StartHLSBroadcastingResponse>(
-        this as StartHLSBroadcastingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartHLSBroadcastingResponse;
@@ -47,43 +36,5 @@ mixin _$StartHLSBroadcastingResponse {
   String toString() {
     final _this = this as StartHLSBroadcastingResponse;
     return 'StartHLSBroadcastingResponse(duration: ${_this.duration}, playlistUrl: ${_this.playlistUrl})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartHLSBroadcastingResponseCopyWith<$Res> {
-  factory $StartHLSBroadcastingResponseCopyWith(
-    StartHLSBroadcastingResponse value,
-    $Res Function(StartHLSBroadcastingResponse) _then,
-  ) = _$StartHLSBroadcastingResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, String playlistUrl});
-}
-
-/// @nodoc
-class _$StartHLSBroadcastingResponseCopyWithImpl<$Res>
-    implements $StartHLSBroadcastingResponseCopyWith<$Res> {
-  _$StartHLSBroadcastingResponseCopyWithImpl(this._self, this._then);
-
-  final StartHLSBroadcastingResponse _self;
-  final $Res Function(StartHLSBroadcastingResponse) _then;
-
-  /// Create a copy of StartHLSBroadcastingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? playlistUrl = null}) {
-    return _then(
-      StartHLSBroadcastingResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        playlistUrl: null == playlistUrl
-            ? _self.playlistUrl
-            : playlistUrl // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

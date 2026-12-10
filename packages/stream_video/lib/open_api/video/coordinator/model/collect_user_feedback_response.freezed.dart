@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CollectUserFeedbackResponse {
-  /// Create a copy of CollectUserFeedbackResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CollectUserFeedbackResponseCopyWith<CollectUserFeedbackResponse>
-  get copyWith =>
-      _$CollectUserFeedbackResponseCopyWithImpl<CollectUserFeedbackResponse>(
-        this as CollectUserFeedbackResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CollectUserFeedbackResponse;
@@ -45,39 +34,5 @@ mixin _$CollectUserFeedbackResponse {
   String toString() {
     final _this = this as CollectUserFeedbackResponse;
     return 'CollectUserFeedbackResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CollectUserFeedbackResponseCopyWith<$Res> {
-  factory $CollectUserFeedbackResponseCopyWith(
-    CollectUserFeedbackResponse value,
-    $Res Function(CollectUserFeedbackResponse) _then,
-  ) = _$CollectUserFeedbackResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$CollectUserFeedbackResponseCopyWithImpl<$Res>
-    implements $CollectUserFeedbackResponseCopyWith<$Res> {
-  _$CollectUserFeedbackResponseCopyWithImpl(this._self, this._then);
-
-  final CollectUserFeedbackResponse _self;
-  final $Res Function(CollectUserFeedbackResponse) _then;
-
-  /// Create a copy of CollectUserFeedbackResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      CollectUserFeedbackResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

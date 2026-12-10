@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressSettingsResponse {
-  /// Create a copy of IngressSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressSettingsResponseCopyWith<IngressSettingsResponse> get copyWith =>
-      _$IngressSettingsResponseCopyWithImpl<IngressSettingsResponse>(
-        this as IngressSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressSettingsResponse;
@@ -58,55 +48,5 @@ mixin _$IngressSettingsResponse {
   String toString() {
     final _this = this as IngressSettingsResponse;
     return 'IngressSettingsResponse(audioEncodingOptions: ${_this.audioEncodingOptions}, enabled: ${_this.enabled}, videoEncodingOptions: ${_this.videoEncodingOptions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressSettingsResponseCopyWith<$Res> {
-  factory $IngressSettingsResponseCopyWith(
-    IngressSettingsResponse value,
-    $Res Function(IngressSettingsResponse) _then,
-  ) = _$IngressSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    IngressAudioEncodingResponse? audioEncodingOptions,
-    bool enabled,
-    Map<String, IngressVideoEncodingResponse>? videoEncodingOptions,
-  });
-}
-
-/// @nodoc
-class _$IngressSettingsResponseCopyWithImpl<$Res>
-    implements $IngressSettingsResponseCopyWith<$Res> {
-  _$IngressSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final IngressSettingsResponse _self;
-  final $Res Function(IngressSettingsResponse) _then;
-
-  /// Create a copy of IngressSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audioEncodingOptions = freezed,
-    Object? enabled = null,
-    Object? videoEncodingOptions = freezed,
-  }) {
-    return _then(
-      IngressSettingsResponse(
-        audioEncodingOptions: freezed == audioEncodingOptions
-            ? _self.audioEncodingOptions
-            : audioEncodingOptions // ignore: cast_nullable_to_non_nullable
-                  as IngressAudioEncodingResponse?,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        videoEncodingOptions: freezed == videoEncodingOptions
-            ? _self.videoEncodingOptions
-            : videoEncodingOptions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, IngressVideoEncodingResponse>?,
-      ),
-    );
   }
 }

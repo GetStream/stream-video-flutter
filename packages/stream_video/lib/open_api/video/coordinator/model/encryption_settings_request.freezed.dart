@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$EncryptionSettingsRequest {
-  /// Create a copy of EncryptionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $EncryptionSettingsRequestCopyWith<EncryptionSettingsRequest> get copyWith =>
-      _$EncryptionSettingsRequestCopyWithImpl<EncryptionSettingsRequest>(
-        this as EncryptionSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as EncryptionSettingsRequest;
@@ -43,39 +33,5 @@ mixin _$EncryptionSettingsRequest {
   String toString() {
     final _this = this as EncryptionSettingsRequest;
     return 'EncryptionSettingsRequest(mode: ${_this.mode})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $EncryptionSettingsRequestCopyWith<$Res> {
-  factory $EncryptionSettingsRequestCopyWith(
-    EncryptionSettingsRequest value,
-    $Res Function(EncryptionSettingsRequest) _then,
-  ) = _$EncryptionSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({FeatureActivationMode? mode});
-}
-
-/// @nodoc
-class _$EncryptionSettingsRequestCopyWithImpl<$Res>
-    implements $EncryptionSettingsRequestCopyWith<$Res> {
-  _$EncryptionSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final EncryptionSettingsRequest _self;
-  final $Res Function(EncryptionSettingsRequest) _then;
-
-  /// Create a copy of EncryptionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? mode = freezed}) {
-    return _then(
-      EncryptionSettingsRequest(
-        mode: freezed == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode?,
-      ),
-    );
   }
 }

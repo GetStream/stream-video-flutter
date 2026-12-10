@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PushPreferencesResponse {
-  /// Create a copy of PushPreferencesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PushPreferencesResponseCopyWith<PushPreferencesResponse> get copyWith =>
-      _$PushPreferencesResponseCopyWithImpl<PushPreferencesResponse>(
-        this as PushPreferencesResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PushPreferencesResponse;
@@ -59,67 +49,5 @@ mixin _$PushPreferencesResponse {
   String toString() {
     final _this = this as PushPreferencesResponse;
     return 'PushPreferencesResponse(callLevel: ${_this.callLevel}, chatLevel: ${_this.chatLevel}, chatPreferences: ${_this.chatPreferences}, disabledUntil: ${_this.disabledUntil}, schedule: ${_this.schedule})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PushPreferencesResponseCopyWith<$Res> {
-  factory $PushPreferencesResponseCopyWith(
-    PushPreferencesResponse value,
-    $Res Function(PushPreferencesResponse) _then,
-  ) = _$PushPreferencesResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String? callLevel,
-    String? chatLevel,
-    ChatPreferencesResponse? chatPreferences,
-    DateTime? disabledUntil,
-    PushScheduleResponse? schedule,
-  });
-}
-
-/// @nodoc
-class _$PushPreferencesResponseCopyWithImpl<$Res>
-    implements $PushPreferencesResponseCopyWith<$Res> {
-  _$PushPreferencesResponseCopyWithImpl(this._self, this._then);
-
-  final PushPreferencesResponse _self;
-  final $Res Function(PushPreferencesResponse) _then;
-
-  /// Create a copy of PushPreferencesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callLevel = freezed,
-    Object? chatLevel = freezed,
-    Object? chatPreferences = freezed,
-    Object? disabledUntil = freezed,
-    Object? schedule = freezed,
-  }) {
-    return _then(
-      PushPreferencesResponse(
-        callLevel: freezed == callLevel
-            ? _self.callLevel
-            : callLevel // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        chatLevel: freezed == chatLevel
-            ? _self.chatLevel
-            : chatLevel // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        chatPreferences: freezed == chatPreferences
-            ? _self.chatPreferences
-            : chatPreferences // ignore: cast_nullable_to_non_nullable
-                  as ChatPreferencesResponse?,
-        disabledUntil: freezed == disabledUntil
-            ? _self.disabledUntil
-            : disabledUntil // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        schedule: freezed == schedule
-            ? _self.schedule
-            : schedule // ignore: cast_nullable_to_non_nullable
-                  as PushScheduleResponse?,
-      ),
-    );
   }
 }

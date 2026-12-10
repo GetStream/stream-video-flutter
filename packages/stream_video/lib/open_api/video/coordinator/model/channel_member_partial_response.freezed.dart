@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelMemberPartialResponse {
-  /// Create a copy of ChannelMemberPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelMemberPartialResponseCopyWith<ChannelMemberPartialResponse>
-  get copyWith =>
-      _$ChannelMemberPartialResponseCopyWithImpl<ChannelMemberPartialResponse>(
-        this as ChannelMemberPartialResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ChannelMemberPartialResponse;
@@ -53,55 +42,5 @@ mixin _$ChannelMemberPartialResponse {
   String toString() {
     final _this = this as ChannelMemberPartialResponse;
     return 'ChannelMemberPartialResponse(channelRole: ${_this.channelRole}, custom: ${_this.custom}, notificationsMuted: ${_this.notificationsMuted})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelMemberPartialResponseCopyWith<$Res> {
-  factory $ChannelMemberPartialResponseCopyWith(
-    ChannelMemberPartialResponse value,
-    $Res Function(ChannelMemberPartialResponse) _then,
-  ) = _$ChannelMemberPartialResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String channelRole,
-    Map<String, Object?>? custom,
-    bool notificationsMuted,
-  });
-}
-
-/// @nodoc
-class _$ChannelMemberPartialResponseCopyWithImpl<$Res>
-    implements $ChannelMemberPartialResponseCopyWith<$Res> {
-  _$ChannelMemberPartialResponseCopyWithImpl(this._self, this._then);
-
-  final ChannelMemberPartialResponse _self;
-  final $Res Function(ChannelMemberPartialResponse) _then;
-
-  /// Create a copy of ChannelMemberPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelRole = null,
-    Object? custom = freezed,
-    Object? notificationsMuted = null,
-  }) {
-    return _then(
-      ChannelMemberPartialResponse(
-        channelRole: null == channelRole
-            ? _self.channelRole
-            : channelRole // ignore: cast_nullable_to_non_nullable
-                  as String,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        notificationsMuted: null == notificationsMuted
-            ? _self.notificationsMuted
-            : notificationsMuted // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
   }
 }

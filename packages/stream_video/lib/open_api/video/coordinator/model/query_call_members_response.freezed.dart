@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallMembersResponse {
-  /// Create a copy of QueryCallMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallMembersResponseCopyWith<QueryCallMembersResponse> get copyWith =>
-      _$QueryCallMembersResponseCopyWithImpl<QueryCallMembersResponse>(
-        this as QueryCallMembersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallMembersResponse;
@@ -56,61 +46,5 @@ mixin _$QueryCallMembersResponse {
   String toString() {
     final _this = this as QueryCallMembersResponse;
     return 'QueryCallMembersResponse(duration: ${_this.duration}, members: ${_this.members}, next: ${_this.next}, prev: ${_this.prev})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallMembersResponseCopyWith<$Res> {
-  factory $QueryCallMembersResponseCopyWith(
-    QueryCallMembersResponse value,
-    $Res Function(QueryCallMembersResponse) _then,
-  ) = _$QueryCallMembersResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    List<MemberResponse> members,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryCallMembersResponseCopyWithImpl<$Res>
-    implements $QueryCallMembersResponseCopyWith<$Res> {
-  _$QueryCallMembersResponseCopyWithImpl(this._self, this._then);
-
-  final QueryCallMembersResponse _self;
-  final $Res Function(QueryCallMembersResponse) _then;
-
-  /// Create a copy of QueryCallMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? members = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryCallMembersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberResponse>,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

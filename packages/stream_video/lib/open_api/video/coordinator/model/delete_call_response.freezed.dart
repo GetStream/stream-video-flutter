@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DeleteCallResponse {
-  /// Create a copy of DeleteCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteCallResponseCopyWith<DeleteCallResponse> get copyWith =>
-      _$DeleteCallResponseCopyWithImpl<DeleteCallResponse>(
-        this as DeleteCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as DeleteCallResponse;
@@ -47,51 +37,5 @@ mixin _$DeleteCallResponse {
   String toString() {
     final _this = this as DeleteCallResponse;
     return 'DeleteCallResponse(call: ${_this.call}, duration: ${_this.duration}, taskId: ${_this.taskId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteCallResponseCopyWith<$Res> {
-  factory $DeleteCallResponseCopyWith(
-    DeleteCallResponse value,
-    $Res Function(DeleteCallResponse) _then,
-  ) = _$DeleteCallResponseCopyWithImpl;
-  @useResult
-  $Res call({CallResponse call, String duration, String? taskId});
-}
-
-/// @nodoc
-class _$DeleteCallResponseCopyWithImpl<$Res>
-    implements $DeleteCallResponseCopyWith<$Res> {
-  _$DeleteCallResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteCallResponse _self;
-  final $Res Function(DeleteCallResponse) _then;
-
-  /// Create a copy of DeleteCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? call = null,
-    Object? duration = null,
-    Object? taskId = freezed,
-  }) {
-    return _then(
-      DeleteCallResponse(
-        call: null == call
-            ? _self.call
-            : call // ignore: cast_nullable_to_non_nullable
-                  as CallResponse,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        taskId: freezed == taskId
-            ? _self.taskId
-            : taskId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

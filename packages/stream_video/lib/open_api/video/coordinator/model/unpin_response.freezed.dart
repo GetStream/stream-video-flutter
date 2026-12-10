@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UnpinResponse {
-  /// Create a copy of UnpinResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnpinResponseCopyWith<UnpinResponse> get copyWith =>
-      _$UnpinResponseCopyWithImpl<UnpinResponse>(
-        this as UnpinResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UnpinResponse;
@@ -44,39 +34,5 @@ mixin _$UnpinResponse {
   String toString() {
     final _this = this as UnpinResponse;
     return 'UnpinResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnpinResponseCopyWith<$Res> {
-  factory $UnpinResponseCopyWith(
-    UnpinResponse value,
-    $Res Function(UnpinResponse) _then,
-  ) = _$UnpinResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$UnpinResponseCopyWithImpl<$Res>
-    implements $UnpinResponseCopyWith<$Res> {
-  _$UnpinResponseCopyWithImpl(this._self, this._then);
-
-  final UnpinResponse _self;
-  final $Res Function(UnpinResponse) _then;
-
-  /// Create a copy of UnpinResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      UnpinResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

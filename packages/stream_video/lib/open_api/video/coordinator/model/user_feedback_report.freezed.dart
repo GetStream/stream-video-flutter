@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UserFeedbackReport {
-  /// Create a copy of UserFeedbackReport
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserFeedbackReportCopyWith<UserFeedbackReport> get copyWith =>
-      _$UserFeedbackReportCopyWithImpl<UserFeedbackReport>(
-        this as UserFeedbackReport,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UserFeedbackReport;
@@ -52,43 +42,5 @@ mixin _$UserFeedbackReport {
   String toString() {
     final _this = this as UserFeedbackReport;
     return 'UserFeedbackReport(countByRating: ${_this.countByRating}, unreportedCount: ${_this.unreportedCount})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserFeedbackReportCopyWith<$Res> {
-  factory $UserFeedbackReportCopyWith(
-    UserFeedbackReport value,
-    $Res Function(UserFeedbackReport) _then,
-  ) = _$UserFeedbackReportCopyWithImpl;
-  @useResult
-  $Res call({Map<String, int> countByRating, int unreportedCount});
-}
-
-/// @nodoc
-class _$UserFeedbackReportCopyWithImpl<$Res>
-    implements $UserFeedbackReportCopyWith<$Res> {
-  _$UserFeedbackReportCopyWithImpl(this._self, this._then);
-
-  final UserFeedbackReport _self;
-  final $Res Function(UserFeedbackReport) _then;
-
-  /// Create a copy of UserFeedbackReport
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? countByRating = null, Object? unreportedCount = null}) {
-    return _then(
-      UserFeedbackReport(
-        countByRating: null == countByRating
-            ? _self.countByRating
-            : countByRating // ignore: cast_nullable_to_non_nullable
-                  as Map<String, int>,
-        unreportedCount: null == unreportedCount
-            ? _self.unreportedCount
-            : unreportedCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

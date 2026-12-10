@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallDurationReport {
-  /// Create a copy of CallDurationReport
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallDurationReportCopyWith<CallDurationReport> get copyWith =>
-      _$CallDurationReportCopyWithImpl<CallDurationReport>(
-        this as CallDurationReport,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallDurationReport;
@@ -49,39 +39,5 @@ mixin _$CallDurationReport {
   String toString() {
     final _this = this as CallDurationReport;
     return 'CallDurationReport(histogram: ${_this.histogram})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallDurationReportCopyWith<$Res> {
-  factory $CallDurationReportCopyWith(
-    CallDurationReport value,
-    $Res Function(CallDurationReport) _then,
-  ) = _$CallDurationReportCopyWithImpl;
-  @useResult
-  $Res call({List<ReportByHistogramBucket> histogram});
-}
-
-/// @nodoc
-class _$CallDurationReportCopyWithImpl<$Res>
-    implements $CallDurationReportCopyWith<$Res> {
-  _$CallDurationReportCopyWithImpl(this._self, this._then);
-
-  final CallDurationReport _self;
-  final $Res Function(CallDurationReport) _then;
-
-  /// Create a copy of CallDurationReport
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? histogram = null}) {
-    return _then(
-      CallDurationReport(
-        histogram: null == histogram
-            ? _self.histogram
-            : histogram // ignore: cast_nullable_to_non_nullable
-                  as List<ReportByHistogramBucket>,
-      ),
-    );
   }
 }

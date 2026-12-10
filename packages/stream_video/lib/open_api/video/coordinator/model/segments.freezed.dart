@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Segments {
-  /// Create a copy of Segments
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SegmentsCopyWith<Segments> get copyWith =>
-      _$SegmentsCopyWithImpl<Segments>(this as Segments, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Segments;
@@ -63,70 +56,5 @@ mixin _$Segments {
   String toString() {
     final _this = this as Segments;
     return 'Segments(byBrowser: ${_this.byBrowser}, byCountry: ${_this.byCountry}, byCountryReason: ${_this.byCountryReason}, byDeliveryZone: ${_this.byDeliveryZone}, byOs: ${_this.byOs}, bySdk: ${_this.bySdk})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SegmentsCopyWith<$Res> {
-  factory $SegmentsCopyWith(Segments value, $Res Function(Segments) _then) =
-      _$SegmentsCopyWithImpl;
-  @useResult
-  $Res call({
-    List<BroadcastSegment> byBrowser,
-    List<BroadcastSegment> byCountry,
-    String byCountryReason,
-    List<DeliveryZoneSegment> byDeliveryZone,
-    List<BroadcastSegment> byOs,
-    List<BroadcastSegment> bySdk,
-  });
-}
-
-/// @nodoc
-class _$SegmentsCopyWithImpl<$Res> implements $SegmentsCopyWith<$Res> {
-  _$SegmentsCopyWithImpl(this._self, this._then);
-
-  final Segments _self;
-  final $Res Function(Segments) _then;
-
-  /// Create a copy of Segments
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? byBrowser = null,
-    Object? byCountry = null,
-    Object? byCountryReason = null,
-    Object? byDeliveryZone = null,
-    Object? byOs = null,
-    Object? bySdk = null,
-  }) {
-    return _then(
-      Segments(
-        byBrowser: null == byBrowser
-            ? _self.byBrowser
-            : byBrowser // ignore: cast_nullable_to_non_nullable
-                  as List<BroadcastSegment>,
-        byCountry: null == byCountry
-            ? _self.byCountry
-            : byCountry // ignore: cast_nullable_to_non_nullable
-                  as List<BroadcastSegment>,
-        byCountryReason: null == byCountryReason
-            ? _self.byCountryReason
-            : byCountryReason // ignore: cast_nullable_to_non_nullable
-                  as String,
-        byDeliveryZone: null == byDeliveryZone
-            ? _self.byDeliveryZone
-            : byDeliveryZone // ignore: cast_nullable_to_non_nullable
-                  as List<DeliveryZoneSegment>,
-        byOs: null == byOs
-            ? _self.byOs
-            : byOs // ignore: cast_nullable_to_non_nullable
-                  as List<BroadcastSegment>,
-        bySdk: null == bySdk
-            ? _self.bySdk
-            : bySdk // ignore: cast_nullable_to_non_nullable
-                  as List<BroadcastSegment>,
-      ),
-    );
   }
 }

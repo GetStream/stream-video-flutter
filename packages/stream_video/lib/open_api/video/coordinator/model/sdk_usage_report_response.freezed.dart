@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SDKUsageReportResponse {
-  /// Create a copy of SDKUsageReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SDKUsageReportResponseCopyWith<SDKUsageReportResponse> get copyWith =>
-      _$SDKUsageReportResponseCopyWithImpl<SDKUsageReportResponse>(
-        this as SDKUsageReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SDKUsageReportResponse;
@@ -46,39 +36,5 @@ mixin _$SDKUsageReportResponse {
   String toString() {
     final _this = this as SDKUsageReportResponse;
     return 'SDKUsageReportResponse(daily: ${_this.daily})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SDKUsageReportResponseCopyWith<$Res> {
-  factory $SDKUsageReportResponseCopyWith(
-    SDKUsageReportResponse value,
-    $Res Function(SDKUsageReportResponse) _then,
-  ) = _$SDKUsageReportResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DailyAggregateSDKUsageReportResponse> daily});
-}
-
-/// @nodoc
-class _$SDKUsageReportResponseCopyWithImpl<$Res>
-    implements $SDKUsageReportResponseCopyWith<$Res> {
-  _$SDKUsageReportResponseCopyWithImpl(this._self, this._then);
-
-  final SDKUsageReportResponse _self;
-  final $Res Function(SDKUsageReportResponse) _then;
-
-  /// Create a copy of SDKUsageReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? daily = null}) {
-    return _then(
-      SDKUsageReportResponse(
-        daily: null == daily
-            ? _self.daily
-            : daily // ignore: cast_nullable_to_non_nullable
-                  as List<DailyAggregateSDKUsageReportResponse>,
-      ),
-    );
   }
 }

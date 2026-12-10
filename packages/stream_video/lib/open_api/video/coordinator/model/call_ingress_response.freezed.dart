@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallIngressResponse {
-  /// Create a copy of CallIngressResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallIngressResponseCopyWith<CallIngressResponse> get copyWith =>
-      _$CallIngressResponseCopyWithImpl<CallIngressResponse>(
-        this as CallIngressResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallIngressResponse;
@@ -45,47 +35,5 @@ mixin _$CallIngressResponse {
   String toString() {
     final _this = this as CallIngressResponse;
     return 'CallIngressResponse(rtmp: ${_this.rtmp}, srt: ${_this.srt}, whip: ${_this.whip})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallIngressResponseCopyWith<$Res> {
-  factory $CallIngressResponseCopyWith(
-    CallIngressResponse value,
-    $Res Function(CallIngressResponse) _then,
-  ) = _$CallIngressResponseCopyWithImpl;
-  @useResult
-  $Res call({RTMPIngress rtmp, SRTIngress srt, WHIPIngress whip});
-}
-
-/// @nodoc
-class _$CallIngressResponseCopyWithImpl<$Res>
-    implements $CallIngressResponseCopyWith<$Res> {
-  _$CallIngressResponseCopyWithImpl(this._self, this._then);
-
-  final CallIngressResponse _self;
-  final $Res Function(CallIngressResponse) _then;
-
-  /// Create a copy of CallIngressResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? rtmp = null, Object? srt = null, Object? whip = null}) {
-    return _then(
-      CallIngressResponse(
-        rtmp: null == rtmp
-            ? _self.rtmp
-            : rtmp // ignore: cast_nullable_to_non_nullable
-                  as RTMPIngress,
-        srt: null == srt
-            ? _self.srt
-            : srt // ignore: cast_nullable_to_non_nullable
-                  as SRTIngress,
-        whip: null == whip
-            ? _self.whip
-            : whip // ignore: cast_nullable_to_non_nullable
-                  as WHIPIngress,
-      ),
-    );
   }
 }

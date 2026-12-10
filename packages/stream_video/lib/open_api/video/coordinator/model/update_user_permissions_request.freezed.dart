@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateUserPermissionsRequest {
-  /// Create a copy of UpdateUserPermissionsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateUserPermissionsRequestCopyWith<UpdateUserPermissionsRequest>
-  get copyWith =>
-      _$UpdateUserPermissionsRequestCopyWithImpl<UpdateUserPermissionsRequest>(
-        this as UpdateUserPermissionsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UpdateUserPermissionsRequest;
@@ -58,55 +47,5 @@ mixin _$UpdateUserPermissionsRequest {
   String toString() {
     final _this = this as UpdateUserPermissionsRequest;
     return 'UpdateUserPermissionsRequest(grantPermissions: ${_this.grantPermissions}, revokePermissions: ${_this.revokePermissions}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateUserPermissionsRequestCopyWith<$Res> {
-  factory $UpdateUserPermissionsRequestCopyWith(
-    UpdateUserPermissionsRequest value,
-    $Res Function(UpdateUserPermissionsRequest) _then,
-  ) = _$UpdateUserPermissionsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    List<UpdateUserPermissionsRequestGrantPermissions>? grantPermissions,
-    List<UpdateUserPermissionsRequestRevokePermissions>? revokePermissions,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$UpdateUserPermissionsRequestCopyWithImpl<$Res>
-    implements $UpdateUserPermissionsRequestCopyWith<$Res> {
-  _$UpdateUserPermissionsRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateUserPermissionsRequest _self;
-  final $Res Function(UpdateUserPermissionsRequest) _then;
-
-  /// Create a copy of UpdateUserPermissionsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? grantPermissions = freezed,
-    Object? revokePermissions = freezed,
-    Object? userId = null,
-  }) {
-    return _then(
-      UpdateUserPermissionsRequest(
-        grantPermissions: freezed == grantPermissions
-            ? _self.grantPermissions
-            : grantPermissions // ignore: cast_nullable_to_non_nullable
-                  as List<UpdateUserPermissionsRequestGrantPermissions>?,
-        revokePermissions: freezed == revokePermissions
-            ? _self.revokePermissions
-            : revokePermissions // ignore: cast_nullable_to_non_nullable
-                  as List<UpdateUserPermissionsRequestRevokePermissions>?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

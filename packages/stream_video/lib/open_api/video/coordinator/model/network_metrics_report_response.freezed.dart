@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$NetworkMetricsReportResponse {
-  /// Create a copy of NetworkMetricsReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $NetworkMetricsReportResponseCopyWith<NetworkMetricsReportResponse>
-  get copyWith =>
-      _$NetworkMetricsReportResponseCopyWithImpl<NetworkMetricsReportResponse>(
-        this as NetworkMetricsReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as NetworkMetricsReportResponse;
@@ -63,61 +52,5 @@ mixin _$NetworkMetricsReportResponse {
   String toString() {
     final _this = this as NetworkMetricsReportResponse;
     return 'NetworkMetricsReportResponse(averageConnectionTime: ${_this.averageConnectionTime}, averageJitter: ${_this.averageJitter}, averageLatency: ${_this.averageLatency}, averageTimeToReconnect: ${_this.averageTimeToReconnect})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $NetworkMetricsReportResponseCopyWith<$Res> {
-  factory $NetworkMetricsReportResponseCopyWith(
-    NetworkMetricsReportResponse value,
-    $Res Function(NetworkMetricsReportResponse) _then,
-  ) = _$NetworkMetricsReportResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    double? averageConnectionTime,
-    double? averageJitter,
-    double? averageLatency,
-    double? averageTimeToReconnect,
-  });
-}
-
-/// @nodoc
-class _$NetworkMetricsReportResponseCopyWithImpl<$Res>
-    implements $NetworkMetricsReportResponseCopyWith<$Res> {
-  _$NetworkMetricsReportResponseCopyWithImpl(this._self, this._then);
-
-  final NetworkMetricsReportResponse _self;
-  final $Res Function(NetworkMetricsReportResponse) _then;
-
-  /// Create a copy of NetworkMetricsReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? averageConnectionTime = freezed,
-    Object? averageJitter = freezed,
-    Object? averageLatency = freezed,
-    Object? averageTimeToReconnect = freezed,
-  }) {
-    return _then(
-      NetworkMetricsReportResponse(
-        averageConnectionTime: freezed == averageConnectionTime
-            ? _self.averageConnectionTime
-            : averageConnectionTime // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        averageJitter: freezed == averageJitter
-            ? _self.averageJitter
-            : averageJitter // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        averageLatency: freezed == averageLatency
-            ? _self.averageLatency
-            : averageLatency // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        averageTimeToReconnect: freezed == averageTimeToReconnect
-            ? _self.averageTimeToReconnect
-            : averageTimeToReconnect // ignore: cast_nullable_to_non_nullable
-                  as double?,
-      ),
-    );
   }
 }

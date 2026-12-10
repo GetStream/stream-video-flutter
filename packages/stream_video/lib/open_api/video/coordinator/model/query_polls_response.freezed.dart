@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryPollsResponse {
-  /// Create a copy of QueryPollsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryPollsResponseCopyWith<QueryPollsResponse> get copyWith =>
-      _$QueryPollsResponseCopyWithImpl<QueryPollsResponse>(
-        this as QueryPollsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryPollsResponse;
@@ -53,61 +43,5 @@ mixin _$QueryPollsResponse {
   String toString() {
     final _this = this as QueryPollsResponse;
     return 'QueryPollsResponse(duration: ${_this.duration}, next: ${_this.next}, polls: ${_this.polls}, prev: ${_this.prev})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryPollsResponseCopyWith<$Res> {
-  factory $QueryPollsResponseCopyWith(
-    QueryPollsResponse value,
-    $Res Function(QueryPollsResponse) _then,
-  ) = _$QueryPollsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? next,
-    List<PollResponseData> polls,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryPollsResponseCopyWithImpl<$Res>
-    implements $QueryPollsResponseCopyWith<$Res> {
-  _$QueryPollsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryPollsResponse _self;
-  final $Res Function(QueryPollsResponse) _then;
-
-  /// Create a copy of QueryPollsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? next = freezed,
-    Object? polls = null,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryPollsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        polls: null == polls
-            ? _self.polls
-            : polls // ignore: cast_nullable_to_non_nullable
-                  as List<PollResponseData>,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }
