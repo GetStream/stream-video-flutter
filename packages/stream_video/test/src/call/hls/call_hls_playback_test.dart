@@ -35,13 +35,13 @@ void main() {
     loadTimeout: loadTimeout,
     stallTimeout: stallTimeout,
     createStatsReporter: withStats
-        ? (player, tracer) => HlsStatsReporter(
+        ? (source) => HlsStatsReporter(
             send: (request) async {
               reports.add(request);
               return const Result.success(none);
             },
-            player: player,
-            tracer: tracer,
+            player: source.player,
+            tracer: source.tracer,
             statsToken: 'token',
             callSessionId: 'call-session',
             unifiedSessionId: 'unified',
@@ -636,7 +636,7 @@ void main() {
         playlistUrl: _url,
         callEvents: callEvents.stream,
         audioPlayoutPaused: playoutPaused.stream,
-        createStatsReporter: (_, _) => throw StateError('no reporter'),
+        createStatsReporter: (_) => throw StateError('no reporter'),
       )..start();
       await playerFactory.last.start();
       playerFactory.last.emitState(HlsPlaybackState.playing);

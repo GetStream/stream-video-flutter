@@ -17,6 +17,21 @@ import 'hls_stats_tracer.dart';
 typedef HlsStatsSender =
     Future<Result<None>> Function(ReportHLSStatsRequest request);
 
+/// What a stats reporter reads: the player and the tracer of its events.
+@internal
+class HlsStatsSource {
+  const HlsStatsSource({required this.player, required this.tracer});
+
+  final HlsPlayer player;
+  final HlsStatsTracer tracer;
+}
+
+/// Creates the stats reporter of a player, or returns null when the call
+/// sends no HLS stats.
+@internal
+typedef HlsStatsReporterFactory =
+    HlsStatsReporter? Function(HlsStatsSource source);
+
 /// Who sends the HLS stats: the SDK, the OS and the browser.
 @internal
 typedef HlsStatsClient = ({

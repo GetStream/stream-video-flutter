@@ -1379,11 +1379,7 @@ class CallConnectionCoordinator {
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
-      createStatsReporter: (player, tracer) => _createHlsStatsReporter(
-        grant,
-        player: player,
-        tracer: tracer,
-      ),
+      createStatsReporter: (source) => _createHlsStatsReporter(grant, source),
     );
     try {
       hls.start();
@@ -1410,21 +1406,20 @@ class CallConnectionCoordinator {
     return const JoinSucceeded();
   }
 
-  /// The `hls_stats` reporter of [player], or null when the call sends no
+  /// The `hls_stats` reporter of [source], or null when the call sends no
   /// HLS stats.
   HlsStatsReporter? _createHlsStatsReporter(
-    _HlsGrant grant, {
-    required HlsPlayer player,
-    required HlsStatsTracer tracer,
-  }) {
+    _HlsGrant grant,
+    HlsStatsSource source,
+  ) {
     final environment = videoEnvironmentManager.environment;
     return HlsStatsReporter.create(
       send: (request) => _call._coordinatorClient.reportHlsStats(
         callCid: _call.callCid,
         request: request,
       ),
-      player: player,
-      tracer: tracer,
+      player: source.player,
+      tracer: source.tracer,
       statsOptions: _sfuStatsOptions!,
       statsToken: grant.playback.statsToken,
       callSessionId: grant.callSessionId,

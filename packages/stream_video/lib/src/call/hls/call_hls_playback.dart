@@ -49,10 +49,7 @@ class CallHlsPlayback {
   final Stream<StreamCallEvent> _callEvents;
   final Stream<bool> _audioPlayoutPaused;
 
-  /// Creates the stats reporter of a player, or returns null when the call
-  /// sends no HLS stats.
-  final HlsStatsReporter? Function(HlsPlayer player, HlsStatsTracer tracer)?
-  _createStatsReporter;
+  final HlsStatsReporterFactory? _createStatsReporter;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
   String _playlistUrl;
@@ -176,7 +173,9 @@ class CallHlsPlayback {
     final tracer = HlsStatsTracer();
     HlsStatsReporter? reporter;
     try {
-      reporter = _createStatsReporter?.call(player, tracer);
+      reporter = _createStatsReporter?.call(
+        HlsStatsSource(player: player, tracer: tracer),
+      );
     } catch (e, stk) {
       _logger.e(() => '[stats] creating the stats reporter failed: $e\n$stk');
     }
