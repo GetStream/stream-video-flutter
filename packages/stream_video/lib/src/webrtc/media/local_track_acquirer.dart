@@ -152,7 +152,7 @@ class LocalTrackAcquirer {
       return Result.success(screenShareTrack);
     } catch (e, stk) {
       if (CurrentPlatform.isWeb && isScreenSharePickerDismissed(e)) {
-        _logger.i(() => '[createScreenShareTrack] picker dismissed: $e');
+        _logger.w(() => '[createScreenShareTrack] picker dismissed: $e');
       } else {
         _logger.e(() => '[createScreenShareTrack] rejected: $e');
       }
@@ -168,7 +168,8 @@ class LocalTrackAcquirer {
 /// for the system refusing the capture ("by system"), such as a missing
 /// macOS screen recording permission, and for a permissions policy blocking
 /// it ("disallowed by permissions policy"), neither of which is the user's
-/// choice.
+/// choice. Firefox and Safari use one message for all three, so there a
+/// refusal counts as dismissed too, which is why it is still a warning.
 @visibleForTesting
 bool isScreenSharePickerDismissed(Object error) {
   final message = error.toString();

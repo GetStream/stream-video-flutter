@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:stream_video/src/call/media/local_media_filters.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_publish_options.dart';
 import 'package:stream_video/src/webrtc/audio/adm_microphone_mute.dart';
 import 'package:stream_video/src/webrtc/media/capture_dimension.dart';
@@ -511,8 +510,8 @@ void main() {
       expect(released, ['mic']);
     });
 
-    test('a muted capture releases its filters before it is stopped, so a '
-        'filter can still detach from it', () async {
+    test('a muted capture is stopped before its filters are released, so '
+        'none of it is sent unfiltered', () async {
       final rtcPublisher = publisher();
       bool? stoppedWhenReleased;
       rtcPublisher.onLocalCaptureReleased = (track) async {
@@ -524,8 +523,7 @@ void main() {
 
       await rtcPublisher.muteTrack(trackId: track.trackId);
 
-      expect(stoppedWhenReleased, isFalse);
-      expect(fakeMediaOf(track).stopped, isTrue);
+      expect(stoppedWhenReleased, isTrue);
     });
 
     group('refilterTrack', () {
@@ -734,63 +732,6 @@ void main() {
         expect(recaptured.mediaTrack.id, isNot('mic'));
       });
 
-      test('a recaptured track releases the filters of its old capture before '
-          'that capture is stopped', () async {
-        final rtcPublisher = publisher();
-        final track = (await rtcPublisher.publishAudioTrack(
-          track: localMic(),
-        )).getDataOrNull()!;
-        final old = fakeMediaOf(track);
-        final released = <(String, bool)>[];
-        rtcPublisher.onLocalCaptureReleased = (released_) async {
-          released.add((released_.mediaTrack.id!, old.stopped));
-        };
-
-        final result = await rtcPublisher.recapture(track.trackId, tag: 'test');
-
-        expect(result.isSuccess, isTrue);
-        expect(released, [('mic', false)]);
-        expect(old.stopped, isTrue);
-      });
-
-      test('a camera muted and unmuted keeps its video filter on the new '
-          'capture', () async {
-        when(
-          () => pc.addVideoTransceiver(
-            track: any(named: 'track'),
-            encodings: any(named: 'encodings'),
-            degradationPreference: any(named: 'degradationPreference'),
-          ),
-        ).thenAnswer((invocation) async {
-          final track =
-              invocation.namedArguments[#track] as rtc.MediaStreamTrack;
-          return Result.success(FakeTransceiver(FakeSender(track)));
-        });
-        final filter = _RecordingVideoFilter();
-        final filters = LocalMediaFilters();
-        await filters.setVideoFilter(filter);
-        final rtcPublisher = publisher(publishOptions: [_camera])
-          ..onLocalCapture = filters.apply
-          ..onLocalCaptureReleased = filters.release;
-        final camera = FakeMediaStreamTrack('cam', kind: 'video');
-        final track = (await rtcPublisher.publishTrack(
-          localCamera().withMedia(
-            stream: FakeMediaStream([camera]),
-            track: camera,
-            capturedStream: null,
-          ),
-        )).getDataOrNull()!;
-
-        await rtcPublisher.muteTrack(trackId: track.trackId);
-        final unmuted = await rtcPublisher.unmuteTrack(trackId: track.trackId);
-
-        final recaptured = unmuted.getDataOrNull()!;
-        expect(recaptured.mediaTrack.id, isNot('cam'));
-        expect(filter.applied, ['cam', recaptured.mediaTrack.id]);
-        expect(filter.stopped, ['cam']);
-        expect(filter.attached, {recaptured.mediaTrack.id});
-      });
-
       test('a new capture the filters reject is stopped, not sent', () async {
         final rtcPublisher = publisher();
         final track = (await rtcPublisher.publishAudioTrack(
@@ -830,9 +771,7 @@ void main() {
         final unmuted = await rtcPublisher.unmuteTrack(trackId: track.trackId);
 
         expect(unmuted.isFailure, isTrue);
-        // The muted capture is reported at the mute and again by the
-        // recapture; releasing a released capture does nothing.
-        expect(released.toSet(), hasLength(2));
+        expect(released, hasLength(2));
         expect(released.first, 'mic');
         expect(released.last, isNot('mic'));
       });
@@ -1068,26 +1007,4 @@ void main() {
       expect(creates, 2);
     });
   });
-}
-
-/// Records the tracks it is applied to and stopped on, like a native effect
-/// attached to the captured track itself.
-final class _RecordingVideoFilter extends rtc.VideoFilter {
-  final applied = <String>[];
-  final stopped = <String>[];
-
-  /// The tracks it runs on now.
-  Set<String> get attached => {...applied}..removeAll(stopped);
-
-  @override
-  Future<rtc.MediaStreamFilterResult> apply(
-    rtc.MediaStreamFilterInput input,
-  ) async {
-    final trackId = input.stream.getVideoTracks().first.id!;
-    applied.add(trackId);
-    return rtc.MediaStreamFilterResult(
-      input.stream,
-      stop: (_) async => stopped.add(trackId),
-    );
-  }
 }

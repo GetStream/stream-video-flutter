@@ -290,25 +290,16 @@ class RtcPublisher {
     if (identical(handedOver, track.mediaTrack)) {
       await track.stopClones();
     } else {
-      await _stopCapture(track);
+      await track.stop();
+      await _releaseCapture(track);
     }
   }
 
   /// Stops [track], a capture that is not sent, and reports it released.
   Future<void> _discardCapture(RtcLocalTrack? track) async {
     if (track == null) return;
-    await _stopCapture(track);
-  }
-
-  /// Stops [track] and the filters run on it. The filters stop first, while
-  /// the capture they run on is still live: a native effect is detached
-  /// from the track, which fails once the track is gone.
-  Future<void> _stopCapture(RtcLocalTrack track) async {
-    try {
-      await _releaseCapture(track);
-    } finally {
-      await track.stop();
-    }
+    await track.stop();
+    await _releaseCapture(track);
   }
 
   Future<void> _releaseCapture(RtcLocalTrack track) async {
@@ -758,7 +749,8 @@ class RtcPublisher {
       tracks.remove(registered.trackId);
     }
 
-    await _stopCapture(acquired);
+    await acquired.stop();
+    await _releaseCapture(acquired);
   }
 
   /// Publishes a microphone or screen share audio track.
@@ -1355,7 +1347,8 @@ class RtcPublisher {
       await _admMute.setMuted(true);
     } else if (track.stopTrackOnMute) {
       // Releases the track and stops the permission indicator.
-      await _stopCapture(track);
+      await track.stop();
+      await _releaseCapture(track);
     }
 
     onLocalTrackMuted?.call(track, true);
@@ -1578,11 +1571,6 @@ class RtcPublisher {
 
       RtcLocalTrack? captured;
       try {
-        // The filters stop while the old capture is still live, so a native
-        // effect can detach from it; the new capture runs them afresh. A
-        // capture already released at a mute is reported again, which
-        // releases nothing.
-        await _releaseCapture(current);
         captured = await current.recapture(
           mediaConstraints: constraintsFor?.call(current),
         );

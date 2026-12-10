@@ -1451,7 +1451,10 @@ public class GetUserMediaImpl {
         SurfaceTextureHelper surfaceTextureHelper = mSurfaceTextureHelpers.get(trackId);
 
         if (videoSource == null) {
-            Log.e(TAG, "setVideoEffect() VideoSource not found for trackId: " + trackId);
+            // A stopped capture runs no effects, so there is nothing to remove.
+            if (names != null && !names.isEmpty()) {
+                Log.e(TAG, "setVideoEffect() VideoSource not found for trackId: " + trackId);
+            }
             return;
         }
 

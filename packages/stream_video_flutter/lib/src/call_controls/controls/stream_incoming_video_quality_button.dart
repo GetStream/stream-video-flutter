@@ -48,7 +48,7 @@ class _StreamIncomingVideoQualityButtonState
   Future<void> _setQuality(IncomingVideoQuality quality) async {
     final result = await widget.call.setIncomingVideoQuality(quality);
     if (result case Failure(:final error)) {
-      // The quality is kept and sent again once the call reconnects.
+      // The quality is kept, and applies with the next subscription update.
       final status = widget.call.state.value.status;
       if (status.isReconnecting || status.isMigrating) {
         _logger.i(

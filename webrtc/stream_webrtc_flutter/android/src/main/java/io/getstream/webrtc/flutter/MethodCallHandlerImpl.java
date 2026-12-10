@@ -767,7 +767,13 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
         final NativePeerConnectionFactory nf = resolveFactoryForTrack(trackId);
         if (nf == null) {
-          resultError("setVideoEffects", "No factory owns trackId: " + trackId, result);
+          // A track already disposed runs no effects, so removing them all
+          // has nothing left to do, as when its filters stop after it.
+          if (names == null || names.isEmpty()) {
+            result.success(null);
+          } else {
+            resultError("setVideoEffects", "No factory owns trackId: " + trackId, result);
+          }
           break;
         }
         nf.getUserMediaImpl.setVideoEffect(trackId, names);

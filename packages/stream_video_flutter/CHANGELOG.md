@@ -273,7 +273,7 @@
 
 ### 🐞 Fixed
 
-- The lobby stops a camera preview's filters before the camera track, so a native filter can still detach from it.
+- [Android] Turning the lobby camera off with a background blur or image applied no longer logs a filter error.
 - `StreamIncomingVideoQualityButton` and `StreamDeviceSettings` no longer log an error when the quality cannot be sent while the call reconnects.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.

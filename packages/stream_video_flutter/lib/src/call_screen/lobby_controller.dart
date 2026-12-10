@@ -447,15 +447,10 @@ class StreamLobbyController extends ChangeNotifier {
   }
 
   /// Stops [track] and the filters run on it.
-  ///
-  /// The filters stop first, while the camera they run on is still live.
   Future<void> _stopCamera(RtcLocalCameraTrack track) async {
-    try {
-      // ignore: invalid_use_of_internal_member
-      await call.releaseLocalFilters(track);
-    } finally {
-      await track.stop();
-    }
+    await track.stop();
+    // ignore: invalid_use_of_internal_member
+    await call.releaseLocalFilters(track);
   }
 
   /// Reopens the preview on the newly picked camera, reporting whether it

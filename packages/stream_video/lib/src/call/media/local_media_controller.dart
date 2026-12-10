@@ -171,14 +171,10 @@ class LocalMediaController {
   )..onOutputChanged = _refilterSent;
 
   /// Stops [track], a capture the call does not keep, and drops the filter
-  /// chain run on it. The chain stops first, while the capture it runs on is
-  /// still live.
+  /// chain run on it.
   Future<void> _stopAndRelease(RtcLocalTrack track) async {
-    try {
-      await filters.release(track);
-    } finally {
-      await track.stop();
-    }
+    await track.stop();
+    await filters.release(track);
   }
 
   Future<Result<None>> _refilterSent(SfuTrackType kind) async {

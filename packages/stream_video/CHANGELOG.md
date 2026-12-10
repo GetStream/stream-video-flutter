@@ -197,8 +197,8 @@
 
 ### 🐞 Fixed
 
-- [Android] Turning the camera off, or switching camera or device, with a native video filter applied, such as a background blur or image, no longer logs `filter stop failed`: the filters now stop before the camera capture they run on.
-- Expected outcomes no longer log as warnings or errors: a `join` or `joinIfNeeded` on a call that is already connected or joined, the SFU socket closing after the call left, `setVideoInputDevice` while the call has no camera track, and the user closing the web screen share picker.
+- [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
+- Joining a call that is already joined, leaving a call, picking a camera while it is off, and closing the web screen share picker no longer log errors.
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
 - A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.
 - [iOS] A screen share broadcast started outside the app, such as from Control Center, is now shared in the active call.
