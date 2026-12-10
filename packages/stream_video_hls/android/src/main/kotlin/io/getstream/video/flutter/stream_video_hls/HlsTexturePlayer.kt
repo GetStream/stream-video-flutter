@@ -54,6 +54,10 @@ internal class HlsTexturePlayer(
     private var reportedState: String? = null
     private var hasPlayed = false
     private var seeking = false
+
+    // Set right before a seek to the live edge of our own, so the rebuffer after it is reported
+    // as `seeking`. A recovery seek leaves it unset, and its rebuffer counts as a stall.
+    private var liveEdgeSeekPending = false
     private var resumedFromStall = false
     private var droppedFrames = 0
     private var lastLoadError: String? = null
@@ -93,7 +97,7 @@ internal class HlsTexturePlayer(
     fun resume() {
         paused = false
         val player = player ?: return
-        if (player.isCurrentMediaItemLive) player.seekToDefaultPosition()
+        if (player.isCurrentMediaItemLive) seekToLiveEdge(player)
         player.play()
     }
 
@@ -225,7 +229,12 @@ internal class HlsTexturePlayer(
             livePositionMs = window.defaultPositionMs,
             holdBackMs = playlistHoldBackMs(window.durationUs, window.defaultPositionMs),
         )
-        if (behind) player.seekToDefaultPosition()
+        if (behind) seekToLiveEdge(player)
+    }
+
+    private fun seekToLiveEdge(player: Player) {
+        liveEdgeSeekPending = true
+        player.seekToDefaultPosition()
     }
 
     private fun playlistEdgeOffsetMs(player: Player): Long? {
@@ -254,7 +263,9 @@ internal class HlsTexturePlayer(
             newPosition: Player.PositionInfo,
             reason: Int,
         ) {
-            if (reason == Player.DISCONTINUITY_REASON_SEEK) seeking = true
+            if (reason != Player.DISCONTINUITY_REASON_SEEK) return
+            seeking = liveEdgeSeekPending
+            liveEdgeSeekPending = false
         }
 
         // After a stall or a pause, playback resumes at the live edge when it fell behind.
