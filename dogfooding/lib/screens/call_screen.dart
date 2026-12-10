@@ -89,7 +89,6 @@ class _CallScreenState extends State<CallScreen>
   static const _snackbarCooldown = Duration(seconds: 5);
 
   Channel? _channel;
-  StreamSubscription<Event>? _chatConnectionRecoverySubscription;
   ParticipantLayoutMode _currentLayoutMode = ParticipantLayoutMode.auto;
 
   /// The panel the user asked for, or null once it starts closing.
@@ -186,7 +185,6 @@ class _CallScreenState extends State<CallScreen>
     _speakingWhileMutedSubscription.cancel();
     _speakingWhileMuted.dispose();
     _controlsMessenger.dispose();
-    _chatConnectionRecoverySubscription?.cancel();
     _devices.dispose();
     _panelAnimation.dispose();
     _panelController.dispose();
@@ -261,30 +259,14 @@ class _CallScreenState extends State<CallScreen>
       );
     }
 
-    // Create and watch channel for the call.
+    // Create and watch channel for the call. The repository re-watches it
+    // after a chat reconnect.
     _channel = await _userChatRepo.createChannel(
       widget.call.id,
       appPreferences.environment,
     );
 
     if (!mounted) return;
-
-    // A channel watch is bound to the chat websocket connection id, and
-    // StreamChatCore disables the client-level state recovery. After a
-    // reconnect (e.g. the network blip that also triggers a video fast
-    // reconnect) nothing re-watches the channel, so new messages silently stop
-    // reaching the device. Re-watch it ourselves.
-    _chatConnectionRecoverySubscription = _userChatRepo.chatClient
-        .on(EventType.connectionRecovered)
-        .listen((_) async {
-          try {
-            await _channel?.watch();
-          } catch (e) {
-            _logger.e(
-              () => 'Failed to re-watch chat channel after reconnect: $e',
-            );
-          }
-        });
 
     // Rebuild the widget to enable the chat button.
     setState(() {});
