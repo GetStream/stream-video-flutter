@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 
-import 'hls_video_view.dart';
+import 'stream_hls_player.dart';
 
 /// The channel of the native HLS players.
 ///
@@ -38,7 +38,7 @@ final _isolateId = DateTime.now().microsecondsSinceEpoch;
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
 @internal
-base class MethodChannelHlsPlayer extends HlsPlayer implements HlsVideoView {
+base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   MethodChannelHlsPlayer({
     required this.playlistUrl,
     this._channel = const MethodChannel(hlsChannelName),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:stream_video/hls.dart';
 
 import 'method_channel_hls_player.dart';
+import 'stream_hls_player.dart';
 import 'web/web_hls_player_factory.dart';
 
 // ignore: subtype_of_sealed_class
@@ -36,7 +37,7 @@ final class StreamHlsPlayerFactory extends HlsPlayerFactory {
       : _supportedPlatforms.contains(defaultTargetPlatform);
 
   @override
-  HlsPlayer create({required String playlistUrl}) {
+  StreamHlsPlayer create({required String playlistUrl}) {
     if (kIsWeb) return createWebHlsPlayer(playlistUrl);
     return MethodChannelHlsPlayer(playlistUrl: playlistUrl);
   }

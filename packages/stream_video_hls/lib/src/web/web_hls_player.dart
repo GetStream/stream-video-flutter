@@ -10,7 +10,7 @@ import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:web/web.dart' as web;
 
-import '../hls_video_view.dart';
+import '../stream_hls_player.dart';
 import 'hls_js.dart';
 
 const _hlsMimeType = 'application/vnd.apple.mpegurl';
@@ -30,7 +30,8 @@ bool get isWebHlsSupported {
 
 /// Creates the web player for [playlistUrl].
 @internal
-HlsPlayer createWebHlsPlayer(String playlistUrl) => WebHlsPlayer(playlistUrl);
+StreamHlsPlayer createWebHlsPlayer(String playlistUrl) =>
+    WebHlsPlayer(playlistUrl);
 
 /// Downloads hls.js where the browser plays HLS through it. A failure is
 /// logged, and the player tries the download again when it starts.
@@ -63,7 +64,7 @@ const _haveFutureData = 3;
 /// browser supports Media Source Extensions and natively otherwise, and
 /// copies its frames into images Flutter paints.
 @internal
-base class WebHlsPlayer extends HlsPlayer implements HlsVideoView {
+base class WebHlsPlayer extends StreamHlsPlayer {
   WebHlsPlayer(
     this.playlistUrl, {
     @visibleForTesting Future<HlsJsClass> Function()? loadHlsJs,
