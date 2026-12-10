@@ -147,6 +147,9 @@ class HlsStatsReporter {
   final Duration interval;
 
   Future<void> _sending = Future.value();
+
+  /// How many queued steps have not finished yet.
+  int _queued = 0;
   _ReporterPhase _phase = const _Idle();
 
   /// Whether the server refused the stats token: nothing more is sent.
@@ -189,21 +192,25 @@ class HlsStatsReporter {
     final stats = await _sample();
     _tracer.stop();
     final errorCode = _tracer.errorCode;
-    final extraReports =
-        (_tracer.pendingEvents - 1) ~/ HlsStatsTracer.maxEventsPerReport;
-    for (var i = 0; i < extraReports; i++) {
-      unawaited(_enqueue(ReportHLSStatsRequestType.stats, stats: stats));
-    }
     unawaited(
-      _enqueue(
-        ReportHLSStatsRequestType.ended,
-        stats: stats,
-        endReason: errorCode == null
-            ? ReportHLSStatsRequestEndReason.left
-            : ReportHLSStatsRequestEndReason.error,
-        errorCode: errorCode,
-        retry: true,
-      ),
+      _runInQueue(() async {
+        // Counted once the reports before are done, so it includes the
+        // events a failed report put back.
+        final extraReports =
+            (_tracer.pendingEvents - 1) ~/ HlsStatsTracer.maxEventsPerReport;
+        for (var i = 0; i < extraReports; i++) {
+          await _sendLogged(ReportHLSStatsRequestType.stats, stats: stats);
+        }
+        await _sendLogged(
+          ReportHLSStatsRequestType.ended,
+          stats: stats,
+          endReason: errorCode == null
+              ? ReportHLSStatsRequestEndReason.left
+              : ReportHLSStatsRequestEndReason.error,
+          errorCode: errorCode,
+          retry: true,
+        );
+      }),
     );
   }
 
@@ -212,33 +219,50 @@ class HlsStatsReporter {
   Future<void> get idle => _sending;
 
   Future<void> _sendStats() async {
+    // A report still going out, such as a retrying `started`, takes the
+    // events of this tick too.
+    if (_queued > 0) return;
     final stats = await _sample();
     if (_phase is _Stopped) return;
     await _enqueue(ReportHLSStatsRequestType.stats, stats: stats);
   }
 
-  /// Sends reports one after another, so their events stay in order.
+  /// Sends a report after the ones before it, so their events stay in
+  /// order.
   Future<void> _enqueue(
+    ReportHLSStatsRequestType type, {
+    HLSPlaybackStats? stats,
+    bool retry = false,
+  }) => _runInQueue(() => _sendLogged(type, stats: stats, retry: retry));
+
+  /// Runs [step] after the steps queued before it.
+  Future<void> _runInQueue(Future<void> Function() step) {
+    _queued++;
+    return _sending = _sending
+        .then((_) => step())
+        .whenComplete(
+          () => _queued--,
+        );
+  }
+
+  /// Sends a report, logging instead of throwing when it fails.
+  Future<void> _sendLogged(
     ReportHLSStatsRequestType type, {
     HLSPlaybackStats? stats,
     ReportHLSStatsRequestEndReason? endReason,
     String? errorCode,
     bool retry = false,
-  }) {
-    return _sending = _sending.then(
-      (_) =>
-          _send(
-            type,
-            stats: stats,
-            endReason: endReason,
-            errorCode: errorCode,
-            retry: retry,
-          ).catchError(
-            (Object e, StackTrace stk) =>
-                _logger.w(() => '[send] $type failed: $e\n$stk'),
-          ),
-    );
-  }
+  }) =>
+      _send(
+        type,
+        stats: stats,
+        endReason: endReason,
+        errorCode: errorCode,
+        retry: retry,
+      ).catchError(
+        (Object e, StackTrace stk) =>
+            _logger.w(() => '[send] $type failed: $e\n$stk'),
+      );
 
   Future<void> _send(
     ReportHLSStatsRequestType type, {

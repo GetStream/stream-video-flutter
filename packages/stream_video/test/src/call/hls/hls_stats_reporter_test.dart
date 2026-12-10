@@ -37,11 +37,13 @@ Result<None> _failure(int? status) => Result.failure(
 void main() {
   late List<ReportHLSStatsRequest> sent;
   late List<Result<None>> answers;
+  Completer<void>? gate;
   late HlsStatsTracer tracer;
   late FakeHlsPlayer player;
 
   Future<Result<None>> send(ReportHLSStatsRequest request) async {
     sent.add(request);
+    await gate?.future;
     return answers.isEmpty ? const Result.success(none) : answers.removeAt(0);
   }
 
@@ -60,6 +62,7 @@ void main() {
   setUp(() {
     sent = [];
     answers = [];
+    gate = null;
     tracer = HlsStatsTracer();
     player = FakeHlsPlayer('https://hls.example.com/a.m3u8');
   });
@@ -183,7 +186,11 @@ void main() {
       async.elapse(const Duration(milliseconds: 1));
       expect(sent, hasLength(greaterThanOrEqualTo(4)));
 
-      // Three retries, then it gives up; the stats reports queue behind.
+      // Three retries, then it gives up; the ticks meanwhile send nothing.
+      expect(
+        sent.map((r) => r.type),
+        everyElement(ReportHLSStatsRequestType.started),
+      );
       async.elapse(const Duration(seconds: 30));
       expect(
         sent.where((r) => r.type == ReportHLSStatsRequestType.started),
@@ -342,6 +349,36 @@ void main() {
         tracer.onError('code_$i');
       }
       reporter.stop();
+      async.flushMicrotasks();
+
+      final last = sent.sublist(sent.length - 3);
+      expect(last.map((r) => r.type), [
+        ReportHLSStatsRequestType.stats,
+        ReportHLSStatsRequestType.stats,
+        ReportHLSStatsRequestType.ended,
+      ]);
+      expect(last.map((r) => r.events?.length), [100, 100, 50]);
+    });
+  });
+
+  test('counts the events for ended once the reports before are done', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+      for (var i = 0; i < 250; i++) {
+        tracer.onError('code_$i');
+      }
+      // A stats report takes 100 events and waits for its answer.
+      gate = Completer<void>();
+      answers = [_failure(503)];
+      async.elapse(const Duration(seconds: 2));
+      expect(sent.last.events, hasLength(100));
+
+      reporter.stop();
+      async.flushMicrotasks();
+      // It fails and puts its 100 events back.
+      gate!.complete();
+      gate = null;
       async.flushMicrotasks();
 
       final last = sent.sublist(sent.length - 3);
