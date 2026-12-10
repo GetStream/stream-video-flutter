@@ -81,10 +81,11 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         player.pause()
     }
 
-    /// Resumes at the live edge.
+    /// Resumes at the live edge. Does nothing before the start, or once the
+    /// stream ended or failed: there is nothing left to play.
     func resume() {
         userPaused = false
-        guard lifecycle.hasStarted else { return }
+        guard lifecycle.isPlaying else { return }
         seekToLiveEdge()
         player.play()
     }
