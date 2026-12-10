@@ -40,7 +40,7 @@ final liquidGlassStreamIcons = const StreamIcons().copyWith(
   delete: CupertinoIcons.trash,
   download: CupertinoIcons.arrow_down_to_line,
   edit: CupertinoIcons.pencil,
-  effectsFill: CupertinoIcons.sparkles,
+  sparkleFill: CupertinoIcons.sparkles,
   emoji: CupertinoIcons.smiley,
   emojiAdd: CupertinoIcons.smiley,
   emojiAddFill: CupertinoIcons.smiley_fill,

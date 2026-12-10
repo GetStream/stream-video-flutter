@@ -11,11 +11,13 @@ List<RouteBase> get $appRoutes => [$homeRoute, $loginRoute, $livestreamRoute];
 RouteBase get $homeRoute => GoRouteData.$route(
   path: '/',
   name: 'home',
+  hasOverriddenOnExit: false,
   factory: $HomeRoute._fromState,
   routes: [
     GoRouteData.$route(
       path: 'join/:callId',
       name: 'join',
+      hasOverriddenOnExit: false,
       factory: $JoinRoute._fromState,
     ),
   ],
@@ -68,6 +70,7 @@ mixin $JoinRoute on GoRouteData {
 RouteBase get $loginRoute => GoRouteData.$route(
   path: '/login',
   name: 'login',
+  hasOverriddenOnExit: false,
   factory: $LoginRoute._fromState,
 );
 
@@ -94,6 +97,7 @@ mixin $LoginRoute on GoRouteData {
 RouteBase get $livestreamRoute => GoRouteData.$route(
   path: '/livestream/:callId',
   name: 'livestream',
+  hasOverriddenOnExit: false,
   factory: $LivestreamRoute._fromState,
 );
 

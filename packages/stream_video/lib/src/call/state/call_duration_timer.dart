@@ -24,7 +24,32 @@ class CallDurationTimer {
   DateTime? _liveEndedAt;
 
   /// Time since `startedAt`, once a second until `liveEndedAt` is set.
-  Stream<Duration> get durationStream => _durationController.stream.distinct();
+  ///
+  /// A new listener gets the current duration right away while the call is
+  /// running.
+  Stream<Duration> get durationStream {
+    return Stream<Duration>.multi((controller) {
+      final current = _currentDuration();
+      if (current != null) controller.add(current);
+      final subscription = _durationController.stream.listen(
+        controller.addSync,
+        onDone: controller.closeSync,
+      );
+      controller
+        ..onPause = subscription.pause
+        ..onResume = subscription.resume
+        // Not awaited: the done event would wait on the cancel.
+        ..onCancel = () => unawaited(subscription.cancel());
+    }, isBroadcast: true).distinct();
+  }
+
+  Duration? _currentDuration() {
+    if (_durationController.isClosed) return null;
+
+    final startedAt = _state.startedAt;
+    if (startedAt == null || !_isRunning(_state)) return null;
+    return clock.now().difference(startedAt);
+  }
 
   /// How long the call has been live, as described on
   /// `Call.liveDurationStream`.

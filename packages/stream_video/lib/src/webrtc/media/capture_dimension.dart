@@ -1,24 +1,14 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import '../../../stream_video.dart';
 
 const _tag = 'SV:CaptureDimension';
 
-/// The physical size of the first Flutter view, or null when there is no
-/// view or it has no size yet (e.g. the app was started in the background).
+/// The physical size of the app's main view, from the registered
+/// [StreamVideoPlatform], or null when it is unknown.
 @internal
 RtcVideoDimension? platformScreenDimension() {
-  final view = WidgetsBinding.instance.platformDispatcher.views.firstOrNull;
-  if (view == null) return null;
-
-  final dimension = RtcVideoDimension(
-    width: view.physicalSize.width.toInt(),
-    height: view.physicalSize.height.toInt(),
-  );
-
-  return dimension.isEmpty ? null : dimension;
+  return StreamVideoPlatform.instance.screenDimension();
 }
 
 /// Works out the size a local video track is encoded at, which its layers
@@ -103,7 +93,7 @@ extension on RtcLocalTrack<VideoConstraints> {
   ///
   /// Android only: stream_webrtc_flutter marks such settings with the
   /// camera's `sensorOrientation`. iOS never sets the marker, so
-  /// it always falls back to the Flutter view's orientation.
+  /// it always falls back to the orientation of the app's view.
   bool reportsFrameOrientedSize() {
     try {
       return mediaTrack.getSettings().containsKey('sensorOrientation');

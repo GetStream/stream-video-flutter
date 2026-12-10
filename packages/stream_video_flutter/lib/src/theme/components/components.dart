@@ -1,4 +1,3 @@
-export 'adaptive_menu_anchor_theme.dart';
 export 'call_app_bar_theme.dart';
 export 'call_badge_theme.dart';
 export 'call_button_badge_theme.dart';
@@ -15,7 +14,6 @@ export 'fold_layout_style.dart';
 export 'live_indicator_theme.dart';
 export 'livestream_tile_theme.dart';
 export 'lobby_view_theme.dart';
-export 'modal_window_theme.dart';
 export 'participant_label_theme.dart';
 export 'participant_tile_theme.dart';
 export 'picture_in_picture_theme.dart';

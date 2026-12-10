@@ -64,7 +64,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    StreamMenuDirection direction = StreamMenuDirection.down,
+    VerticalDirection direction = .down,
     TextDirection textDirection = TextDirection.ltr,
   }) async {
     await tester.pumpWidget(
@@ -205,7 +205,7 @@ void main() {
     testWidgets('points up, then down, for a menu that opens above', (
       tester,
     ) async {
-      await pump(tester, direction: StreamMenuDirection.up);
+      await pump(tester, direction: .up);
       expect(find.byIcon(icons.caretUp), findsOneWidget);
 
       await tester.tap(find.text('Auto'));

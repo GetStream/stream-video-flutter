@@ -42,6 +42,7 @@ void main() {
         async.elapse(const Duration(seconds: 2));
 
         expect(durations, const [
+          Duration(minutes: 1),
           Duration(minutes: 1, seconds: 1),
           Duration(minutes: 1, seconds: 2),
         ]);
@@ -59,7 +60,7 @@ void main() {
         timer.update(state(startedAt: start, liveEndedAt: clock.now()));
         async.elapse(const Duration(seconds: 3));
 
-        expect(durations, const [Duration(seconds: 1)]);
+        expect(durations, const [Duration.zero, Duration(seconds: 1)]);
         timer.dispose();
       });
     });

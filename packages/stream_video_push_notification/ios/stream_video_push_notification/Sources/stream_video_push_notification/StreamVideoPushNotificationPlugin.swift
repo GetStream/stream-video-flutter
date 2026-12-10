@@ -41,8 +41,6 @@ public class StreamVideoPushNotificationPlugin: NSObject, FlutterPlugin {
         // For the APNs token: Flutter's app delegate forwards its remote notification
         // callbacks to the plugins that registered as application delegates.
         registrar.addApplicationDelegate(instance)
-
-        VoIPPushRegistryHandler.shared.initChannel(mainChannel: mainChannel)
     }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

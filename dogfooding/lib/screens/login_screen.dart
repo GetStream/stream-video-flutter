@@ -44,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// instead (see [_loginWithGoogleWeb]), so there is no google_sign_in plugin
   /// to subscribe to there.
   Future<void> _initGoogleSignIn() async {
-    if (kIsWeb) return;
+    if (kIsWeb || !kGoogleSignInSupported) return;
 
     final googleService = await locator.getAsync<GoogleSignIn>();
     _googleAuthSubscription = googleService.authenticationEvents.listen(
@@ -364,16 +364,9 @@ class GoogleLoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Google SignIn plugin is supported on Web, Android, iOS and macOS.
-    final isGoogleSignInSupported =
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        kIsWeb;
-
     final currentPlatform = Theme.of(context).platform.name;
 
-    if (!isGoogleSignInSupported) {
+    if (!kGoogleSignInSupported) {
       return Text('Google SignIn is not supported on $currentPlatform.');
     }
 

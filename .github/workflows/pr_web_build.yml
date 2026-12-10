@@ -46,7 +46,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           app: video
           flavor: pr
@@ -60,7 +60,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -80,7 +80,7 @@ jobs:
       pull-requests: write
     steps:
       - name: 💬 Comment the Link
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           app: video
           url: ${{ needs.deploy.outputs.url }}
@@ -104,13 +104,13 @@ jobs:
     steps:
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           app: video
           flavor: pr
 
       - name: 🗑️ Remove
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -128,6 +128,6 @@ jobs:
       pull-requests: write
     steps:
       - name: 💬 Update the Comment
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
         with:
           app: video
