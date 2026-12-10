@@ -101,6 +101,11 @@ jobs:
             android_stream_video_push_notification:
               - 'packages/stream_video_push_notification/android/**'
               - 'packages/stream_video_push_notification/example/android/**'
+            ios_stream_video_hls:
+              - 'packages/stream_video_hls/ios/**'
+              - 'packages/stream_video_hls/example/ios/**'
+              - 'packages/stream_video_flutter/ios/**'
+              - 'webrtc/stream_webrtc_flutter/ios/**'
             ios_stream_video_noise_cancellation:
               - 'packages/stream_video_noise_cancellation/ios/**'
               - 'packages/stream_video_noise_cancellation/example/ios/**'
