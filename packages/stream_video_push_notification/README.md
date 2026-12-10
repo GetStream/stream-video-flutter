@@ -4,9 +4,82 @@ Push notification support for Stream Video. Please see the official package `str
 ### Firebase
 
 The package reads the device's push tokens natively and does not depend on the Firebase Flutter
-plugins. On Android, Stream's pushes still arrive through Firebase Cloud Messaging, so an app that
-rings there adds `firebase_core` and `firebase_messaging` itself, initialises Firebase and hands the
-push's data to the SDK from its background message handler:
+plugins. On iOS, an app that rings over PushKit needs no Firebase at all.
+
+On Android, Stream's pushes arrive through Firebase Cloud Messaging. The plugin reads the FCM token
+from the default `FirebaseApp`, which `google-services.json` and the Google Services Gradle plugin
+create (or `Firebase.initializeApp`, in an app that has `firebase_core`). The app does not need
+`firebase_messaging`: register a background handler at start-up and the plugin delivers Stream's
+pushes itself.
+
+```dart
+/// Builds the client for a push. It runs in a background engine that never
+/// ran `main()`, so it sets up what the client needs, reads the stored
+/// credentials and fetches a token. Returns null if nobody is logged in.
+@pragma('vm:entry-point')
+Future<StreamVideo?> createPushStreamVideo() async {
+  // ...
+}
+
+/// Tears down what [createPushStreamVideo] set up, once the SDK is done with
+/// the client.
+@pragma('vm:entry-point')
+Future<void> disposePushStreamVideo() async {
+  // ...
+}
+
+// At start-up:
+await StreamVideoPushHandler.registerBackgroundHandler(
+  createPushStreamVideo,
+  onDispose: disposePushStreamVideo,
+);
+```
+
+Both functions have to be top-level or static and keep the `@pragma('vm:entry-point')`, or a
+release build drops them. The registration is kept across launches and app updates until
+`StreamVideoPushHandler.unregisterBackgroundHandler`; registering on every start-up keeps it
+pointing at the current functions. `registerBackgroundHandler` does nothing on iOS. An app that
+drops `firebase_messaging` in an update has no registration until the updated app first runs, so
+pushes that arrive before the user opens it do not ring.
+
+The plugin's `StreamPushReceiver` gets every Firebase message next to the app's own handling and
+takes only the pushes that ring or end a ring, `call.ring` and `call.missed`. With the app in the
+foreground and unlocked, the push goes to the running client. Otherwise, or when no client is
+running, it goes to a background Flutter engine of the plugin's own, which runs
+`createPushStreamVideo`, checks the call still rings, and disposes the client once the ring is
+over.
+
+An app that keeps `firebase_messaging` for its own pushes registers the background handler as well
+and can keep passing Stream's pushes to `StreamVideoPushHandler.handleBackgroundMessage`. A push
+the plugin already ran is not run again, and one the plugin handed back, for example because
+`createPushStreamVideo` threw, runs there instead.
+
+An app that has its own `FirebaseMessagingService` and wants to route Stream's pushes itself can
+remove the receiver from its manifest (with `xmlns:tools="http://schemas.android.com/tools"` on the
+`<manifest>` element) and hand the messages to the plugin from its service:
+
+```xml
+<receiver
+    android:name="io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushReceiver"
+    tools:node="remove" />
+```
+
+```kotlin
+import io.getstream.video.flutter.stream_video_push_notification.messaging.StreamPushMessageHandler
+
+override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    if (StreamPushMessageHandler.handleMessage(this, remoteMessage)) return
+    // The app's own pushes.
+}
+```
+
+In an app without `firebase_messaging` or another `FirebaseMessagingService`, a new FCM token is
+registered with Stream as soon as Firebase issues it. Otherwise, and for a token issued while the
+app is not running, the SDK registers it the next time the client connects.
+
+Without a registered handler, the app hands Stream's pushes to the SDK from `firebase_messaging`'s
+background handler, as before, registered at start-up with
+`FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler)`:
 
 ```dart
 @pragma('vm:entry-point')
@@ -15,18 +88,11 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   await StreamVideoPushHandler.handleBackgroundMessage(
     message.data,
-    createStreamVideo: () async {
-      // Read credentials, fetch a token, build the client. Return null if
-      // nobody is logged in.
-    },
+    createStreamVideo: createPushStreamVideo,
+    onDispose: disposePushStreamVideo,
   );
 }
 ```
-
-Register it when the app starts, with
-`FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler)`. The FCM token is read
-from the app's default `FirebaseApp`. On iOS, an app that rings over PushKit
-needs no Firebase at all.
 
 ### Android Telecom integration
 
