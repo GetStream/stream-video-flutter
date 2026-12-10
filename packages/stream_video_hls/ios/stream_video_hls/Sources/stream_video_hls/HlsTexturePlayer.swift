@@ -119,6 +119,13 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
 
     private var pictureInPicture = PictureInPicture.disabled
 
+    enum PictureInPictureError: Error {
+        /// The device has no picture in picture.
+        case unsupported
+        /// The picture-in-picture controller could not be created.
+        case setupFailed
+    }
+
     /// Where the app shows the video, in the key window's points, and how
     /// the video fills it. The window returns there when it closes.
     private var restoreFrame: (frame: CGRect, gravity: AVLayerVideoGravity)?
@@ -130,26 +137,29 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     /// to the background, or stops that. The window plays from a player layer
     /// on the same player, kept at a 1-point size in the key window's root
     /// view, as the controller needs a layer on screen. Without a key window
-    /// yet, it is set up once a window becomes key. Returns false when the
-    /// device has no picture in picture.
-    func setPictureInPictureEnabled(_ enabled: Bool) -> Bool {
+    /// yet, it is set up once a window becomes key.
+    func setPictureInPictureEnabled(_ enabled: Bool) throws {
         guard enabled else {
             stopPictureInPicture()
-            return true
+            return
         }
         guard AVPictureInPictureController.isPictureInPictureSupported() else {
-            return false
+            throw PictureInPictureError.unsupported
         }
-        setUpPictureInPicture()
-        return true
+        guard setUpPictureInPicture() else {
+            throw PictureInPictureError.setupFailed
+        }
     }
 
-    private func setUpPictureInPicture() {
-        guard lifecycle != .released else { return }
-        if case .ready = pictureInPicture { return }
+    /// Returns false when the picture-in-picture controller could not be
+    /// created.
+    @discardableResult
+    private func setUpPictureInPicture() -> Bool {
+        guard lifecycle != .released else { return true }
+        if case .ready = pictureInPicture { return true }
         guard let window = Self.keyWindow() else {
             waitForKeyWindow()
-            return
+            return true
         }
         stopWaitingForKeyWindow()
         pictureInPicture = .disabled
@@ -165,7 +175,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         guard let controller = AVPictureInPictureController(playerLayer: layer) else {
             NSLog("[stream_video_hls] the picture-in-picture controller could not be created")
             layer.removeFromSuperlayer()
-            return
+            return false
         }
         controller.delegate = self
         controller.requiresLinearPlayback = true
@@ -173,6 +183,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
             controller.canStartPictureInPictureAutomaticallyFromInline = true
         }
         pictureInPicture = .ready(layer: layer, controller: controller)
+        return true
     }
 
     private func waitForKeyWindow() {

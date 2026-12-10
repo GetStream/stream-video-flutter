@@ -53,10 +53,19 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
         case "setMuted": player.setMuted(arguments?["muted"] as? Bool ?? false)
         case "setPictureInPictureEnabled":
             let enabled = arguments?["enabled"] as? Bool ?? false
-            guard player.setPictureInPictureEnabled(enabled) else {
+            do {
+                try player.setPictureInPictureEnabled(enabled)
+            } catch HlsTexturePlayer.PictureInPictureError.unsupported {
                 result(FlutterError(
                     code: "pip_unsupported",
                     message: "This device does not support picture in picture",
+                    details: nil
+                ))
+                return
+            } catch {
+                result(FlutterError(
+                    code: "pip_failed",
+                    message: "The picture-in-picture controller could not be created",
                     details: nil
                 ))
                 return

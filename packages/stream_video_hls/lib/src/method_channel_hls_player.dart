@@ -195,7 +195,8 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   /// Asks iOS to move the video to a picture-in-picture window when the app
   /// goes to the background. The window stays set up until every request is
   /// withdrawn with [removePictureInPictureRequest]. Throws when the device
-  /// has no picture in picture. Android's window is the call UI's.
+  /// has no picture in picture, or iOS could not set it up. Android's window
+  /// is the call UI's.
   Future<void> addPictureInPictureRequest() async {
     if (++_pictureInPictureRequests == 1) {
       await _setPictureInPictureEnabled(true);
