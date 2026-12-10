@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking
 
+- [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 - `StreamVideoEffectsManager` is removed; filters are `VideoFilter` values for `Call.setVideoFilter`: `BackgroundBlurFilter`, `VirtualBackgroundFilter`, `FullFrameBlurFilter` and `CustomVideoFilter`.
 - The package no longer depends on `stream_video`.
@@ -12,6 +13,10 @@
 
 - Added `StreamVideoFilters.isSupported`, whether the device can run the filters.
 - Added `NativeVideoFilter`, the base of filters that run a frame processor registered natively.
+- [Web] `BackgroundBlurFilter`, `VirtualBackgroundFilter` and `FullFrameBlurFilter` run in the browser, from files this package ships instead of a CDN.
+- Added `StreamVideoFilters.preload`, which downloads what the web filters need ahead of their first use.
+- [Web] Added `CustomWebVideoFilter` in `package:stream_video_filters/web.dart`, a filter that processes the camera track in the browser.
+- [macOS] `BackgroundBlurFilter`, `VirtualBackgroundFilter` and `FullFrameBlurFilter` run on macOS 12 and later.
 
 ### 🐞 Fixed
 

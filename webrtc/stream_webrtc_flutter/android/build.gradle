@@ -56,7 +56,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("io.getstream:stream-video-webrtc-android:145.17.0")
+    implementation("io.getstream:stream-video-webrtc-android-repackaged:156.0.7")
     implementation 'com.github.davidliu:audioswitch:89582c47c9a04c62f90aa5e57251af4800a62c9a'
     implementation 'androidx.annotation:annotation:1.1.0'
     testImplementation 'junit:junit:4.13.2'

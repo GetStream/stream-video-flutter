@@ -371,10 +371,8 @@ final class StreamVideoCallkitManager: NSObject, CXProviderDelegate {
             CXHandle.HandleType.emailAddress,
             CXHandle.HandleType.phoneNumber,
         ]
-        if #available(iOS 11.0, *) {
-            configuration.includesCallsInRecents =
-                includesCallsInRecents ?? data.includesCallsInRecents
-        }
+        configuration.includesCallsInRecents =
+            includesCallsInRecents ?? data.includesCallsInRecents
         if !data.iconName.isEmpty {
             if let image = UIImage(named: data.iconName) {
                 configuration.iconTemplateImageData = image.pngData()

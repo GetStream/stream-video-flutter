@@ -963,15 +963,15 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     final hasVideo = payload[StreamPushPayload.videoKey] as String?;
 
     if (handleMissedCall && StreamPushPayload.isMissedCallPush(payload)) {
-      unawaited(
-        manager.showMissedCall(
-          uuid: callUUID,
-          handle: createdById,
-          callerName: (callDisplayName?.isNotEmpty ?? false)
-              ? callDisplayName
-              : createdByName,
-          callCid: callCid,
-        ),
+      // Awaited, so the push is not reported handled before the notification
+      // is asked for. It does not throw.
+      await _showMissedCall(
+        manager,
+        callCid: callCid,
+        handle: createdById,
+        callerName: (callDisplayName?.isNotEmpty ?? false)
+            ? callDisplayName
+            : createdByName,
       );
 
       return true;
@@ -1005,6 +1005,43 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         return false;
       case CallRingingState.ended:
         return false;
+    }
+  }
+
+  /// Shows the missed-call notification of [callCid] under the id of the
+  /// native call the device has for it, such as the ring it ends, so later
+  /// pushes for a call keep its one id. A new id is made only for a call the
+  /// device has no unaccepted native call for.
+  ///
+  /// The newest unaccepted one is taken: a ring a killed process never ended
+  /// can still be listed before the one ringing now.
+  Future<void> _showMissedCall(
+    PushNotificationManager manager, {
+    required String callCid,
+    String? handle,
+    String? callerName,
+  }) async {
+    String? nativeId;
+    try {
+      final calls = await manager.activeCalls();
+      nativeId = calls
+          .lastWhereOrNull(
+            (call) => call.callCid == callCid && !call.isAccepted,
+          )
+          ?.uuid;
+    } catch (e, stk) {
+      _logger.w(() => '[showMissedCall] native calls not read: $e\n$stk');
+    }
+
+    try {
+      await manager.showMissedCall(
+        uuid: nativeId ?? const Uuid().v4(),
+        handle: handle,
+        callerName: callerName,
+        callCid: callCid,
+      );
+    } catch (e, stk) {
+      _logger.w(() => '[showMissedCall] failed: $e\n$stk');
     }
   }
 

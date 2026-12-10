@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
@@ -58,9 +61,9 @@ class SettingsSelect<T> extends StatelessWidget {
           matchAnchorWidth: true,
           sections: [
             StreamMenuSection(
-              options: [
+              entries: [
                 for (final choice in choices)
-                  StreamMenuOption(
+                  StreamMenuEntry(
                     label: choice.label,
                     leading: switch (choice.icon) {
                       final icon? => Icon(icon),
@@ -72,14 +75,14 @@ class SettingsSelect<T> extends StatelessWidget {
               ],
             ),
           ],
-          builder: (context, handle) => StreamSelectInput(
+          builder: (context, menu, _) => StreamSelectInput(
             leading: switch (fieldIcon) {
               final icon? => Icon(icon),
               null => null,
             },
-            value: selected?.label,
-            expanded: handle.isOpen,
-            onPressed: handle.toggle,
+            valueText: selected?.label,
+            isOpen: menu.isOpen,
+            onPressed: menu.toggle,
           ),
         ),
       ],

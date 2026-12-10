@@ -20,6 +20,11 @@ platform :mac do
   end
 
   lane :archive do |options|
+    # Files that xcodebuild and codesign write follow the process umask. With an
+    # owner-only umask the pkg holds files only root can read, which App Store
+    # Connect rejects (ITMS-90255).
+    File.umask(0o022)
+
     configuration = "Release-#{options[:flavor]}"
     profile_name = ENV.fetch("sigh_#{bundle_id}_appstore_macos_profile-name")
 

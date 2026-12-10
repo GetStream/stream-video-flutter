@@ -40,7 +40,7 @@ final fluentStreamIcons = const StreamIcons().copyWith(
   delete: FluentIcons.delete_24_regular,
   download: FluentIcons.arrow_download_24_regular,
   edit: FluentIcons.edit_24_regular,
-  effectsFill: FluentIcons.sparkle_24_filled,
+  sparkleFill: FluentIcons.sparkle_24_filled,
   emoji: FluentIcons.emoji_24_regular,
   emojiAdd: FluentIcons.emoji_add_24_regular,
   emojiAddFill: FluentIcons.emoji_add_24_filled,

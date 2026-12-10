@@ -29,9 +29,6 @@ import 'internal/_instance_holder.dart';
 import 'latency/latency_service.dart';
 import 'latency/latency_settings.dart';
 import 'lifecycle/app_lifecycle_controller.dart';
-import 'lifecycle/lifecycle_utils.dart'
-    if (dart.library.io) 'lifecycle/lifecycle_utils_io.dart'
-    as lifecycle;
 import 'lifecycle/video_lifecycle_state.dart';
 import 'logger/core_log_bridge.dart';
 import 'logger/impl/console_logger.dart';
@@ -53,6 +50,7 @@ import 'models/stream_video_event.dart';
 import 'models/user.dart';
 import 'models/user_info.dart';
 import 'network_monitor_settings.dart';
+import 'platform/stream_video_platform.dart';
 import 'push_notification/push_notification_manager.dart';
 import 'retry/retry_policy.dart';
 import 'ring_state_polling_settings.dart';
@@ -65,6 +63,7 @@ import 'token/token_source.dart';
 import 'utils/none.dart';
 import 'utils/result.dart';
 import 'utils/subscriptions.dart';
+import 'webrtc/rtc_media_device/rtc_media_device.dart';
 import 'webrtc/sdp/policy/sdp_policy.dart';
 import 'webrtc/webrtc_engine.dart';
 
@@ -286,6 +285,15 @@ class StreamVideo extends Disposable implements CallHost {
          multiCallAudioPolicy: options.multiCallAudioPolicy,
        ) {
     ensureWebRtcEngine();
+    if (!StreamVideoPlatform.isRegistered && !_warnedNoPlatform) {
+      _warnedNoPlatform = true;
+      _logger.w(
+        () =>
+            'No StreamVideoPlatform registered: the app lifecycle, screen '
+            'size, battery, thermal state, device info and connectivity '
+            'changes are unknown',
+      );
+    }
     _networkMonitor = networkMonitor ?? _options.networkMonitorSettings.build();
 
     _clientEventReporter = ClientEventReporter.create(
@@ -341,6 +349,7 @@ class StreamVideo extends Disposable implements CallHost {
     if (setsUpMedia && CurrentPlatform.isIos) {
       IosBroadcastScreenShare.observeBroadcasts();
     }
+    _observeSystemAudioOutputs();
 
     _state.user.value = user;
 
@@ -432,6 +441,10 @@ class StreamVideo extends Disposable implements CallHost {
 
   final _logger = taggedLogger(tag: _tag);
 
+  /// Whether a client already warned that no [StreamVideoPlatform] is
+  /// registered.
+  static bool _warnedNoPlatform = false;
+
   final StreamVideoOptions _options;
   @override
   final String apiKey;
@@ -511,6 +524,41 @@ class StreamVideo extends Disposable implements CallHost {
               () => '[observeSystemManagedCalls] not applied: $e\n$stk',
             );
           }),
+    );
+  }
+
+  /// Follows the outputs the system routes calls to; lives as long as the
+  /// client.
+  StreamSubscription<({String callCid, RtcMediaDevice device})>?
+  _systemAudioOutputsSubscription;
+
+  /// Has each active call follow the output the system routes it to, Telecom
+  /// on Android; see [PushNotificationManager.systemAudioOutputs].
+  void _observeSystemAudioOutputs() {
+    final manager = pushNotificationManager;
+    if (manager == null || !setsUpMedia || !CurrentPlatform.isAndroid) return;
+
+    _systemAudioOutputsSubscription = manager.systemAudioOutputs.listen(
+      (output) {
+        final calls = _state.activeCalls.value.where(
+          (call) => call.callCid.value == output.callCid,
+        );
+        for (final call in calls) {
+          unawaited(
+            call.followSystemAudioOutput(output.device).catchError((
+              Object e,
+              StackTrace stk,
+            ) {
+              _logger.e(
+                () => '[observeSystemAudioOutputs] not followed: $e\n$stk',
+              );
+            }),
+          );
+        }
+      },
+      onError: (Object e, StackTrace stk) {
+        _logger.e(() => '[observeSystemAudioOutputs] failed: $e\n$stk');
+      },
     );
   }
 
@@ -619,9 +667,11 @@ class StreamVideo extends Disposable implements CallHost {
       _subscriptions.add(_idEvents, _client.events.listen(_onEvent));
       _subscriptions.add(
         _idAppState,
-        (_appStateOverride?.call() ?? lifecycle.appState).listen(
-          _lifecycle.onAppState,
-        ),
+        (_appStateOverride?.call() ??
+                StreamVideoPlatform.instance.appLifecycleStates())
+            .listen(
+              _lifecycle.onAppState,
+            ),
       );
     },
     onDisconnected: () async {
@@ -705,6 +755,7 @@ class StreamVideo extends Disposable implements CallHost {
 
     _subscriptions.cancelAll();
     await _systemManagedCallsSubscription?.cancel();
+    await _systemAudioOutputsSubscription?.cancel();
     await pushNotificationManager?.dispose();
     _clientEventReporter.dispose();
     await _state.clear();

@@ -78,10 +78,10 @@ Files that are not on this list are Stream code, under the licence in the packag
 - `src/main/java/io/getstream/webrtc/flutter/videoEffects/VideoEffectProcessor.java`
 - `src/main/java/io/getstream/webrtc/flutter/videoEffects/VideoFrameProcessor.java`
 - `src/main/java/io/getstream/webrtc/flutter/videoEffects/VideoFrameProcessorFactoryInterface.java`
-- `src/main/java/org/webrtc/Camera1Helper.java`
-- `src/main/java/org/webrtc/Camera2Helper.java`
-- `src/main/java/org/webrtc/CaptureSizeSelector.java`
-- `src/main/java/org/webrtc/audio/WebRtcAudioTrackUtils.java`
-- `src/main/java/org/webrtc/video/CustomVideoDecoderFactory.java`
-- `src/main/java/org/webrtc/video/CustomVideoEncoderFactory.java`
-- `src/test/java/org/webrtc/CaptureSizeSelectorTest.java`
+- `src/main/java/io/getstream/webrtc/Camera1Helper.java`
+- `src/main/java/io/getstream/webrtc/Camera2Helper.java`
+- `src/main/java/io/getstream/webrtc/CaptureSizeSelector.java`
+- `src/main/java/io/getstream/webrtc/audio/WebRtcAudioTrackUtils.java`
+- `src/main/java/io/getstream/webrtc/video/CustomVideoDecoderFactory.java`
+- `src/main/java/io/getstream/webrtc/video/CustomVideoEncoderFactory.java`
+- `src/test/java/io/getstream/webrtc/CaptureSizeSelectorTest.java`

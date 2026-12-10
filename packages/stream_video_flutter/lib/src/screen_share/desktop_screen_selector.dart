@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
@@ -99,16 +102,16 @@ class _StreamScreenShareDialogState
     return ValueListenableBuilder(
       valueListenable: controller,
       builder: (context, state, _) => StreamModalDialog(
-        title: Text(translations.desktopScreenShareChooseDialogTitle),
-        headerActions: [
-          StreamButton.icon(
+        header: StreamModalHeader(
+          title: Text(translations.desktopScreenShareChooseDialogTitle),
+          trailing: StreamButton.icon(
             icon: Icon(context.streamIcons.refresh),
             style: StreamButtonStyle.secondary,
             type: StreamButtonType.ghost,
             tooltip: translations.desktopScreenShareRefresh,
             onPressed: state.isLoading ? null : controller.refresh,
           ),
-        ],
+        ),
         actions: [
           StreamButton(
             style: StreamButtonStyle.secondary,
@@ -127,7 +130,7 @@ class _StreamScreenShareDialogState
             child: Text(translations.desktopScreenShareChooseDialogShare),
           ),
         ],
-        child: StreamDesktopScreenShareSelector(controller: controller),
+        content: StreamDesktopScreenShareSelector(controller: controller),
       ),
     );
   }
@@ -186,7 +189,7 @@ class StreamDesktopScreenShareSelector extends StatelessWidget {
         children: [
           StreamTabBar(
             selectedIndex: types.indexOf(state.sourceType),
-            onSelected: (index) => controller.setSourceType(types[index]),
+            onTap: (index) => controller.setSourceType(types[index]),
             tabs: [
               for (final label in labels) StreamTabBarItem(label: label),
             ],

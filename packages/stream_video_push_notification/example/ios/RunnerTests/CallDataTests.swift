@@ -170,6 +170,37 @@ final class CallDataTests: XCTestCase {
         args["ios"] = ["useComplexHandle": true]
         let complex = CallData(args: args)
         XCTAssertNotEqual(complex.getEncryptHandle(), "ada")
-        XCTAssertFalse(complex.getEncryptHandle().isEmpty)
+        XCTAssertEqual(complex.getEncryptHandle().getDecryptHandle()["handle"] as? String, "ada")
+    }
+
+    /// Encrypted by CryptoSwift's `AES(key:iv:)` in earlier versions: handles in Recents from
+    /// them still decrypt, and the same JSON encrypts to the same handle.
+    private let earlierHandle =
+        "MGExMGQzZmYwMWU5MjVmNDNlNWJiYTRjMjU0NjEyMWRkNDJkNjAwZjFkNWJjYTExZmNlZGU5NzMyMmI1Y2M4NzBmZTIzMzhkZjc3NTdhOTQwNjI3ZTBhYjZlZTcxNDJm"
+
+    func testAComplexHandleOfAnEarlierVersionDecrypts() {
+        let decrypted = earlierHandle.getDecryptHandle()
+
+        XCTAssertEqual(decrypted["callerName"] as? String, "Ada")
+        XCTAssertEqual(decrypted["handle"] as? String, "ada")
+    }
+
+    func testAComplexHandleIsEncryptedAsEarlierVersionsDid() {
+        let json = "{\"callerName\":\"Ada\",\"handle\":\"ada\"}"
+
+        XCTAssertEqual(json.encryptHandle(), earlierHandle)
+    }
+
+    func testAPlainHandleDecryptsToItself() {
+        XCTAssertEqual("ada".getDecryptHandle()["handle"] as? String, "ada")
+    }
+
+    func testABase64HandleThatIsNotEncryptedDecryptsToNothing() {
+        XCTAssertTrue("bm90IGpzb24=".getDecryptHandle().isEmpty)
+    }
+
+    func testAComplexHandleOfJSONThatIsNotAnObjectDecryptsToNothing() {
+        XCTAssertTrue("[1]".encryptHandle().getDecryptHandle().isEmpty)
+        XCTAssertTrue("\"ada\"".encryptHandle().getDecryptHandle().isEmpty)
     }
 }

@@ -1,14 +1,3 @@
-/// Object CallEvent.
-class CallEvent {
-  CallEvent(this.body, this.event);
-
-  final Event event;
-  final dynamic body;
-
-  @override
-  String toString() => 'CallEvent( body: $body, event: $event)';
-}
-
 enum Event {
   /// A new PushKit VoIP token, or an empty one when PushKit invalidated it.
   /// iOS only. Reaches both `onEvent`, as `ActionDidUpdateDevicePushTokenVoip`,

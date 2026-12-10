@@ -1,11 +1,11 @@
 package io.getstream.webrtc.flutter;
 
-import org.webrtc.SurfaceTextureHelper;
-import org.webrtc.CapturerObserver;
-import org.webrtc.ThreadUtils;
-import org.webrtc.VideoCapturer;
-import org.webrtc.VideoFrame;
-import org.webrtc.VideoSink;
+import io.getstream.webrtc.SurfaceTextureHelper;
+import io.getstream.webrtc.CapturerObserver;
+import io.getstream.webrtc.ThreadUtils;
+import io.getstream.webrtc.VideoCapturer;
+import io.getstream.webrtc.VideoFrame;
+import io.getstream.webrtc.VideoSink;
 
 import android.annotation.TargetApi;
 import android.content.Context;
@@ -214,6 +214,11 @@ public class OrientationAwareScreenCapturer implements VideoCapturer, VideoSink 
                 Log.e("ScreenCapturer", "Error stopping media projection", e);
             }
         }
+    }
+
+    @Override
+    public synchronized boolean isCapturing() {
+        return virtualDisplay != null;
     }
 
     @Override
