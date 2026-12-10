@@ -49,9 +49,6 @@ void main() {
         (_) => coordinatorEvents,
       );
 
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(
@@ -559,9 +556,6 @@ void main() {
       when(() => mockCoordinatorClient.events).thenAnswer(
         (_) => coordinatorEvents,
       );
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(
