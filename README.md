@@ -21,8 +21,26 @@
 ## Quick Links
 
 - [Register](https://getstream.io/video/) to get an API key for Stream Video
+- [AI Agent Skills](https://getstream.io/agent-skills/docs/skills/stream-flutter/) for Claude Code, Cursor, and Codex
+- [MCP Server](https://mcp.getstream.io/mcp)
 - [Sample apps](https://github.com/GetStream/flutter-video-samples)
 - [Web Demo](https://flutter.getstream.io/video/) of the [dogfooding app](dogfooding)
+
+## Current Version
+
+**v1** is the current major version. Read the [documentation](https://getstream.io/video/docs/flutter/), find the latest release on the [releases page](https://github.com/GetStream/stream-video-flutter/releases), and follow the [migration guide](https://getstream.io/video/docs/flutter/migration-guides/1.0.0/) to upgrade from 0.x.
+
+Newer features include:
+
+- **Closed captions and transcriptions**
+- **Noise cancellation**
+- **Picture in picture**
+- **Livestreaming**: host and watch livestreams, with HLS and RTMP
+- **Ringing calls** with push notifications, and CallKit on iOS
+- **Video filters**, such as background blur
+- **End-to-end encryption**
+- **Multiple simultaneous calls**
+- **Call statistics**
 
 This repository contains code for our [Dart](https://dart.dev/) and [Flutter](https://flutter.dev/) video clients.
 

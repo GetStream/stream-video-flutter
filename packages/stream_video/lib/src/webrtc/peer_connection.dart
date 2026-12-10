@@ -136,13 +136,21 @@ class StreamPeerConnection extends Disposable {
   /// Whether ICE has been connected or completed at least once.
   bool get hasIceEverConnected => _iceHasEverConnected;
 
+  /// How long a gathering round that completed without a local candidate
+  /// waits for a late one before it asks for a rejoin. WebRTC can report
+  /// gathering complete before the network list is known, and then gather
+  /// candidates a few milliseconds later.
+  static const noLocalCandidatesGracePeriod = Duration(seconds: 2);
+
   /// The local candidates of the current ICE gathering round.
   int _localCandidatesGathered = 0;
 
   bool _iceGatheringComplete = false;
 
+  Timer? _noLocalCandidatesTimer;
+
   /// Whether the latest ICE gathering round completed without a single local
-  /// candidate.
+  /// candidate, including during [noLocalCandidatesGracePeriod].
   bool get hasNoLocalCandidates =>
       _iceGatheringComplete && _localCandidatesGathered == 0;
 
@@ -166,6 +174,7 @@ class StreamPeerConnection extends Disposable {
     _recoveryStopped = true;
     iceRestartTimeout?.cancel();
     iceRestartTimeout = null;
+    _cancelNoLocalCandidatesTimer();
   }
 
   /// {@macro onStreamAdded}
@@ -614,6 +623,7 @@ class StreamPeerConnection extends Disposable {
   void _onIceCandidate(rtc.RTCIceCandidate iceCandidate) {
     if (iceCandidate.candidate?.isNotEmpty ?? false) {
       _localCandidatesGathered++;
+      _cancelNoLocalCandidatesTimer();
     }
     onIceCandidate?.call(this, iceCandidate);
   }
@@ -625,22 +635,46 @@ class StreamPeerConnection extends Disposable {
       case rtc.RTCIceGatheringState.RTCIceGatheringStateGathering:
         _localCandidatesGathered = 0;
         _iceGatheringComplete = false;
+        _cancelNoLocalCandidatesTimer();
       case rtc.RTCIceGatheringState.RTCIceGatheringStateComplete:
         _iceGatheringComplete = true;
         if (_localCandidatesGathered > 0 || _iceHasEverConnected) return;
         if (_recoveryStopped) return;
 
-        _logger.w(
-          () => '[onIceGatheringState] #$type; no local candidates gathered',
+        _logger.v(
+          () =>
+              '[onIceGatheringState] #$type; complete without local '
+              'candidates, waiting for a late one',
         );
-        onReconnectionNeeded?.call(
-          this,
-          SfuReconnectionStrategy.rejoin,
-          ReconnectionNeededReason.noLocalCandidates,
+        _noLocalCandidatesTimer?.cancel();
+        _noLocalCandidatesTimer = Timer(
+          noLocalCandidatesGracePeriod,
+          _onNoLocalCandidatesTimeout,
         );
       case rtc.RTCIceGatheringState.RTCIceGatheringStateNew:
         break;
     }
+  }
+
+  void _onNoLocalCandidatesTimeout() {
+    _noLocalCandidatesTimer = null;
+    if (!hasNoLocalCandidates || _iceHasEverConnected || _recoveryStopped) {
+      return;
+    }
+
+    _logger.w(
+      () => '[onIceGatheringState] #$type; no local candidates gathered',
+    );
+    onReconnectionNeeded?.call(
+      this,
+      SfuReconnectionStrategy.rejoin,
+      ReconnectionNeededReason.noLocalCandidates,
+    );
+  }
+
+  void _cancelNoLocalCandidatesTimer() {
+    _noLocalCandidatesTimer?.cancel();
+    _noLocalCandidatesTimer = null;
   }
 
   void _onIceConnectionState(rtc.RTCIceConnectionState state) {
@@ -653,6 +687,7 @@ class StreamPeerConnection extends Disposable {
         state == rtc.RTCIceConnectionState.RTCIceConnectionStateCompleted;
     if (isConnected && !_iceHasEverConnected) {
       _iceHasEverConnected = true;
+      _cancelNoLocalCandidatesTimer();
       onIceConnected?.call(this);
     }
 
@@ -812,6 +847,7 @@ class StreamPeerConnection extends Disposable {
     _dropRtcCallbacks();
     iceRestartTimeout?.cancel();
     iceRestartTimeout = null;
+    _cancelNoLocalCandidatesTimer();
     onStreamAdded = null;
     onRenegotiationNeeded = null;
     onReconnectionNeeded = null;

@@ -39,7 +39,7 @@ final m3eStreamIcons = const StreamIcons().copyWith(
   delete: Icons.delete_rounded,
   download: Icons.download_rounded,
   edit: Icons.edit_rounded,
-  effectsFill: Icons.auto_awesome_rounded,
+  sparkleFill: Icons.auto_awesome_rounded,
   emoji: Icons.emoji_emotions_rounded,
   emojiAdd: Icons.add_reaction_rounded,
   emojiAddFill: Icons.add_reaction_rounded,

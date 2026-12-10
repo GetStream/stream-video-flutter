@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';
 
 /// Configures how the SDK handles `call.moderation` events.
@@ -69,9 +67,9 @@ final class VideoModerationConfig {
 
   final Duration? duration;
 
-  final VoidCallback? onApply;
+  final void Function()? onApply;
   final void Function(String)? onWarning;
-  final VoidCallback? onClear;
+  final void Function()? onClear;
 
   /// A copy of this config with the given fields replaced.
   ///
@@ -82,9 +80,9 @@ final class VideoModerationConfig {
     bool? muteVideo,
     VideoFilter? Function()? filter,
     Duration? Function()? duration,
-    VoidCallback? Function()? onApply,
+    void Function()? Function()? onApply,
     void Function(String)? Function()? onWarning,
-    VoidCallback? Function()? onClear,
+    void Function()? Function()? onClear,
   }) {
     return VideoModerationConfig(
       muteAudio: muteAudio ?? this.muteAudio,

@@ -406,6 +406,7 @@ class RingingControllerTest {
         controller.onAccept(bundle)
         controller.onDecline(bundle)
         controller.onEnded(bundle)
+        controller.onIncoming(bundle)
         controller.showMissedCall(bundle)
 
         verify(exactly = 4) { ringTimer.cancel(CALL_ID) }
@@ -509,15 +510,16 @@ class RingingControllerTest {
     }
 
     @Test
-    fun `showMissedCall for a call it does not store clears its ring and reports nothing`() {
+    fun `showMissedCall for a call it does not store only shows the notification`() {
         val data = bundle
 
         controller.showMissedCall(data)
 
-        verify { ringTimer.cancel(CALL_ID) }
-        verify { notifications.clearIncomingNotification(any(), false) }
-        verify { telecom.disconnect(CALL_ID, DisconnectCause.MISSED) }
         verify { notifications.showMissCallNotification(data) }
+        // Nothing rang for it here, so Telecom never had its id.
+        verify(exactly = 0) { telecom.disconnect(any(), any()) }
+        verify(exactly = 0) { notifications.clearIncomingNotification(any(), any()) }
+        verify(exactly = 0) { ringTimer.cancel(any()) }
         assertEquals(emptyList<String>(), eventNames())
     }
 
