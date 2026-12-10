@@ -227,7 +227,7 @@
 
 ### 🔄 Changed
 
-- A `LivestreamPlayer` without `allowDiagnostics` no longer waits for a possible double tap before handling a tap.
+- Taps on a `LivestreamPlayer` without `allowDiagnostics` are handled at once.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
