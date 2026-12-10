@@ -219,6 +219,63 @@ void main() {
     );
 
     test(
+      'a track received before it is published stays received once the '
+      'participant joins',
+      () {
+        final sfuParticipant = SfuParticipant(
+          userId: 'remote-user',
+          userName: 'Remote User',
+          userImage: '',
+          sessionId: 'remote-session',
+          custom: const {},
+          customData: const {},
+          publishedTracks: const [],
+          joinedAt: DateTime.now(),
+          trackLookupPrefix: 'remote-track-123',
+          connectionQuality: SfuConnectionQuality.excellent,
+          isSpeaking: false,
+          isDominantSpeaker: false,
+          audioLevel: 0,
+          roles: const [],
+          participantSource: SfuParticipantSource.webrtc,
+        );
+
+        // The media arrives first, then the track published event, both
+        // before the participant is known.
+        stateNotifier
+          ..rtcUpdateSubscriberTrack(
+            trackIdPrefix: 'remote-track-123',
+            trackType: SfuTrackType.video,
+          )
+          ..sfuTrackPublished(
+            SfuTrackPublishedEvent(
+              userId: 'remote-user',
+              sessionId: 'remote-session',
+              trackType: SfuTrackType.video,
+              participant: sfuParticipant,
+            ),
+          )
+          ..sfuParticipantJoined(
+            SfuParticipantJoinedEvent(
+              callCid: 'test:test-call',
+              participant: sfuParticipant,
+            ),
+          );
+
+        final videoTrack =
+            stateNotifier
+                    .state
+                    .callParticipants
+                    .single
+                    .publishedTracks[SfuTrackType.video]!
+                as RemoteTrackState;
+        expect(videoTrack.subscribed, isTrue);
+        expect(videoTrack.received, isTrue);
+        expect(videoTrack.muted, isFalse);
+      },
+    );
+
+    test(
       'multiple tracks buffered for same participant',
       () {
         // Arrange
