@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
-import 'hls_video_view.dart';
+import 'stream_hls_player.dart';
 
 /// Shows the HLS stream of a call the backend sent to HLS.
 ///
@@ -33,10 +33,10 @@ class StreamHlsVideoRenderer extends StatelessWidget {
       call: call,
       selector: _playbackType,
       builder: (context, playbackType) {
+        // A call joined with StreamHlsPlayerFactory has only players of
+        // this package; one from another factory shows nothing.
         final player = playbackType.isHls ? hlsPlayerOf(call) : null;
-        if (player == null || player is! HlsVideoView) {
-          return const SizedBox.shrink();
-        }
+        if (player is! StreamHlsPlayer) return const SizedBox.shrink();
         return _HlsVideo(key: ObjectKey(player), player: player, fit: fit);
       },
     );
@@ -46,7 +46,7 @@ class StreamHlsVideoRenderer extends StatelessWidget {
 class _HlsVideo extends StatefulWidget {
   const _HlsVideo({super.key, required this.player, required this.fit});
 
-  final HlsPlayer player;
+  final StreamHlsPlayer player;
   final BoxFit fit;
 
   @override
@@ -62,6 +62,6 @@ class _HlsVideoState extends State<_HlsVideo> {
 
   @override
   Widget build(BuildContext context) {
-    return (widget.player as HlsVideoView).buildVideo(widget.fit);
+    return widget.player.buildVideo(widget.fit);
   }
 }
