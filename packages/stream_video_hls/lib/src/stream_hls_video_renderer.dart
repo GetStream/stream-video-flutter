@@ -130,9 +130,9 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
     _pictureInPicturePlayer = player;
     unawaited(
       player.addPictureInPictureRequest().catchError(
-        (Object e) => streamLog.w(
+        (Object e, StackTrace st) => streamLog.w(
           'SV:StreamHlsVideoRenderer',
-          () => 'Setting up picture in picture failed: $e',
+          () => 'Setting up picture in picture failed: $e\n$st',
         ),
       ),
     );
@@ -164,9 +164,9 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
             fill: fit == VideoFit.cover,
           )
           .catchError(
-            (Object e) => streamLog.w(
+            (Object e, StackTrace st) => streamLog.w(
               'SV:StreamHlsVideoRenderer',
-              () => 'Reporting the picture-in-picture frame failed: $e',
+              () => 'Reporting the picture-in-picture frame failed: $e\n$st',
             ),
           ),
     );
@@ -180,9 +180,9 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
       (player as MethodChannelHlsPlayer)
           .removePictureInPictureRequest()
           .catchError(
-            (Object e) => streamLog.w(
+            (Object e, StackTrace st) => streamLog.w(
               'SV:StreamHlsVideoRenderer',
-              () => 'Stopping picture in picture failed: $e',
+              () => 'Stopping picture in picture failed: $e\n$st',
             ),
           ),
     );
