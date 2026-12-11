@@ -42,9 +42,11 @@ abstract final class HlsJsEvents {
 }
 
 /// The hls.js config: playlists and segments are retried with a 1 to 5 s
-/// backoff until they load, except a 4xx other than 408 and 429.
+/// backoff until they load, except a 4xx other than 408 and 429. Segments
+/// are transmuxed in the worker at [workerPath], or on the main thread when
+/// it does not load.
 @internal
-JSObject hlsJsConfig() {
+JSObject hlsJsConfig({String? workerPath}) {
   final retryUntilLoaded = JSObject()
     ..['maxNumRetry'] = double.infinity.toJS
     ..['retryDelayMs'] = 1000.toJS
@@ -80,7 +82,8 @@ JSObject hlsJsConfig() {
     ..['liveSyncDurationCount'] = 3.toJS
     ..['liveMaxLatencyDurationCount'] = 6.toJS
     ..['backBufferLength'] = 10.toJS
-    ..['capLevelToPlayerSize'] = false.toJS;
+    ..['capLevelToPlayerSize'] = false.toJS
+    ..['workerPath'] = workerPath?.toJS;
 }
 
 /// Whether an HTTP [status] will not change on a retry.
