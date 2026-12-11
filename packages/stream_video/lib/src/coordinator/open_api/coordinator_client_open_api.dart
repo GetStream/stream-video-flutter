@@ -747,7 +747,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
         ),
       );
     } catch (e, stk) {
-      _logger.w(() => '[reportHlsStats] failed: $e');
+      _logger.w(() => '[reportHlsStats] failed: $e\n$stk');
       return Result.failure(StreamVideoExceptions.compose(e, stk), stk);
     }
   }
