@@ -1,0 +1,26 @@
+import 'package:flutter/widgets.dart';
+import 'package:stream_video_flutter/stream_video_flutter.dart';
+
+void migrate(Call call, Widget child) {
+  StreamLivestreamMuteButton(
+    call: call,
+    unmutedIconTheme: const IconThemeData(),
+    mutedIconTheme: const IconThemeData(),
+  );
+
+  final player = LivestreamPlayer(call: call, showMuteToggle: true);
+  player.showMuteToggle;
+
+  StreamLivestreamTile(call: call, showMuteToggle: true, child: child);
+
+  final props = StreamLivestreamTileProps(
+    call: call,
+    showMuteToggle: true,
+    child: child,
+  );
+  props.showMuteToggle;
+  props.copyWith(showMuteToggle: false);
+
+  const style = StreamLivestreamTileStyle(showMuteToggle: true);
+  style.showMuteToggle;
+}

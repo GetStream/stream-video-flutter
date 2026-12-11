@@ -40,7 +40,7 @@ enum LivestreamJoinBehaviour {
 ///
 /// The call duration sits in the app bar. The video is shown in a
 /// [StreamLivestreamTile], whose toolbar shows whether the call is live, the
-/// viewer count and a fullscreen button, plus a speakerphone toggle when one
+/// viewer count and a fullscreen button, plus a mute toggle when one
 /// is asked for. Before the call goes live and after it ends, a status card
 /// takes the video's place.
 class LivestreamPlayer extends StatefulWidget {
@@ -73,7 +73,8 @@ class LivestreamPlayer extends StatefulWidget {
     this.showParticipantCount,
     this.includeAnonymousParticipants = true,
     this.showLiveIndicator,
-    this.showSpeakerphoneToggle,
+    bool? showMuteToggle,
+    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
     this.showRecordingsWhenEnded = false,
     this.backButtonBuilder,
     this.livestreamEndedWidgetBuilder,
@@ -98,7 +99,11 @@ class LivestreamPlayer extends StatefulWidget {
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
     this.leaveCallOnDispose = true,
-  });
+  }) : assert(
+         showMuteToggle == null || showSpeakerphoneToggle == null,
+         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
+       ),
+       showMuteToggle = showMuteToggle ?? showSpeakerphoneToggle;
 
   /// The livestream call to display.
   final Call call;
@@ -144,11 +149,15 @@ class LivestreamPlayer extends StatefulWidget {
   /// Falls back to [StreamLivestreamTileStyle.showLiveIndicator], then true.
   final bool? showLiveIndicator;
 
-  /// Whether the toolbar shows the speakerphone toggle.
+  /// Whether the toolbar shows the mute toggle.
   ///
-  /// Falls back to [StreamLivestreamTileStyle.showSpeakerphoneToggle], then
+  /// Falls back to [StreamLivestreamTileStyle.showMuteToggle], then
   /// false.
-  final bool? showSpeakerphoneToggle;
+  final bool? showMuteToggle;
+
+  /// Whether the toolbar shows the mute toggle.
+  @Deprecated('Use showMuteToggle instead.')
+  bool? get showSpeakerphoneToggle => showMuteToggle;
 
   /// Whether the livestream's recordings are listed when it has ended.
   ///
@@ -593,7 +602,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
               showLiveIndicator: widget.showLiveIndicator,
               showSpectatorsIndicator: widget.showParticipantCount,
               includeAnonymousParticipants: widget.includeAnonymousParticipants,
-              showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
+              showMuteToggle: widget.showMuteToggle,
               onFullscreenTapped: () {
                 if (widget.onFullscreenTapped != null) {
                   widget.onFullscreenTapped?.call();

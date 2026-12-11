@@ -82,10 +82,10 @@ class LivestreamInfo extends StatelessWidget {
     final participantIconTheme = IconThemeData(
       color: colorTheme.livestreamCallControlsColor,
     ).merge(theme.participantIconTheme);
-    final speakerphoneEnabledIconTheme = IconThemeData(
+    final unmutedIconTheme = IconThemeData(
       color: colorTheme.livestreamCallControlsColor,
     ).merge(theme.speakerEnabledIconTheme);
-    final speakerphoneDisabledIconTheme = IconThemeData(
+    final mutedIconTheme = IconThemeData(
       color: colorTheme.livestreamCallControlsColor,
     ).merge(theme.speakerDisabledIconTheme);
     final expandIconTheme = IconThemeData(
@@ -175,11 +175,10 @@ class LivestreamInfo extends StatelessWidget {
               ),
               Row(
                 children: [
-                  LivestreamSpeakerphoneOption(
+                  StreamLivestreamMuteButton(
                     call: call,
-                    enabledSpeakerphoneIconTheme: speakerphoneEnabledIconTheme,
-                    disabledSpeakerphoneIconTheme:
-                        speakerphoneDisabledIconTheme,
+                    unmutedIconTheme: unmutedIconTheme,
+                    mutedIconTheme: mutedIconTheme,
                   ),
                   IconButton(
                     onPressed: onFullscreenTapped,

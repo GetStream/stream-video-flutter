@@ -87,7 +87,7 @@ void main() {
   Future<_MockCall> pumpOption(WidgetTester tester) async {
     final call = _MockCall();
     await tester.pumpWidget(
-      TestWrapper(child: LivestreamSpeakerphoneOption(call: call)),
+      TestWrapper(child: StreamLivestreamMuteButton(call: call)),
     );
     return call;
   }

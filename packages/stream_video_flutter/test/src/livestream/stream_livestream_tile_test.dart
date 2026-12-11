@@ -44,7 +44,7 @@ void main() {
       tester,
       StreamLivestreamTile(
         call: call,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         child: const Text('video'),
       ),
     );
@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets(
-    'leaves the speakerphone toggle out where playout cannot pause',
+    'leaves the mute toggle out where playout cannot pause',
     (tester) async {
       overrideAudioPlayoutPauseSupport(supported: false);
 
@@ -63,12 +63,12 @@ void main() {
         tester,
         StreamLivestreamTile(
           call: call,
-          showSpeakerphoneToggle: true,
+          showMuteToggle: true,
           child: const Text('video'),
         ),
       );
 
-      expect(find.byType(LivestreamSpeakerphoneOption), findsNothing);
+      expect(find.byType(StreamLivestreamMuteButton), findsNothing);
     },
   );
 
@@ -79,7 +79,7 @@ void main() {
       tester,
       StreamLivestreamTile(
         call: call,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         child: const SizedBox(),
       ),
     );
@@ -93,7 +93,7 @@ void main() {
       tester,
       StreamLivestreamTile(
         call: call,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         onFullscreenTapped: () => taps++,
         child: const SizedBox(),
       ),
@@ -120,7 +120,7 @@ void main() {
               height: 482,
               child: StreamLivestreamTile(
                 call: call,
-                showSpeakerphoneToggle: false,
+                showMuteToggle: false,
                 onFullscreenTapped: () {},
                 child: const SizedBox(),
               ),
@@ -153,7 +153,7 @@ void main() {
             height: 482,
             child: StreamLivestreamTile(
               call: call,
-              showSpeakerphoneToggle: false,
+              showMuteToggle: false,
               onFullscreenTapped: () {},
               child: const SizedBox(),
             ),
@@ -186,7 +186,7 @@ void main() {
         call: call,
         showLiveIndicator: false,
         showSpectatorsIndicator: false,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         child: const SizedBox(),
       ),
     );
@@ -202,7 +202,7 @@ void main() {
       tester,
       StreamLivestreamTile(
         call: call,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         child: const SizedBox(),
       ),
     );
@@ -238,7 +238,7 @@ void main() {
             height: 300,
             child: StreamLivestreamTile(
               call: call,
-              showSpeakerphoneToggle: false,
+              showMuteToggle: false,
               onFullscreenTapped: () {},
               child: const SizedBox(),
             ),
@@ -260,7 +260,7 @@ void main() {
         tester,
         StreamLivestreamTile(
           call: call,
-          showSpeakerphoneToggle: false,
+          showMuteToggle: false,
           onFullscreenTapped: () {},
           child: const SizedBox(),
         ),
@@ -273,7 +273,7 @@ void main() {
         StreamLivestreamTile(
           call: call,
           isFullscreen: true,
-          showSpeakerphoneToggle: false,
+          showMuteToggle: false,
           onFullscreenTapped: () {},
           child: const SizedBox(),
         ),
@@ -294,7 +294,7 @@ void main() {
         style: const StreamLivestreamTileStyle(
           showLiveIndicator: false,
           showSpectatorsIndicator: false,
-          showSpeakerphoneToggle: false,
+          showMuteToggle: false,
         ),
         child: const SizedBox(),
       ),
@@ -302,10 +302,10 @@ void main() {
 
     expect(find.byType(StreamLiveIndicator), findsNothing);
     expect(find.byType(StreamSpectatorsIndicator), findsOneWidget);
-    expect(find.byType(LivestreamSpeakerphoneOption), findsNothing);
+    expect(find.byType(StreamLivestreamMuteButton), findsNothing);
   });
 
-  group('speakerphone toggle', () {
+  group('mute toggle', () {
     const webrtcMethods = MethodChannel('FlutterWebRTC.Method');
     const webrtcEvents = EventChannel('FlutterWebRTC.Event');
 
@@ -334,7 +334,7 @@ void main() {
         StreamLivestreamTile(call: call, child: const SizedBox()),
       );
 
-      expect(find.byType(LivestreamSpeakerphoneOption), findsNothing);
+      expect(find.byType(StreamLivestreamMuteButton), findsNothing);
     });
 
     testWidgets('shows when the props ask for it', (tester) async {
@@ -342,12 +342,12 @@ void main() {
         tester,
         StreamLivestreamTile(
           call: call,
-          showSpeakerphoneToggle: true,
+          showMuteToggle: true,
           child: const SizedBox(),
         ),
       );
 
-      expect(find.byType(LivestreamSpeakerphoneOption), findsOneWidget);
+      expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
     });
 
     testWidgets('shows when the style asks for it', (tester) async {
@@ -355,13 +355,42 @@ void main() {
         tester,
         StreamLivestreamTile(
           call: call,
-          style: const StreamLivestreamTileStyle(showSpeakerphoneToggle: true),
+          style: const StreamLivestreamTileStyle(showMuteToggle: true),
           child: const SizedBox(),
         ),
       );
 
-      expect(find.byType(LivestreamSpeakerphoneOption), findsOneWidget);
+      expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
     });
+
+    testWidgets('still shows for the deprecated showSpeakerphoneToggle', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        StreamLivestreamTile(
+          call: call,
+          // ignore: deprecated_member_use_from_same_package
+          showSpeakerphoneToggle: true,
+          child: const SizedBox(),
+        ),
+      );
+
+      expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
+    });
+  });
+
+  test('the deprecated showSpeakerphoneToggle forwards to showMuteToggle', () {
+    // ignore: deprecated_member_use_from_same_package
+    const style = StreamLivestreamTileStyle(showSpeakerphoneToggle: true);
+    expect(style.showMuteToggle, isTrue);
+
+    final props = StreamLivestreamTileProps(
+      call: call,
+      child: const SizedBox(),
+      // ignore: deprecated_member_use_from_same_package
+    ).copyWith(showSpeakerphoneToggle: true);
+    expect(props.showMuteToggle, isTrue);
   });
 
   testWidgets('the widget style beats the local theme', (tester) async {
@@ -369,7 +398,7 @@ void main() {
       tester,
       StreamLivestreamTile(
         call: call,
-        showSpeakerphoneToggle: false,
+        showMuteToggle: false,
         style: const StreamLivestreamTileStyle(leadingSpacing: 4),
         child: const SizedBox(),
       ),
@@ -393,7 +422,7 @@ void main() {
             ),
             child: StreamLivestreamTile(
               call: call,
-              showSpeakerphoneToggle: false,
+              showMuteToggle: false,
               style: const StreamLivestreamTileStyle(leadingSpacing: 6),
               child: const SizedBox(),
             ),

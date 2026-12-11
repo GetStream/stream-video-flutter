@@ -833,3 +833,127 @@ transforms:
         newName: "floatingSelfViewBuilder"
 
   #endregion Floating self-view
+
+  #region Livestream mute toggle
+  # The livestream toggle mutes the stream's audio rather than switching
+  # between speaker and earpiece, so it is named after muting.
+
+  - title: "rename the icon themes on LivestreamSpeakerphoneOption"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "LivestreamSpeakerphoneOption"
+    changes:
+      - kind: "renameParameter"
+        oldName: "enabledSpeakerphoneIconTheme"
+        newName: "unmutedIconTheme"
+      - kind: "renameParameter"
+        oldName: "disabledSpeakerphoneIconTheme"
+        newName: "mutedIconTheme"
+
+  - title: "replace LivestreamSpeakerphoneOption with StreamLivestreamMuteButton"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      class: "LivestreamSpeakerphoneOption"
+    changes:
+      - kind: "rename"
+        newName: "StreamLivestreamMuteButton"
+
+  - title: "rename showSpeakerphoneToggle to showMuteToggle on LivestreamPlayer"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "LivestreamPlayer"
+    changes:
+      - kind: "renameParameter"
+        oldName: "showSpeakerphoneToggle"
+        newName: "showMuteToggle"
+
+  - title: "rename showSpeakerphoneToggle to showMuteToggle on StreamLivestreamTile"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "StreamLivestreamTile"
+    changes:
+      - kind: "renameParameter"
+        oldName: "showSpeakerphoneToggle"
+        newName: "showMuteToggle"
+
+  - title: "rename showSpeakerphoneToggle to showMuteToggle on StreamLivestreamTileProps"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "StreamLivestreamTileProps"
+    changes:
+      - kind: "renameParameter"
+        oldName: "showSpeakerphoneToggle"
+        newName: "showMuteToggle"
+
+  - title: "rename showSpeakerphoneToggle to showMuteToggle on StreamLivestreamTileStyle"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "StreamLivestreamTileStyle"
+    changes:
+      - kind: "renameParameter"
+        oldName: "showSpeakerphoneToggle"
+        newName: "showMuteToggle"
+
+  - title: "rename showSpeakerphoneToggle to showMuteToggle in StreamLivestreamTileProps.copyWith"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      method: "copyWith"
+      inClass: "StreamLivestreamTileProps"
+    changes:
+      - kind: "renameParameter"
+        oldName: "showSpeakerphoneToggle"
+        newName: "showMuteToggle"
+
+  - title: "replace LivestreamPlayer.showSpeakerphoneToggle with showMuteToggle"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      getter: "showSpeakerphoneToggle"
+      inClass: "LivestreamPlayer"
+    changes:
+      - kind: "rename"
+        newName: "showMuteToggle"
+
+  - title: "replace StreamLivestreamTileProps.showSpeakerphoneToggle with showMuteToggle"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      getter: "showSpeakerphoneToggle"
+      inClass: "StreamLivestreamTileProps"
+    changes:
+      - kind: "rename"
+        newName: "showMuteToggle"
+
+  - title: "replace StreamLivestreamTileStyle.showSpeakerphoneToggle with showMuteToggle"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      getter: "showSpeakerphoneToggle"
+      inClass: "StreamLivestreamTileStyle"
+    changes:
+      - kind: "rename"
+        newName: "showMuteToggle"
+
+  #endregion Livestream mute toggle
