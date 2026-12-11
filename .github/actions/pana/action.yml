@@ -31,6 +31,7 @@ runs:
           yq eval '.dependencies.stream_webrtc_flutter = {"path": "../../webrtc/stream_webrtc_flutter"}' -i packages/stream_video/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_interface = {"path": "../../webrtc/stream_webrtc_interface"}' -i packages/stream_video/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_flutter = {"path": "../../webrtc/stream_webrtc_flutter"}' -i packages/stream_video_filters/pubspec.yaml
+          yq eval '.dependencies.stream_dart_webrtc = {"path": "../../webrtc/stream_dart_webrtc"}' -i packages/stream_video_flutter/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_flutter = {"path": "../../webrtc/stream_webrtc_flutter"}' -i packages/stream_video_flutter/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_flutter = {"path": "../../webrtc/stream_webrtc_flutter"}' -i packages/stream_video_noise_cancellation/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_flutter = {"path": "../../webrtc/stream_webrtc_flutter"}' -i packages/stream_video_push_notification/pubspec.yaml

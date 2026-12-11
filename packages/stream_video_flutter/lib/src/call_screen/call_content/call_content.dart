@@ -227,7 +227,7 @@ class _StreamCallContentState extends State<StreamCallContent> {
           const SizedBox.shrink();
     }
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor:
           theme.callContentTheme.callContentBackgroundColor ??
           context.streamColorScheme.backgroundApp,
@@ -256,6 +256,23 @@ class _StreamCallContentState extends State<StreamCallContent> {
       ),
       extendBody: widget.extendBody,
       bottomNavigationBar: _buildControls(context),
+    );
+
+    return _withWebPictureInPicture(scaffold);
+  }
+
+  // Around the whole screen, so widgets in it, such as call controls or a
+  // tile's menu, can open the window through
+  // StreamPictureInPictureWebController.
+  Widget _withWebPictureInPicture(Widget screen) {
+    if (!CurrentPlatform.isWeb ||
+        !widget.pictureInPictureConfiguration.enablePictureInPicture) {
+      return screen;
+    }
+    return StreamPictureInPictureWebView(
+      call: call,
+      configuration: widget.pictureInPictureConfiguration,
+      child: screen,
     );
   }
 

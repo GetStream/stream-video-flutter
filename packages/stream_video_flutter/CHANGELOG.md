@@ -12,6 +12,10 @@
 - Added `callControlsRaiseHand` to the localizations, in English and Dutch.
 - Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
 - Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
+- Added picture-in-picture on the web, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
+- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`, to open and close the window from the call screen.
+- Added `pictureInPictureOpen` and `pictureInPictureClose` to the localizations, in English and Dutch.
+- Added `context.streamVideoTranslations`, the SDK's strings with an English fallback.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
 - Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.
