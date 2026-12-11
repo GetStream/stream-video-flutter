@@ -46,6 +46,9 @@ class _FakeBrowser implements PictureInPictureBrowser {
   // The window reports its closing later, as the browser does.
   bool closesLater = false;
 
+  // The browser refuses the video window.
+  bool refusesVideoWindow = false;
+
   @override
   bool get isDocumentWindowSupported => false;
 
@@ -83,18 +86,13 @@ class _FakeBrowser implements PictureInPictureBrowser {
   ) => prepared.add((track: track, placeholder: placeholder));
 
   @override
-  Future<bool> loadVideoWindow(
-    rtc.MediaStreamTrack? track,
-    VideoWindowPlaceholder? placeholder,
-  ) async => track != null || placeholder != null;
-
-  @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
   ) async {
     if (track == null && placeholder == null) return false;
     await openGate?.future;
+    if (refusesVideoWindow) return false;
     opened = (track: track, placeholder: placeholder);
     videoWindowOpen = true;
     return true;
@@ -105,6 +103,9 @@ class _FakeBrowser implements PictureInPictureBrowser {
     if (!videoWindowOpen || closesLater) return;
     reportClosed();
   }
+
+  @override
+  void closeDocumentWindow() {}
 
   void reportClosed() {
     videoWindowOpen = false;
@@ -427,6 +428,21 @@ void main() {
       emitter.value = stateWith([participant('b', video: true)]);
       await tester.pump();
       expect(browser().prepared.last.track, b);
+    });
+
+    testWidgets('is loaded again after the browser refused the window', (
+      tester,
+    ) async {
+      final a = trackOf('a', SfuTrackType.video);
+      emitter.value = stateWith([participant('a', video: true)]);
+      final controller = await pumpView(tester);
+      browser()
+        ..refusesVideoWindow = true
+        ..prepared.clear();
+
+      expect(await controller.open(), isFalse);
+      expect(controller.isOpen, isFalse);
+      expect(browser().prepared.single.track, a);
     });
 
     testWidgets('is not loaded ahead when the browser never asks for it', (

@@ -52,12 +52,6 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   ) {}
 
   @override
-  Future<bool> loadVideoWindow(
-    rtc.MediaStreamTrack? track,
-    VideoWindowPlaceholder? placeholder,
-  ) async => false;
-
-  @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
@@ -65,6 +59,9 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
 
   @override
   void close() {}
+
+  @override
+  void closeDocumentWindow() {}
 
   @override
   void dispose() {}

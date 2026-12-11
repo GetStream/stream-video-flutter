@@ -313,24 +313,6 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   static const _loadTimeout = Duration(seconds: 3);
 
   @override
-  Future<bool> loadVideoWindow(
-    rtc.MediaStreamTrack? track,
-    VideoWindowPlaceholder? placeholder,
-  ) async {
-    if (track == null && placeholder == null) return false;
-    final video = _video ??= _createVideo();
-    _setVideoSource(track, placeholder);
-    if (video.readyState >= web.HTMLMediaElement.HAVE_METADATA) return true;
-    try {
-      await video.onLoadedMetadata.first.timeout(_loadTimeout);
-      return true;
-    } on TimeoutException {
-      _logger.w(() => '[loadVideoWindow] the video did not load');
-      return false;
-    }
-  }
-
-  @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
@@ -525,13 +507,7 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   @override
   void close() {
     _closes++;
-    final pipWindow = _documentWindow;
-    if (pipWindow != null) {
-      // Handled here rather than in its `pagehide` handler, which then finds
-      // nothing left to do.
-      pipWindow.callMethod('close'.toJS);
-      _onDocumentWindowClosed();
-    }
+    closeDocumentWindow();
     final video = _video;
     if (video != null && web.document.pictureInPictureElement == video) {
       _exitVideoWindow(video);
@@ -539,6 +515,16 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
       // Already gone without the browser saying so.
       _onVideoWindowClosed();
     }
+  }
+
+  @override
+  void closeDocumentWindow() {
+    final pipWindow = _documentWindow;
+    if (pipWindow == null) return;
+    // Handled here rather than in its `pagehide` handler, which then finds
+    // nothing left to do.
+    pipWindow.callMethod('close'.toJS);
+    _onDocumentWindowClosed();
   }
 
   void _exitVideoWindow(web.HTMLVideoElement video) {

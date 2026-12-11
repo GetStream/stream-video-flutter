@@ -98,8 +98,8 @@ class StreamPictureInPictureWebController extends ChangeNotifier {
   /// [PictureInPictureConfiguration.sort]. Returns whether it opened, and
   /// false in browsers without `<video>` picture-in-picture.
   ///
-  /// A participants window that is open closes once the video is ready to
-  /// take its place; a video window that is open switches to [participant].
+  /// A participants window that is open closes once the video window has
+  /// opened; a video window that is open switches to [participant].
   /// Otherwise, like [open], the browser only allows this from a user's tap
   /// or click.
   ///
@@ -143,7 +143,7 @@ final class _NoWindow extends _WindowState {
 
 // A window the browser was asked for and has not answered yet. With [view],
 // a video window that takes the place of the participants window, which
-// stays until the video has loaded.
+// stays until the video window has opened.
 final class _OpeningWindow extends _WindowState {
   const _OpeningWindow({this.view});
 
@@ -433,12 +433,14 @@ class _StreamPictureInPictureWebViewState
       _window is _OpeningWindow;
 
   // Goes back to the participants window the video window was to replace,
-  // when it is still open.
+  // when it is still open. A video window that did not open may have let go
+  // of its source, which is loaded again.
   void _openingFailed(PictureInPictureBrowser browser) {
     if (!identical(browser, _browser)) return;
     if (_window case _OpeningWindow(:final view)) {
       _window = view == null ? const _NoWindow() : _DocumentWindow(view);
     }
+    if (mounted) _updateVideoWindow();
   }
 
   Future<bool> _open() async {
@@ -487,37 +489,12 @@ class _StreamPictureInPictureWebViewState
     final browser = _browser;
     _window = _OpeningWindow(view: window.view);
     try {
-      // Nothing is waited for without a participants window, so the video
-      // window is asked for while the tap is still being handled.
-      final replaced =
-          window.view == null || await _replaceDocumentWindow(browser, key);
-      if (replaced && await _openVideoWindow(browser, key)) return true;
+      if (await _openVideoWindow(browser, key)) return true;
     } catch (e, stackTrace) {
       _logger.e(() => '[openFor] failed: $e\n$stackTrace');
     }
     _openingFailed(browser);
     return false;
-  }
-
-  // One window at a time: the participants window gives way to the video
-  // window, once the video has loaded, so a video that does not load leaves
-  // the participants window open. Returns whether the video window can open.
-  Future<bool> _replaceDocumentWindow(
-    PictureInPictureBrowser browser,
-    String participantKey,
-  ) async {
-    final source = _videoWindowSource(participantKey);
-    _reportViewport(source);
-    final loaded = await browser.loadVideoWindow(
-      source.video?.track,
-      source.placeholder,
-    );
-    if (!loaded || !_isStillOpening(browser)) {
-      if (!_disposing) _viewport.release();
-      return false;
-    }
-    browser.close();
-    return true;
   }
 
   Future<bool> _openDocumentWindow(PictureInPictureBrowser browser) async {
@@ -567,6 +544,9 @@ class _StreamPictureInPictureWebViewState
       browser.close();
       return false;
     }
+    // One window at a time: the participants window gives way once the video
+    // window is open, so a video window that does not open leaves it there.
+    browser.closeDocumentWindow();
     setState(() => _window = _VideoWindow(participantKey: participantKey));
     _controller._changed();
     return true;
@@ -679,8 +659,8 @@ class _StreamPictureInPictureWebViewState
     if (browser.lastWindowSize case final size?) _lastWindowSize = size;
     final window = _window;
     final view = window.view;
-    // A participants window closed while a video loads to replace it: the
-    // video window still opens.
+    // A participants window closed while the video window that replaces it
+    // opens: the video window still opens.
     _window = window is _OpeningWindow
         ? const _OpeningWindow()
         : const _NoWindow();

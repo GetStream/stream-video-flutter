@@ -62,13 +62,6 @@ abstract interface class PictureInPictureBrowser {
     VideoWindowPlaceholder? placeholder,
   );
 
-  /// Loads [track] into the video the window would show, or draws
-  /// [placeholder] when there is no track, returning whether it loaded.
-  Future<bool> loadVideoWindow(
-    rtc.MediaStreamTrack? track,
-    VideoWindowPlaceholder? placeholder,
-  );
-
   /// Opens a window showing [track], or [placeholder] when there is none,
   /// returning whether it opened. A window [close] was called for while it
   /// opened does not open.
@@ -79,6 +72,9 @@ abstract interface class PictureInPictureBrowser {
 
   /// Closes the open window.
   void close();
+
+  /// Closes the window holding a Flutter view, leaving a video window open.
+  void closeDocumentWindow();
 
   /// Closes the open window and lets go of the video it shows.
   void dispose();
