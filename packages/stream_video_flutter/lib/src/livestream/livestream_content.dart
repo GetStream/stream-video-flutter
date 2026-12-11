@@ -116,10 +116,16 @@ class LivestreamContent extends StatefulWidget {
     this.layoutMode = ParticipantLayoutMode.grid,
     this.screenShareMode = LivestreamScreenShareMode.spotlight,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hls,
   });
 
   /// Represents a call.
   final Call call;
+
+  /// How the livestream is shown while the call plays it over HLS, when the
+  /// call has no participants to show. A call on HLS without it shows that
+  /// the livestream cannot be played, and reports the missing options.
+  final LivestreamHlsOptions? hls;
 
   /// [WidgetBuilder] used to build an action button over the top start
   /// corner.
@@ -254,44 +260,72 @@ class _LivestreamContentState extends State<LivestreamContent> {
 
   static CallStatus _status(CallState state) => state.status;
 
+  static bool _isHls(CallState state) => state.playbackType.isHls;
+
   @override
   Widget build(BuildContext context) {
+    // The frame stays while the body changes. Status stays on the raw state
+    // so a disconnect is acted on at once; the participants come through the
+    // throttled stream.
+    return _framed(
+      context,
+      PartialCallStateBuilder(
+        call: call,
+        selector: _status,
+        builder: (context, status) {
+          final isLive =
+              status.isConnected ||
+              status.isFastReconnecting ||
+              status.isMigrating;
+          if (!isLive) return _notConnectedBody(context, status);
+
+          return PartialCallStateBuilder(
+            call: call,
+            selector: _isHls,
+            builder: (context, isHls) {
+              if (!isHls) {
+                return CallParticipantsBuilder(
+                  call: call,
+                  builder: (context, participants) =>
+                      _liveBody(context, status, participants),
+                );
+              }
+              final hls = widget.hls;
+              if (hls == null) return const _HlsWithoutOptions();
+              return LivestreamHlsContent(
+                call: call,
+                hls: hls,
+                videoFit: widget.videoFit,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  /// [body] with the back button and, on WebRTC, the diagnostics over it.
+  Widget _framed(BuildContext context, Widget body) {
     final backButtonBuilder = widget.backButtonBuilder;
-
-    // Status stays on the raw state so a disconnect is acted on at once; the
-    // participants come through the throttled stream.
-    return PartialCallStateBuilder(
-      call: call,
-      selector: _status,
-      builder: (context, status) {
-        return CallParticipantsBuilder(
-          call: call,
-          builder: (context, participants) {
-            final isLive =
-                status.isConnected ||
-                status.isFastReconnecting ||
-                status.isMigrating;
-
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                if (isLive)
-                  _liveBody(context, status, participants)
-                else
-                  _notConnectedBody(context, status),
-                if (backButtonBuilder != null)
-                  PositionedDirectional(
-                    top: 0,
-                    start: 0,
-                    child: SafeArea(child: backButtonBuilder(context)),
-                  ),
-                if (widget.displayDiagnostics)
-                  CallDiagnosticsContent(call: call),
-              ],
-            );
-          },
-        );
-      },
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        if (backButtonBuilder != null)
+          PositionedDirectional(
+            top: 0,
+            start: 0,
+            child: SafeArea(child: backButtonBuilder(context)),
+          ),
+        if (widget.displayDiagnostics)
+          PartialCallStateBuilder(
+            call: call,
+            selector: _isHls,
+            builder: (context, isHls) => isHls
+                ? const SizedBox.shrink()
+                : CallDiagnosticsContent(call: call),
+          ),
+      ],
     );
   }
 
@@ -377,5 +411,43 @@ class _LivestreamContentState extends State<LivestreamContent> {
               ? translations.callConnectionReconnecting
               : translations.callConnectionConnecting,
         );
+  }
+}
+
+/// The body of a call on HLS while the content has no HLS options: says the
+/// livestream cannot be played and reports the missing options once.
+class _HlsWithoutOptions extends StatefulWidget {
+  const _HlsWithoutOptions();
+
+  @override
+  State<_HlsWithoutOptions> createState() => _HlsWithoutOptionsState();
+}
+
+class _HlsWithoutOptionsState extends State<_HlsWithoutOptions> {
+  static const _message =
+      'The call plays the livestream over HLS, but LivestreamContent has no '
+      '`hls` options to show it. Pass LivestreamHlsOptions as '
+      '`LivestreamPlayer.hls` or `LivestreamContent.hls`.';
+
+  @override
+  void initState() {
+    super.initState();
+    streamLog.e('SV:LivestreamContent', () => _message);
+    assert(() {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: FlutterError(_message),
+          library: 'stream_video_flutter',
+        ),
+      );
+      return true;
+    }());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LivestreamStatusCard(
+      title: context.translations.livestreamPlaybackFailed,
+    );
   }
 }
