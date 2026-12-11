@@ -2775,7 +2775,7 @@ class CallConnectionCoordinator {
 
       await _call._media.cancelSfuStatsTimers();
       _call._media.releaseBroadcastRequest();
-      _call._media.stopFollowedOutputRetry();
+      _call._media.stopFollowingAudioOutputs();
       // Before the session stops the captures the filters run on.
       await _call._media.releaseFilters();
 

@@ -286,6 +286,9 @@ MockRtcMediaDeviceNotifier setupMockRtcMediaDeviceNotifier() {
   when(
     () => rtcMediaDeviceNotifier.enumerateDevicesFor(any()),
   ).thenAnswer((_) => Future.value(const Result.success([])));
+  when(
+    () => rtcMediaDeviceNotifier.onDeviceChange,
+  ).thenAnswer((_) => const Stream.empty());
   return rtcMediaDeviceNotifier;
 }
 
