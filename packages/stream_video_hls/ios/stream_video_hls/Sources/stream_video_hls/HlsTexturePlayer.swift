@@ -190,8 +190,16 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         if case .waitingForKeyWindow = pictureInPicture { return }
         let observer = NotificationCenter.default.addObserver(
             forName: UIWindow.didBecomeKeyNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.setUpPictureInPicture() }
+        ) { [weak self] _ in self?.setUpPictureInPictureInKeyWindow() }
         pictureInPicture = .waitingForKeyWindow(observer: observer)
+    }
+
+    /// Sets up the window once a window became key, and waits for the next
+    /// key window when that fails.
+    private func setUpPictureInPictureInKeyWindow() {
+        guard !setUpPictureInPicture() else { return }
+        NSLog("[stream_video_hls] picture in picture is set up again when a window becomes key")
+        waitForKeyWindow()
     }
 
     private func stopWaitingForKeyWindow() {
@@ -205,6 +213,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     /// points; `fill` is whether the video covers it rather than fits in it.
     func setPictureInPictureFrame(_ frame: CGRect, fill: Bool) {
         restoreFrame = (frame, fill ? .resizeAspectFill : .resizeAspect)
+    }
+
+    /// Whether the picture-in-picture window is open.
+    private var isPictureInPictureActive: Bool {
+        guard case let .ready(_, controller) = pictureInPicture else { return false }
+        return controller.isPictureInPictureActive
     }
 
     /// Whether the picture-in-picture window can start now.
@@ -584,6 +598,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         default:
             didStall = false
         }
+        userPaused = hlsUserPaused(
+            userPaused,
+            timeControlStatus: status,
+            itemReady: item?.status == .readyToPlay,
+            pictureInPictureActive: isPictureInPictureActive
+        )
         reportState()
     }
 
@@ -786,6 +806,24 @@ enum HlsLifecycle {
     /// Whether the player still loads and plays: started, not ended, failed
     /// or released.
     var isPlaying: Bool { self == .started }
+}
+
+/// Whether the viewer paused the stream, once the player's time control
+/// status changed. While the picture-in-picture window is open, a pause or a
+/// play of a ready item comes from the window's buttons, so it is the
+/// viewer's.
+func hlsUserPaused(
+    _ userPaused: Bool,
+    timeControlStatus: AVPlayer.TimeControlStatus,
+    itemReady: Bool,
+    pictureInPictureActive: Bool
+) -> Bool {
+    guard pictureInPictureActive, itemReady else { return userPaused }
+    switch timeControlStatus {
+    case .paused: return true
+    case .playing: return false
+    default: return userPaused
+    }
 }
 
 /// The `HlsPlaybackState` name to report, or nil before the start and after
