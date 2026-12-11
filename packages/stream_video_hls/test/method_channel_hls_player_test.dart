@@ -374,11 +374,12 @@ void main() {
 
   test('the factory supports only the platforms with a player', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const supported = {TargetPlatform.android};
     for (final platform in TargetPlatform.values) {
       debugDefaultTargetPlatformOverride = platform;
       expect(
         const StreamHlsPlayerFactory().isSupported,
-        isFalse,
+        supported.contains(platform),
         reason: '$platform',
       );
     }

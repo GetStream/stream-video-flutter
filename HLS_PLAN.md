@@ -177,7 +177,7 @@ be built in parallel.
 - [x] **3b. `stream_video_hls` package skeleton.** #1790 Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
-- [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
+- [x] **4. Android player.** #1791 ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
   (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
   `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
   (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
@@ -299,3 +299,34 @@ be built in parallel.
   `stream_core` is a git dependency), and an SDK size variant `stream_video_hls`, whose size minus
   `stream_video_flutter` is the HLS cost.
 - Native CI filters (`android_*` / `ios_*`) come with the first native tests in steps 4 and 5.
+
+### 4. Android player (#1791)
+
+- `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2; an app gets the highest Media3
+  version any of its dependencies asks for (Android pinned 1.6.1). It renders into a
+  `SurfaceProducer`, sets the surface again in `onSurfaceAvailable`, and drops it in
+  `onSurfaceCleanup` (background), so the audio keeps playing. Main thread only.
+- States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
+  before the first play is `loading`, after a seek `seeking`, ready but not playing is `paused`).
+- Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except
+  what ExoPlayer never retries (such as a malformed playlist), and, until playback first plays, a
+  4xx other than 408/429: those fail at once. Only the loads the policy retries go out as `recoverableError` (once per code until
+  playback plays). Codes are ExoPlayer's error names without `ERROR_CODE_` (`IO_BAD_HTTP_STATUS`,
+  `PARSING_MANIFEST_MALFORMED`), the same names the iOS player uses. `BEHIND_LIVE_WINDOW` seeks to
+  the live position and prepares again, reported as `recoverableError`, up to 3 times before
+  playback plays again. The 60 s load timeout is the Dart one from step 2. After the first frame an
+  outage is retried without a limit, as on the native SDKs: the player recovers when the network
+  returns.
+- minSdk 23, as Media3 1.9.2 requires.
+- Live edge: when playback resumes after a stall or pause and is behind the live position by more
+  than the playlist hold-back (6 s without one), it seeks to the live position, also once the
+  playlist refresh arrives; `resume()` always seeks to it.
+- Audio: `USAGE_MEDIA` / movie content with audio focus, pause on becoming noisy, network wake
+  lock. Mute is the player volume; a muted player gives up audio focus until unmuted.
+- Metrics: played bits and duration from `onLoadCompleted` of video media segments, dropped
+  frames, `totalBufferedDuration`, the window edge offset, and the program date time from
+  `currentLiveOffset`.
+- `example/` is now a full app (workspace member) with `integration_test/hls_player_test.dart`,
+  which plays a public HLS stream on a device (first frame, playing, metrics, pause, resume) and
+  checks that a 404 playlist fails with `IO_BAD_HTTP_STATUS`. Run locally; CI has no device.
+
