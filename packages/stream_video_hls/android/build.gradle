@@ -32,7 +32,7 @@ android {
     }
 
     dependencies {
-        // The version video_player uses, so an app with both resolves to one.
+        // An app gets one Media3 version: the highest that any of its dependencies asks for.
         implementation "androidx.media3:media3-exoplayer:1.9.2"
         implementation "androidx.media3:media3-exoplayer-hls:1.9.2"
 

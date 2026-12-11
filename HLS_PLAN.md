@@ -302,8 +302,8 @@ be built in parallel.
 
 ### 4. Android player (#1791)
 
-- `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2, the version `video_player` uses, so
-  an app with both resolves to one (Android pinned 1.6.1). It renders into a
+- `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2; an app gets the highest Media3
+  version any of its dependencies asks for (Android pinned 1.6.1). It renders into a
   `SurfaceProducer`, sets the surface again in `onSurfaceAvailable`, and drops it in
   `onSurfaceCleanup` (background), so the audio keeps playing. Main thread only.
 - States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
