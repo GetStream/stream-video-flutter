@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
@@ -19,6 +20,7 @@ const _fakeHlsJs = '''
   static isSupported() { return true; }
   constructor(config) {
     this.config = config;
+    this.date = null;
     this.listeners = {};
     this.calls = [];
     FakeHls.last = this;
@@ -31,7 +33,7 @@ const _fakeHlsJs = '''
   stopLoad() { this.calls.push('stopLoad'); }
   destroy() { this.calls.push('destroy'); }
   get liveSyncPosition() { return null; }
-  get playingDate() { return null; }
+  get playingDate() { return this.date; }
 })
 ''';
 
@@ -39,6 +41,7 @@ extension type _FakeHls(JSObject _) implements JSObject {
   external void emit(String event, JSObject? data);
   external JSArray<JSString> get calls;
   external JSObject get config;
+  external set date(JSObject? date);
 
   List<String> get callNames => calls.toDart.map((c) => c.toDart).toList();
 }
@@ -87,6 +90,18 @@ void main() {
         name,
         globalContext.callMethod<JSFunction>('eval'.toJS, '($script)'.toJS),
       );
+
+  /// Fires the video event [type], with the video [paused] or not.
+  Future<void> videoEvent(String type, {bool paused = false}) async {
+    final element = video();
+    stubProperty(element, 'paused', paused.toJS);
+    element.dispatchEvent(web.Event(type));
+    await pumpEventQueue();
+  }
+
+  List<HlsPlaybackState> states() => [
+    for (final event in events.whereType<HlsPlayerStateChanged>()) event.state,
+  ];
 
   JSObject errorData({
     required String type,
@@ -144,6 +159,11 @@ void main() {
   test('a decoder error is recovered once, then fails', () async {
     await startPlayer();
     final hls = lastHls();
+    stubMethod(
+      video(),
+      'play',
+      "() => Promise.reject(new DOMException('blocked', 'NotAllowedError'))",
+    );
 
     hls.emit(
       HlsJsEvents.error,
@@ -155,7 +175,7 @@ void main() {
       events,
       contains(const HlsPlayerRecoverableError('bufferAppendError')),
     );
-    // Recovering plays again, which headless Chrome refuses unmuted.
+    // Recovering plays again, which the autoplay policy refuses here.
     expect(events.last, const HlsPlayerAutoplayBlocked());
 
     hls.emit(
@@ -226,6 +246,152 @@ void main() {
     },
   );
 
+  test('an error in an hls.js listener is reported as recoverable', () async {
+    await startPlayer();
+
+    lastHls().emit(
+      HlsJsEvents.error,
+      errorData(type: 'otherError', details: 'internalException'),
+    );
+    await pumpEventQueue();
+
+    expect(events.last, const HlsPlayerRecoverableError('internalException'));
+  });
+
+  test('a play the browser accepts reports no autoplay block', () async {
+    await startPlayer();
+    stubMethod(video(), 'play', '() => Promise.resolve()');
+
+    lastHls().emit(HlsJsEvents.manifestParsed, null);
+    await pumpEventQueue();
+
+    expect(events, isNot(contains(const HlsPlayerAutoplayBlocked())));
+  });
+
+  group('video events', () {
+    test('waiting and seeking load until the video played', () async {
+      await startPlayer();
+
+      await videoEvent('waiting');
+      await videoEvent('seeking');
+
+      expect(states(), [HlsPlaybackState.loading]);
+    });
+
+    test('waiting while paused before playing stays paused', () async {
+      await startPlayer();
+      await videoEvent('pause', paused: true);
+
+      await videoEvent('waiting', paused: true);
+
+      expect(states(), [HlsPlaybackState.loading, HlsPlaybackState.paused]);
+    });
+
+    test('playing is ignored while the video is paused', () async {
+      await startPlayer();
+
+      await videoEvent('playing', paused: true);
+
+      expect(states(), [HlsPlaybackState.loading]);
+    });
+
+    test(
+      'after playing, waiting buffers and a seek ends where the video is',
+      () async {
+        await startPlayer();
+        await videoEvent('playing');
+
+        await videoEvent('waiting');
+        await videoEvent('playing');
+        await videoEvent('seeking');
+        // A seek buffers on its own.
+        await videoEvent('waiting');
+        stubProperty(video(), 'readyState', 4.toJS);
+        await videoEvent('seeked');
+        await videoEvent('seeking');
+        await videoEvent('seeked', paused: true);
+        await videoEvent('ended', paused: true);
+
+        expect(states(), [
+          HlsPlaybackState.loading,
+          HlsPlaybackState.playing,
+          HlsPlaybackState.buffering,
+          HlsPlaybackState.playing,
+          HlsPlaybackState.seeking,
+          HlsPlaybackState.playing,
+          HlsPlaybackState.seeking,
+          HlsPlaybackState.paused,
+          HlsPlaybackState.ended,
+        ]);
+      },
+    );
+
+    test('a seek that ends without enough data waits for playing', () async {
+      await startPlayer();
+      await videoEvent('playing');
+      await videoEvent('seeking');
+
+      stubProperty(video(), 'readyState', 2.toJS);
+      await videoEvent('seeked');
+
+      expect(states().last, HlsPlaybackState.seeking);
+    });
+  });
+
+  group('metrics', () {
+    JSObject fragData({
+      String id = 'main',
+      required int loaded,
+      required double duration,
+      bool part = false,
+    }) => JSObject()
+      ..['id'] = id.toJS
+      ..['stats'] = (JSObject()..['loaded'] = loaded.toJS)
+      ..[part ? 'part' : 'frag'] = (JSObject()..['duration'] = duration.toJS);
+
+    test('sum the main segments and parts buffered', () async {
+      await startPlayer();
+
+      lastHls()
+        ..emit(HlsJsEvents.fragBuffered, fragData(loaded: 1000, duration: 2))
+        ..emit(
+          HlsJsEvents.fragBuffered,
+          fragData(loaded: 500, duration: 0.5, part: true),
+        )
+        ..emit(
+          HlsJsEvents.fragBuffered,
+          fragData(id: 'audio', loaded: 4000, duration: 2),
+        )
+        ..emit(HlsJsEvents.fragBuffered, fragData(loaded: 0, duration: 2));
+      final metrics = await player.metrics();
+
+      expect(metrics.playedBits, 1500 * 8);
+      expect(metrics.playedDurationMs, 2500);
+    });
+
+    test('carry the program date time hls.js reports', () async {
+      await startPlayer();
+      final date = DateTime.utc(2026, 12, 11, 10);
+      lastHls().date = (globalContext['Date']! as JSFunction)
+          .callAsConstructor<JSObject>(date.millisecondsSinceEpoch.toJS);
+
+      final metrics = await player.metrics();
+
+      expect(metrics.programDateTime, date.toLocal());
+      expect(metrics.liveEdgeOffsetMs, isNull);
+      expect(metrics.bufferLengthMs, 0);
+    });
+
+    test('are empty before the player starts', () async {
+      player = WebHlsPlayer(
+        _url,
+        loadHlsJs: () async => fakeClass as HlsJsClass,
+      );
+
+      expect(await player.metrics(), const HlsPlayerMetrics());
+    });
+  });
+
   group('the audio output', () {
     test('switches the video to the device', () async {
       await startPlayer();
@@ -255,6 +421,24 @@ void main() {
 
       await expectLater(player.setAudioOutput('gone'), throwsA(anything));
     });
+  });
+
+  test('dispose while hls.js loads stops the start', () async {
+    final loading = Completer<HlsJsClass>();
+    player = WebHlsPlayer(_url, loadHlsJs: () => loading.future);
+    events = [];
+    player.events.listen(events.add);
+    final videosBefore = web.document.querySelectorAll('video').length;
+
+    final started = player.start();
+    await pumpEventQueue();
+    await player.dispose();
+    loading.complete(fakeClass as HlsJsClass);
+    await started;
+
+    expect(fakeClass['last'], isNull);
+    expect(web.document.querySelectorAll('video').length, videosBefore);
+    expect(events, [const HlsPlayerStateChanged(HlsPlaybackState.loading)]);
   });
 
   test('dispose destroys hls.js', () async {
