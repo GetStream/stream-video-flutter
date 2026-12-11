@@ -387,7 +387,7 @@ void main() {
       player.emitState(HlsPlaybackState.playing);
       const error = HlsPlaybackError(
         reason: HlsPlaybackErrorReason.network,
-        code: 'http_503',
+        code: 'IO_BAD_HTTP_STATUS',
       );
       player.emit(const HlsPlayerFailed(error));
 

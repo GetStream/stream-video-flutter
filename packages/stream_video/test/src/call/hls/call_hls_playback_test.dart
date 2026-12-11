@@ -453,7 +453,7 @@ void main() {
     await player.start();
     const error = HlsPlaybackError(
       reason: HlsPlaybackErrorReason.network,
-      code: 'http_404',
+      code: 'IO_BAD_HTTP_STATUS',
     );
 
     // The events stay open while the player is disposed.

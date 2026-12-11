@@ -177,7 +177,6 @@
 ### 🔄 Changed
 
 - `handleRingingFlowNotifications` shows a missed call under the id of the native call the device already has for that call, such as the ring the missed call ends, so `PushNotificationManager.showMissedCall` gets the same id as that ring. A new id is made only when the device has no native call for it.
-- The coordinator join sends the call's unified session id.
 - The generated coordinator client follows the latest backend spec, with the HLS playback models and without the moderation API.
 - `handleRingingFlowNotifications` handles a push delivered again while the first is being handled, or a missed call within 5 seconds, only once.
 - WebRTC is reached through the `WebRtcEngine` contract of `stream_webrtc_interface`; the E2EE types are exported from there with the same names.

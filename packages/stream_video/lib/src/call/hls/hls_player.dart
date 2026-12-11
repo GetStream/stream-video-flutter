@@ -32,8 +32,8 @@ abstract interface class HlsPlayerFactory {
 /// may be added.
 @sealed
 abstract interface class HlsPlayer {
-  /// What happens to playback, from [start] on. Listened to once, right
-  /// after the player is created.
+  /// What happens to playback, from [start] on. The call listens right
+  /// after it creates the player; more listeners may follow.
   ///
   /// [HlsPlayerStateChanged] with [HlsPlaybackState.loading] comes first.
   /// [HlsPlayerFailed] is final: nothing follows it.

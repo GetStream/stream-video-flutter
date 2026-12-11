@@ -41,6 +41,9 @@ class CallJoinedData extends Equatable {
 }
 
 /// Where a joined call's media comes from.
+///
+/// A switch over it is exhaustive: a new transport would be a breaking
+/// change.
 @immutable
 sealed class CallJoinTransport extends Equatable {
   const CallJoinTransport();
