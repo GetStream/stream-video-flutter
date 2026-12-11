@@ -216,11 +216,12 @@ class CallHlsPlayback {
     }
   }
 
-  /// Runs the load timer of [session] while it is not paused and makes no
-  /// progress: before its first frame, and while it waits for data after it.
+  /// Runs the load timer of [session] while neither the app nor the player
+  /// is paused and it makes no progress: before its first frame, and while
+  /// it waits for data after it.
   void _updateLoadTimer(_HlsPlayerSession session) {
     final stall = switch (session.stage) {
-      _ when _paused => null,
+      _ when _paused || session.state == HlsPlaybackState.paused => null,
       _HlsLoadStage.created => null,
       _HlsLoadStage.loading => _HlsStall.load,
       _HlsLoadStage.loaded => session.isWaitingForData ? _HlsStall.data : null,

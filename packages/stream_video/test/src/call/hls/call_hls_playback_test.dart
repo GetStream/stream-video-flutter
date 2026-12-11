@@ -102,6 +102,29 @@ void main() {
       });
     });
 
+    test('does not run while the player is paused before the first frame', () {
+      fakeAsync((async) {
+        createPlayback().start();
+        final player = playerFactory.last..start();
+        async.flushMicrotasks();
+
+        player.emitState(HlsPlaybackState.paused);
+        async.elapse(const Duration(minutes: 5));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+        expect(player.disposed, isFalse);
+
+        // Loading again gives the player the whole timeout again.
+        player.emitState(HlsPlaybackState.loading);
+        async.elapse(const Duration(seconds: 59));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        async
+          ..elapse(const Duration(seconds: 2))
+          ..flushMicrotasks();
+        expect(stateManager.callState.hlsPlaybackError?.code, 'load_timeout');
+      });
+    });
+
     test('does not start before the player does', () {
       fakeAsync((async) {
         createPlayback().start();
