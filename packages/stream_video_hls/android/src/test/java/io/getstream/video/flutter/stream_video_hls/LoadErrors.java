@@ -10,18 +10,20 @@ import java.io.IOException;
 import java.util.Collections;
 
 /**
- * Load errors for the policy tests. The policy reads only the exception and the error count, so
- * the load details are left empty, which only Java allows: their types are non-null.
+ * Load errors for the policy tests, of a segment or a playlist load. The policy reads only the
+ * exception and the error count, so the load details are left empty, which only Java allows:
+ * their types are non-null.
  */
 @UnstableApi
 final class LoadErrors {
 
   private LoadErrors() {}
 
-  static LoadErrorHandlingPolicy.LoadErrorInfo loadError(IOException exception, int errorCount) {
+  static LoadErrorHandlingPolicy.LoadErrorInfo loadError(
+      IOException exception, int errorCount, int dataType) {
     return new LoadErrorHandlingPolicy.LoadErrorInfo(
         new LoadEventInfo(0, null, null, Collections.emptyMap(), 0, 0, 0),
-        new MediaLoadData(C.DATA_TYPE_MEDIA),
+        new MediaLoadData(dataType),
         exception,
         errorCount);
   }

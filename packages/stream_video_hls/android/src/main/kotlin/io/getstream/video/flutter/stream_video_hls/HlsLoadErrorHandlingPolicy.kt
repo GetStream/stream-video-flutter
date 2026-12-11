@@ -9,8 +9,10 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import java.io.IOException
 
 /**
- * Retries loads until the call gives up on them, with ExoPlayer's 1 to 5 s backoff, except a
- * 4xx answer other than 408 and 429 and the errors ExoPlayer never retries, which fail playback.
+ * Retries loads until the call gives up on them, with ExoPlayer's 1 to 5 s backoff. Until
+ * [onPlaybackStarted], a 4xx answer other than 408 and 429 fails playback; after it, such an
+ * answer is retried too. The errors ExoPlayer never retries, such as a malformed playlist,
+ * always fail playback.
  *
  * [onRetry] gets every error that is retried, on the loading thread.
  */
@@ -19,12 +21,20 @@ internal class HlsLoadErrorHandlingPolicy(
     private val onRetry: (IOException) -> Unit,
 ) : DefaultLoadErrorHandlingPolicy() {
 
+    @Volatile
+    private var playbackStarted = false
+
+    /** Marks playback as started: from now on a 4xx answer is retried. */
+    fun onPlaybackStarted() {
+        playbackStarted = true
+    }
+
     override fun getMinimumLoadableRetryCount(dataType: Int): Int = Int.MAX_VALUE
 
     override fun getRetryDelayMsFor(
         loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo,
     ): Long {
-        val delayMs = if (isClientError(loadErrorInfo.exception)) {
+        val delayMs = if (!playbackStarted && isClientError(loadErrorInfo.exception)) {
             C.TIME_UNSET
         } else {
             super.getRetryDelayMsFor(loadErrorInfo)
