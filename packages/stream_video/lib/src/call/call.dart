@@ -353,6 +353,7 @@ class Call {
     },
     logger: _logger,
     audioProcessorFilter: () => _host.options.audioProcessor?.toFilter(),
+    hlsPlayback: () => _connection.hlsPlayback,
   );
 
   /// Accepts and rejects this call's ring, and waits for it to be answered.

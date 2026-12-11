@@ -158,6 +158,22 @@ class CallHlsPlayback {
     await _restart(++_generation);
   }
 
+  /// Plays the audio on the output device [deviceId], or the default one
+  /// when null; a later player plays on it too. Throws, and keeps the
+  /// previous output, when the player fails to switch.
+  Future<void> setAudioOutput(String? deviceId) async {
+    final previous = _audioOutputId;
+    _audioOutputId = deviceId;
+    final player = this.player;
+    if (player == null) return;
+    try {
+      await player.setAudioOutput(deviceId);
+    } catch (_) {
+      if (_audioOutputId == deviceId) _audioOutputId = previous;
+      rethrow;
+    }
+  }
+
   /// Stops playback and puts the call state back to WebRTC.
   Future<void> dispose() async {
     if (_disposed) return;

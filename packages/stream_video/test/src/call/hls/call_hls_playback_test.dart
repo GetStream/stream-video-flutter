@@ -802,6 +802,28 @@ void main() {
     expect(player.audioOutput, 'speaker-2');
   });
 
+  group('setAudioOutput', () {
+    test('switches the player', () async {
+      final playback = createPlayback()..start();
+
+      await playback.setAudioOutput('speaker-2');
+
+      expect(playerFactory.last.audioOutput, 'speaker-2');
+    });
+
+    test('throws when the player cannot switch', () async {
+      final playback = createPlayback()..start();
+      await playback.setAudioOutput('speaker-1');
+      playerFactory.last.audioOutputError = UnsupportedError('no sink');
+
+      await expectLater(
+        playback.setAudioOutput('speaker-2'),
+        throwsUnsupportedError,
+      );
+      expect(playerFactory.last.audioOutput, 'speaker-1');
+    });
+  });
+
   test('isHttpsUrl accepts only absolute https URLs', () {
     expect(isHttpsUrl(_url), isTrue);
     expect(isHttpsUrl('http://hls.example.com/a.m3u8'), isFalse);
