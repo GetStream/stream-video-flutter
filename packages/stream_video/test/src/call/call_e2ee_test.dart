@@ -108,6 +108,8 @@ void main() {
               named: 'hintHighScaleLivestreamPublisher',
             ),
             e2ee: true,
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },
@@ -134,6 +136,8 @@ void main() {
               named: 'hintHighScaleLivestreamPublisher',
             ),
             e2ee: false,
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },
@@ -320,6 +324,8 @@ void main() {
             named: 'hintHighScaleLivestreamPublisher',
           ),
           e2ee: false,
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).called(1);
     });

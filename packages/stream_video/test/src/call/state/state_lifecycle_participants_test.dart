@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
+import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../fixtures/data.dart';
@@ -41,7 +42,7 @@ CallJoinedData _joined({
   return CallJoinedData(
     callCid: SampleCallData.defaultCid,
     wasCreated: false,
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
     statsOptions: const StatsOptions(
       enableRtcStats: false,
       reportingIntervalMs: 500,

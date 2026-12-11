@@ -99,6 +99,8 @@
 - Enabling the microphone fails, and releases it, when the call has no audio publish option.
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
+- `CallJoinedData` is no longer exported.
+- `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
 
 ### ⚠️ Deprecated
 
@@ -168,6 +170,9 @@
 - Added `CallPreferences.audioInterruptionReaction` and `AudioInterruptionReaction`, what a call does while its audio is interrupted: nothing (the default), or turn the microphone off and back on when the interruption ends, unless the app changed it meanwhile.
 - Added `StreamCallScreenShareFailedEvent` with a `ScreenShareFailureReason`, delivered on `Call.callEvents` when an iOS broadcast that started could not be shared.
 - Added `Call.liveDurationStream`, how long the call has been live.
+- Added HLS playback for livestream viewers: `Call.join(enableHlsPlayback: true)` with a `StreamVideoOptions.hlsPlayerFactory` lets the backend send the viewer to HLS, reported in `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError`.
+- Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
+- Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
 
 ### 🔄 Changed
 

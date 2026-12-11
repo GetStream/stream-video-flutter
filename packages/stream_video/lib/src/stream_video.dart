@@ -16,6 +16,7 @@ import 'call/call.dart';
 import 'call/call_host.dart';
 import 'call/call_ringing_state.dart';
 import 'call/call_type.dart';
+import 'call/hls/hls_player.dart';
 import 'call/media/ios_broadcast_screen_share.dart';
 import 'coordinator/coordinator_client.dart';
 import 'coordinator/models/coordinator_events.dart';
@@ -1197,6 +1198,7 @@ class StreamVideoOptions {
     this.ringStatePolling = const RingStatePollingSettings(),
     this.audioConfigurationPolicy = const BroadcasterAudioPolicy(),
     this.ringingAudioConfigurationPolicy,
+    this.hlsPlayerFactory,
   });
 
   final String coordinatorRpcUrl;
@@ -1300,6 +1302,13 @@ class StreamVideoOptions {
   /// record, such as [AudioConfigurationPolicy.viewer], since CallKit needs
   /// it. The package reads the policy when the client is created.
   final AudioConfigurationPolicy? ringingAudioConfigurationPolicy;
+
+  /// Plays the calls the coordinator sends to HLS. Pass
+  /// `StreamHlsPlayerFactory()` from the `stream_video_hls` package.
+  ///
+  /// A join asks for HLS only when it passes `enableHlsPlayback` and this is
+  /// set on a platform it supports.
+  final HlsPlayerFactory? hlsPlayerFactory;
 
   /// The policy of a ringing call that sets none of its own:
   /// [ringingAudioConfigurationPolicy], else [audioConfigurationPolicy].

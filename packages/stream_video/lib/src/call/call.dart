@@ -11,6 +11,7 @@ import 'package:stream_core/stream_core.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../globals.dart';
 import '../../open_api/video/coordinator/api.dart' hide RecordingType, User;
@@ -20,6 +21,7 @@ import '../call_state.dart';
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/models/coordinator_models.dart';
 import '../errors/stream_video_exception.dart';
+import '../errors/stream_video_exception_composer.dart';
 import '../lifecycle/video_lifecycle_state.dart';
 import '../logger/impl/tagged_logger.dart';
 import '../logger/stream_log.dart';
@@ -70,6 +72,8 @@ import 'events/call_closed_captions.dart';
 import 'events/call_coordinator_event_router.dart';
 import 'events/call_reactions.dart';
 import 'events/call_video_moderation.dart';
+import 'hls/call_hls_playback.dart';
+import 'hls/hls_player.dart';
 import 'media/call_audio_interruptions.dart';
 import 'media/call_noise_cancellation.dart';
 import 'media/local_media_controller.dart';
@@ -1238,6 +1242,12 @@ class Call {
   /// - [connectOptions]: optional initial call configuration
   /// - [membersLimit]: Sets the maximum number of members to return as part of the response.
   /// - [hintHighScaleLivestreamPublisher]: Whether the local user is a high-scale livestream publisher.
+  /// - [enableHlsPlayback]: Whether the coordinator may send this viewer to
+  ///   HLS instead of WebRTC. Takes effect only with a
+  ///   [StreamVideoOptions.hlsPlayerFactory]. When it does, the call joins
+  ///   without an SFU: [CallState.playbackType] is [PlaybackTypeHls], and
+  ///   the call shows the HLS video instead of participants. Rejoins and
+  ///   migrations never switch between WebRTC and HLS.
   ///
   /// Calling [join] again while a join on this call is still in flight
   /// returns the same result as that join instead of starting another one.
@@ -1253,6 +1263,7 @@ class Call {
     int? membersLimit,
     int maxJoinRetries = 3,
     bool? hintHighScaleLivestreamPublisher,
+    bool enableHlsPlayback = false,
   }) {
     if (!_host.setsUpMedia) {
       _logger.e(() => '[join] rejected (the client sets up no media)');
@@ -1263,8 +1274,42 @@ class Call {
       membersLimit: membersLimit,
       maxJoinRetries: maxJoinRetries,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
+      enableHlsPlayback: enableHlsPlayback,
     );
   }
+
+  /// Pauses or resumes the HLS playback of a call joined over HLS. Resuming
+  /// jumps to the live edge. Does nothing when the call is not on HLS.
+  ///
+  /// [CallState.hlsPlaybackState] reports [HlsPlaybackState.paused] once the
+  /// player paused. Fails when the player could not pause or resume.
+  Future<Result<None>> setHlsPlaybackPaused(bool paused) async {
+    try {
+      await _connection.hlsPlayback?.setPaused(paused);
+      return const Result.success(none);
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[setHlsPlaybackPaused] failed: $error\n$stackTrace',
+      );
+      return Result.failure(
+        StreamVideoExceptions.compose(error, stackTrace),
+        stackTrace,
+      );
+    }
+  }
+
+  /// Plays the HLS stream again with a new player after its playback
+  /// failed, as [CallState.hlsPlaybackError] reports. Does nothing when the
+  /// call is not on HLS or its playback has not failed.
+  ///
+  /// A failure to play again shows in [CallState.hlsPlaybackError].
+  Future<void> retryHlsPlayback() async {
+    await _connection.hlsPlayback?.retry();
+  }
+
+  /// The HLS player of a call joined over HLS, for the HLS renderer.
+  @internal
+  HlsPlayer? get hlsPlayer => _connection.hlsPlayback?.player;
 
   /// Leaves the call.
   ///

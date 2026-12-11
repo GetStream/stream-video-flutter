@@ -205,6 +205,8 @@ void main() {
           named: 'hintHighScaleLivestreamPublisher',
         ),
         e2ee: any(named: 'e2ee'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+        unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     );
     verifyZeroInteractions(notifier);
@@ -245,6 +247,8 @@ void main() {
           named: 'hintHighScaleLivestreamPublisher',
         ),
         e2ee: any(named: 'e2ee'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+        unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     ).thenAnswer((_) async => failureWithError('join refused'));
     await fixture.streamVideo.ready;

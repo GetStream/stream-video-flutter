@@ -83,7 +83,7 @@ class SampleCallData {
     ),
     ownCapabilities: const [],
     metadata: defaultCallMetadata,
-    credentials: defaultCredentials,
+    transport: CallJoinTransportSfu(defaultCredentials),
   );
 
   static CallReceivedOrCreatedData createCallReceivedOrCreatedData({

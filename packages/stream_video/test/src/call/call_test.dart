@@ -49,6 +49,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },
@@ -100,6 +102,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
           () => mockCallSession.start(
             reconnectDetails: any(named: 'reconnectDetails'),
@@ -130,6 +134,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
           () => mockCallSession.start(
             reconnectDetails: any(named: 'reconnectDetails'),
@@ -181,6 +187,8 @@ void main() {
             // No E2EE manager attached, so the join reports an unencrypted
             // session.
             e2ee: false,
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 

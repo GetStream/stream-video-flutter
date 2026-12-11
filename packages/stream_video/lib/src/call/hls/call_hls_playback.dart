@@ -1,0 +1,481 @@
+import 'dart:async';
+
+import 'package:meta/meta.dart';
+
+import '../../logger/impl/tagged_logger.dart';
+import '../../models/models.dart';
+import '../call_events.dart';
+import '../state/call_state_notifier.dart';
+import 'hls_player.dart';
+
+/// Plays a call joined over HLS: owns its [HlsPlayer], maps what the player
+/// reports onto the call state, and follows the call's end, its return to
+/// backstage and broadcast restarts.
+///
+/// Created on the HLS grant and disposed when the call leaves.
+@internal
+class CallHlsPlayback {
+  CallHlsPlayback({
+    required this._stateManager,
+    required this._playerFactory,
+    required this._playlistUrl,
+    required this._callEvents,
+    required this._audioPlayoutPaused,
+    @visibleForTesting this.loadTimeout = defaultLoadTimeout,
+    @visibleForTesting this.stallTimeout = defaultStallTimeout,
+  });
+
+  /// How long a started player may take to show its first frame before the
+  /// playback fails with `load_timeout`. A pause stops the timer; resuming
+  /// starts it over.
+  static const defaultLoadTimeout = Duration(seconds: 60);
+
+  /// How long a player that showed a frame may wait for data without
+  /// playing before the playback fails with `stall_timeout`. A pause stops
+  /// the timer; resuming starts it over.
+  static const defaultStallTimeout = Duration(seconds: 30);
+
+  final Duration loadTimeout;
+  final Duration stallTimeout;
+
+  final CallStateNotifier _stateManager;
+  final HlsPlayerFactory _playerFactory;
+  final Stream<StreamCallEvent> _callEvents;
+  final Stream<bool> _audioPlayoutPaused;
+  final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
+
+  String _playlistUrl;
+  _HlsPlayerSession? _session;
+  bool _muted = false;
+  bool _paused = false;
+  bool _disposed = false;
+
+  /// Whether any player of the call started, so a restarted one starts at
+  /// once.
+  bool _hasStarted = false;
+
+  /// Bumped on every restart, so a restart that a newer one overtook stops.
+  int _generation = 0;
+
+  /// The egress playlist URL last seen, so only a change of it restarts the
+  /// player: the granted URL can differ from the egress one, such as by a
+  /// signature.
+  String? _egressUrl;
+
+  final _subscriptions = <StreamSubscription<Object?>>[];
+
+  /// The player of the current playlist. Null once playback failed, while a
+  /// broadcast restart replaces it, and once disposed.
+  HlsPlayer? get player => _session?.player;
+
+  /// Creates the player, publishes [PlaybackType.hls] and starts following
+  /// the call. Throws when the factory fails to create the player.
+  void start() {
+    _logger.i(() => '[start]');
+    _createSession();
+    // The participants the coordinator lists have no tracks on HLS.
+    _stateManager.state = _stateManager.callState.copyWith(
+      playbackType: PlaybackType.hls(playlistUrl: _playlistUrl),
+      callParticipants: const [],
+    );
+
+    final initialState = _stateManager.callState;
+    var wasBackstage = initialState.isBackstage;
+    _egressUrl = initialState.egress.hlsPlaylistUrl;
+
+    _subscriptions
+      ..add(
+        // The state emits synchronously, so the reactions that change it
+        // run after the emission.
+        _stateManager.callStateStream.listen((state) {
+          final backToBackstage = state.isBackstage && !wasBackstage;
+          wasBackstage = state.isBackstage;
+          scheduleMicrotask(() {
+            if (_disposed) return;
+            if (backToBackstage) _onBackToBackstage();
+            _followEgress(state.egress);
+          });
+        }),
+      )
+      ..add(
+        _callEvents.listen((event) {
+          if (event is StreamCallSessionEndedEvent) _onSessionEnded();
+        }),
+      )
+      ..add(
+        _audioPlayoutPaused.listen((paused) {
+          _muted = paused;
+          final player = this.player;
+          if (player != null) _run('mute', player.setMuted(paused));
+        }),
+      );
+  }
+
+  /// Pauses or resumes playback. Resuming jumps to the live edge. Throws,
+  /// and keeps the previous intent, when the player fails to.
+  Future<void> setPaused(bool paused) async {
+    final previous = _paused;
+    _paused = paused;
+    final session = _session;
+    if (session == null) return;
+    // A paused player shows no frame, which is not a slow load.
+    _updateLoadTimer(session);
+    try {
+      if (paused) {
+        await session.player.pause();
+      } else {
+        await session.player.resume();
+      }
+    } catch (_) {
+      if (_paused == paused) {
+        _paused = previous;
+        if (identical(session, _session)) _updateLoadTimer(session);
+      }
+      rethrow;
+    }
+  }
+
+  /// Plays the playlist again with a new player after playback failed.
+  /// Does nothing while a player is playing.
+  Future<void> retry() async {
+    if (_disposed || _session != null) return;
+    _logger.i(() => '[retry]');
+    await _restart(++_generation);
+  }
+
+  /// Stops playback and puts the call state back to WebRTC.
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    _logger.i(() => '[dispose]');
+
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
+    await _releaseSession();
+
+    _stateManager.state = _stateManager.callState.copyWith(
+      playbackType: const PlaybackType.webRtc(),
+    );
+  }
+
+  void _createSession() {
+    final player = _playerFactory.create(playlistUrl: _playlistUrl);
+    final session = _session = _HlsPlayerSession(player);
+    session.listen(
+      (event) => _onPlayerEvent(session, event),
+      onError: (Object error, StackTrace stackTrace) {
+        _logger.e(() => '[player] event stream failed: $error\n$stackTrace');
+        _fail(session, _playerError(error));
+      },
+    );
+    if (_muted) _run('mute', player.setMuted(true));
+  }
+
+  Future<void> _releaseSession() async {
+    final session = _session;
+    _session = null;
+    // Events the player reports while it stops are dropped: the session is
+    // released.
+    await session?.release(
+      onDisposeError: (e, stk) =>
+          _logger.w(() => '[release] disposing the player failed: $e\n$stk'),
+    );
+  }
+
+  void _onPlayerEvent(_HlsPlayerSession session, HlsPlayerEvent event) {
+    _logger.v(() => '[onPlayerEvent] $event');
+
+    if (event case HlsPlayerStateChanged(:final state)) {
+      session.state = state;
+      if (state == HlsPlaybackState.playing) session.lastError = null;
+    }
+    switch (event) {
+      case HlsPlayerStateChanged(state: HlsPlaybackState.loading)
+          when session.stage == _HlsLoadStage.created:
+        session.stage = _HlsLoadStage.loading;
+        _hasStarted = true;
+        _updateLoadTimer(session);
+        _setStatus(const HlsPlaybackActive(HlsPlaybackState.loading));
+        if (_paused) _run('pause', session.player.pause());
+      case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
+        session.stage = _HlsLoadStage.loaded;
+        _updateLoadTimer(session);
+        _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
+      case HlsPlayerStateChanged(:final state):
+        _updateLoadTimer(session);
+        _setStatus(HlsPlaybackActive(state));
+      case HlsPlayerFirstFrame():
+        session.stage = _HlsLoadStage.loaded;
+        _updateLoadTimer(session);
+      case HlsPlayerRecoverableError(:final code):
+        session.lastError = code;
+      case HlsPlayerFailed(:final error):
+        _fail(session, error);
+    }
+  }
+
+  /// Runs the load timer of [session] while neither the app nor the player
+  /// is paused and it makes no progress: before its first frame, and while
+  /// it waits for data after it.
+  void _updateLoadTimer(_HlsPlayerSession session) {
+    final stall = switch (session.stage) {
+      _ when _paused || session.state == HlsPlaybackState.paused => null,
+      _HlsLoadStage.created => null,
+      _HlsLoadStage.loading => _HlsStall.load,
+      _HlsLoadStage.loaded => session.isWaitingForData ? _HlsStall.data : null,
+    };
+    session.setLoadTimer(
+      stall,
+      stall == _HlsStall.load ? loadTimeout : stallTimeout,
+      onTimeout: () => _onLoadTimeout(session, stall!),
+    );
+  }
+
+  /// Fails playback that made no progress in time, naming the last error
+  /// the player retried, if any.
+  void _onLoadTimeout(_HlsPlayerSession session, _HlsStall stall) {
+    final (code, message) = switch (stall) {
+      _HlsStall.load => ('load_timeout', 'no frame was shown in $loadTimeout'),
+      _HlsStall.data => ('stall_timeout', 'no data came for $stallTimeout'),
+    };
+    final lastError = session.lastError;
+    _logger.e(() => '[loadTimeout] $message, last error: $lastError');
+    _fail(
+      session,
+      HlsPlaybackError(
+        reason: HlsPlaybackErrorReason.network,
+        code: code,
+        message: lastError == null
+            ? message
+            : '$message; last error: $lastError',
+      ),
+    );
+  }
+
+  void _setStatus(HlsPlaybackStatus status) {
+    final current = _stateManager.callState;
+    if (current.playbackType case final PlaybackTypeHls hls) {
+      _stateManager.state = current.copyWith(
+        playbackType: hls.withStatus(status),
+      );
+    }
+  }
+
+  /// Playback of [session] stopped for good: reports [error] and releases
+  /// the player.
+  void _fail(_HlsPlayerSession session, HlsPlaybackError error) {
+    if (!identical(session, _session)) return;
+    _logger.e(() => '[fail] playback failed: $error');
+    _setStatus(HlsPlaybackFailed(error));
+    unawaited(_releaseSession());
+  }
+
+  /// Runs a player call without waiting for it, logging a failure.
+  void _run(String tag, Future<void> call) {
+    unawaited(
+      call.catchError(
+        (Object e, StackTrace stk) =>
+            _logger.w(() => '[$tag] the player call failed: $e\n$stk'),
+      ),
+    );
+  }
+
+  /// Leaves as on WebRTC: a viewer who may not stay in backstage is
+  /// disconnected as if the call ended.
+  void _onBackToBackstage() {
+    _logger.i(() => '[onBackToBackstage]');
+    _stateManager.sfuLiveEnded();
+  }
+
+  void _onSessionEnded() {
+    final state = _stateManager.callState;
+    if (state.status is! CallStatusActive) return;
+    _logger.i(() => '[onSessionEnded]');
+    _stateManager.state = state.copyWith(
+      status: CallStatus.disconnected(_stateManager.endedReason),
+    );
+  }
+
+  /// Moves to a restarted broadcast's playlist once it runs: a starting
+  /// broadcast's playlist is empty until its first segment.
+  void _followEgress(CallEgress egress) {
+    final url = egress.hlsPlaylistUrl;
+    if (egress.hlsStatus != 'running' ||
+        url == null ||
+        url == _egressUrl ||
+        url == _playlistUrl) {
+      return;
+    }
+    // The URL may carry a signature, so it is not logged.
+    if (!isHttpsUrl(url)) {
+      _logger.w(() => '[followEgress] ignored a restart without an https URL');
+      _egressUrl = url;
+      return;
+    }
+
+    _logger.i(() => '[followEgress] the broadcast restarted');
+    _egressUrl = url;
+    _playlistUrl = url;
+    final generation = ++_generation;
+    unawaited(_restart(generation));
+  }
+
+  Future<void> _restart(int generation) async {
+    await _releaseSession();
+    if (_disposed || generation != _generation) return;
+
+    try {
+      _createSession();
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[restart] creating the player failed: $error\n$stackTrace',
+      );
+      _stateManager.state = _stateManager.callState.copyWith(
+        playbackType: PlaybackType.hls(
+          playlistUrl: _playlistUrl,
+          status: HlsPlaybackFailed(_playerError(error)),
+        ),
+      );
+      return;
+    }
+    _stateManager.state = _stateManager.callState.copyWith(
+      playbackType: PlaybackType.hls(playlistUrl: _playlistUrl),
+    );
+
+    // A renderer shows the new player once the playback type changes; a
+    // player that had started starts at once, so the audio goes on.
+    final session = _session;
+    if (!_hasStarted || session == null) return;
+    try {
+      await session.player.start();
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[restart] starting the player failed: $error\n$stackTrace',
+      );
+      _fail(session, _playerError(error));
+    }
+  }
+}
+
+/// A failure the player threw or reported outside its events.
+HlsPlaybackError _playerError(Object error) => HlsPlaybackError(
+  reason: HlsPlaybackErrorReason.other,
+  code: 'player_error',
+  message: '$error',
+);
+
+/// How far a player got towards showing the stream.
+enum _HlsLoadStage {
+  /// Reported nothing yet.
+  created,
+
+  /// Reported its first `loading`, and showed nothing yet.
+  loading,
+
+  /// Showed a frame or played.
+  loaded,
+}
+
+/// What a running load timer waits for.
+enum _HlsStall {
+  /// The first frame.
+  load,
+
+  /// Data, after a frame showed.
+  data,
+}
+
+/// One player and what is tied to it, from its creation until [release].
+class _HlsPlayerSession {
+  _HlsPlayerSession(this.player);
+
+  final HlsPlayer player;
+
+  _HlsLoadStage stage = _HlsLoadStage.created;
+
+  /// The state the player last reported.
+  HlsPlaybackState? state;
+
+  /// The code of the error the player last retried, cleared once it plays.
+  String? lastError;
+
+  // Cancelled in release.
+  // ignore: cancel_subscriptions
+  StreamSubscription<HlsPlayerEvent>? _events;
+  Timer? _loadTimer;
+  _HlsStall? _loadTimerStall;
+  Future<void>? _released;
+
+  bool get isReleased => _released != null;
+
+  /// Passes the player's events on until the session is released.
+  void listen(
+    void Function(HlsPlayerEvent event) onEvent, {
+    required void Function(Object error, StackTrace stackTrace) onError,
+  }) {
+    _events = player.events.listen(
+      (event) {
+        if (!isReleased) onEvent(event);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!isReleased) onError(error, stackTrace);
+      },
+    );
+  }
+
+  /// Whether the player waits for data instead of playing.
+  bool get isWaitingForData => switch (state) {
+    HlsPlaybackState.loading ||
+    HlsPlaybackState.buffering ||
+    HlsPlaybackState.seeking => true,
+    _ => false,
+  };
+
+  /// Runs [onTimeout] after [timeout] while the player waits for [stall], or
+  /// stops the timer when [stall] is null. A running timer keeps going while
+  /// [stall] stays the same.
+  void setLoadTimer(
+    _HlsStall? stall,
+    Duration timeout, {
+    required void Function() onTimeout,
+  }) {
+    if (stall == _loadTimerStall && (_loadTimer != null || stall == null)) {
+      return;
+    }
+    _loadTimer?.cancel();
+    _loadTimer = null;
+    _loadTimerStall = null;
+    if (stall == null || isReleased) return;
+    _loadTimerStall = stall;
+    _loadTimer = Timer(timeout, () {
+      _loadTimer = null;
+      _loadTimerStall = null;
+      onTimeout();
+    });
+  }
+
+  /// Stops the timer and the events and disposes the player, once.
+  Future<void> release({
+    required void Function(Object error, StackTrace stackTrace) onDisposeError,
+  }) {
+    return _released ??= () async {
+      _loadTimer?.cancel();
+      _loadTimer = null;
+      try {
+        await player.dispose();
+      } catch (e, stk) {
+        onDisposeError(e, stk);
+      }
+      await _events?.cancel();
+    }();
+  }
+}
+
+/// Whether [url] is an absolute https URL.
+@internal
+bool isHttpsUrl(String url) {
+  final uri = Uri.tryParse(url);
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+}

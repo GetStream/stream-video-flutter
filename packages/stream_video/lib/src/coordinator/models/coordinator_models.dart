@@ -15,11 +15,12 @@ abstract class CoordinatorModel extends Equatable {
   List<Object?> get props => const [];
 }
 
+@internal
 class CoordinatorJoined extends CoordinatorModel {
   const CoordinatorJoined({
     required this.wasCreated,
     required this.metadata,
-    required this.credentials,
+    required this.transport,
     required this.members,
     required this.users,
     required this.duration,
@@ -29,7 +30,10 @@ class CoordinatorJoined extends CoordinatorModel {
 
   final bool wasCreated;
   final CallMetadata metadata;
-  final CallCredentials credentials;
+
+  /// The SFU to connect to, or the playback the coordinator granted instead
+  /// when the join declared a playback capability.
+  final CallJoinTransport transport;
   final Map<String, CallMember> members;
   final Map<String, CallUser> users;
   final String duration;
@@ -40,7 +44,7 @@ class CoordinatorJoined extends CoordinatorModel {
   List<Object?> get props => [
     wasCreated,
     metadata,
-    credentials,
+    transport,
     members,
     users,
     duration,

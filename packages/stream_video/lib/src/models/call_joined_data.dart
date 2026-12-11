@@ -6,20 +6,23 @@ import 'call_cid.dart';
 import 'call_credentials.dart';
 import 'call_metadata.dart';
 
+@internal
 @immutable
 class CallJoinedData extends Equatable {
   const CallJoinedData({
     required this.callCid,
     required this.wasCreated,
     required this.metadata,
-    required this.credentials,
+    required this.transport,
     required this.statsOptions,
   });
 
   final StreamCallCid callCid;
   final bool wasCreated;
   final CallMetadata metadata;
-  final CallCredentials credentials;
+
+  /// Where the call's media comes from: an SFU, or an HLS playlist.
+  final CallJoinTransport transport;
   final StatsOptions statsOptions;
 
   @override
@@ -27,13 +30,49 @@ class CallJoinedData extends Equatable {
     callCid,
     wasCreated,
     metadata,
-    credentials,
+    transport,
     statsOptions,
   ];
 
   @override
   String toString() {
     return 'CallJoined{callCid: $callCid, wasCreated: $wasCreated, '
-        'metadata: $metadata, credentials: $credentials, statsOptions: $statsOptions}';
+        'metadata: $metadata, transport: $transport, statsOptions: $statsOptions}';
   }
+}
+
+/// Where a joined call's media comes from.
+@internal
+@immutable
+sealed class CallJoinTransport extends Equatable {
+  const CallJoinTransport();
+}
+
+/// The call connects to the SFU these [credentials] point at.
+@internal
+final class CallJoinTransportSfu extends CallJoinTransport {
+  const CallJoinTransportSfu(this.credentials);
+
+  final CallCredentials credentials;
+
+  @override
+  List<Object?> get props => [credentials];
+
+  @override
+  String toString() => 'CallJoinTransport.sfu($credentials)';
+}
+
+/// The call plays the HLS [playback] the coordinator granted, without an SFU.
+@internal
+final class CallJoinTransportHls extends CallJoinTransport {
+  const CallJoinTransportHls(this.playback);
+
+  final PlaybackResponse playback;
+
+  @override
+  List<Object?> get props => [playback];
+
+  // The playlist URL may carry a signature.
+  @override
+  String toString() => 'CallJoinTransport.hls(${playback.type})';
 }
