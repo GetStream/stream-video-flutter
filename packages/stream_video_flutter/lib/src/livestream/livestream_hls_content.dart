@@ -152,7 +152,10 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            if (CurrentPlatform.isAndroid && pipEnabled)
+            // A failed stream has no video for the window to show.
+            if (CurrentPlatform.isAndroid &&
+                pipEnabled &&
+                overlay != _HlsOverlay.failed)
               StreamPictureInPictureAndroidView(
                 call: call,
                 configuration: hlsPictureInPictureConfiguration(
@@ -161,6 +164,8 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
                 ),
               ),
             GestureDetector(
+              // Keeps the video while the window above comes and goes.
+              key: const ValueKey('LivestreamHlsContent.video'),
               behavior: HitTestBehavior.opaque,
               onTap: canToggle ? () => _setPaused(!paused) : null,
               child: video,
