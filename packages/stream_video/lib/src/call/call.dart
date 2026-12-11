@@ -17,6 +17,7 @@ import '../../globals.dart';
 import '../../open_api/video/coordinator/api.dart' hide RecordingType, User;
 import '../../protobuf/video/sfu/event/events.pb.dart' show ReconnectDetails;
 import '../audio/platform_audio_controller.dart';
+import '../audio/remote_audio_playback.dart';
 import '../call_state.dart';
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/models/coordinator_models.dart';
@@ -352,6 +353,7 @@ class Call {
     },
     logger: _logger,
     audioProcessorFilter: () => _host.options.audioProcessor?.toFilter(),
+    hlsPlayback: () => _connection.hlsPlayback,
   );
 
   /// Accepts and rejects this call's ring, and waits for it to be answered.

@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
+
+import 'stream_hls_player.dart';
 
 /// The channel of the native HLS players.
 ///
@@ -35,7 +38,7 @@ final _isolateId = DateTime.now().microsecondsSinceEpoch;
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
 @internal
-base class MethodChannelHlsPlayer extends HlsPlayer {
+base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   MethodChannelHlsPlayer({
     required this.playlistUrl,
     this._channel = const MethodChannel(hlsChannelName),
@@ -172,6 +175,37 @@ base class MethodChannelHlsPlayer extends HlsPlayer {
 
   @override
   Future<void> setMuted(bool muted) => _call('setMuted', {'muted': muted});
+
+  /// The native players follow the system's audio route.
+  @override
+  Future<void> setAudioOutput(String? deviceId) async {}
+
+  @override
+  Widget buildVideo(BoxFit fit) {
+    return ValueListenableBuilder<int?>(
+      valueListenable: _textureId,
+      builder: (context, textureId, _) {
+        if (textureId == null) return const SizedBox.shrink();
+        return ValueListenableBuilder<Size?>(
+          valueListenable: _videoSize,
+          builder: (context, size, _) {
+            if (size == null) return const SizedBox.expand();
+            return ClipRect(
+              child: SizedBox.expand(
+                child: FittedBox(
+                  fit: fit,
+                  child: SizedBox.fromSize(
+                    size: size,
+                    child: Texture(textureId: textureId),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   Future<HlsPlayerMetrics> metrics() async {

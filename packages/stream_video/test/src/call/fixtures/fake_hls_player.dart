@@ -59,7 +59,10 @@ base class FakeHlsPlayer extends HlsPlayer {
   Object? startError;
 
   /// Thrown by [pause] and [resume] when set.
-  Object? controlError;
+  Error? controlError;
+
+  /// Holds [resume] until it completes.
+  Completer<void>? resumeGate;
 
   /// Holds [dispose] until it completes, so the events stay open.
   Completer<void>? disposeGate;
@@ -97,10 +100,22 @@ base class FakeHlsPlayer extends HlsPlayer {
     if (controlError case final error?) throw error;
     paused = false;
     resumed++;
+    await resumeGate?.future;
   }
 
   @override
   Future<void> setMuted(bool muted) async => this.muted = muted;
+
+  String? audioOutput;
+
+  /// Thrown by [setAudioOutput] when set.
+  Error? audioOutputError;
+
+  @override
+  Future<void> setAudioOutput(String? deviceId) async {
+    if (audioOutputError case final error?) throw error;
+    audioOutput = deviceId;
+  }
 
   @override
   Future<HlsPlayerMetrics> metrics() async {

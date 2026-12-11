@@ -175,6 +175,7 @@
 - Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
 - Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
 - HLS playback sends its playback stats to the backend.
+- HLS playback works on the web.
 
 ### 🔄 Changed
 
