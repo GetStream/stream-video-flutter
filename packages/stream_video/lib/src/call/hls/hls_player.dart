@@ -9,7 +9,9 @@ import '../../models/playback_type.dart';
 /// pass it as `StreamVideoOptions.hlsPlayerFactory`. Without a factory, a
 /// join never asks for HLS.
 ///
-/// Only `stream_video_hls` implements it, so members may be added.
+/// Only `stream_video_hls` implements it. A release may add members, which
+/// the `stream_video_hls` of the same version implements, so keep the two
+/// packages on the same version.
 @sealed
 abstract interface class HlsPlayerFactory {
   /// Whether HLS can be played on this platform. When false, a join never
@@ -28,8 +30,8 @@ abstract interface class HlsPlayerFactory {
 /// fails.
 ///
 /// The player only reports what happens; the call turns that into its state
-/// and the playback stats. Only `stream_video_hls` implements it, so members
-/// may be added.
+/// and the playback stats. Only `stream_video_hls` implements it, and a
+/// release may add members, as with [HlsPlayerFactory].
 @sealed
 abstract interface class HlsPlayer {
   /// What happens to playback, from [start] on. The call listens right
