@@ -91,7 +91,7 @@ abstract class CoordinatorClient {
     bool? e2ee,
 
     /// Whether the coordinator may grant HLS playback instead of an SFU.
-    bool allowHlsPlayback = false,
+    bool enableHlsPlayback = false,
 
     /// The id that ties this join to the call's other sessions and stats.
     String? unifiedSessionId,

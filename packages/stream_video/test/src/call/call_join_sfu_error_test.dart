@@ -72,7 +72,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).called(1);
@@ -157,7 +157,7 @@ void main() {
                 video: any(named: 'video'),
                 membersLimit: any(named: 'membersLimit'),
                 e2ee: any(named: 'e2ee'),
-                allowHlsPlayback: any(named: 'allowHlsPlayback'),
+                enableHlsPlayback: any(named: 'enableHlsPlayback'),
                 unifiedSessionId: any(named: 'unifiedSessionId'),
               ),
               () => localSession.start(
@@ -178,7 +178,7 @@ void main() {
                 video: any(named: 'video'),
                 membersLimit: any(named: 'membersLimit'),
                 e2ee: any(named: 'e2ee'),
-                allowHlsPlayback: any(named: 'allowHlsPlayback'),
+                enableHlsPlayback: any(named: 'enableHlsPlayback'),
                 unifiedSessionId: any(named: 'unifiedSessionId'),
               ),
               () => localSession.start(
@@ -199,7 +199,7 @@ void main() {
                 video: any(named: 'video'),
                 membersLimit: any(named: 'membersLimit'),
                 e2ee: any(named: 'e2ee'),
-                allowHlsPlayback: any(named: 'allowHlsPlayback'),
+                enableHlsPlayback: any(named: 'enableHlsPlayback'),
                 unifiedSessionId: any(named: 'unifiedSessionId'),
               ),
               () => localSession.start(
@@ -266,7 +266,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
             () => mockCallSession.start(
@@ -297,7 +297,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
             () => mockCallSession.start(
@@ -372,7 +372,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).called(1);

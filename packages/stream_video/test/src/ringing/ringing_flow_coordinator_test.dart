@@ -103,7 +103,7 @@ void main() {
         named: 'hintHighScaleLivestreamPublisher',
       ),
       e2ee: any(named: 'e2ee'),
-      allowHlsPlayback: any(named: 'allowHlsPlayback'),
+      enableHlsPlayback: any(named: 'enableHlsPlayback'),
       unifiedSessionId: any(named: 'unifiedSessionId'),
     ),
   );
@@ -160,7 +160,7 @@ void main() {
           named: 'hintHighScaleLivestreamPublisher',
         ),
         e2ee: any(named: 'e2ee'),
-        allowHlsPlayback: any(named: 'allowHlsPlayback'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
         unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     ).thenAnswer((_) async => failureWithError('join refused'));
@@ -1121,7 +1121,7 @@ void main() {
             named: 'hintHighScaleLivestreamPublisher',
           ),
           e2ee: any(named: 'e2ee'),
-          allowHlsPlayback: any(named: 'allowHlsPlayback'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
           unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       );

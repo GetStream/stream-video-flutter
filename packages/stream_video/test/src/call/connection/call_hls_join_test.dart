@@ -76,7 +76,7 @@ void main() {
 
   late ConnectionHarness harness;
   late FakeHlsPlayerFactory playerFactory;
-  late List<({bool allowHlsPlayback, String? unifiedSessionId})> joinRequests;
+  late List<({bool enableHlsPlayback, String? unifiedSessionId})> joinRequests;
   late CoordinatorJoined Function() answer;
 
   void stubJoinCall() {
@@ -89,13 +89,13 @@ void main() {
         video: any(named: 'video'),
         membersLimit: any(named: 'membersLimit'),
         e2ee: any(named: 'e2ee'),
-        allowHlsPlayback: any(named: 'allowHlsPlayback'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
         unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     ).thenAnswer((invocation) async {
       joinRequests.add((
-        allowHlsPlayback:
-            invocation.namedArguments[#allowHlsPlayback] as bool? ?? false,
+        enableHlsPlayback:
+            invocation.namedArguments[#enableHlsPlayback] as bool? ?? false,
         unifiedSessionId:
             invocation.namedArguments[#unifiedSessionId] as String?,
       ));
@@ -132,7 +132,7 @@ void main() {
 
       await call.join(enableHlsPlayback: true);
 
-      expect(joinRequests.single.allowHlsPlayback, isTrue);
+      expect(joinRequests.single.enableHlsPlayback, isTrue);
     });
 
     test('is not declared without enableHlsPlayback', () async {
@@ -141,7 +141,7 @@ void main() {
 
       await call.join();
 
-      expect(joinRequests.single.allowHlsPlayback, isFalse);
+      expect(joinRequests.single.enableHlsPlayback, isFalse);
     });
 
     test('is not declared without a factory', () async {
@@ -151,7 +151,7 @@ void main() {
 
       await call.join(enableHlsPlayback: true);
 
-      expect(joinRequests.single.allowHlsPlayback, isFalse);
+      expect(joinRequests.single.enableHlsPlayback, isFalse);
     });
 
     test('is not declared when the factory does not support the '
@@ -162,7 +162,7 @@ void main() {
 
       await call.join(enableHlsPlayback: true);
 
-      expect(joinRequests.single.allowHlsPlayback, isFalse);
+      expect(joinRequests.single.enableHlsPlayback, isFalse);
     });
 
     test('is not declared on a rejoin, which keeps the unified session '
@@ -181,7 +181,7 @@ void main() {
       await pumpEventQueue();
 
       expect(joinRequests, hasLength(2));
-      expect(joinRequests.last.allowHlsPlayback, isFalse);
+      expect(joinRequests.last.enableHlsPlayback, isFalse);
       expect(
         joinRequests.last.unifiedSessionId,
         joinRequests.first.unifiedSessionId,

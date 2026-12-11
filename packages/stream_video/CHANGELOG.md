@@ -100,6 +100,7 @@
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
 - `CallJoinedData.credentials` is replaced by `transport`: a `CallJoinTransportSfu` with the credentials, or a `CallJoinTransportHls`.
+- `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
 
 ### ⚠️ Deprecated
 

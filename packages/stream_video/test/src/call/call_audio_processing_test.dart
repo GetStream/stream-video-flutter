@@ -647,7 +647,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -721,7 +721,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -810,7 +810,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -886,7 +886,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
             timeout: const Duration(seconds: 5),
@@ -941,7 +941,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -988,7 +988,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1298,7 +1298,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1387,7 +1387,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1477,7 +1477,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1536,7 +1536,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1609,7 +1609,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(
@@ -1660,7 +1660,7 @@ void main() {
               video: any(named: 'video'),
               membersLimit: any(named: 'membersLimit'),
               e2ee: any(named: 'e2ee'),
-              allowHlsPlayback: any(named: 'allowHlsPlayback'),
+              enableHlsPlayback: any(named: 'enableHlsPlayback'),
               unifiedSessionId: any(named: 'unifiedSessionId'),
             ),
           ).thenAnswer(

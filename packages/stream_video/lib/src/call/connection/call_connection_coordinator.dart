@@ -1185,7 +1185,7 @@ class CallConnectionCoordinator {
       membersLimit: membersLimit,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
       e2ee: _call._e2ee.manager != null,
-      allowHlsPlayback: allowHlsPlayback,
+      enableHlsPlayback: allowHlsPlayback,
       unifiedSessionId: _unifiedSessionId,
     );
 
