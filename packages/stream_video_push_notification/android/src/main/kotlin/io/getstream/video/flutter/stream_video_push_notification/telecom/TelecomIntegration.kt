@@ -40,9 +40,6 @@ internal class TelecomIntegration(
 
     /** What happened to a call in Telecom, and the events it reports. */
     interface Listener {
-        /** An incoming call is now in the Telecom stack. */
-        fun onIncomingCallRegistered()
-
         /** The user answered [call] somewhere else, such as on a watch or in a car. */
         fun onAnsweredBySystem(call: RingingCall)
 
@@ -490,12 +487,8 @@ internal class TelecomIntegration(
 
             Log.d(TAG, "[onCallRegistered] $callId registered with telecom, incoming=$incoming")
 
-            if (incoming) {
-                mainThread { listener?.onIncomingCallRegistered() }
-            } else {
-                // An outgoing call stays dialing until it is activated, here once its scope is up.
-                processAction(callId, TelecomCallAction.Activate)
-            }
+            // An outgoing call stays dialing until it is activated, here once its scope is up.
+            if (!incoming) processAction(callId, TelecomCallAction.Activate)
         }
 
         override fun onRegistrationFailed(callId: String, error: Throwable?) {

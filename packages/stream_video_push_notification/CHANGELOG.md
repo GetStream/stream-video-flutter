@@ -161,6 +161,7 @@
 - [Android] The full-screen incoming call screen shows one call and closes only when that call's ring ends. A ring arriving while it is up now replaces the call it shows, so accept and decline act on the new call; they used to act on the first one. Once that call's ring ends the screen closes, and a call still ringing from before keeps only its notification. Ending, declining or timing out another call, such as the user's own outgoing call, no longer closes it, and no other app can close it.
 - [Android] The full-screen incoming call screen no longer times the ring out on its own; the ring's timeout closes it along with the notification, the ringtone and the Telecom call. A screen whose call's ring is already over when it comes up or comes back to the front closes, so it no longer stays up when the ring ended just before it opened. Recreating the screen, such as on a rotation, keeps the call it shows.
 - [Android 17+] Removing the app from the recent apps while a call rings no longer stops the ringtone and removes the notification. The ring goes on until it is answered, declined, ends or times out.
+- [Android 17+] The incoming call heads-up no longer blinks as a ring starts.
 - [iOS] `String.getDecryptHandle()` no longer crashes on a handle whose JSON is not an object.
 
 ## 1.8.0
