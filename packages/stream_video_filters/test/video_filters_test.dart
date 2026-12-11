@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:stream_video_filters/src/video_effect_registry.dart';
+import 'package:stream_video_filters/src/web/browser_effect.dart';
 import 'package:stream_video_filters/stream_video_filters.dart';
 import 'package:stream_video_filters/stream_video_filters_platform_interface.dart';
 import 'package:stream_webrtc_flutter/src/native/native_webrtc_capabilities.dart';
@@ -158,8 +159,7 @@ void main() {
     final registered = <String>[];
     final filter = CustomVideoFilter(
       'grayscale',
-      onRegister: (registration) async =>
-          registered.add(registration.effectName),
+      onRegister: () async => registered.add('grayscale'),
     );
 
     await filter.apply(_input('cam-1'));
@@ -312,11 +312,11 @@ void main() {
       expect(platform.unregisters, 0);
     });
 
-    test('is false on macOS', () async {
+    test('asks the device on macOS', () async {
       debugWebRtcCapabilitiesOverride = _capabilities(isMacOS: true);
 
-      expect(await StreamVideoFilters.isSupported(), isFalse);
-      expect(platform.supportChecks, 0);
+      expect(await StreamVideoFilters.isSupported(), isTrue);
+      expect(platform.supportChecks, 1);
     });
   });
 
@@ -332,8 +332,31 @@ void main() {
     expect(VirtualBackgroundFilter('a'), VirtualBackgroundFilter('a'));
     expect(FullFrameBlurFilter(), FullFrameBlurFilter());
     expect(
-      CustomVideoFilter('a', onRegister: (_) async {}),
-      CustomVideoFilter('a', onRegister: (_) async {}),
+      CustomVideoFilter('a', onRegister: () async {}),
+      CustomVideoFilter('a', onRegister: () async {}),
+    );
+  });
+
+  test('the filters run their browser counterpart on web', () {
+    expect(
+      [
+        for (final intensity in BlurIntensity.values)
+          (BackgroundBlurFilter(intensity: intensity).browserEffect
+                  as BrowserBackgroundBlur)
+              .level,
+      ],
+      ['low', 'medium', 'high'],
+    );
+    expect(
+      (VirtualBackgroundFilter('assets/bg.jpg').browserEffect
+              as BrowserBackgroundImage)
+          .imageUrl,
+      'assets/bg.jpg',
+    );
+    expect(FullFrameBlurFilter().browserEffect, isA<BrowserFullFrameBlur>());
+    expect(
+      CustomVideoFilter('a', onRegister: () async {}).browserEffect,
+      isNull,
     );
   });
 }

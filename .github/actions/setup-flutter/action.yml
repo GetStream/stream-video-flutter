@@ -22,7 +22,8 @@ inputs:
 # The repository's Actions cache holds 10 GB and evicts the least recently used
 # entries. A cache saved by a pull request is visible to that pull request only,
 # so the SDK is restored by every run but saved only by Linux pushes to main and
-# v2: one SDK per branch, readable by every pull request.
+# v2: one SDK per branch, readable by every pull request. The pub cache is saved
+# only by branch runs (pushes, schedules and manual runs) for the same reason.
 runs:
   using: "composite"
   steps:
@@ -41,6 +42,7 @@ runs:
         channel: ${{ inputs.flutter-channel }}
         flutter-version: ${{ inputs.flutter-version }}
         cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+        pub-cache-key: "flutter-pub-:os:-:arch:"
 
     - name: 📦 Restore Flutter SDK
       id: sdk-cache
@@ -50,14 +52,43 @@ runs:
         path: ${{ steps.flutter.outputs.CACHE-PATH }}
         key: ${{ steps.flutter.outputs.CACHE-KEY }}
 
-    # Skips the download when the SDK was restored. The pub cache is saved at
-    # the end of the job, after the packages are resolved, and only on a miss.
+    # Saved at the end of the job, after the packages are resolved, and only on
+    # a miss. Without an exact match the closest pub cache is restored, so pub
+    # only downloads what changed.
+    - name: 📦 Cache Pub Dependencies
+      if: ${{ inputs.cache == 'true' && startsWith(github.ref, 'refs/heads/') }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.PUB-CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
+        restore-keys: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-
+
+    - name: 📦 Restore Pub Dependencies
+      if: ${{ inputs.cache == 'true' && !startsWith(github.ref, 'refs/heads/') }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.PUB-CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
+        restore-keys: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-
+
+    # flutter-action unpacks the SDK with unzip, which Windows runner images
+    # from 20261207 no longer ship.
+    - name: 📦 Install unzip
+      if: ${{ runner.os == 'Windows' && steps.sdk-cache.outputs.cache-hit != 'true' }}
+      shell: pwsh
+      run: |
+        if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+          choco install unzip --yes --no-progress
+        }
+
+    # Skips the download when the SDK was restored.
     - name: 🐦 Install Flutter
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:
         channel: ${{ steps.flutter.outputs.CHANNEL }}
         flutter-version: ${{ steps.flutter.outputs.VERSION }}
-        pub-cache: ${{ inputs.cache }}
+        pub-cache-path: ${{ steps.flutter.outputs.PUB-CACHE-PATH }}
+        pub-cache: false
 
     - name: 💾 Save Flutter SDK
       if: ${{ inputs.cache == 'true' && runner.os == 'Linux' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2') && steps.sdk-cache.outputs.cache-hit != 'true' }}

@@ -1,3 +1,6 @@
+// These design system components are still experimental in stream_core_flutter.
+// ignore_for_file: experimental_member_use
+
 import 'package:flutter/material.dart';
 import 'package:stream_video/debug.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
@@ -60,10 +63,10 @@ StreamMenuSection connectionFailureSection(
   return StreamMenuSection(
     heading: 'Simulate connection failure',
     collapsible: true,
-    options: [
+    entries: [
       if (network != null)
         for (final outage in _Outage.values)
-          StreamMenuOption(
+          StreamMenuEntry(
             label:
                 'Offline: ${outage.label} '
                 '(${outage.durationFor(call).inSeconds} s)',
@@ -77,25 +80,25 @@ StreamMenuSection connectionFailureSection(
               });
             },
           ),
-      StreamMenuOption(
+      StreamMenuEntry(
         label: 'SFU socket drop',
         onSelected: () => simulate('SFU socket drop', call.debugDropSfuSocket),
       ),
-      StreamMenuOption(
+      StreamMenuEntry(
         label: 'Publisher connection failed',
         onSelected: () => simulate(
           'publisher connection failed',
           () => call.debugFailPeerConnection(StreamPeerType.publisher),
         ),
       ),
-      StreamMenuOption(
+      StreamMenuEntry(
         label: 'Subscriber connection failed',
         onSelected: () => simulate(
           'subscriber connection failed',
           () => call.debugFailPeerConnection(StreamPeerType.subscriber),
         ),
       ),
-      StreamMenuOption(
+      StreamMenuEntry(
         label: 'SFU GoAway',
         onSelected: () => simulate('SFU GoAway', call.debugReceiveGoAway),
       ),
@@ -103,7 +106,7 @@ StreamMenuSection connectionFailureSection(
         SfuReconnectionStrategy.fast,
         SfuReconnectionStrategy.rejoin,
       ])
-        StreamMenuOption(
+        StreamMenuEntry(
           label: 'SFU error: ${strategy.name}',
           onSelected: () => simulate(
             'SFU error naming ${strategy.name}',

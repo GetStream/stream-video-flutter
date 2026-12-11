@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/core/client_state.dart';
 import 'package:stream_video/src/ringing/ringing_flow_coordinator_impl.dart';
 import 'package:stream_video/stream_video.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../test_helpers.dart';
 import '../fixtures/stream_video_fixture.dart';
@@ -169,9 +170,6 @@ void main() {
     when(push.dispose).thenAnswer((_) async {});
     when(push.unregisterDevice).thenAnswer((_) async {});
     when(push.activeCalls).thenAnswer((_) async => []);
-    when(
-      () => push.endCallByCid(any(), silent: any(named: 'silent')),
-    ).thenAnswer((_) async {});
     when(() => push.onRingEnded(any())).thenAnswer((_) async {});
     when(() => push.onCallLeft(any())).thenAnswer((_) async {});
     when(() => push.onCallAccepted(any())).thenAnswer((_) async {});
@@ -647,6 +645,88 @@ void main() {
           callCid: cid,
           handle: caller,
           callerName: 'Caller',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'shows a missed call under the id of its ringing native call',
+      () async {
+        when(push.activeCalls).thenAnswer(
+          (_) async => [
+            const CallData(uuid: 'other-call', callCid: 'default:other'),
+            const CallData(uuid: uuid, callCid: cid),
+          ],
+        );
+
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+        verify(
+          () => push.showMissedCall(
+            uuid: uuid,
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'shows a missed call under the id of the newest unaccepted native call',
+      () async {
+        when(push.activeCalls).thenAnswer(
+          (_) async => [
+            // A ring a killed process never ended, then the one ringing now.
+            const CallData(uuid: 'stale-ring', callCid: cid),
+            const CallData(uuid: uuid, callCid: cid),
+            const CallData(uuid: 'accepted', callCid: cid, isAccepted: true),
+          ],
+        );
+
+        await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+        verify(
+          () => push.showMissedCall(
+            uuid: uuid,
+            callCid: cid,
+            handle: any(named: 'handle'),
+            callerName: any(named: 'callerName'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('shows a missed call with no native call under a new id', () async {
+      await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+      final id =
+          verify(
+                () => push.showMissedCall(
+                  uuid: captureAny(named: 'uuid'),
+                  callCid: cid,
+                  handle: any(named: 'handle'),
+                  callerName: any(named: 'callerName'),
+                ),
+              ).captured.single
+              as String;
+      expect(id, isNot(uuid));
+      expect(Uuid.isValidUUID(fromString: id), isTrue);
+    });
+
+    test('shows a missed call when the native calls cannot be read', () async {
+      when(
+        push.activeCalls,
+      ).thenAnswer((_) => Future.error(StateError('no plugin')));
+
+      await ringing().handleRingingFlowNotifications(pushOf('call.missed'));
+
+      verify(
+        () => push.showMissedCall(
+          uuid: any(named: 'uuid'),
+          callCid: cid,
+          handle: any(named: 'handle'),
+          callerName: any(named: 'callerName'),
         ),
       ).called(1);
     });
