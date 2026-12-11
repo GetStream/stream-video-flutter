@@ -40,7 +40,6 @@ dependencies:
   stream_webrtc_flutter: ^5.0.0
   system_info2: ^4.0.0
   theme_extensions_builder_annotation: ^7.1.0
-  thermal: ^1.1.11
   visibility_detector: ^0.4.0+2
 
 dev_dependencies:

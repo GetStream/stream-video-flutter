@@ -2554,14 +2554,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.4.0"
-  thermal:
-    dependency: transitive
-    description:
-      name: thermal
-      sha256: "69ecc5d929dc06c3631605c7dc0733bb3916d2853d8d838779f7c39457962d18"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.2"
   tint:
     dependency: transitive
     description:

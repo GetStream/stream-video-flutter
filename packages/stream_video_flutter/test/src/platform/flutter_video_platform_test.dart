@@ -107,31 +107,83 @@ void main() {
       expect(await platform.isInBatterySaveMode(), isTrue);
     });
 
-    test('maps every thermal status', () async {
-      var status = 0;
-      mockChannel('thermal', (_) => status);
+    const thermalChannel = 'stream_video_flutter/thermal';
+    const thermalEvents = EventChannel('stream_video_flutter/thermal/events');
+
+    tearDown(() {
+      messenger
+        ..setMockMethodCallHandler(const MethodChannel(thermalChannel), null)
+        ..setMockStreamHandler(thermalEvents, null);
+    });
+
+    test('reads every thermal status by name', () async {
+      String? name;
+      mockChannel(
+        thermalChannel,
+        (call) => call.method == 'getThermalStatus' ? name : null,
+      );
       final platform = FlutterVideoPlatform();
 
-      final statuses = <DeviceThermalStatus?>[];
-      for (status = 0; status <= 6; status++) {
-        statuses.add(await platform.thermalStatus());
+      for (final status in DeviceThermalStatus.values) {
+        name = status.name;
+        expect(await platform.thermalStatus(), status);
       }
+    });
 
-      expect(statuses, DeviceThermalStatus.values);
+    test('reads an unknown or missing thermal status as null', () async {
+      String? name;
+      mockChannel(thermalChannel, (_) => name);
+      final platform = FlutterVideoPlatform();
+
+      expect(await platform.thermalStatus(), isNull);
+      name = 'overheating';
+      expect(await platform.thermalStatus(), isNull);
     });
 
     test(
       'reports thermal status changes, starting with the current one',
       () async {
-        mockChannel('thermal', (_) => 3);
+        mockChannel(thermalChannel, (_) => 'light');
+        messenger.setMockStreamHandler(
+          thermalEvents,
+          MockStreamHandler.inline(
+            onListen: (_, sink) {
+              sink
+                // Android repeats the current status when listening starts.
+                ..success('light')
+                ..success('severe')
+                ..success('overheating')
+                ..success('critical')
+                ..endOfStream();
+            },
+          ),
+        );
         final platform = FlutterVideoPlatform();
 
-        expect(
-          await platform.thermalStatusChanges().first,
+        expect(await platform.thermalStatusChanges().toList(), [
+          DeviceThermalStatus.light,
           DeviceThermalStatus.severe,
-        );
+          DeviceThermalStatus.critical,
+        ]);
       },
     );
+
+    test('reports only changes while the current status is unknown', () async {
+      mockChannel(thermalChannel, (_) => null);
+      messenger.setMockStreamHandler(
+        thermalEvents,
+        MockStreamHandler.inline(
+          onListen: (_, sink) => sink
+            ..success('moderate')
+            ..endOfStream(),
+        ),
+      );
+      final platform = FlutterVideoPlatform();
+
+      expect(await platform.thermalStatusChanges().toList(), [
+        DeviceThermalStatus.moderate,
+      ]);
+    });
 
     test('reads only the battery on macOS', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;
@@ -143,7 +195,7 @@ void main() {
           _ => null,
         },
       );
-      mockChannel('thermal', (_) => 3);
+      mockChannel(thermalChannel, (_) => 'severe');
       final platform = FlutterVideoPlatform();
 
       expect(await platform.batteryLevel(), 42);
