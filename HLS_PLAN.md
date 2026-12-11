@@ -322,7 +322,7 @@ be built in parallel.
   than the playlist hold-back (6 s without one), it seeks to the live position, also once the
   playlist refresh arrives; `resume()` always seeks to it.
 - Audio: `USAGE_MEDIA` / movie content with audio focus, pause on becoming noisy, network wake
-  lock. Mute is the player volume.
+  lock. Mute is the player volume; a muted player gives up audio focus until unmuted.
 - Metrics: played bits and duration from `onLoadCompleted` of video media segments, dropped
   frames, `totalBufferedDuration`, the window edge offset, and the program date time from
   `currentLiveOffset`.
