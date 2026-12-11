@@ -208,20 +208,33 @@ class MethodChannelHlsPlayer implements HlsPlayer {
   }
 }
 
+final _parseLogger = taggedLogger(tag: 'SV:MethodChannelHlsPlayer');
+
 /// The [HlsPlayerEvent] of a native event, or null for an event the call
-/// does not take, such as `videoSize`.
+/// does not take, such as `videoSize`. An unknown event or state is logged
+/// and dropped.
 @internal
 @visibleForTesting
 HlsPlayerEvent? parseHlsPlayerEvent(Map<Object?, Object?> raw) {
   switch (raw['event']) {
     case 'state':
       final state = HlsPlaybackState.values.asNameMap()[raw['state']];
-      return state == null ? null : HlsPlayerStateChanged(state);
+      if (state == null) {
+        _parseLogger.w(() => '[events] unknown state: ${raw['state']}');
+        return null;
+      }
+      return HlsPlayerStateChanged(state);
     case 'firstFrame':
       return const HlsPlayerFirstFrame();
+    case 'videoSize':
+      return null;
     case 'recoverableError':
       final code = raw['code'] as String?;
-      return code == null ? null : HlsPlayerRecoverableError(code);
+      if (code == null) {
+        _parseLogger.w(() => '[events] recoverableError without a code');
+        return null;
+      }
+      return HlsPlayerRecoverableError(code);
     case 'failed':
       final code = raw['code'] as String? ?? 'unknown';
       return HlsPlayerFailed(
@@ -231,8 +244,10 @@ HlsPlayerEvent? parseHlsPlayerEvent(Map<Object?, Object?> raw) {
           message: raw['message'] as String?,
         ),
       );
+    case final event:
+      _parseLogger.w(() => '[events] unknown event: $event');
+      return null;
   }
-  return null;
 }
 
 /// The [HlsPlaybackErrorReason] of a native error [code]: Media3's
