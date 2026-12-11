@@ -403,6 +403,39 @@ void main() {
     expect(pip.map((c) => (c.arguments as Map)['enabled']), [true, false]);
   });
 
+  test('a failed picture-in-picture setup is not counted, also for a '
+      'request made while it ran', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    var failSetUp = true;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      if (call.method == 'create') return {'playerId': 7, 'textureId': 42};
+      if (call.method == 'setPictureInPictureEnabled' && failSetUp) {
+        throw PlatformException(code: 'pip_setup_failed');
+      }
+      return null;
+    });
+    final player = MethodChannelHlsPlayer(playlistUrl: _url);
+
+    final first = player.addPictureInPictureRequest();
+    final second = player.addPictureInPictureRequest();
+    await expectLater(first, throwsA(isA<PlatformException>()));
+    await expectLater(second, throwsA(isA<PlatformException>()));
+
+    failSetUp = false;
+    await player.addPictureInPictureRequest();
+    await player.removePictureInPictureRequest();
+    await player.dispose();
+
+    final pip = calls.where((c) => c.method == 'setPictureInPictureEnabled');
+    expect(pip.map((c) => (c.arguments as Map)['enabled']), [
+      true,
+      true,
+      false,
+    ]);
+  });
+
   test('sends the picture-in-picture frame on iOS only', () async {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final player = MethodChannelHlsPlayer(playlistUrl: _url);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,6 +131,85 @@ void main() {
     expect(first.starts, 1);
     expect(second.starts, 1);
     expect(find.byKey(_FakePlayer.videoKey), findsOneWidget);
+  });
+
+  group('picture-in-picture requests', () {
+    testWidgets('asks on mount and withdraws on dispose', (tester) async {
+      final player = call.player = _FakePipPlayer();
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      expect(player.requests, 1);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(player.requests, 0);
+      expect(player.log, ['add', 'remove']);
+    });
+
+    testWidgets('asks nothing without picture in picture', (tester) async {
+      final player = call.player = _FakePipPlayer();
+      await pumpRenderer(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(player.log, isEmpty);
+    });
+
+    testWidgets('follows the flag', (tester) async {
+      final player = call.player = _FakePipPlayer();
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      expect(player.requests, 1);
+
+      await pumpRenderer(tester);
+      await tester.pump();
+      expect(player.requests, 0);
+
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      expect(player.requests, 1);
+      expect(player.log, ['add', 'remove', 'add']);
+    });
+
+    testWidgets('moves the request to the new player after a broadcast '
+        'restart', (tester) async {
+      final first = call.player = _FakePipPlayer();
+      await pumpRenderer(tester, enablePictureInPicture: true);
+
+      final second = call.player = _FakePipPlayer();
+      call.playbackType = const PlaybackType.hls(
+        playlistUrl: '$_url?restart',
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(first.log, ['add', 'remove']);
+      expect(second.log, ['add']);
+    });
+
+    testWidgets('withdraws nothing after a failed request', (tester) async {
+      final player = call.player = _FakePipPlayer()..fail = true;
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(player.log, ['add']);
+    });
+
+    testWidgets('withdraws a request still in flight once it is counted', (
+      tester,
+    ) async {
+      final player = call.player = _FakePipPlayer()
+        ..pending = Completer<void>();
+      await pumpRenderer(tester, enablePictureInPicture: true);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(player.log, ['add']);
+
+      player.pending!.complete();
+      await tester.pump();
+      expect(player.log, ['add', 'remove']);
+      expect(player.requests, 0);
+    });
   });
 
   group('picture in picture on iOS', () {
@@ -284,4 +365,33 @@ base class _FakePlayer extends StreamHlsPlayer {
     fits.add(fit);
     return const SizedBox.expand(key: videoKey);
   }
+}
+
+// ignore: subtype_of_sealed_class
+base class _FakePipPlayer extends _FakePlayer
+    implements HlsPictureInPictureControl {
+  final log = <String>[];
+  int requests = 0;
+  bool fail = false;
+  Completer<void>? pending;
+
+  @override
+  Future<void> addPictureInPictureRequest() async {
+    log.add('add');
+    if (fail) throw StateError('no picture in picture');
+    await pending?.future;
+    requests++;
+  }
+
+  @override
+  Future<void> removePictureInPictureRequest() async {
+    log.add('remove');
+    requests--;
+  }
+
+  @override
+  Future<void> setPictureInPictureFrame(
+    Rect frame, {
+    required bool fill,
+  }) async {}
 }

@@ -43,7 +43,8 @@ final _isolateId = DateTime.now().microsecondsSinceEpoch;
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
 @internal
-base class MethodChannelHlsPlayer extends StreamHlsPlayer {
+base class MethodChannelHlsPlayer extends StreamHlsPlayer
+    implements HlsPictureInPictureControl {
   MethodChannelHlsPlayer({
     required this.playlistUrl,
     this._channel = const MethodChannel(hlsChannelName),
@@ -192,29 +193,35 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   /// Renderers that asked for picture in picture and still want it.
   int _pictureInPictureRequests = 0;
 
-  /// Asks iOS to move the video to a picture-in-picture window when the app
-  /// goes to the background. The window stays set up until every request is
-  /// withdrawn with [removePictureInPictureRequest]. Throws when the device
-  /// has no picture in picture, or iOS could not set it up. Android's window
-  /// is the call UI's.
+  /// The setup the current requests wait for.
+  Future<void>? _pictureInPictureSetUp;
+
+  /// Sets up the iOS picture-in-picture window. Android's window is the call
+  /// UI's.
+  @override
   Future<void> addPictureInPictureRequest() async {
     if (++_pictureInPictureRequests == 1) {
-      await _setPictureInPictureEnabled(true);
+      _pictureInPictureSetUp = _setPictureInPictureEnabled(true);
+    }
+    try {
+      // A request made while the setup runs fails with it.
+      await _pictureInPictureSetUp;
+    } catch (_) {
+      _pictureInPictureRequests--;
+      rethrow;
     }
   }
 
-  /// Withdraws a request made with [addPictureInPictureRequest].
+  @override
   Future<void> removePictureInPictureRequest() async {
     if (_pictureInPictureRequests == 0) return;
     if (--_pictureInPictureRequests == 0) {
+      _pictureInPictureSetUp = null;
       await _setPictureInPictureEnabled(false);
     }
   }
 
-  /// Tells iOS where the video is on screen, in logical pixels from the top
-  /// left of the Flutter view, so the picture-in-picture window returns
-  /// there when it closes. [fill] is whether the video covers [frame],
-  /// cropping its edges, rather than fitting inside it.
+  @override
   Future<void> setPictureInPictureFrame(
     Rect frame, {
     required bool fill,
