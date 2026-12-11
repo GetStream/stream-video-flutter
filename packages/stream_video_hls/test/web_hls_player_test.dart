@@ -18,6 +18,7 @@ const _fakeHlsJs = '''
 (class FakeHls {
   static isSupported() { return true; }
   constructor(config) {
+    this.config = config;
     this.listeners = {};
     this.calls = [];
     FakeHls.last = this;
@@ -37,6 +38,7 @@ const _fakeHlsJs = '''
 extension type _FakeHls(JSObject _) implements JSObject {
   external void emit(String event, JSObject? data);
   external JSArray<JSString> get calls;
+  external JSObject get config;
 
   List<String> get callNames => calls.toDart.map((c) => c.toDart).toList();
 }
@@ -99,6 +101,17 @@ void main() {
     await pumpEventQueue();
 
     expect(events.last, const HlsPlayerStateChanged(HlsPlaybackState.paused));
+  });
+
+  test('passes the bundled worker to hls.js', () async {
+    await startPlayer();
+
+    final workerPath = (lastHls().config['workerPath']! as JSString).toDart;
+    expect(Uri.parse(workerPath).isAbsolute, isTrue);
+    expect(
+      workerPath,
+      endsWith('packages/stream_video_hls/web_files/hls.worker.js'),
+    );
   });
 
   test('a decoder error is recovered once, then fails', () async {

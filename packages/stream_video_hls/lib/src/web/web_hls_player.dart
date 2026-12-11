@@ -18,6 +18,9 @@ const _hlsMimeType = 'application/vnd.apple.mpegurl';
 /// The hls.js build this package ships.
 const _hlsJsAsset = 'packages/stream_video_hls/web_files/hls.min.js';
 
+/// The worker hls.js transmuxes segments in, of the same version.
+const _hlsJsWorkerAsset = 'packages/stream_video_hls/web_files/hls.worker.js';
+
 /// Whether this browser can play HLS: through Media Source Extensions, which
 /// hls.js needs, or natively.
 bool get isWebHlsSupported {
@@ -48,6 +51,14 @@ Future<void> preloadWebHls() async {
 
 Future<HlsJsClass> _loadBundledHlsJs() =>
     loadHlsJs(ui_web.assetManager.getAssetUrl(_hlsJsAsset));
+
+/// The URL of the hls.js worker, resolved against the page.
+String get _hlsJsWorkerUrl => web
+    .URL(
+      ui_web.assetManager.getAssetUrl(_hlsJsWorkerAsset),
+      web.document.baseURI,
+    )
+    .href;
 
 const _videoStates = {
   'playing': HlsPlaybackState.playing,
@@ -198,7 +209,7 @@ base class WebHlsPlayer extends StreamHlsPlayer {
   }
 
   void _startHlsJs(HlsJsClass hlsJs, web.HTMLVideoElement video) {
-    final hls = hlsJs.create(hlsJsConfig());
+    final hls = hlsJs.create(hlsJsConfig(workerPath: _hlsJsWorkerUrl));
     _hls = hls;
     hls
       ..on(

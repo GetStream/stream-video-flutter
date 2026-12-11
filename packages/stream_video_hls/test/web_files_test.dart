@@ -14,6 +14,7 @@ void main() {
 
     expect(File('web_files/VERSION').readAsStringSync().trim(), pinned);
     expect(File('web_files/hls.min.js').existsSync(), isTrue);
+    expect(File('web_files/hls.worker.js').existsSync(), isTrue);
     expect(File('web_files/LICENSE').existsSync(), isTrue);
   });
 }
