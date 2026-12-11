@@ -27,6 +27,7 @@ abstract class TrackState extends Equatable {
     bool received = false,
     RtcMediaDevice? audioSinkDevice,
     RtcVideoDimension? videoDimension,
+    @internal String? receivedMediaId,
   }) {
     return RemoteTrackState._(
       muted: muted,
@@ -34,6 +35,7 @@ abstract class TrackState extends Equatable {
       received: received,
       audioSinkDevice: audioSinkDevice,
       videoDimension: videoDimension,
+      receivedMediaId: receivedMediaId,
     );
   }
 
@@ -133,6 +135,7 @@ class RemoteTrackState extends TrackState {
     this.mirrorVideo = false,
     this.audioSinkDevice,
     this.videoDimension,
+    this.receivedMediaId,
   });
 
   final bool subscribed;
@@ -146,6 +149,15 @@ class RemoteTrackState extends TrackState {
   /// in case it is an audio track.
   final RtcMediaDevice? audioSinkDevice;
 
+  /// Identifies the media received for the track, which changes when the
+  /// track is received again under the same id, such as after the publisher
+  /// migrated.
+  ///
+  /// Not a value to read: it only changes [props], so the remote video
+  /// rebuilds with the media received.
+  @internal
+  final String? receivedMediaId;
+
   @override
   List<Object?> get props => [
     subscribed,
@@ -154,6 +166,7 @@ class RemoteTrackState extends TrackState {
     mirrorVideo,
     audioSinkDevice,
     videoDimension,
+    receivedMediaId,
   ];
 
   @override
@@ -166,6 +179,7 @@ class RemoteTrackState extends TrackState {
       if (audioSinkDevice != null) 'audioSinkDevice($audioSinkDevice)',
       if (videoDimension != null)
         'videoDimension(width: ${videoDimension!.width}, height: ${videoDimension!.height})',
+      if (receivedMediaId != null) 'receivedMedia($receivedMediaId)',
     ];
 
     if (fields.isEmpty) {
@@ -185,6 +199,7 @@ class RemoteTrackState extends TrackState {
     bool? mirrorVideo,
     RtcMediaDevice? audioSinkDevice,
     RtcVideoDimension? videoDimension,
+    @internal String? receivedMediaId,
   }) {
     return RemoteTrackState._(
       subscribed: subscribed ?? this.subscribed,
@@ -193,6 +208,7 @@ class RemoteTrackState extends TrackState {
       mirrorVideo: mirrorVideo ?? this.mirrorVideo,
       audioSinkDevice: audioSinkDevice ?? this.audioSinkDevice,
       videoDimension: videoDimension ?? this.videoDimension,
+      receivedMediaId: receivedMediaId ?? this.receivedMediaId,
     );
   }
 }

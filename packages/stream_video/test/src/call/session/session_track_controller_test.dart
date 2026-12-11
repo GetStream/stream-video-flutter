@@ -16,6 +16,7 @@ MockRtcRemoteTrack _remote(SfuTrackType type, {String prefix = 'alice'}) {
   final track = MockRtcRemoteTrack();
   when(() => track.trackId).thenReturn('$prefix:$type');
   when(() => track.trackIdPrefix).thenReturn(prefix);
+  when(() => track.receivedMediaId).thenReturn('$prefix-stream/$type');
   when(() => track.trackType).thenReturn(type);
   when(() => track.isAudioTrack).thenReturn(type == SfuTrackType.audio);
   when(track.start).thenAnswer((_) async {});
@@ -61,6 +62,7 @@ void main() {
   late List<bool> screenShares;
   late List<(RtcLocalTrack, bool)> muteStates;
   late List<(String, SfuTrackType)> subscriberTracks;
+  late List<String> receivedMediaIds;
   late List<String> events;
   late Result<None> outputResult;
   late SessionTrackController controller;
@@ -84,6 +86,7 @@ void main() {
     screenShares = [];
     muteStates = [];
     subscriberTracks = [];
+    receivedMediaIds = [];
     events = [];
     outputResult = const Result.success(none);
     when(() => rtcManager.getTrack(any())).thenReturn(null);
@@ -117,8 +120,14 @@ void main() {
         events.add('mute');
       },
       updateSubscriberTrack:
-          ({required String trackIdPrefix, required SfuTrackType trackType}) =>
-              subscriberTracks.add((trackIdPrefix, trackType)),
+          ({
+            required String trackIdPrefix,
+            required SfuTrackType trackType,
+            required String receivedMediaId,
+          }) {
+            subscriberTracks.add((trackIdPrefix, trackType));
+            receivedMediaIds.add(receivedMediaId);
+          },
       logTag: 'test',
     );
   });
@@ -320,6 +329,7 @@ void main() {
 
       verify(track.start).called(1);
       expect(subscriberTracks, [('alice', SfuTrackType.video)]);
+      expect(receivedMediaIds, ['alice-stream/${SfuTrackType.video}']);
     });
 
     test('suspends audio while audio is suspended, and still records '

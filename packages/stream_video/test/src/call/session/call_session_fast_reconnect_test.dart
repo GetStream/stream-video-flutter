@@ -140,6 +140,9 @@ void main() {
       final track = MockRtcRemoteTrack();
       when(() => track.trackIdPrefix).thenReturn('alice-prefix');
       when(() => track.trackType).thenReturn(SfuTrackType.video);
+      when(
+        () => track.receivedMediaId,
+      ).thenReturn('alice-prefix-stream/${SfuTrackType.video}');
       when(() => track.isAudioTrack).thenReturn(false);
       when(track.start).thenAnswer((_) async {});
       when(
@@ -281,6 +284,9 @@ void main() {
             final track = MockRtcRemoteTrack();
             when(() => track.trackIdPrefix).thenReturn(prefix);
             when(() => track.trackType).thenReturn(type);
+            when(
+              () => track.receivedMediaId,
+            ).thenReturn('$prefix-stream/$type');
             when(() => track.trackId).thenReturn('$prefix:$type');
             when(
               () => track.isAudioTrack,
@@ -303,10 +309,12 @@ void main() {
         () => harness.stateManager.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'alice-prefix',
           trackType: SfuTrackType.video,
+          receivedMediaId: any(named: 'receivedMediaId'),
         ),
         () => harness.stateManager.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'bob-prefix',
           trackType: SfuTrackType.audio,
+          receivedMediaId: any(named: 'receivedMediaId'),
         ),
       ]);
     });
@@ -319,6 +327,9 @@ void main() {
       when(() => track.trackId).thenReturn('bob-prefix:audio');
       when(() => track.trackIdPrefix).thenReturn('bob-prefix');
       when(() => track.trackType).thenReturn(SfuTrackType.audio);
+      when(
+        () => track.receivedMediaId,
+      ).thenReturn('bob-prefix-stream/${SfuTrackType.audio}');
       when(() => track.isAudioTrack).thenReturn(true);
       when(track.disable).thenReturn(null);
       when(
@@ -334,6 +345,7 @@ void main() {
         () => harness.stateManager.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'bob-prefix',
           trackType: SfuTrackType.audio,
+          receivedMediaId: any(named: 'receivedMediaId'),
         ),
       ).called(1);
     });
