@@ -51,8 +51,9 @@ final class LivestreamHlsVideoProperties {
   final VideoFit videoFit;
 
   /// Whether the video should move to a picture-in-picture window when the
-  /// app goes to the background. The iOS player sets this up itself; on
-  /// Android the call UI shows the video in its own window.
+  /// app goes to the background, or on the web when the user switches tabs.
+  /// The iOS and web players set this up themselves; on Android the call UI
+  /// shows the video in its own window.
   final bool enablePictureInPicture;
 }
 
@@ -126,14 +127,20 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
   Widget build(BuildContext context) {
     final call = widget.call;
     final translations = context.translations;
-    final pipEnabled =
-        widget.pictureInPictureConfiguration.enablePictureInPicture;
+    final pipConfiguration = widget.pictureInPictureConfiguration;
+    final pipEnabled = pipConfiguration.enablePictureInPicture;
     final video = widget.hls.videoBuilder(
       context,
       LivestreamHlsVideoProperties(
         call: call,
         videoFit: widget.videoFit,
-        enablePictureInPicture: pipEnabled,
+        // On the web, the browser only opens the window by itself.
+        enablePictureInPicture: CurrentPlatform.isWeb
+            ? pipEnabled &&
+                  pipConfiguration
+                      .webPiPConfiguration
+                      .enableAutomaticPictureInPicture
+            : pipEnabled,
       ),
     );
 
