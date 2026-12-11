@@ -15,9 +15,6 @@ dependencies:
   stream_video_hls: ^2.0.0
 ```
 
-Keep `stream_video_hls` on the same version as `stream_video_flutter`: a release of `stream_video`
-may add members to the player interface that only the matching `stream_video_hls` implements.
-
 Register the player when you create the client:
 
 ```dart

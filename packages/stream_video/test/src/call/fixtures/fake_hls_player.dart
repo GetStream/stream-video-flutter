@@ -13,7 +13,7 @@ void setRunningEgress(CallStateNotifier stateManager, String url) {
 
 /// An [HlsPlayerFactory] that hands out [FakeHlsPlayer]s and keeps them.
 // ignore: subtype_of_sealed_class
-class FakeHlsPlayerFactory implements HlsPlayerFactory {
+base class FakeHlsPlayerFactory extends HlsPlayerFactory {
   FakeHlsPlayerFactory({this.isSupported = true});
 
   /// Thrown by [create] when set.
@@ -42,7 +42,7 @@ class FakeHlsPlayerFactory implements HlsPlayerFactory {
 /// An [HlsPlayer] that records the calls made on it and reports whatever a
 /// test [emit]s.
 // ignore: subtype_of_sealed_class
-class FakeHlsPlayer implements HlsPlayer {
+base class FakeHlsPlayer extends HlsPlayer {
   FakeHlsPlayer(this.playlistUrl);
 
   final String playlistUrl;
