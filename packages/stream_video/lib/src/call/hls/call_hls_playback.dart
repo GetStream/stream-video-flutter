@@ -22,13 +22,21 @@ class CallHlsPlayback {
     required this._callEvents,
     required this._audioPlayoutPaused,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
+    @visibleForTesting this.stallTimeout = defaultStallTimeout,
   });
 
   /// How long a started player may take to show its first frame before the
-  /// playback fails with `load_timeout`. Time spent paused does not count.
+  /// playback fails with `load_timeout`. A pause stops the timer; resuming
+  /// starts it over.
   static const defaultLoadTimeout = Duration(seconds: 60);
 
+  /// How long a player that showed a frame may wait for data without
+  /// playing before the playback fails with `stall_timeout`. A pause stops
+  /// the timer; resuming starts it over.
+  static const defaultStallTimeout = Duration(seconds: 30);
+
   final Duration loadTimeout;
+  final Duration stallTimeout;
 
   final CallStateNotifier _stateManager;
   final HlsPlayerFactory _playerFactory;
@@ -127,6 +135,14 @@ class CallHlsPlayback {
     }
   }
 
+  /// Plays the playlist again with a new player after playback failed.
+  /// Does nothing while a player is playing.
+  Future<void> retry() async {
+    if (_disposed || _session != null) return;
+    _logger.i(() => '[retry]');
+    await _restart(++_generation);
+  }
+
   /// Stops playback and puts the call state back to WebRTC.
   Future<void> dispose() async {
     if (_disposed) return;
@@ -171,6 +187,10 @@ class CallHlsPlayback {
   void _onPlayerEvent(_HlsPlayerSession session, HlsPlayerEvent event) {
     _logger.v(() => '[onPlayerEvent] $event');
 
+    if (event case HlsPlayerStateChanged(:final state)) {
+      session.state = state;
+      if (state == HlsPlaybackState.playing) session.lastError = null;
+    }
     switch (event) {
       case HlsPlayerStateChanged(state: HlsPlaybackState.loading)
           when session.stage == _HlsLoadStage.created:
@@ -184,31 +204,52 @@ class CallHlsPlayback {
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
       case HlsPlayerStateChanged(:final state):
+        _updateLoadTimer(session);
         _setStatus(HlsPlaybackActive(state));
       case HlsPlayerFirstFrame():
         session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
+      case HlsPlayerRecoverableError(:final code):
+        session.lastError = code;
       case HlsPlayerFailed(:final error):
         _fail(session, error);
     }
   }
 
-  /// Runs the load timer of [session] while it loads and is not paused.
+  /// Runs the load timer of [session] while it is not paused and makes no
+  /// progress: before its first frame, and while it waits for data after it.
   void _updateLoadTimer(_HlsPlayerSession session) {
-    final loading = session.stage == _HlsLoadStage.loading && !_paused;
+    final stall = switch (session.stage) {
+      _ when _paused => null,
+      _HlsLoadStage.created => null,
+      _HlsLoadStage.loading => _HlsStall.load,
+      _HlsLoadStage.loaded => session.isWaitingForData ? _HlsStall.data : null,
+    };
     session.setLoadTimer(
-      loading ? loadTimeout : null,
-      onTimeout: () {
-        _logger.e(() => '[loadTimeout] no first frame after $loadTimeout');
-        _fail(
-          session,
-          const HlsPlaybackError(
-            reason: HlsPlaybackErrorReason.network,
-            code: 'load_timeout',
-            message: 'no frame was shown in time',
-          ),
-        );
-      },
+      stall,
+      stall == _HlsStall.load ? loadTimeout : stallTimeout,
+      onTimeout: () => _onLoadTimeout(session, stall!),
+    );
+  }
+
+  /// Fails playback that made no progress in time, naming the last error
+  /// the player retried, if any.
+  void _onLoadTimeout(_HlsPlayerSession session, _HlsStall stall) {
+    final (code, message) = switch (stall) {
+      _HlsStall.load => ('load_timeout', 'no frame was shown in $loadTimeout'),
+      _HlsStall.data => ('stall_timeout', 'no data came for $stallTimeout'),
+    };
+    final lastError = session.lastError;
+    _logger.e(() => '[loadTimeout] $message, last error: $lastError');
+    _fail(
+      session,
+      HlsPlaybackError(
+        reason: HlsPlaybackErrorReason.network,
+        code: code,
+        message: lastError == null
+            ? message
+            : '$message; last error: $lastError',
+      ),
     );
   }
 
@@ -331,6 +372,15 @@ enum _HlsLoadStage {
   loaded,
 }
 
+/// What a running load timer waits for.
+enum _HlsStall {
+  /// The first frame.
+  load,
+
+  /// Data, after a frame showed.
+  data,
+}
+
 /// One player and what is tied to it, from its creation until [release].
 class _HlsPlayerSession {
   _HlsPlayerSession(this.player);
@@ -339,10 +389,17 @@ class _HlsPlayerSession {
 
   _HlsLoadStage stage = _HlsLoadStage.created;
 
+  /// The state the player last reported.
+  HlsPlaybackState? state;
+
+  /// The code of the error the player last retried, cleared once it plays.
+  String? lastError;
+
   // Cancelled in release.
   // ignore: cancel_subscriptions
   StreamSubscription<HlsPlayerEvent>? _events;
   Timer? _loadTimer;
+  _HlsStall? _loadTimerStall;
   Future<void>? _released;
 
   bool get isReleased => _released != null;
@@ -362,18 +419,35 @@ class _HlsPlayerSession {
     );
   }
 
-  /// Runs [onTimeout] after [timeout], or stops the timer when it is null.
-  /// A running timer keeps going when [timeout] is given again.
-  void setLoadTimer(Duration? timeout, {required void Function() onTimeout}) {
-    if (timeout == null || isReleased) {
-      _loadTimer?.cancel();
-      _loadTimer = null;
-    } else {
-      _loadTimer ??= Timer(timeout, () {
-        _loadTimer = null;
-        onTimeout();
-      });
+  /// Whether the player waits for data instead of playing.
+  bool get isWaitingForData => switch (state) {
+    HlsPlaybackState.loading ||
+    HlsPlaybackState.buffering ||
+    HlsPlaybackState.seeking => true,
+    _ => false,
+  };
+
+  /// Runs [onTimeout] after [timeout] while the player waits for [stall], or
+  /// stops the timer when [stall] is null. A running timer keeps going while
+  /// [stall] stays the same.
+  void setLoadTimer(
+    _HlsStall? stall,
+    Duration timeout, {
+    required void Function() onTimeout,
+  }) {
+    if (stall == _loadTimerStall && (_loadTimer != null || stall == null)) {
+      return;
     }
+    _loadTimer?.cancel();
+    _loadTimer = null;
+    _loadTimerStall = null;
+    if (stall == null || isReleased) return;
+    _loadTimerStall = stall;
+    _loadTimer = Timer(timeout, () {
+      _loadTimer = null;
+      _loadTimerStall = null;
+      onTimeout();
+    });
   }
 
   /// Stops the timer and the events and disposes the player, once.

@@ -242,8 +242,8 @@ class CallState extends Equatable {
   };
 
   /// The failure that stopped HLS playback, and null while the call is not
-  /// on HLS. The failed player is released; a broadcast restart clears the
-  /// error and plays again.
+  /// on HLS. The failed player is released; `Call.retryHlsPlayback` and a
+  /// broadcast restart clear the error and play again.
   ///
   /// The call stays joined after a failure; leaving is up to the app.
   HlsPlaybackError? get hlsPlaybackError => switch (playbackType) {

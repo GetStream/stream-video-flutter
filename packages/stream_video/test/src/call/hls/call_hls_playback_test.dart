@@ -20,6 +20,7 @@ void main() {
 
   CallHlsPlayback createPlayback({
     Duration loadTimeout = CallHlsPlayback.defaultLoadTimeout,
+    Duration stallTimeout = CallHlsPlayback.defaultStallTimeout,
   }) => CallHlsPlayback(
     stateManager: stateManager,
     playerFactory: playerFactory,
@@ -27,6 +28,7 @@ void main() {
     callEvents: callEvents.stream,
     audioPlayoutPaused: playoutPaused.stream,
     loadTimeout: loadTimeout,
+    stallTimeout: stallTimeout,
   );
 
   setUp(() {
@@ -62,13 +64,13 @@ void main() {
       });
     });
 
-    test('stops at the first frame', () {
+    test('stops when the player plays', () {
       fakeAsync((async) {
         createPlayback().start();
         final player = playerFactory.last..start();
         async.flushMicrotasks();
 
-        player.emit(const HlsPlayerFirstFrame());
+        player.emitState(HlsPlaybackState.playing);
         async.elapse(const Duration(seconds: 61));
 
         expect(stateManager.callState.hlsPlaybackError, isNull);
@@ -107,6 +109,208 @@ void main() {
         expect(stateManager.callState.hlsPlaybackError, isNull);
         expect(stateManager.callState.hlsPlaybackState, isNull);
       });
+    });
+  });
+
+  test('the load timeout names the last error the player retried', () {
+    fakeAsync((async) {
+      createPlayback().start();
+      playerFactory.last
+        ..start()
+        ..emit(const HlsPlayerRecoverableError('IO_BAD_HTTP_STATUS'));
+      async
+        ..elapse(CallHlsPlayback.defaultLoadTimeout)
+        ..flushMicrotasks();
+
+      final error = stateManager.callState.hlsPlaybackError;
+      expect(error?.code, 'load_timeout');
+      expect(error?.message, contains('IO_BAD_HTTP_STATUS'));
+    });
+  });
+
+  group('the stall timeout', () {
+    const stallTimeout = CallHlsPlayback.defaultStallTimeout;
+
+    FakeHlsPlayer startPlaying(FakeAsync async, {CallHlsPlayback? playback}) {
+      (playback ?? createPlayback()).start();
+      final player = playerFactory.last..start();
+      player
+        ..emit(const HlsPlayerFirstFrame())
+        ..emitState(HlsPlaybackState.playing);
+      async.flushMicrotasks();
+      return player;
+    }
+
+    test('fails playback that buffers too long after the first frame', () {
+      fakeAsync((async) {
+        final player = startPlaying(async)
+          ..emitState(HlsPlaybackState.buffering)
+          ..emit(
+            const HlsPlayerRecoverableError('IO_NETWORK_CONNECTION_FAILED'),
+          );
+
+        async.elapse(stallTimeout - const Duration(seconds: 1));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        async
+          ..elapse(const Duration(seconds: 2))
+          ..flushMicrotasks();
+        final error = stateManager.callState.hlsPlaybackError;
+        expect(error?.code, 'stall_timeout');
+        expect(error?.reason, HlsPlaybackErrorReason.network);
+        expect(error?.message, contains('IO_NETWORK_CONNECTION_FAILED'));
+        expect(player.disposed, isTrue);
+        expect(stateManager.callState.status, isA<CallStatusConnected>());
+      });
+    });
+
+    test('keeps running while the player only moves between waiting '
+        'states', () {
+      fakeAsync((async) {
+        final player = startPlaying(async)
+          ..emitState(HlsPlaybackState.buffering);
+        async.elapse(stallTimeout ~/ 2);
+        player.emitState(HlsPlaybackState.loading);
+        async.elapse(stallTimeout ~/ 2);
+        player.emitState(HlsPlaybackState.seeking);
+        async
+          ..elapse(const Duration(seconds: 1))
+          ..flushMicrotasks();
+
+        expect(stateManager.callState.hlsPlaybackError?.code, 'stall_timeout');
+      });
+    });
+
+    test('stops when the player plays again, and forgets its '
+        'errors', () {
+      fakeAsync((async) {
+        final player = startPlaying(async)
+          ..emitState(HlsPlaybackState.buffering)
+          ..emit(const HlsPlayerRecoverableError('IO_BAD_HTTP_STATUS'));
+        async.elapse(stallTimeout ~/ 2);
+        player.emitState(HlsPlaybackState.playing);
+        async.elapse(stallTimeout);
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        // A new stall gets the whole timeout, without the old error.
+        player.emitState(HlsPlaybackState.buffering);
+        async
+          ..elapse(stallTimeout)
+          ..flushMicrotasks();
+        final error = stateManager.callState.hlsPlaybackError;
+        expect(error?.code, 'stall_timeout');
+        expect(error?.message, isNot(contains('IO_BAD_HTTP_STATUS')));
+      });
+    });
+
+    test('does not run while paused', () {
+      fakeAsync((async) {
+        final playback = createPlayback();
+        final player = startPlaying(async, playback: playback);
+        unawaited(playback.setPaused(true));
+        player.emitState(HlsPlaybackState.buffering);
+        async.elapse(stallTimeout * 3);
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        unawaited(playback.setPaused(false));
+        async
+          ..elapse(stallTimeout)
+          ..flushMicrotasks();
+        expect(stateManager.callState.hlsPlaybackError?.code, 'stall_timeout');
+      });
+    });
+
+    test('takes over from the load timeout at the first frame', () {
+      fakeAsync((async) {
+        createPlayback().start();
+        final player = playerFactory.last..start();
+        async.elapse(const Duration(seconds: 45));
+
+        // Still loading after the first frame: a stall from now on, while
+        // the load timeout no longer runs.
+        player.emit(const HlsPlayerFirstFrame());
+        async.elapse(stallTimeout - const Duration(seconds: 1));
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+
+        async
+          ..elapse(const Duration(seconds: 2))
+          ..flushMicrotasks();
+        expect(stateManager.callState.hlsPlaybackError?.code, 'stall_timeout');
+      });
+    });
+
+    test('does not run while the player is paused or ended', () {
+      fakeAsync((async) {
+        final player = startPlaying(async)..emitState(HlsPlaybackState.paused);
+        async.elapse(stallTimeout * 2);
+        player.emitState(HlsPlaybackState.ended);
+        async.elapse(stallTimeout * 2);
+
+        expect(stateManager.callState.hlsPlaybackError, isNull);
+      });
+    });
+  });
+
+  group('retry', () {
+    test('plays again with a new player after a failure', () async {
+      final playback = createPlayback()..start();
+      final failed = playerFactory.last;
+      await failed.start();
+      failed.emit(
+        const HlsPlayerFailed(
+          HlsPlaybackError(
+            reason: HlsPlaybackErrorReason.network,
+            code: 'IO_BAD_HTTP_STATUS',
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(playback.player, isNull);
+
+      await playback.retry();
+
+      expect(failed.disposed, isTrue);
+      expect(playerFactory.players, hasLength(2));
+      final player = playerFactory.last;
+      expect(playback.player, same(player));
+      expect(player.playlistUrl, _url);
+      // The failed player had started, so the new one starts at once.
+      expect(player.started, isTrue);
+      expect(stateManager.callState.hlsPlaybackError, isNull);
+      expect(stateManager.callState.hlsPlaybackState, HlsPlaybackState.loading);
+    });
+
+    test('does nothing while a player plays', () async {
+      final playback = createPlayback()..start();
+      final player = playerFactory.last;
+      await player.start();
+
+      await playback.retry();
+
+      expect(playerFactory.players, hasLength(1));
+      expect(player.disposed, isFalse);
+    });
+
+    test('does nothing once disposed', () async {
+      final playback = createPlayback()..start();
+      await playback.dispose();
+
+      await playback.retry();
+
+      expect(playerFactory.players, hasLength(1));
+      expect(stateManager.callState.playbackType, const PlaybackType.webRtc());
+    });
+
+    test('reports a player that cannot be created', () async {
+      final playback = createPlayback()..start();
+      playerFactory.last.emitError(StateError('channel closed'));
+      await pumpEventQueue();
+      playerFactory.createError = StateError('no player');
+
+      await playback.retry();
+
+      expect(stateManager.callState.hlsPlaybackError?.code, 'player_error');
+      expect(playback.player, isNull);
     });
   });
 

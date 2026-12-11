@@ -97,8 +97,8 @@ final class HlsPlaybackActive extends HlsPlaybackStatus {
   String toString() => state.name;
 }
 
-/// Playback stopped for good with [error]. The player is released; a
-/// broadcast restart starts a new one.
+/// Playback stopped with [error]. The player is released;
+/// `Call.retryHlsPlayback` and a broadcast restart start a new one.
 final class HlsPlaybackFailed extends HlsPlaybackStatus {
   const HlsPlaybackFailed(this.error);
 
@@ -152,7 +152,8 @@ extension type const HlsPlaybackErrorReason(String value) implements String {
 }
 
 /// The failure that stopped HLS playback. The player has given up retrying
-/// and is released; a broadcast restart starts a new one.
+/// and is released; `Call.retryHlsPlayback` and a broadcast restart start a
+/// new one.
 @immutable
 final class HlsPlaybackError extends Equatable {
   const HlsPlaybackError({

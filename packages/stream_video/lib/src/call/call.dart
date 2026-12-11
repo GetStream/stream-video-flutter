@@ -1298,6 +1298,15 @@ class Call {
     }
   }
 
+  /// Plays the HLS stream again with a new player after its playback
+  /// failed, as [CallState.hlsPlaybackError] reports. Does nothing when the
+  /// call is not on HLS or its playback has not failed.
+  ///
+  /// A failure to play again shows in [CallState.hlsPlaybackError].
+  Future<void> retryHlsPlayback() async {
+    await _connection.hlsPlayback?.retry();
+  }
+
   /// The HLS player of a call joined over HLS, for the HLS renderer.
   @internal
   HlsPlayer? get hlsPlayer => _connection.hlsPlayback?.player;

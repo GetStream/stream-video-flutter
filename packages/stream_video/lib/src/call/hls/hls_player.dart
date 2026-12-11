@@ -91,6 +91,22 @@ final class HlsPlayerFirstFrame extends HlsPlayerEvent {
   String toString() => 'HlsPlayerFirstFrame()';
 }
 
+/// The player hit an error it is retrying, such as a failed segment load.
+/// Reported once per [code] until playback plays again. A load or stall
+/// timeout names the last one in its message.
+final class HlsPlayerRecoverableError extends HlsPlayerEvent {
+  const HlsPlayerRecoverableError(this.code);
+
+  /// A short code for the error, such as `IO_BAD_HTTP_STATUS`.
+  final String code;
+
+  @override
+  List<Object?> get props => [code];
+
+  @override
+  String toString() => 'HlsPlayerRecoverableError($code)';
+}
+
 /// Playback failed, and the player stopped retrying.
 final class HlsPlayerFailed extends HlsPlayerEvent {
   const HlsPlayerFailed(this.error);
