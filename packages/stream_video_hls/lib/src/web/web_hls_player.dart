@@ -23,6 +23,7 @@ const _hlsJsWorkerAsset = 'packages/stream_video_hls/web_files/hls.worker.js';
 
 /// Whether this browser can play HLS: through Media Source Extensions, which
 /// hls.js needs, or natively.
+@internal
 bool get isWebHlsSupported {
   final window = web.window as JSObject;
   if (window.has('MediaSource') || window.has('ManagedMediaSource')) {
@@ -38,14 +39,15 @@ StreamHlsPlayer createWebHlsPlayer(String playlistUrl) =>
 
 /// Downloads hls.js where the browser plays HLS through it. A failure is
 /// logged, and the player tries the download again when it starts.
+@internal
 Future<void> preloadWebHls() async {
   if (!WebHlsPlayer._hasMediaSource) return;
   try {
     await _loadBundledHlsJs();
-  } catch (error) {
+  } catch (error, stackTrace) {
     taggedLogger(
       tag: 'SV:WebHlsPlayer',
-    ).w(() => '[preload] hls.js did not load: $error');
+    ).w(() => '[preload] hls.js did not load: $error\n$stackTrace');
   }
 }
 
@@ -59,6 +61,12 @@ String get _hlsJsWorkerUrl => web
       web.document.baseURI,
     )
     .href;
+
+/// The name of [error] when it is a `DOMException`.
+String? _domExceptionName(Object error) {
+  if (error is! JSObject || !error.isA<web.DOMException>()) return null;
+  return (error as web.DOMException).name;
+}
 
 const _videoStates = {
   'playing': HlsPlaybackState.playing,
@@ -144,9 +152,9 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     if (_hasMediaSource) {
       try {
         hlsJs = await _loadHlsJs();
-      } catch (error) {
+      } catch (error, stackTrace) {
         loadError = error;
-        _logger.e(() => '[start] hls.js did not load: $error');
+        _logger.e(() => '[start] hls.js did not load: $error\n$stackTrace');
       }
     }
     if (_disposed) return;
@@ -201,7 +209,8 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     if (_audioOutput case final deviceId?) {
       unawaited(
         _setSinkId(video, deviceId).catchError(
-          (Object e) => _logger.w(() => '[audioOutput] setSinkId failed: $e'),
+          (Object e, StackTrace stk) =>
+              _logger.w(() => '[audioOutput] setSinkId failed: $e\n$stk'),
         ),
       );
     }
@@ -317,7 +326,7 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     }
     video.play().toDart.catchError((Object error) {
       if (_stopped) return null;
-      final name = error is web.DOMException ? error.name : '$error';
+      final name = _domExceptionName(error) ?? '$error';
       if (name == 'AbortError' || name == 'NotSupportedError') return null;
       if (name == 'NotAllowedError') {
         _setState(HlsPlaybackState.paused);
@@ -595,14 +604,14 @@ base class WebHlsPlayer extends StreamHlsPlayer {
       _frame.value = image;
       previous?.dispose();
       _reportFirstFrame();
-    } catch (error) {
+    } catch (error, stackTrace) {
       _lastFrameTime = null;
       // Not enough data yet.
-      if (error is web.DOMException && error.name == 'InvalidStateError') {
-        return;
-      }
+      if (_domExceptionName(error) == 'InvalidStateError') return;
       // Playback fails once copies keep failing in a row.
-      _logger.w(() => '[capture] copying a frame failed: $error');
+      _logger.w(
+        () => '[capture] copying a frame failed: $error\n$stackTrace',
+      );
       if (++_frameCopyFailures >= _maxFrameCopyFailures) {
         _fail('frameCopyFailed', HlsPlaybackErrorReason.other, '$error');
       }
