@@ -2,9 +2,9 @@
 
 ### ✅ Added
 
-- Added HLS playback to the livestream UI, through `LivestreamPlayer.hls` and `LivestreamHlsOptions`, `LivestreamContent.hlsVideoBuilder` and `LivestreamHlsContent`.
+- Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
 - Added `livestreamPlaybackFailed`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
-- `resolveVideoFit` is public, so other renderers can resolve `VideoFit.adaptive` the same way.
+- `resolveVideoFit` is public.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
 - Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.
@@ -227,7 +227,7 @@
 
 ### 🔄 Changed
 
-- Taps on a `LivestreamPlayer` without `allowDiagnostics` are handled at once.
+- Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
