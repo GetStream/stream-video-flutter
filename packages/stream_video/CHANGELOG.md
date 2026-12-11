@@ -202,6 +202,8 @@
 
 ### 🐞 Fixed
 
+- [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
+- Joining a call that is already joined, leaving a call, picking a camera while it is off, and closing the web screen share picker no longer log errors.
 - A call is left only once, also when the app leaves it after it ended or was rejected.
 - Call telemetry sent while a peer connection is still connecting is no longer rejected.
 - A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.

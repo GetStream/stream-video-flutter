@@ -16,6 +16,7 @@ import 'package:stream_video/src/webrtc/rtc_manager.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../../test_helpers.dart';
+import '../../logger/impl/test_logger.dart';
 import 'fixtures/call_session_harness.dart';
 
 class _MockSessionSignaling extends Mock implements SessionSignaling {}
@@ -398,6 +399,46 @@ void main() {
       await router.onEvent(_joined('a'));
 
       verify(() => stateManager.sfuParticipantJoined(any())).called(1);
+    });
+  });
+
+  group('socket disconnected log', () {
+    const disconnected = SfuSocketDisconnected(
+      sessionId: 'session',
+      url: 'wss://sfu',
+      reason: DisconnectionReason(isReconnectable: true, closeCode: 1000),
+    );
+
+    SfuEventRouter routerFor({required bool Function() isLeavingOrClosed}) {
+      final created = SfuEventRouter(
+        stateManager: stateManager,
+        rtcManager: () => manager,
+        signaling: signaling,
+        tracks: tracks,
+        statsReporter: () => null,
+        tracer: tracer,
+        logTag: 'test',
+        isLeavingOrClosed: isLeavingOrClosed,
+      );
+      addTearDown(created.dispose);
+      return created;
+    }
+
+    test('is a warning while the session is live', () async {
+      final logger = installRecordingLogger();
+
+      await routerFor(isLeavingOrClosed: () => false).onEvent(disconnected);
+
+      expect(logger.warnings, [contains('SfuSocketDisconnected')]);
+    });
+
+    test('is not a warning after this client left', () async {
+      final logger = installRecordingLogger();
+
+      await routerFor(isLeavingOrClosed: () => true).onEvent(disconnected);
+
+      expect(logger.warnings, isEmpty);
+      expect(logger.errors, isEmpty);
     });
   });
 

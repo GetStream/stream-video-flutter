@@ -97,4 +97,45 @@ void main() {
       expect(result.isFailure, isTrue);
     });
   });
+
+  group('isScreenSharePickerDismissed', () {
+    test('is true for the user closing the browser picker', () {
+      expect(
+        isScreenSharePickerDismissed(
+          'Unable to getDisplayMedia: NotAllowedError: Permission denied',
+        ),
+        isTrue,
+      );
+    });
+
+    test('is false for the system refusing the capture', () {
+      expect(
+        isScreenSharePickerDismissed(
+          'Unable to getDisplayMedia: NotAllowedError: '
+          'Permission denied by system',
+        ),
+        isFalse,
+      );
+    });
+
+    test('is false for a permissions policy blocking the capture', () {
+      expect(
+        isScreenSharePickerDismissed(
+          'Unable to getDisplayMedia: NotAllowedError: Access to the feature '
+          '"display-capture" is disallowed by permissions policy.',
+        ),
+        isFalse,
+      );
+    });
+
+    test('is false for any other failure', () {
+      expect(
+        isScreenSharePickerDismissed(
+          'Unable to getDisplayMedia: NotReadableError: Could not start '
+          'video source',
+        ),
+        isFalse,
+      );
+    });
+  });
 }

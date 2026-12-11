@@ -254,6 +254,8 @@
 
 ### 🐞 Fixed
 
+- [Android] Turning the lobby camera off with a background blur or image applied no longer logs a filter error.
+- `StreamIncomingVideoQualityButton` and `StreamDeviceSettings` no longer log an error when the quality cannot be sent while the call reconnects.
 - On web, the reported browser name and version are the browser's own, such as `Google Chrome` `158.0.8127.108`.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
