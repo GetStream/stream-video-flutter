@@ -203,12 +203,18 @@ class _PendingStage {
     required this.stage,
     required this.startedAt,
     required this.identity,
+    required this.details,
     this.cidValue,
   });
 
   final ClientEventStage stage;
   final DateTime startedAt;
   final ClientEventIdentity identity;
+
+  /// The details the stage began with. An abort completes the stage with
+  /// them, since the backend requires some of them on the completion too,
+  /// such as `peer_connection` on `PeerConnectionConnect`.
+  final ClientEventDetails details;
   final String? cidValue;
 }
 
@@ -433,22 +439,21 @@ class _ClientEventReporterImpl implements ClientEventReporter {
 
   @override
   void abort(StreamCallCid cid, ClientEventFailure failure) {
-    final stageIds = _pending.entries
+    final stages = _pending.entries
         .where((entry) => entry.value.cidValue == cid.value)
-        .map((entry) => entry.key)
         .toList(growable: false);
 
-    if (stageIds.isEmpty) return;
+    if (stages.isEmpty) return;
 
     _logger.d(
       () =>
           '[abort] cid: ${cid.value}, code: ${failure.code.wireValue}, '
           'initiator: ${failure.leaveInitiator?.wireValue}, '
-          'reason: ${failure.leaveReason}, inFlight: ${stageIds.length}',
+          'reason: ${failure.leaveReason}, inFlight: ${stages.length}',
     );
 
-    for (final stageId in stageIds) {
-      failStage(stageId, failure: failure);
+    for (final MapEntry(key: stageId, value: pending) in stages) {
+      failStage(stageId, failure: failure, details: pending.details);
     }
   }
 
@@ -470,6 +475,7 @@ class _ClientEventReporterImpl implements ClientEventReporter {
       stage: stage,
       startedAt: _now(),
       identity: identity,
+      details: details,
       cidValue: cidValue,
     );
 

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/models/call_cid.dart';
 import 'package:stream_video/src/models/leave_initiator.dart';
+import 'package:stream_video/src/telemetry/client_event.dart';
 import 'package:stream_video/src/telemetry/client_event_reporter.dart';
 import 'package:stream_video/src/telemetry/client_event_transport.dart';
 import 'package:stream_video/src/telemetry/client_event_types.dart';
@@ -137,6 +138,39 @@ void main() {
     expect(completed['leave_initiator'], 'remote_event');
     expect(completed['leave_reason'], 'call.ended');
   });
+
+  test(
+    'abort completes a stage with the details it began with',
+    () async {
+      reporter.registerCall(cid);
+      final stageId = reporter.beginStage(
+        cid,
+        ClientEventStage.peerConnectionConnect,
+        details: const ClientEventDetails(
+          peerConnectionRole: ClientEventPeerConnectionRole.subscribe,
+          sfuId: 'sfu-1',
+        ),
+      );
+      reporter.abort(
+        cid,
+        const ClientEventFailure(
+          ClientEventStandardCode.clientAborted,
+          'left',
+          leaveInitiator: LeaveInitiator.app,
+          leaveReason: 'left',
+        ),
+      );
+      await flush();
+
+      final completed = captured.firstWhere(
+        (e) => e['event_type'] == 'completed',
+      );
+      expect(completed['stage_id'], stageId);
+      // The backend rejects a PeerConnectionConnect without it.
+      expect(completed['peer_connection'], 'subscribe');
+      expect(completed['sfu_id'], 'sfu-1');
+    },
+  );
 
   test('a failure without a leave sends no leave fields', () async {
     reporter.registerCall(cid);

@@ -204,6 +204,8 @@
 
 - [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
 - Joining a call that is already joined, leaving a call, picking a camera while it is off, and closing the web screen share picker no longer log errors.
+- A call is left only once, also when the app leaves it after it ended or was rejected.
+- Call telemetry sent while a peer connection is still connecting is no longer rejected.
 - A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
 - Noise cancellation is now reported to the SFU when joining, after a rejoin or migration, and before leaving.
 - [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
@@ -288,6 +290,8 @@
 - A ringing call with `CallPreferences.dropIfAloneInRingingFlow` on no longer ends when the other participant rejoins or migrates.
 - An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
 - `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
+- Closing a call's subscriber no longer logs `#onTrackEnded` for every remote track it received during the call, including those of participants who had already left.
+- A remote video received again under the same track, such as a screen share after its publisher moved to another SFU, now shows the new video instead of freezing on the ended one.
 
 ## Upcoming (minor)
 

@@ -57,6 +57,7 @@ class SessionTrackController {
   final void Function({
     required String trackIdPrefix,
     required SfuTrackType trackType,
+    required String receivedMediaId,
   })
   _updateSubscriberTrack;
   final TaggedLogger _logger;
@@ -140,6 +141,7 @@ class SessionTrackController {
     _updateSubscriberTrack(
       trackIdPrefix: remoteTrack.trackIdPrefix,
       trackType: remoteTrack.trackType,
+      receivedMediaId: remoteTrack.receivedMediaId,
     );
   }
 

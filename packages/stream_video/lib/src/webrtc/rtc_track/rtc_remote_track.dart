@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
 import '../../audio/remote_audio_playback.dart';
@@ -23,6 +24,14 @@ class RtcRemoteTrack extends RtcTrack {
 
   /// The audio sink device id of the track in case it is an audio track.
   final String? audioSinkId;
+
+  /// Identifies the media received. The SFU names each stream it sends with a
+  /// random suffix (`prefix:TYPE:xy`), drawn again when the track is published
+  /// again, as after its publisher migrated, so the id changes even with the
+  /// same media track. A repeated suffix, about one in 3,844, is not told
+  /// apart.
+  @internal
+  String get receivedMediaId => '${mediaStream.id}/${mediaTrack.id}';
 
   @override
   Future<void> start() async {

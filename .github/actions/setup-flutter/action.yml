@@ -71,6 +71,16 @@ runs:
         key: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
         restore-keys: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-
 
+    # flutter-action unpacks the SDK with unzip, which Windows runner images
+    # from 20261207 no longer ship.
+    - name: 📦 Install unzip
+      if: ${{ runner.os == 'Windows' && steps.sdk-cache.outputs.cache-hit != 'true' }}
+      shell: pwsh
+      run: |
+        if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+          choco install unzip --yes --no-progress
+        }
+
     # Skips the download when the SDK was restored.
     - name: 🐦 Install Flutter
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
