@@ -37,6 +37,7 @@ import '../call_events.dart';
 import '../session/call_session.dart';
 import '../state/call_state_notifier.dart';
 import '../stats/sfu_stats_reporter.dart';
+import 'audio_output_follower.dart';
 import 'ios_broadcast_screen_share.dart';
 import 'local_media_filters.dart';
 
@@ -157,10 +158,10 @@ class LocalMediaController {
   /// system may have moved the route since, to a car or a headset.
   bool _audioOutputRoutedOnJoin = false;
 
-  /// Whether a session has applied the connect options' audio output, after
-  /// which the call follows the output the system routes it to. Before, the
-  /// system's route is its default, which the join is about to replace.
-  bool _audioOutputOptionApplied = false;
+  /// Whether the call settings ask for the speaker over the earpiece, kept
+  /// from the join to pick the call's default output again as outputs come
+  /// and go.
+  bool _speakerPreferredBySettings = false;
 
   CallState get _state => _stateManager.callState;
 
@@ -245,6 +246,9 @@ class LocalMediaController {
     _connectOptionsOverride = connectOptions;
     if (_joinSettingsApplied) {
       _connectOptions = _connectOptions.merge(connectOptions);
+      if (connectOptions.audioOutputDevice != null) {
+        _stateManager.audioOutputSelectedByUser = true;
+      }
     }
     return const Result.success(none);
   }
@@ -268,6 +272,11 @@ class LocalMediaController {
       }
     });
 
+    // An output the app joins with is its choice, which stays as the user's
+    // would, also when it is the one the settings ask for.
+    _stateManager.audioOutputSelectedByUser =
+        joinOptions?.audioOutputDevice != null ||
+        _connectOptionsOverride?.audioOutputDevice != null;
     _joinSettingsApplied = true;
   }
 
@@ -328,29 +337,11 @@ class LocalMediaController {
         settings.audio.speakerDefaultOn ||
         settings.audio.defaultDevice == AudioDefaultDevice.speaker;
 
-    // Determine default audio output with priority:
-    // 1. External device (if available)
-    var defaultAudioOutput = audioOutputs.firstWhereOrNull(
-      (device) => device.isExternal,
+    var defaultAudioOutput = _defaultAudioOutputOf(
+      audioOutputs,
+      speakerPreferred: speakerOnWithSettingsPriority,
     );
-
-    if (defaultAudioOutput == null) {
-      bool isSpeaker(RtcMediaDevice device) => device.id.equalsIgnoreCase(
-        AudioDefaultDevice.speaker,
-      );
-
-      // 2. Speaker (if settings indicate it should be used)
-      if (speakerOnWithSettingsPriority) {
-        defaultAudioOutput = audioOutputs.firstWhereOrNull(isSpeaker);
-      }
-
-      // 3. First non-speaker device. Also when the speaker should be used
-      // but there is none: only iOS and Android list one, so web and desktop
-      // fall back to their first output.
-      defaultAudioOutput ??= audioOutputs.firstWhereOrNull(
-        (device) => !isSpeaker(device),
-      );
-    }
+    _speakerPreferredBySettings = speakerOnWithSettingsPriority;
 
     final defaultAudioOutputIsExternal =
         defaultAudioOutput?.isExternal ?? false;
@@ -384,6 +375,29 @@ class LocalMediaController {
           _requestedTargetResolution ?? settings.video.targetResolution,
       screenShareTargetResolution: settings.screenShare.targetResolution,
     );
+  }
+
+  /// The output a call uses by default among [outputs]: an external one, such
+  /// as a headset, when one is listed, else the speaker when
+  /// [speakerPreferred], else the first other output.
+  static RtcMediaDevice? _defaultAudioOutputOf(
+    List<RtcMediaDevice> outputs, {
+    required bool speakerPreferred,
+  }) {
+    final external = outputs.firstWhereOrNull((device) => device.isExternal);
+    if (external != null) return external;
+
+    bool isSpeaker(RtcMediaDevice device) =>
+        device.id.equalsIgnoreCase(AudioDefaultDevice.speaker);
+
+    final speaker = speakerPreferred
+        ? outputs.firstWhereOrNull(isSpeaker)
+        : null;
+
+    // Also the first other output when the speaker should be used but there
+    // is none: only iOS and Android list one, so web and desktop fall back to
+    // their first output.
+    return speaker ?? outputs.firstWhereOrNull((device) => !isSpeaker(device));
   }
 
   /// Applies the connect options to [session], a newly started session.
@@ -526,7 +540,7 @@ class LocalMediaController {
 
     if (!CurrentPlatform.isIos) {
       await _applyAudioOutputOption();
-      _audioOutputOptionApplied = true;
+      _outputFollower.start();
     } else if (_connectOptions.audioInputDevice != null &&
         _connectOptions.audioOutputDevice != null) {
       // Picking the input can change the route, which drops the speaker
@@ -548,6 +562,11 @@ class LocalMediaController {
       final result = await _setAudioOutputDevice(
         device,
         routeSystem: !_audioOutputRoutedOnJoin,
+        // Where the call picks its default output again, the one it picked
+        // is not the user's choice.
+        selectedByUser:
+            _stateManager.audioOutputSelectedByUser ||
+            !_outputFollower.repicksDefaultOutput,
       );
       if (result.isSuccess) _audioOutputRoutedOnJoin = true;
     } else if (CurrentPlatform.isIos) {
@@ -899,21 +918,20 @@ class LocalMediaController {
     _followAudioRoute(route);
   }
 
-  /// The output the system last routed the call to on Android, which no
-  /// follow has taken up yet because another one was running.
-  RtcMediaDevice? _reportedSystemOutput;
-
-  /// Whether the call's output names one the system routed the call to that
-  /// WebRTC could not switch to, so a later report of it tries again.
-  bool _followedOutputNotInWebRtc = false;
-
-  /// Retries the switch once WebRTC lists the output the system routed the
-  /// call to: the system may not report that output again.
-  StreamSubscription<List<RtcMediaDevice>>? _followedOutputListedRetry;
-
-  /// The follows of the system's output, one after the other, so a slower
-  /// one cannot finish after a later report and leave its output behind.
-  Future<void> _systemOutputFollows = Future.value();
+  /// Moves the call's output as the platform's outputs change, on Android.
+  late final AudioOutputFollower _outputFollower =
+      AudioOutputFollower.forPlatform(
+        stateManager: _stateManager,
+        rtcMediaDeviceNotifier: _rtcMediaDeviceNotifier,
+        setOutput: _setAudioOutputDevice,
+        nameOutput: _followAudioRoute,
+        defaultOutputOf: (outputs) => _defaultAudioOutputOf(
+          outputs,
+          speakerPreferred: _speakerPreferredBySettings,
+        ),
+        isSettingOutput: () => _isSettingAudioOutput,
+        logger: _logger,
+      );
 
   /// Follows [device], the output the system routed the call to on Android,
   /// such as one the user picked in Telecom's output switcher or a headset
@@ -928,80 +946,11 @@ class LocalMediaController {
   /// then the system's route is its default, which the join is about to
   /// replace. Reports that arrive while a follow runs are followed after it,
   /// only the last of them.
-  Future<void> followSystemAudioOutput(RtcMediaDevice device) {
-    if (!CurrentPlatform.isAndroid) return Future.value();
-    if (!_audioOutputOptionApplied || _session() == null) {
-      return Future.value();
-    }
+  Future<void> followSystemAudioOutput(RtcMediaDevice device) =>
+      _outputFollower.followSystemOutput(device);
 
-    _reportedSystemOutput = device;
-    return _systemOutputFollows = _systemOutputFollows.then((_) async {
-      final reported = _reportedSystemOutput;
-      if (reported == null) return;
-      _reportedSystemOutput = null;
-
-      try {
-        await _followSystemOutput(reported);
-      } catch (e, stk) {
-        _logger.e(() => '[followSystemAudioOutput] failed: $e\n$stk');
-      }
-    });
-  }
-
-  Future<void> _followSystemOutput(RtcMediaDevice device) async {
-    final selected = _state.audioOutputDevice;
-    if (selected != null &&
-        _isSameSystemOutput(selected, device) &&
-        !_followedOutputNotInWebRtc) {
-      return;
-    }
-
-    _logger.d(
-      () => '[followSystemAudioOutput] ${device.id}, selected: ${selected?.id}',
-    );
-    final result = await _setAudioOutputDevice(device, routeSystem: false);
-    if (result is Failure) {
-      _logger.w(
-        () =>
-            '[followSystemAudioOutput] WebRTC not switched to ${device.id}: '
-            '${result.error}',
-      );
-      _followAudioRoute(device);
-      _followedOutputNotInWebRtc = true;
-      _followedOutputListedRetry ??= _rtcMediaDeviceNotifier().onDeviceChange
-          .listen(_retryFollowedOutputIfListed);
-    }
-  }
-
-  void _retryFollowedOutputIfListed(List<RtcMediaDevice> devices) {
-    final output = _state.audioOutputDevice;
-    if (!_followedOutputNotInWebRtc || output == null) {
-      return stopFollowedOutputRetry();
-    }
-    // A report still waiting to be followed is newer than the state's output.
-    if (_reportedSystemOutput != null) return;
-
-    final listed = devices.any(
-      (it) =>
-          it.kind == RtcMediaDeviceKind.audioOutput &&
-          it.id.equalsIgnoreCase(output.id),
-    );
-    if (listed) unawaited(followSystemAudioOutput(output));
-  }
-
-  /// Stops retrying a switch to an output WebRTC did not list.
-  void stopFollowedOutputRetry() {
-    _followedOutputListedRetry?.cancel();
-    _followedOutputListedRetry = null;
-  }
-
-  /// Whether [a] and [b] are the same output as Android names them. Every
-  /// Bluetooth headset has the id `bluetooth`, so a move from one to another
-  /// shows only in the label.
-  static bool _isSameSystemOutput(RtcMediaDevice a, RtcMediaDevice b) {
-    if (!a.id.equalsIgnoreCase(b.id)) return false;
-    return !a.id.equalsIgnoreCase('bluetooth') || a.label == b.label;
-  }
+  /// Stops following the platform's outputs, as the call leaves.
+  void stopFollowingAudioOutputs() => _outputFollower.stop();
 
   void _followAudioRoute(RtcMediaDevice device) {
     _connectOptions = connectOptions.copyWith(audioOutputDevice: device);
@@ -1483,10 +1432,12 @@ class LocalMediaController {
       _setAudioOutputDevice(device, routeSystem: true);
 
   /// Switches WebRTC to [device] and, with [routeSystem], asks the system
-  /// route to follow.
+  /// route to follow. Unless [selectedByUser] is false, the call takes it for
+  /// an output the user chose.
   Future<Result<None>> _setAudioOutputDevice(
     RtcMediaDevice device, {
     required bool routeSystem,
+    bool selectedByUser = true,
   }) async {
     _isSettingAudioOutput = true;
     final Result<None> result;
@@ -1502,9 +1453,7 @@ class LocalMediaController {
       _connectOptions = connectOptions.copyWith(audioOutputDevice: device);
 
       _stateManager.participantSetAudioOutputDevice(device: device);
-      _stateManager.audioOutputSelectedByUser = true;
-      _followedOutputNotInWebRtc = false;
-      stopFollowedOutputRetry();
+      _stateManager.audioOutputSelectedByUser = selectedByUser;
 
       // Not awaited: the system can wait seconds for the output to appear,
       // and this also runs while joining.

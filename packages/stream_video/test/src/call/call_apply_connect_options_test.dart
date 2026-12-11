@@ -8,6 +8,7 @@ import 'package:stream_video/src/webrtc/rtc_manager.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
+import '../../fixtures/fake_webrtc_engine.dart';
 import '../../fixtures/webrtc_capabilities.dart';
 import '../../test_helpers.dart';
 import 'fixtures/call_test_helpers.dart';
@@ -541,15 +542,241 @@ void main() {
       });
 
       test('not off Android', () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+        overrideWebRtcCapabilities(platform: PlatformType.ios);
         final call = await joinWith(
           const CallConnectOptions(audioOutputDevice: speaker),
           streamVideo: streamVideo,
         );
-        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+        clearInteractions(callSession);
 
         await call.followSystemAudioOutput(bluetooth);
 
+        verifyNever(() => callSession.setAudioOutputDevice(any()));
+
         expect(call.state.value.audioOutputDevice, speaker);
+      });
+    });
+
+    group('picks its default output again as Android lists outputs', () {
+      const speaker = RtcMediaDevice(
+        id: 'speaker',
+        label: 'speaker',
+        groupId: 'speaker',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+      const earpiece = RtcMediaDevice(
+        id: 'earpiece',
+        label: 'earpiece',
+        groupId: 'earpiece',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+      const bluetooth = RtcMediaDevice(
+        id: 'bluetooth',
+        label: 'Headset',
+        groupId: 'bluetooth',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+
+      late StreamController<List<RtcMediaDevice>> devices;
+      late MockRtcMediaDeviceNotifier notifier;
+
+      setUp(() {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
+        overrideWebRtcCapabilities(platform: PlatformType.android);
+        // Tells a Bluetooth headset from the built-in outputs.
+        registerWebRtcEngine(FakeWebRtcEngine());
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        for (final channel in ['thermal', 'thermal/events']) {
+          messenger.setMockMethodCallHandler(
+            MethodChannel(channel),
+            (_) async => null,
+          );
+        }
+        addTearDown(() {
+          CurrentPlatform.debugCurrentPlatformOverride = null;
+          for (final channel in ['thermal', 'thermal/events']) {
+            messenger.setMockMethodCallHandler(MethodChannel(channel), null);
+          }
+        });
+
+        devices = StreamController<List<RtcMediaDevice>>.broadcast();
+        addTearDown(devices.close);
+        notifier = setupMockRtcMediaDeviceNotifier();
+        when(() => notifier.onDeviceChange).thenAnswer((_) => devices.stream);
+        when(() => notifier.enumerateDevicesFor(any())).thenAnswer(
+          (_) async => const Result.success([speaker, earpiece]),
+        );
+        when(
+          () => callSession.setAudioOutputDevice(any()),
+        ).thenAnswer((_) async => const Result.success(none));
+      });
+
+      Future<Call> join([
+        CallConnectOptions connectOptions = const CallConnectOptions(),
+      ]) => joinWith(connectOptions, rtcMediaDeviceNotifier: notifier);
+
+      Future<void> list(List<RtcMediaDevice> outputs) async {
+        devices.add(outputs);
+        await pumpEventQueue();
+      }
+
+      test('a headset that connects takes over the speaker the settings '
+          'ask for', () async {
+        final call = await join();
+        verify(() => callSession.setAudioOutputDevice(speaker)).called(1);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+        expect(call.state.value.audioOutputDevice, bluetooth);
+        expect(call.connectOptions.audioOutputDevice, bluetooth);
+      });
+
+      test('the speaker comes back once the headset disconnects', () async {
+        final call = await join();
+        await list([speaker, earpiece, bluetooth]);
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece]);
+
+        verify(() => callSession.setAudioOutputDevice(speaker)).called(1);
+        expect(call.state.value.audioOutputDevice, speaker);
+      });
+
+      test('a list with the output in use changes nothing', () async {
+        await join();
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece]);
+
+        verifyNever(() => callSession.setAudioOutputDevice(any()));
+      });
+
+      test('a headset that connects takes over an output the user picked, '
+          'as on iOS', () async {
+        final call = await join();
+        // What the notifier replays to the new listener.
+        await list([speaker, earpiece]);
+        await call.setAudioOutputDevice(earpiece);
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+        expect(call.state.value.audioOutputDevice, bluetooth);
+      });
+
+      test(
+        'an output the user picked stays while no headset connects',
+        () async {
+          final call = await join();
+          await list([speaker, earpiece, bluetooth]);
+          await call.setAudioOutputDevice(speaker);
+          clearInteractions(callSession);
+
+          // Another change that lists the same headset.
+          await list([speaker, earpiece, bluetooth]);
+
+          verifyNever(() => callSession.setAudioOutputDevice(any()));
+          expect(call.state.value.audioOutputDevice, speaker);
+        },
+      );
+
+      test('a headset the user picked that disconnects hands back to the '
+          'default, and takes over again as it reconnects', () async {
+        final call = await join();
+        await list([speaker, earpiece, bluetooth]);
+        await call.setAudioOutputDevice(bluetooth);
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece]);
+        verify(() => callSession.setAudioOutputDevice(speaker)).called(1);
+        expect(call.state.value.audioOutputDevice, speaker);
+
+        await list([speaker, earpiece, bluetooth]);
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+      });
+
+      test(
+        'the speaker the app joined with stays over a headset that was '
+        'there already, though the settings ask for the speaker too',
+        () async {
+          final call = await join(
+            const CallConnectOptions(audioOutputDevice: speaker),
+          );
+          clearInteractions(callSession);
+
+          await list([speaker, earpiece, bluetooth]);
+
+          verifyNever(() => callSession.setAudioOutputDevice(any()));
+          expect(call.state.value.audioOutputDevice, speaker);
+        },
+      );
+
+      test(
+        'an output the app joined with stays until a headset connects',
+        () async {
+          final call = await join(
+            const CallConnectOptions(audioOutputDevice: earpiece),
+          );
+          await list([speaker, earpiece]);
+          verifyNever(() => callSession.setAudioOutputDevice(speaker));
+
+          await list([speaker, earpiece, bluetooth]);
+
+          verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+          expect(call.state.value.audioOutputDevice, bluetooth);
+        },
+      );
+
+      test('not for a call the system routes', () async {
+        final call = await join();
+        await call.followSystemAudioOutput(speaker);
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verifyNever(() => callSession.setAudioOutputDevice(any()));
+      });
+
+      test(
+        'not once the call left while the join applied its devices',
+        () async {
+          const microphone = RtcMediaDevice(
+            id: 'microphone',
+            label: 'Microphone',
+            kind: RtcMediaDeviceKind.audioInput,
+          );
+          final input = Completer<Result<None>>();
+          when(
+            () => callSession.setAudioInputDevice(any()),
+          ).thenAnswer((_) => input.future);
+          final call = await join(
+            const CallConnectOptions(audioInputDevice: microphone),
+          );
+
+          await call.leave();
+          input.complete(const Result.success(none));
+          await pumpEventQueue();
+          clearInteractions(callSession);
+
+          await list([speaker, earpiece, bluetooth]);
+
+          verifyNever(() => callSession.setAudioOutputDevice(any()));
+          expect(devices.hasListener, isFalse);
+        },
+      );
+
+      test('not once the call left', () async {
+        final call = await join();
+        await call.leave();
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verifyNever(() => callSession.setAudioOutputDevice(any()));
       });
     });
   });
