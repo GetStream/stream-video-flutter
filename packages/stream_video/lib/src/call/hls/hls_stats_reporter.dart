@@ -128,8 +128,12 @@ class HlsStatsReporter {
 
   static final _createLogger = taggedLogger(tag: 'SV:HlsStatsReporter');
 
-  /// How long the final read of the player's metrics may take.
+  /// How long a read of the player's metrics may take.
   static const metricsTimeout = Duration(seconds: 2);
+
+  /// How long the final read may take before `ended` uses the last metrics
+  /// read instead, so a stuck player holds up its release only briefly.
+  static const finalMetricsTimeout = Duration(milliseconds: 500);
 
   static const retryDelays = [
     Duration(seconds: 1),
@@ -150,6 +154,12 @@ class HlsStatsReporter {
 
   /// How many queued steps have not finished yet.
   int _queued = 0;
+
+  /// Whether a `stats` tick is reading the player's metrics.
+  bool _sampling = false;
+
+  /// The metrics the player last returned.
+  HlsPlayerMetrics? _lastMetrics;
   _ReporterPhase _phase = const _Idle();
 
   /// Whether the server refused the reports for good: nothing more is sent.
@@ -192,7 +202,10 @@ class HlsStatsReporter {
       return;
     }
 
-    final stats = await _sample();
+    final stats = await _sample(
+      timeout: finalMetricsTimeout,
+      fallback: _lastMetrics,
+    );
     _tracer.stop();
     final errorCode = _tracer.errorCode;
     unawaited(
@@ -224,8 +237,15 @@ class HlsStatsReporter {
   Future<void> _sendStats() async {
     // A report still going out, such as a retrying `started`, takes the
     // events of this tick too.
-    if (_queued > 0) return;
-    final stats = await _sample();
+    // A slow read of the metrics skips the ticks that come meanwhile.
+    if (_queued > 0 || _sampling) return;
+    _sampling = true;
+    final HLSPlaybackStats stats;
+    try {
+      stats = await _sample();
+    } finally {
+      _sampling = false;
+    }
     if (_phase is _Stopped) return;
     await _enqueue(ReportHLSStatsRequestType.stats, stats: stats);
   }
@@ -316,10 +336,15 @@ class HlsStatsReporter {
     return retryable;
   }
 
-  Future<HLSPlaybackStats> _sample() async {
-    var metrics = const HlsPlayerMetrics();
+  /// Reads the stats, with [fallback] as the metrics when the player does
+  /// not answer within [timeout].
+  Future<HLSPlaybackStats> _sample({
+    Duration timeout = metricsTimeout,
+    HlsPlayerMetrics? fallback,
+  }) async {
+    var metrics = fallback ?? const HlsPlayerMetrics();
     try {
-      metrics = await _player.metrics().timeout(metricsTimeout);
+      metrics = _lastMetrics = await _player.metrics().timeout(timeout);
     } catch (e, stk) {
       _logger.w(() => '[sample] reading the player metrics failed: $e\n$stk');
     }

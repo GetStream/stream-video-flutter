@@ -254,6 +254,50 @@ void main() {
     });
   });
 
+  test('ends with the last metrics read when the final read hangs', () {
+    fakeAsync((async) {
+      player.nextMetrics = const HlsPlayerMetrics(width: 640, height: 360);
+      final reporter = create()..start();
+      async.elapse(const Duration(seconds: 2));
+      expect(sent.last.stats?.width, 640);
+
+      player.onMetrics = () => Completer<HlsPlayerMetrics>().future;
+      var stopped = false;
+      reporter.stop().then((_) => stopped = true);
+      async.elapse(HlsStatsReporter.finalMetricsTimeout);
+
+      expect(stopped, isTrue);
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+      expect(sent.last.stats?.width, 640);
+    });
+  });
+
+  test('a slow metrics read skips the ticks that come meanwhile', () {
+    fakeAsync((async) {
+      var reads = 0;
+      player.onMetrics = () {
+        reads++;
+        return Completer<HlsPlayerMetrics>().future;
+      };
+      create(
+        options: const StatsOptions(
+          enableRtcStats: false,
+          reportingIntervalMs: 5000,
+          enableHlsStats: true,
+          reportingHlsIntervalMs: 1000,
+        ),
+      ).start();
+      async.elapse(const Duration(milliseconds: 2500));
+
+      expect(reads, 1);
+      async.elapse(const Duration(seconds: 1));
+      expect(
+        sent.where((r) => r.type == ReportHLSStatsRequestType.stats),
+        hasLength(1),
+      );
+    });
+  });
+
   test('a second stop waits for the final stats of the first', () {
     fakeAsync((async) {
       final metrics = Completer<HlsPlayerMetrics>();
