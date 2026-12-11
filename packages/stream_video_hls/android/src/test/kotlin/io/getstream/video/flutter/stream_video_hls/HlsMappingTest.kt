@@ -113,4 +113,16 @@ class HlsMappingTest {
         assertFalse(countsAsPlayedVideo(C.DATA_TYPE_MEDIA, C.TRACK_TYPE_AUDIO))
         assertFalse(countsAsPlayedVideo(C.DATA_TYPE_MANIFEST, C.TRACK_TYPE_DEFAULT))
     }
+
+    @Test
+    fun `dropped frames add up across decoders`() {
+        val droppedFrames = DroppedFrames()
+        assertEquals(0, droppedFrames.total(ofCurrentDecoder = null))
+        assertEquals(3, droppedFrames.total(ofCurrentDecoder = 3))
+
+        droppedFrames.onDecoderDisabled(4)
+
+        assertEquals(4, droppedFrames.total(ofCurrentDecoder = null))
+        assertEquals(5, droppedFrames.total(ofCurrentDecoder = 1))
+    }
 }

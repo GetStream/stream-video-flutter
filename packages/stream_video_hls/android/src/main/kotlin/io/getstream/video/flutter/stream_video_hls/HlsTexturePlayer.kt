@@ -17,6 +17,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.DataSourceException
+import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -44,6 +45,7 @@ internal class HlsTexturePlayer(
     private var behindLiveWindowRecoveries = 0
     private val timelineWindow = Timeline.Window()
     private val bitrate = PlayedBitrate()
+    private val droppedFrames = DroppedFrames()
     private val loadErrorPolicy = HlsLoadErrorHandlingPolicy { error ->
         val code = loadErrorCodeOf(error)
         mainHandler.post { onRetriedLoadError(code) }
@@ -63,7 +65,6 @@ internal class HlsTexturePlayer(
     // as `seeking`. A recovery seek leaves it unset, and its rebuffer counts as a stall.
     private var liveEdgeSeekPending = false
     private var resumedFromStall = false
-    private var droppedFrames = 0
     private var lastLoadError: String? = null
 
     init {
@@ -133,7 +134,7 @@ internal class HlsTexturePlayer(
         return mapOf(
             "width" to width,
             "height" to height,
-            "droppedFrames" to droppedFrames,
+            "droppedFrames" to droppedFrames.total(player.videoDecoderCounters?.droppedBuffers()),
             "bufferLengthMs" to player.totalBufferedDuration,
             "playedBits" to bitrate.bits,
             "playedDurationMs" to bitrate.durationMs,
@@ -331,12 +332,11 @@ internal class HlsTexturePlayer(
 
     private inner class StatsListener : AnalyticsListener {
 
-        override fun onDroppedVideoFrames(
+        override fun onVideoDisabled(
             eventTime: AnalyticsListener.EventTime,
-            droppedFrames: Int,
-            elapsedMs: Long,
+            decoderCounters: DecoderCounters,
         ) {
-            this@HlsTexturePlayer.droppedFrames += droppedFrames
+            droppedFrames.onDecoderDisabled(decoderCounters.droppedBuffers())
         }
 
         override fun onLoadCompleted(
@@ -378,6 +378,28 @@ internal class PlayedBitrate {
         bits += bytes * 8
         this.durationMs += durationMs
     }
+}
+
+/**
+ * The video frames dropped since the player started: those of the decoders disabled before, and
+ * those the current decoder has dropped so far.
+ */
+internal class DroppedFrames {
+    private var ofDisabledDecoders = 0
+
+    fun onDecoderDisabled(droppedFrames: Int) {
+        ofDisabledDecoders += droppedFrames
+    }
+
+    /** The total, given what the current decoder dropped, null without one. */
+    fun total(ofCurrentDecoder: Int?): Int = ofDisabledDecoders + (ofCurrentDecoder ?: 0)
+}
+
+/** The frames a decoder dropped so far; the renderer updates them on the playback thread. */
+@OptIn(UnstableApi::class)
+private fun DecoderCounters.droppedBuffers(): Int {
+    ensureUpdated()
+    return droppedBufferCount
 }
 
 /** Whether a completed load is a segment of the video the viewer watches. */
