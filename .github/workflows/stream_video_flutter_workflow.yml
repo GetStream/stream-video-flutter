@@ -92,6 +92,9 @@ jobs:
             android_stream_video_hls:
               - 'packages/stream_video_hls/android/**'
               - 'packages/stream_video_hls/example/android/**'
+              # The Dart side of the channels, which HlsChannelContractTest reads.
+              - 'packages/stream_video_hls/lib/src/method_channel_hls_player.dart'
+              - 'packages/stream_video/lib/src/models/playback_type.dart'
             android_stream_video_noise_cancellation:
               - 'packages/stream_video_noise_cancellation/android/**'
               - 'packages/stream_video_noise_cancellation/example/android/**'
