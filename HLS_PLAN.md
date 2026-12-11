@@ -308,9 +308,9 @@ be built in parallel.
   `onSurfaceCleanup` (background), so the audio keeps playing. Main thread only.
 - States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
   before the first play is `loading`, after a seek `seeking`, ready but not playing is `paused`).
-- Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except a
-  4xx other than 408/429 and what ExoPlayer never retries (such as a malformed playlist), which fail
-  at once. Only the loads the policy retries go out as `recoverableError` (once per code until
+- Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except
+  what ExoPlayer never retries (such as a malformed playlist), and, until playback first plays, a
+  4xx other than 408/429: those fail at once. Only the loads the policy retries go out as `recoverableError` (once per code until
   playback plays). Codes are ExoPlayer's error names without `ERROR_CODE_` (`IO_BAD_HTTP_STATUS`,
   `PARSING_MANIFEST_MALFORMED`), the same names the iOS player uses. `BEHIND_LIVE_WINDOW` seeks to
   the live position and prepares again, reported as `recoverableError`, up to 3 times before

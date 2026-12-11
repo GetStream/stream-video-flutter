@@ -44,6 +44,10 @@ internal class HlsTexturePlayer(
     private var behindLiveWindowRecoveries = 0
     private val timelineWindow = Timeline.Window()
     private val bitrate = PlayedBitrate()
+    private val loadErrorPolicy = HlsLoadErrorHandlingPolicy { error ->
+        val code = loadErrorCodeOf(error)
+        mainHandler.post { onRetriedLoadError(code) }
+    }
 
     private var player: ExoPlayer? = null
     private var handlesAudioFocus = true
@@ -156,10 +160,6 @@ internal class HlsTexturePlayer(
     }
 
     private fun buildPlayer(): ExoPlayer {
-        val loadErrorPolicy = HlsLoadErrorHandlingPolicy { error ->
-            val code = loadErrorCodeOf(error)
-            mainHandler.post { onRetriedLoadError(code) }
-        }
         val player = ExoPlayer.Builder(context)
             .setMediaSourceFactory(
                 DefaultMediaSourceFactory(context)
@@ -210,6 +210,7 @@ internal class HlsTexturePlayer(
         ) ?: return
         if (state == STATE_PLAYING) {
             hasPlayed = true
+            loadErrorPolicy.onPlaybackStarted()
             seeking = false
             lastLoadError = null
             behindLiveWindowRecoveries = 0
