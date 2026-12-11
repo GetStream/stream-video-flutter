@@ -53,6 +53,9 @@ class CallConnectionCoordinator {
   /// The rolling window [_maxRejoinsPerWindow] applies to.
   static const _rejoinWindow = Duration(seconds: 120);
 
+  /// How long the leave waits for the HLS player to be released.
+  static const _hlsDisposeTimeout = Duration(seconds: 5);
+
   /// The rejoins allowed within [_longRejoinWindow].
   static const _maxRejoinsPerLongWindow = 20;
 
@@ -2926,6 +2929,19 @@ class CallConnectionCoordinator {
     );
   }
 
+  /// Releases the HLS player, if any, waiting at most
+  /// [_hlsDisposeTimeout] so a stuck player cannot hold up the leave.
+  Future<void> _disposeHls() async {
+    final hls = _hls;
+    _hls = null;
+    if (hls == null) return;
+    try {
+      await hls.dispose().timeout(_hlsDisposeTimeout);
+    } catch (e, stk) {
+      _call._logger.w(() => '[clear] HLS dispose failed: $e\n$stk');
+    }
+  }
+
   Future<void> _clear(String src) async {
     _call._logger.d(() => '[clear] src: $src');
 
@@ -2934,6 +2950,9 @@ class CallConnectionCoordinator {
     try {
       // Events stop first, so none can arm a timer after it is cancelled.
       _call._subscriptions.cancelAll();
+      // The HLS player is released before any step below can throw, so its
+      // timers stop with the call.
+      await _disposeHls();
       // Subscription changes stop with them: none goes to an SFU this call
       // is leaving, not even one still waiting to be sent.
       _call.dynascaleManager.detachSession();
@@ -2953,10 +2972,6 @@ class CallConnectionCoordinator {
 
       await _flushAndStopSfuStatsReporter();
       _cancelables.cancelAll();
-
-      final hls = _hls;
-      _hls = null;
-      await hls?.dispose();
 
       // Any stop owed to the SFU was sent before the leave. The processor
       // stays on if another active call still uses it.
