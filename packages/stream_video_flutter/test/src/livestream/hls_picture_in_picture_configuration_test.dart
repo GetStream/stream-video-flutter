@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video_flutter/src/livestream/livestream_hls_content.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
 
 import 'fake_livestream_call.dart';
