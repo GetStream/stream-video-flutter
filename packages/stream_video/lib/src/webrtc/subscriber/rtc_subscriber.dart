@@ -150,15 +150,10 @@ class RtcSubscriber {
     // A track received again under the same id, as after its publisher
     // migrated, replaces the one held.
     final replaced = tracks[remoteTrack.trackId];
-    if (replaced != null && !identical(replaced.mediaTrack, track)) {
-      _detachListeners(replaced);
-    }
+    if (replaced != null) _detachListeners(replaced);
 
     track.onEnded = () {
       _logger.w(() => '[onRemoteTrack] #onTrackEnded: ${remoteTrack.trackId}');
-    };
-    stream.onRemoveTrack = (_) {
-      _logger.w(() => '[onRemoteTrack] #onRemoveTrack: ${remoteTrack.trackId}');
     };
 
     unawaited(_attachDecryptor(remoteTrack));
@@ -174,7 +169,6 @@ class RtcSubscriber {
   /// peer connection ends every track it received, removed or not.
   void _detachListeners(RtcRemoteTrack track) {
     track.mediaTrack.onEnded = null;
-    track.mediaStream.onRemoveTrack = null;
   }
 
   /// The subscriber receiver carrying [track].

@@ -85,6 +85,7 @@ void main() {
         expect(videoTrack.subscribed, true);
         expect(videoTrack.received, true);
         expect(videoTrack.muted, false);
+        expect(videoTrack.receivedMediaId, 'stream-1/track-1');
       },
     );
 
@@ -217,6 +218,7 @@ void main() {
         expect(videoTrack.subscribed, true);
         expect(videoTrack.received, true);
         expect(videoTrack.muted, false);
+        expect(videoTrack.receivedMediaId, 'stream-1/track-1');
       },
     );
 
