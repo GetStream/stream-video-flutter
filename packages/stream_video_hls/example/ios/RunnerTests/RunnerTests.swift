@@ -1,4 +1,5 @@
 import AVFoundation
+import Flutter
 import XCTest
 
 @testable import stream_video_hls
@@ -272,4 +273,97 @@ private final class FakeAudioSession: HlsAudioSessionControl {
     if !active && failsToDeactivate { throw NSError(domain: "test", code: 2) }
     self.active = active
   }
+}
+
+/// Mirrors what the Dart side of the channel reads, in
+/// `method_channel_hls_player.dart` and `HlsPlaybackState`.
+final class HlsChannelContractTests: XCTestCase {
+  private static let dartStates: Set<String> = [
+    "loading", "playing", "buffering", "seeking", "paused", "ended",
+  ]
+  private static let dartMetricKeys: Set<String> = [
+    "width", "height", "droppedFrames", "bufferLengthMs", "playedBits", "playedDurationMs",
+  ]
+  /// The codes `hlsErrorReasonOf` maps to a reason other than `other`.
+  private static let dartReasonCodes: Set<String> = [
+    "TIMEOUT", "IO_UNSPECIFIED", "IO_NETWORK_CONNECTION_FAILED",
+    "IO_NETWORK_CONNECTION_TIMEOUT", "IO_INVALID_HTTP_CONTENT_TYPE", "IO_BAD_HTTP_STATUS",
+    "IO_FILE_NOT_FOUND", "IO_NO_PERMISSION", "IO_CLEARTEXT_NOT_PERMITTED",
+    "IO_READ_POSITION_OUT_OF_RANGE", "PARSING_CONTAINER_MALFORMED",
+    "PARSING_MANIFEST_MALFORMED", "PARSING_CONTAINER_UNSUPPORTED",
+    "PARSING_MANIFEST_UNSUPPORTED", "DECODER_INIT_FAILED", "DECODER_QUERY_FAILED",
+    "DECODING_FAILED", "DECODING_FORMAT_EXCEEDS_CAPABILITIES", "DECODING_FORMAT_UNSUPPORTED",
+    "AUDIO_TRACK_INIT_FAILED", "AUDIO_TRACK_WRITE_FAILED",
+  ]
+
+  func testEveryReportedStateIsADartState() {
+    let lifecycles: [HlsLifecycle] = [.created, .started, .ended, .failed, .released]
+    let statuses: [AVPlayer.TimeControlStatus] = [.paused, .waitingToPlayAtSpecifiedRate, .playing]
+    for lifecycle in lifecycles {
+      for status in statuses {
+        for flags in 0..<32 {
+          let state = hlsPlaybackState(
+            lifecycle: lifecycle,
+            timeControlStatus: status,
+            itemReady: flags & 1 != 0,
+            hasPlayed: flags & 2 != 0,
+            seeking: flags & 4 != 0,
+            recovering: flags & 8 != 0,
+            userPaused: flags & 16 != 0
+          )
+          if let state { XCTAssertTrue(Self.dartStates.contains(state), state) }
+        }
+      }
+    }
+  }
+
+  func testEveryErrorCodeHasADartReason() {
+    var names: Set<String> = [HlsErrorCodes.malformedPlaylist]
+    for codes in HlsErrorCodes.known.values {
+      names.formUnion(codes.values.map(\.name))
+    }
+    XCTAssertEqual(names.subtracting(Self.dartReasonCodes), [])
+    XCTAssertFalse(Self.dartReasonCodes.contains(HlsErrorCodes.unspecified))
+  }
+
+  func testReportsLoadingFirstAndTheMetricsDartReads() {
+    let player = HlsTexturePlayer(
+      url: URL(string: "https://example.invalid/live.m3u8")!,
+      textures: FakeTextureRegistry(),
+      eventChannel: FlutterEventChannel(name: "test", binaryMessenger: FakeBinaryMessenger())
+    )
+    defer { player.release() }
+    XCTAssertTrue(player.metrics().isEmpty)
+
+    player.start()
+    var events: [[String: Any?]] = []
+    _ = player.onListen(withArguments: nil) { event in
+      if let event = event as? [String: Any?] { events.append(event) }
+    }
+
+    XCTAssertEqual(events.first?["event"] as? String, "state")
+    XCTAssertEqual(events.first?["state"] as? String, "loading")
+    let keys = Set(player.metrics().keys)
+    XCTAssertTrue(Self.dartMetricKeys.isSubset(of: keys), "\(keys)")
+  }
+}
+
+private final class FakeTextureRegistry: NSObject, FlutterTextureRegistry {
+  func register(_ texture: FlutterTexture) -> Int64 { 1 }
+  func textureFrameAvailable(_ textureId: Int64) {}
+  func unregisterTexture(_ textureId: Int64) {}
+}
+
+private final class FakeBinaryMessenger: NSObject, FlutterBinaryMessenger {
+  func send(onChannel channel: String, message: Data?) {}
+  func send(
+    onChannel channel: String,
+    message: Data?,
+    binaryReply callback: FlutterBinaryReply? = nil
+  ) {}
+  func setMessageHandlerOnChannel(
+    _ channel: String,
+    binaryMessageHandler handler: FlutterBinaryMessageHandler? = nil
+  ) -> FlutterBinaryMessengerConnection { 0 }
+  func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
 }

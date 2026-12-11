@@ -7,7 +7,7 @@ enum HlsErrorCodes {
     static let malformedPlaylist = "PARSING_MANIFEST_MALFORMED"
     static let unspecified = "UNSPECIFIED"
 
-    private static let known: [String: [Int: (name: String, isTerminal: Bool)]] = [
+    static let known: [String: [Int: (name: String, isTerminal: Bool)]] = [
         NSURLErrorDomain: [
             -1000: ("IO_UNSPECIFIED", true), // Malformed URL.
             -1001: ("IO_NETWORK_CONNECTION_TIMEOUT", false), // Timed out.
