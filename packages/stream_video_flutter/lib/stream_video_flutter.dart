@@ -110,7 +110,7 @@ export 'src/livestream/stream_livestream_tile.dart';
 export 'src/livestream/stream_spectators_indicator.dart';
 export 'src/models/mute_toggle_titles.dart';
 export 'src/models/stream_icon_toggle.dart';
-export 'src/renderer/video_renderer.dart';
+export 'src/renderer/video_renderer.dart' hide resolveVideoFit;
 export 'src/renderer/viewport_visibility_reporter.dart';
 export 'src/screen_share/screen_share.dart';
 export 'src/settings_window/captions_settings.dart';
