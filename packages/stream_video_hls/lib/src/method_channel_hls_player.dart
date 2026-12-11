@@ -33,7 +33,7 @@ final _isolateId = DateTime.now().microsecondsSinceEpoch;
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
 @internal
-class MethodChannelHlsPlayer implements HlsPlayer {
+base class MethodChannelHlsPlayer extends HlsPlayer {
   MethodChannelHlsPlayer({
     required this.playlistUrl,
     this._channel = const MethodChannel(hlsChannelName),

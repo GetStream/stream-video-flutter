@@ -9,7 +9,7 @@ import 'method_channel_hls_player.dart';
 /// Pass it as `StreamVideoOptions.hlsPlayerFactory` and join with
 /// `call.join(enableHlsPlayback: true)`. On a platform without an HLS player
 /// the join stays on WebRTC.
-final class StreamHlsPlayerFactory implements HlsPlayerFactory {
+final class StreamHlsPlayerFactory extends HlsPlayerFactory {
   /// Creates the factory.
   const StreamHlsPlayerFactory();
 
