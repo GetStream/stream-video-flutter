@@ -40,6 +40,10 @@ own. `stream_dart_webrtc` and `stream_webrtc_interface` are new on pub.dev and n
 `release:pub` and `release_tag.yml` skip them): their first version is published by hand. Until then, refuse a
 release of either, of `stream_webrtc_flutter` and of `stream-video`, which all depend on them, and tell the user.
 
+`stream_video_hls` is one of the seven `stream-video` packages and takes the shared version bump, but it is not on
+pub.dev yet either: `release_tag.yml`, `release_publish.yml` and the root `pubspec.yaml` skip it until its first
+version is published by hand. Tell the user a `stream-video` release does not publish it.
+
 `<tag>` below is `<product>-v<version>`, e.g. `stream-video-v2.0.0`.
 
 **This skill only opens the PR.** After merge, tagging and pub.dev publishing happen via `release_tag.yml` +
