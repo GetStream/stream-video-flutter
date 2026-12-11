@@ -102,3 +102,136 @@ final class HlsPlaybackStateTests: XCTestCase {
     XCTAssertEqual(state(.paused, hasPlayed: true), "paused")
   }
 }
+
+final class HlsAudioSessionTests: XCTestCase {
+
+  func testConfiguresForPlaybackOnceAndRestoresAfterTheLastRelease() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    XCTAssertNil(session.acquire())
+    session.acquire()
+    XCTAssertEqual(fake.categoryChanges, 1)
+    XCTAssertEqual(fake.category, .playback)
+    XCTAssertEqual(fake.mode, .moviePlayback)
+    XCTAssertEqual(fake.active, true)
+
+    session.release()
+    XCTAssertEqual(fake.category, .playback)
+    XCTAssertEqual(fake.active, true)
+
+    session.release()
+    XCTAssertEqual(fake.category, .ambient)
+    XCTAssertEqual(fake.mode, .default)
+    XCTAssertEqual(fake.active, false)
+  }
+
+  func testLeavesASessionThatRecords() {
+    let fake = FakeAudioSession(category: .playAndRecord, mode: .voiceChat)
+    let session = HlsAudioSession(session: fake)
+
+    session.acquire()
+    session.release()
+
+    XCTAssertEqual(fake.categoryChanges, 0)
+    XCTAssertEqual(fake.category, .playAndRecord)
+    XCTAssertEqual(fake.mode, .voiceChat)
+  }
+
+  func testRestoresOnlyWhileTheSessionIsStillItsOwn() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    session.acquire()
+    try? fake.setCategory(.playAndRecord, mode: .voiceChat, options: [])
+    session.release()
+
+    XCTAssertEqual(fake.category, .playAndRecord)
+    XCTAssertEqual(fake.mode, .voiceChat)
+    XCTAssertEqual(fake.active, true)
+  }
+
+  func testRestoresTheCategoryWhenDeactivatingFails() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    session.acquire()
+    fake.failsToDeactivate = true
+    session.release()
+
+    XCTAssertEqual(fake.category, .ambient)
+    XCTAssertEqual(fake.mode, .default)
+  }
+
+  func testAnExtraReleaseDoesNotUnderflow() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    session.release()
+    session.acquire()
+
+    XCTAssertEqual(fake.category, .playback)
+  }
+
+  func testReportsAFailedConfiguration() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    fake.failsToSetCategory = true
+    let session = HlsAudioSession(session: fake)
+
+    XCTAssertNotNil(session.acquire())
+    session.release()
+
+    XCTAssertEqual(fake.category, .ambient)
+  }
+
+  func testConfiguresAgainAfterAMediaServicesResetWhileAPlayerPlays() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    XCTAssertNil(session.mediaServicesWereReset())
+    XCTAssertEqual(fake.category, .ambient)
+
+    session.acquire()
+    fake.category = .soloAmbient
+    fake.mode = .default
+    fake.active = false
+    XCTAssertNil(session.mediaServicesWereReset())
+    XCTAssertEqual(fake.category, .playback)
+    XCTAssertEqual(fake.active, true)
+
+    session.release()
+    XCTAssertEqual(fake.category, .ambient)
+  }
+}
+
+private final class FakeAudioSession: HlsAudioSessionControl {
+  var category: AVAudioSession.Category
+  var mode: AVAudioSession.Mode
+  var categoryOptions: AVAudioSession.CategoryOptions = []
+  var active = false
+  var categoryChanges = 0
+  var failsToSetCategory = false
+  var failsToDeactivate = false
+
+  init(category: AVAudioSession.Category, mode: AVAudioSession.Mode) {
+    self.category = category
+    self.mode = mode
+  }
+
+  func setCategory(
+    _ category: AVAudioSession.Category,
+    mode: AVAudioSession.Mode,
+    options: AVAudioSession.CategoryOptions
+  ) throws {
+    if failsToSetCategory { throw NSError(domain: "test", code: 1) }
+    categoryChanges += 1
+    self.category = category
+    self.mode = mode
+    categoryOptions = options
+  }
+
+  func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws {
+    if !active && failsToDeactivate { throw NSError(domain: "test", code: 2) }
+    self.active = active
+  }
+}
