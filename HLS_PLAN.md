@@ -407,8 +407,8 @@ be built in parallel.
 
 ### 7. UI (#1795)
 
-- `LivestreamPlayer` gains `enableHlsPlayback` (passed to its own `call.join`; asserts an
-  `hlsVideoBuilder` is set) and `hlsVideoBuilder`; `LivestreamContent` gains `hlsVideoBuilder`.
+- `LivestreamPlayer` and `LivestreamContent` gain `hls: LivestreamHlsOptions` (the player joins
+  with `enableHlsPlayback` when it is set), and `LivestreamHlsContent` takes it too.
   The builder takes `LivestreamHlsVideoProperties { call, videoFit }`, so the player's `videoFit`
   and `fullscreenVideoFit` reach the HLS video. `stream_video_flutter` does not depend on
   `stream_video_hls`: apps pass `(context, p) => StreamHlsVideoRenderer(call: p.call,
