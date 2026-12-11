@@ -62,6 +62,7 @@ void main() {
     VideoFit videoFit = VideoFit.adaptive,
     WidgetBuilder? backButtonBuilder,
     TextDirection textDirection = TextDirection.ltr,
+    bool enablePictureInPicture = false,
   }) async {
     await tester.pumpWidget(
       TestWrapper(
@@ -72,6 +73,9 @@ void main() {
             hls: withVideo ? LivestreamHlsOptions(videoBuilder: video) : null,
             videoFit: videoFit,
             backButtonBuilder: backButtonBuilder,
+            pictureInPictureConfiguration: PictureInPictureConfiguration(
+              enablePictureInPicture: enablePictureInPicture,
+            ),
           ),
         ),
       ),
@@ -214,6 +218,43 @@ void main() {
 
     expect(built.last.call, same(call));
     expect(built.last.videoFit, VideoFit.cover);
+  });
+
+  testWidgets('hands picture in picture to the builder', (tester) async {
+    await pumpContent(tester);
+    expect(built.last.enablePictureInPicture, isFalse);
+
+    await pumpContent(tester, enablePictureInPicture: true);
+    expect(built.last.enablePictureInPicture, isTrue);
+  });
+
+  group('on Android', () {
+    setUp(
+      () => CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android,
+    );
+    tearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
+
+    testWidgets('shows the picture-in-picture window until playback failed, '
+        'and keeps the video', (tester) async {
+      await pumpContent(tester, enablePictureInPicture: true);
+      expect(find.byType(StreamPictureInPictureAndroidView), findsOneWidget);
+      final video = tester.element(find.byKey(const ValueKey('hls-video')));
+
+      call.callState = withPlayback(
+        HlsPlaybackState.loading,
+        error: const HlsPlaybackError(
+          reason: HlsPlaybackErrorReason.network,
+          code: 'load_timeout',
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(StreamPictureInPictureAndroidView), findsNothing);
+      expect(
+        tester.element(find.byKey(const ValueKey('hls-video'))),
+        same(video),
+      );
+    });
   });
 
   testWidgets('shows a spinner before the player reports a state', (

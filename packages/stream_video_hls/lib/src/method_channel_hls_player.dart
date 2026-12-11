@@ -16,6 +16,11 @@ import 'stream_hls_player.dart';
 ///   hot restart.
 /// - `start`, `pause`, `resume`, `dispose`
 /// - `setMuted {muted}`
+/// - `setPictureInPictureEnabled {enabled}` (iOS)
+/// - `setPictureInPictureFrame {x, y, width, height, fill}` (iOS)
+/// - `isPictureInPicturePossible` → bool (iOS, for tests)
+/// - `isPictureInPictureSupported` → bool, without a `playerId` (iOS, for
+///   tests)
 /// - `metrics` → `{width, height, droppedFrames, bufferLengthMs, playedBits,
 ///   playedDurationMs, liveEdgeOffsetMs?, programDateTimeMs?}`
 ///
@@ -38,7 +43,8 @@ final _isolateId = DateTime.now().microsecondsSinceEpoch;
 // ignore: subtype_of_sealed_class
 /// An [HlsPlayer] that plays through a native player into a texture.
 @internal
-base class MethodChannelHlsPlayer extends StreamHlsPlayer {
+base class MethodChannelHlsPlayer extends StreamHlsPlayer
+    implements HlsPictureInPictureControl {
   MethodChannelHlsPlayer({
     required this.playlistUrl,
     this._channel = const MethodChannel(hlsChannelName),
@@ -51,6 +57,10 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   final _logger = taggedLogger(tag: 'SV:MethodChannelHlsPlayer');
 
   late final Future<int?> _created;
+
+  /// The native player's id, once created; null when it could not be.
+  @visibleForTesting
+  Future<int?> get playerId => _created;
   final _events = StreamController<HlsPlayerEvent>.broadcast();
   StreamSubscription<Object?>? _nativeEvents;
   bool _disposed = false;
@@ -179,6 +189,57 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   /// The native players follow the system's audio route.
   @override
   Future<void> setAudioOutput(String? deviceId) async {}
+
+  /// Renderers that asked for picture in picture and still want it.
+  int _pictureInPictureRequests = 0;
+
+  /// The setup the current requests wait for.
+  Future<void>? _pictureInPictureSetUp;
+
+  /// Sets up the iOS picture-in-picture window. Android's window is the call
+  /// UI's.
+  @override
+  Future<void> addPictureInPictureRequest() async {
+    if (++_pictureInPictureRequests == 1) {
+      _pictureInPictureSetUp = _setPictureInPictureEnabled(true);
+    }
+    try {
+      // A request made while the setup runs fails with it.
+      await _pictureInPictureSetUp;
+    } catch (_) {
+      _pictureInPictureRequests--;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> removePictureInPictureRequest() async {
+    if (_pictureInPictureRequests == 0) return;
+    if (--_pictureInPictureRequests == 0) {
+      _pictureInPictureSetUp = null;
+      await _setPictureInPictureEnabled(false);
+    }
+  }
+
+  @override
+  Future<void> setPictureInPictureFrame(
+    Rect frame, {
+    required bool fill,
+  }) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    await _call('setPictureInPictureFrame', {
+      'x': frame.left,
+      'y': frame.top,
+      'width': frame.width,
+      'height': frame.height,
+      'fill': fill,
+    });
+  }
+
+  Future<void> _setPictureInPictureEnabled(bool enabled) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    await _call('setPictureInPictureEnabled', {'enabled': enabled});
+  }
 
   @override
   Widget buildVideo(BoxFit fit) {

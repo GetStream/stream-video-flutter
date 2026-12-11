@@ -195,7 +195,7 @@ be built in parallel.
   hosts check (an HLS join shows "host not available" today, because hosts come from participants);
   tap-to-pause; an error view that keeps the leave button; the speaker toggle drives the player;
   participant-dependent UI handles an empty list.
-- [ ] **8. Picture in picture.**
+- [x] **8. Picture in picture.** #1796
   - Android: a `RenderedVideoSizes` key for the HLS texture; the overlay renders the HLS widget.
   - iOS: `AVPictureInPictureController.ContentSource(playerLayer:)` with
     `requiresLinearPlayback = true`, on a layer kept in the window hierarchy. iOS found an
@@ -432,4 +432,28 @@ be built in parallel.
   `livestreamPlay` (en, nl). Golden `livestream_hls_content` covers playing, paused, failed and
   blocked.
 - Picture in picture stays WebRTC-only until step 8.
+
+### 8. Picture in picture (#1796)
+
+- Android: on HLS, `LivestreamHlsContent` hosts `StreamPictureInPictureAndroidView` with the HLS
+  video builder as its window content (an app's own `callPictureInPictureWidgetBuilder` still
+  wins). `StreamHlsVideoRenderer` reports its video size to `RenderedVideoSizes` under
+  `hlsVideoTrackId(callCid)`, and the PiP view uses that id on HLS, so the window takes the
+  stream's shape and animates in from where it is drawn. `package:stream_video_flutter/hls.dart`
+  exports both for `stream_video_hls`.
+- iOS: `LivestreamHlsVideoProperties.enablePictureInPicture` →
+  `StreamHlsVideoRenderer(enablePictureInPicture:)` → channel `setPictureInPictureEnabled`. The
+  player adds an `AVPlayerLayer` on the same `AVPlayer` to the key window at 1 pt (the controller
+  needs a layer in the window hierarchy) and creates an
+  `AVPictureInPictureController(playerLayer:)` with `requiresLinearPlayback` and
+  `canStartPictureInPictureAutomaticallyFromInline`, so the window opens when the app goes to the
+  background. The player counts the renderers that ask for it (a renderer withdraws its request on
+  dispose), sets up once a window becomes key when none is yet, answers `pip_unsupported` on a
+  device without picture in picture, and logs a window that fails to start. Released with the
+  player. Apps need the `audio` background mode.
+  Not verified yet: iOS 27 simulators report `isPictureInPictureSupported()` false (checked on
+  the iPhone Duo and iPhone 17 Pro simulators), so the example's PiP test skips there; it needs a
+  device. The iOS SDK found an `AVPlayerLayer` inside a PiP view stops drawing after
+  backgrounding, which is why the layer sits in the key window here.
+- Web: waits (decided 2026-12-04), to be aligned with #1763.
 

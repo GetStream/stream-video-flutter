@@ -1,7 +1,9 @@
-// ignore_for_file: implementation_imports
+// ignore_for_file: implementation_imports, invalid_use_of_visible_for_testing_member
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -68,6 +70,55 @@ void main() {
 
     await tester.runAsync(player.dispose);
     expect(player.textureId.value, isNull);
+  });
+
+  testWidgets('picture in picture becomes possible once playing on iOS', (
+    tester,
+  ) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    const channel = MethodChannel(
+      'io.getstream.video.flutter/stream_video_hls',
+    );
+    // iOS simulators report no picture-in-picture support.
+    final supported = await tester.runAsync<bool?>(
+      () => channel.invokeMethod<bool>('isPictureInPictureSupported'),
+    );
+    if (supported != true) {
+      markTestSkipped('This device does not support picture in picture.');
+      return;
+    }
+    final player = MethodChannelHlsPlayer(playlistUrl: _playlistUrl);
+    final playing = Completer<void>();
+    final subscription = player.events.listen((event) {
+      if (event == const HlsPlayerStateChanged(HlsPlaybackState.playing) &&
+          !playing.isCompleted) {
+        playing.complete();
+      }
+    });
+    addTearDown(subscription.cancel);
+
+    await tester.runAsync(player.start);
+    await tester.runAsync(
+      () => playing.future.timeout(const Duration(seconds: 30)),
+    );
+    await tester.runAsync(player.addPictureInPictureRequest);
+
+    var possible = false;
+    for (var i = 0; i < 50 && !possible; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      possible =
+          await tester.runAsync<bool?>(
+            () async => channel.invokeMethod<bool>(
+              'isPictureInPicturePossible',
+              {'playerId': await player.playerId},
+            ),
+          ) ??
+          false;
+    }
+    expect(possible, isTrue);
+    await tester.runAsync(player.dispose);
   });
 
   testWidgets('fails a playlist that does not exist', (tester) async {

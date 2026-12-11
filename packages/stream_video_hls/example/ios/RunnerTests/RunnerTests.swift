@@ -380,3 +380,35 @@ private final class FakeBinaryMessenger: NSObject, FlutterBinaryMessenger {
   ) -> FlutterBinaryMessengerConnection { 0 }
   func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
 }
+
+final class HlsUserPausedTests: XCTestCase {
+
+  func testThePictureInPictureWindowsButtonsPauseAndPlayForTheViewer() {
+    XCTAssertTrue(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: true)
+    )
+    XCTAssertFalse(
+      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: true)
+    )
+    XCTAssertTrue(
+      hlsUserPaused(
+        true,
+        timeControlStatus: .waitingToPlayAtSpecifiedRate,
+        itemReady: true,
+        pictureInPictureActive: true
+      )
+    )
+  }
+
+  func testOtherPausesAreNotTheViewers() {
+    XCTAssertFalse(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: false)
+    )
+    XCTAssertFalse(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: false, pictureInPictureActive: true)
+    )
+    XCTAssertTrue(
+      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: false)
+    )
+  }
+}
