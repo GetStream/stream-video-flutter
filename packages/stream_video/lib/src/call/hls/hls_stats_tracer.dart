@@ -13,7 +13,17 @@ import 'hls_player.dart';
 /// loading, seeking or pausing is not a stall.
 @internal
 class HlsStatsTracer {
-  HlsStatsTracer() : _span = _StateSpan(HlsPlaybackState.loading, _clockMs());
+  /// Times the spans with [stopwatch], else a monotonic stopwatch; the
+  /// events carry the wall-clock time of [clock].
+  HlsStatsTracer({Stopwatch? stopwatch})
+    : _stopwatch = (stopwatch ?? _monotonicStopwatch())..start() {
+    _span = _StateSpan(HlsPlaybackState.loading, _elapsedMs);
+  }
+
+  /// A [Stopwatch] that a change of the device time does not move, or the
+  /// stopwatch of a [clock] a test has replaced.
+  static Stopwatch _monotonicStopwatch() =>
+      identical(clock, const Clock()) ? Stopwatch() : clock.stopwatch();
 
   /// The events one report carries at most.
   static const maxEventsPerReport = 100;
@@ -22,6 +32,7 @@ class HlsStatsTracer {
   static const maxBufferedEvents = 1000;
 
   final _events = <HLSPlayerEvent>[];
+  final Stopwatch _stopwatch;
 
   /// What the player has been doing since when; null once stopped.
   _Span? _span;
@@ -33,9 +44,7 @@ class HlsStatsTracer {
   bool _sawFirstFrame = false;
   String? _errorCode;
 
-  int get _now => _clockMs();
-
-  static int _clockMs() => clock.now().millisecondsSinceEpoch;
+  int get _elapsedMs => _stopwatch.elapsedMilliseconds;
 
   /// The code the session ends with: the failure, or the error playback has
   /// not recovered from, if any.
@@ -98,7 +107,7 @@ class HlsStatsTracer {
   })
   sample() {
     final span = _span;
-    final open = span == null ? 0 : _now - span.since;
+    final open = span == null ? 0 : _elapsedMs - span.since;
     final watching = span?.state == HlsPlaybackState.playing ? open : 0;
     final stalled = span is _StallSpan ? open : 0;
     return (
@@ -127,7 +136,13 @@ class HlsStatsTracer {
   }
 
   void _trace(String type, [Map<String, Object?>? data]) {
-    _events.add(HLSPlayerEvent(type: type, timestamp: _now, data: data));
+    _events.add(
+      HLSPlayerEvent(
+        type: type,
+        timestamp: clock.now().millisecondsSinceEpoch,
+        data: data,
+      ),
+    );
     _trim();
   }
 
@@ -138,7 +153,7 @@ class HlsStatsTracer {
 
   /// Adds [span] to the totals and returns when it closed.
   int _closeSpan(_Span span) {
-    final now = _now;
+    final now = _elapsedMs;
     final elapsed = now - span.since;
     switch (span) {
       case _StateSpan(state: HlsPlaybackState.playing):
@@ -158,7 +173,7 @@ class HlsStatsTracer {
 sealed class _Span {
   const _Span(this.since);
 
-  /// When the span started, in milliseconds since the epoch.
+  /// When the span started, in milliseconds on the tracer's stopwatch.
   final int since;
 
   HlsPlaybackState get state;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/hls.dart';
@@ -24,6 +25,10 @@ const HlsStatsClient _client = (
   browser: null,
   browserVersion: null,
 );
+
+/// A stopwatch on the clock of the zone it is read in, such as the one of
+/// `fakeAsync`.
+Stopwatch _zoneStopwatch() => Clock(() => clock.now()).stopwatch();
 
 Result<None> _failure(int? status) => Result.failure(
   StreamVideoExceptionWithCause(
@@ -63,7 +68,7 @@ void main() {
     sent = [];
     answers = [];
     gate = null;
-    tracer = HlsStatsTracer();
+    tracer = HlsStatsTracer(stopwatch: _zoneStopwatch());
     player = FakeHlsPlayer('https://hls.example.com/a.m3u8');
   });
 

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/hls.dart';
@@ -61,6 +62,30 @@ void main() {
         'stall_end',
       ]);
       expect(events[1].data, {'duration_ms': 1500});
+    });
+  });
+
+  test('times spans with its stopwatch, not the wall clock', () {
+    var elapsed = Duration.zero;
+    var wallClock = DateTime(2026, 1, 1, 12);
+    final stopwatch = Clock(() => DateTime(2026).add(elapsed)).stopwatch();
+
+    withClock(Clock(() => wallClock), () {
+      final tracer = HlsStatsTracer(stopwatch: stopwatch)
+        ..onState(HlsPlaybackState.playing)
+        ..onState(HlsPlaybackState.buffering);
+      elapsed += const Duration(seconds: 2);
+      // The device time is set back an hour during the stall.
+      wallClock = wallClock.subtract(const Duration(hours: 1));
+      tracer.onState(HlsPlaybackState.playing);
+      elapsed += const Duration(seconds: 3);
+
+      final sample = tracer.sample();
+      expect(sample.stallDurationMs, 2000);
+      expect(sample.watchDurationMs, 3000);
+      final events = tracer.take();
+      expect(events[1].data, {'duration_ms': 2000});
+      expect(events[1].timestamp, wallClock.millisecondsSinceEpoch);
     });
   });
 
