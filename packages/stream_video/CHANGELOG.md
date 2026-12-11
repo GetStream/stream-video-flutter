@@ -101,6 +101,7 @@
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
 - `CallJoinedData` is no longer exported.
 - `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
+- `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
 
 ### ⚠️ Deprecated
 
