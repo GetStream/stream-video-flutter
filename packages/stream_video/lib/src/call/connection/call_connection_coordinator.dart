@@ -1316,7 +1316,6 @@ class CallConnectionCoordinator {
       enabled &&
       _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
       _session == null &&
-      _supersededSessions.isEmpty &&
       (_call._host.options.hlsPlayerFactory?.isSupported ?? false);
 
   /// Whether the join applies the call settings to the connect options: only

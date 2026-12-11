@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mocktail/mocktail.dart';
@@ -80,6 +82,9 @@ void main() {
   late List<({bool enableHlsPlayback, String? unifiedSessionId})> joinRequests;
   late CoordinatorJoined Function() answer;
 
+  /// Holds the coordinator's answers until it completes, when set.
+  Completer<void>? answerGate;
+
   void stubJoinCall() {
     when(
       () => harness.coordinatorClient.joinCall(
@@ -100,6 +105,7 @@ void main() {
         unifiedSessionId:
             invocation.namedArguments[#unifiedSessionId] as String?,
       ));
+      await answerGate?.future;
       return Result.success(answer());
     });
   }
@@ -119,6 +125,7 @@ void main() {
     harness = ConnectionHarness(sessionCount: 2);
     playerFactory = FakeHlsPlayerFactory();
     joinRequests = [];
+    answerGate = null;
     answer = () => _joined(playback: _hlsGrant);
     stubJoinCall();
     useFactory(playerFactory);
@@ -194,16 +201,47 @@ void main() {
       await call.join(enableHlsPlayback: true);
 
       harness.requestReconnect(0, SfuReconnectionStrategy.rejoin);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      await pumpEventQueue();
+      await waitUntil(
+        () =>
+            joinRequests.length == 2 &&
+            call.state.value.status is CallStatusConnected,
+      );
 
-      expect(joinRequests, hasLength(2));
       expect(joinRequests.last.enableHlsPlayback, isFalse);
       expect(
         joinRequests.last.unifiedSessionId,
         joinRequests.first.unifiedSessionId,
       );
-      expect(call.state.value.status, isA<CallStatusConnected>());
+    });
+
+    test('is not declared on the retry after the SFU refused the first '
+        'join', () async {
+      answer = _joined;
+      harness
+        ..stubSessionStart(
+          harness.sessions[0],
+          () async => const Result.failure(
+            StreamVideoExceptionWithCause(
+              message: 'SFU full',
+              cause: SfuError(
+                message: 'SFU full',
+                code: SfuErrorCode.sfuFull,
+                shouldRetry: true,
+                reconnectStrategy: SfuReconnectionStrategy.migrate,
+              ),
+            ),
+          ),
+        )
+        ..stubSessionStart(harness.sessions[1], () async {
+          return sessionStartSuccess();
+        });
+      final call = harness.buildCall(retryPolicy: _noBackoff);
+
+      final result = await call.join(enableHlsPlayback: true);
+
+      expect(result.isSuccess, isTrue);
+      expect(joinRequests.map((r) => r.enableHlsPlayback), [true, false]);
+      expect(call.state.value.playbackType, const PlaybackType.webRtc());
     });
 
     test('sends the unified session id, which the first session '
@@ -302,6 +340,7 @@ void main() {
     });
 
     test('does not reconnect when the network drops', () async {
+      final logger = installRecordingLogger();
       final call = harness.buildCall();
       await call.join(enableHlsPlayback: true);
 
@@ -310,6 +349,9 @@ void main() {
 
       expect(call.state.value.status, isA<CallStatusConnected>());
       expect(joinRequests, hasLength(1));
+      // The reconnect is turned down as an HLS call, not as a call that was
+      // never joined.
+      expect(logger.warnings, isNot(contains(contains('[reconnect]'))));
     });
 
     test('clears the participants the coordinator listed', () async {
@@ -346,6 +388,25 @@ void main() {
       expect(joinRequests, hasLength(1));
       expect(call.state.value.status, isA<CallStatusDisconnected>());
       expect(call.state.value.playbackType, const PlaybackType.webRtc());
+    });
+
+    test('answering a join that a leave overtook plays nothing', () async {
+      answerGate = Completer<void>();
+      final call = harness.buildCall();
+
+      final join = call.join(enableHlsPlayback: true);
+      await pumpEventQueue();
+      expect(joinRequests, hasLength(1));
+      final leave = call.leave();
+      answerGate!.complete();
+      final result = await join;
+      await leave;
+
+      expect(result.isSuccess, isFalse);
+      expect(playerFactory.players, isEmpty);
+      expect(hlsPlayerOf(call), isNull);
+      expect(call.state.value.playbackType, const PlaybackType.webRtc());
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
     });
 
     test('is released on leave, back to WebRTC', () async {
@@ -547,3 +608,6 @@ void main() {
     });
   });
 }
+
+/// Retries a join at once.
+final _noBackoff = RetryPolicy(backoff: (_, _) => Duration.zero);
