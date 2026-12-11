@@ -79,7 +79,17 @@ class _StreamPictureInPictureUiKitViewState
     'stream_video_flutter_pip',
   );
 
+  late final _logger = taggedLogger(tag: 'SV:PictureInPictureUiKitView');
+
   final Subscriptions _subscriptions = Subscriptions();
+
+  // The native side handles the channel only once the platform view is
+  // created, which happens after the first participants have been emitted.
+  // Until then the participant to send waits in [_pendingParticipant].
+  bool _isViewCreated = false;
+
+  ({Map<String, Object?> arguments, rtc.MediaStreamTrack? mediaTrack})?
+  _pendingParticipant;
 
   /// The native window's place in the call's viewport registry.
   ///
@@ -129,8 +139,10 @@ class _StreamPictureInPictureUiKitViewState
       includeLocalParticipantVideo,
     );
     if (pipParticipant == null) {
-      // Nobody to draw, so nothing to hold a track for.
+      // Nobody to draw, so nothing to hold a track for, nor anyone left to
+      // give the window once it exists.
       _viewport.release();
+      _pendingParticipant = null;
       return;
     }
 
@@ -182,11 +194,52 @@ class _StreamPictureInPictureUiKitViewState
               last.arguments,
               arguments,
             )) {
+      _pendingParticipant = null;
       return;
     }
-    _lastSentParticipant = (arguments: arguments, mediaTrack: mediaTrack);
 
-    await _channel.invokeMethod('updateParticipant', arguments);
+    _pendingParticipant = (arguments: arguments, mediaTrack: mediaTrack);
+    await _sendPendingParticipant();
+  }
+
+  Future<void> _sendPendingParticipant() async {
+    final participant = _pendingParticipant;
+    if (!_isViewCreated || participant == null) return;
+    _pendingParticipant = null;
+
+    final call = widget.call;
+    try {
+      await _channel.invokeMethod('updateParticipant', participant.arguments);
+    } on Exception catch (e) {
+      // Left unrecorded, so the next emission sends it again.
+      _logger.w(() => '[updateParticipant] failed: $e');
+      return;
+    }
+
+    // Recorded only once delivered: one recorded before would not be sent
+    // again until it changed, leaving the window without a participant.
+    // Not once the call has ended meanwhile: the native side let go of it.
+    if (!mounted ||
+        call != widget.call ||
+        call.state.value.status is CallStatusDisconnected) {
+      return;
+    }
+    _lastSentParticipant = participant;
+  }
+
+  void _onPlatformViewCreated(int id) {
+    _isViewCreated = true;
+    unawaited(_sendPendingParticipant());
+  }
+
+  // Before the platform view exists the native side has no window to close.
+  Future<void> _sendCallEnded() async {
+    if (!_isViewCreated) return;
+    try {
+      await _channel.invokeMethod('callEnded');
+    } on Exception catch (e) {
+      _logger.w(() => '[callEnded] failed: $e');
+    }
   }
 
   CallParticipantState? _selectPipParticipant(
@@ -331,7 +384,9 @@ class _StreamPictureInPictureUiKitViewState
     _viewport.dispose();
     _viewport = widget.call.viewportVisibility.attach();
 
+    // The platform view stays, so [_isViewCreated] does too.
     _lastSentParticipant = null;
+    _pendingParticipant = null;
     _subscriptions.cancelAll();
     _listenForCallEnded();
     _subscribeToCallEvents();
@@ -345,10 +400,9 @@ class _StreamPictureInPictureUiKitViewState
           if (state.status is CallStatusDisconnected) {
             // The native side lets go of its track when the call ends.
             _lastSentParticipant = null;
+            _pendingParticipant = null;
             _trackInPictureInPicture = null;
-            await _channel.invokeMethod(
-              'callEnded',
-            );
+            await _sendCallEnded();
           }
         },
       ),
@@ -378,11 +432,7 @@ class _StreamPictureInPictureUiKitViewState
         Future.delayed(const Duration(milliseconds: 100), () {
           if (!mounted) return;
           if (widget.call.state.value.status is CallStatusDisconnected) {
-            try {
-              _channel.invokeMethod('callEnded');
-            } catch (e) {
-              // Silent catch
-            }
+            unawaited(_sendCallEnded());
           }
         });
         break;
@@ -462,18 +512,16 @@ class _StreamPictureInPictureUiKitViewState
     _restoreTracksFromBackground(widget.call);
     _subscriptions.cancelAll();
     _viewport.dispose();
-    unawaited(
-      _channel.invokeMethod('callEnded').catchError((_) {
-        // Best-effort cleanup; intentionally ignored.
-      }),
-    );
+    _pendingParticipant = null;
+    unawaited(_sendCallEnded());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return const UiKitView(
+    return UiKitView(
       viewType: 'stream-pip-view',
+      onPlatformViewCreated: _onPlatformViewCreated,
     );
   }
 }

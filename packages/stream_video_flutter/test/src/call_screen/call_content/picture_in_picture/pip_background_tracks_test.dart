@@ -7,6 +7,7 @@ import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import '../../../../test_utils/test_wrapper.dart';
 import '../../../mocks.dart';
+import 'fake_platform_views.dart';
 
 class _MockRtcTrack extends Mock implements RtcTrack {}
 
@@ -27,6 +28,7 @@ class _FakeMediaStreamTrack extends Fake implements rtc.MediaStreamTrack {
 
 void main() {
   const channel = MethodChannel('stream_video_flutter_pip');
+  final platformViews = FakePlatformViews();
 
   late MockCall call;
   late MockCallState callState;
@@ -50,6 +52,7 @@ void main() {
 
   setUp(() {
     ViewportVisibilityRegistry.defaultReleaseGrace = Duration.zero;
+    platformViews.install();
 
     call = MockCall();
     callState = MockCallState();
@@ -99,6 +102,7 @@ void main() {
   });
 
   tearDown(() {
+    platformViews.uninstall();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
   });
@@ -487,5 +491,190 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(mediaTrack.enabled, isTrue);
+  });
+
+  group('before the native view is created', () {
+    Iterable<MethodCall> updates() =>
+        nativeCalls.where((call) => call.method == 'updateParticipant');
+
+    /// The same participants again, as a new state the stream passes on.
+    Future<void> emitAgain(WidgetTester tester) async {
+      final again = MockCallState();
+      when(() => again.status).thenReturn(CallStatus.connected());
+      when(() => again.callParticipants).thenReturn([participant]);
+      when(() => again.localParticipant).thenReturn(null);
+      when(() => again.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
+      emitter.value = again;
+      await tester.pump();
+    }
+
+    testWidgets('sends nothing until the native view is created', (
+      tester,
+    ) async {
+      // The native side handles the channel only from the view's creation,
+      // which comes after the participants are first emitted.
+      platformViews.holdCreation();
+      await pumpPip(tester);
+      await emitAgain(tester);
+
+      expect(updates(), isEmpty);
+    });
+
+    testWidgets('sends the latest participant once the view is created', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+      await emitAgain(tester);
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), hasLength(1));
+      expect(
+        (updates().single.arguments as Map<Object?, Object?>)['trackId'],
+        'alice-video',
+      );
+    });
+
+    testWidgets('sends nobody who left before the view exists', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+
+      final left = MockCallState();
+      when(() => left.status).thenReturn(CallStatus.connected());
+      when(() => left.callParticipants).thenReturn([]);
+      when(() => left.localParticipant).thenReturn(null);
+      when(() => left.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
+      emitter.value = left;
+      await tester.pump();
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), isEmpty);
+    });
+
+    testWidgets('sends nothing when the call ends before the view exists', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+
+      final ended = MockCallState();
+      when(() => ended.status).thenReturn(
+        CallStatus.disconnected(
+          const DisconnectReason.ended(),
+        ),
+      );
+      when(() => ended.callParticipants).thenReturn([participant]);
+      when(() => ended.localParticipant).thenReturn(null);
+      when(() => ended.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
+      emitter.value = ended;
+      await tester.pump();
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), isEmpty);
+      expect(nativeCalls.where((call) => call.method == 'callEnded'), isEmpty);
+    });
+
+    testWidgets('keeps the view created for a new call', (tester) async {
+      await pumpPip(tester);
+      expect(updates(), hasLength(1), reason: 'precondition: sent');
+
+      final other = MockCall();
+      final otherState = MockCallState();
+      when(() => otherState.status).thenReturn(CallStatus.connected());
+      when(() => otherState.callParticipants).thenReturn([participant]);
+      when(() => otherState.localParticipant).thenReturn(null);
+      when(
+        () => otherState.iOSMultitaskingCameraAccessEnabled,
+      ).thenReturn(true);
+      when(() => other.state).thenAnswer(
+        (_) => MutableStateEmitter<CallState>(otherState, sync: true),
+      );
+      when(
+        () => other.participantsStream,
+      ).thenAnswer((_) => Stream.value([participant]));
+      when(() => other.viewportVisibility).thenReturn(
+        ViewportVisibilityRegistry(onAggregate: (_) async => true),
+      );
+      when(
+        () => other.getTrack(any(), any()),
+      ).thenAnswer(
+        (i) => call.getTrack(
+          i.positionalArguments[0] as String,
+          i.positionalArguments[1] as SfuTrackTypeVideo,
+        ),
+      );
+
+      await tester.pumpWidget(
+        TestWrapper(
+          child: StreamPictureInPictureUiKitView(
+            call: other,
+            pictureInPictureConfiguration: const PictureInPictureConfiguration(
+              enablePictureInPicture: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        updates(),
+        hasLength(2),
+        reason: 'the native view is the same, so the new call is sent at once',
+      );
+    });
+  });
+
+  testWidgets('sends a participant again after a failed send', (
+    tester,
+  ) async {
+    var failures = 1;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (methodCall) async {
+          nativeCalls.add(methodCall);
+          if (methodCall.method == 'updateParticipant' && failures-- > 0) {
+            throw PlatformException(code: 'unavailable');
+          }
+          return null;
+        });
+
+    await pumpPip(tester);
+    expect(
+      nativeCalls.where((call) => call.method == 'updateParticipant'),
+      hasLength(1),
+      reason: 'precondition: the first send failed',
+    );
+
+    // The same participant on the next emission, sent again because the
+    // failed one was never recorded.
+    Future<void> emitAgain() async {
+      final again = MockCallState();
+      when(() => again.status).thenReturn(CallStatus.connected());
+      when(() => again.callParticipants).thenReturn([participant]);
+      when(() => again.localParticipant).thenReturn(null);
+      when(() => again.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
+      emitter.value = again;
+      await tester.pump();
+    }
+
+    await emitAgain();
+    expect(
+      nativeCalls.where((call) => call.method == 'updateParticipant'),
+      hasLength(2),
+    );
+
+    // Delivered this time, so not sent a third time.
+    await emitAgain();
+    expect(
+      nativeCalls.where((call) => call.method == 'updateParticipant'),
+      hasLength(2),
+    );
   });
 }
