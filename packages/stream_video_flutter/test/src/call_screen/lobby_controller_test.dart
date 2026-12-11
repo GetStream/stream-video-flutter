@@ -998,8 +998,12 @@ void main() {
       final devices = controller.devices;
       controller.dispose();
 
-      // A disposed ChangeNotifier throws when listened to.
-      expect(() => devices.addListener(() {}), throwsFlutterError);
+      // A disposed ChangeNotifier throws when listened to: a FlutterError
+      // before Flutter 3.50, a StateError from then on.
+      expect(
+        () => devices.addListener(() {}),
+        throwsA(anyOf(isFlutterError, isStateError)),
+      );
     });
   });
 }
