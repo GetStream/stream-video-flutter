@@ -233,9 +233,9 @@ class _StreamPictureInPictureAndroidViewState
   }
 
   // The id of the track the overlay shows, or null when there is none or a
-  // custom builder decides what is shown.
+  // custom builder decides what is shown. On HLS, the id the HLS video
+  // reports its size under, whatever builds the window.
   String? _pipTrackId() {
-    // On HLS there are no tracks: the HLS video reports its size itself.
     final state = call.state.value;
     if (state.playbackType.isHls) return hlsVideoTrackId(state.callCid);
 
