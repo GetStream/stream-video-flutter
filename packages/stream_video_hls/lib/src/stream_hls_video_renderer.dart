@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
+import 'package:stream_video_flutter/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import 'stream_hls_player.dart';

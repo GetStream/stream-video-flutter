@@ -4,7 +4,6 @@
 
 - Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
 - Added `livestreamPlaybackFailed`, `livestreamRetry`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
-- `resolveVideoFit` is public.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
 - Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.

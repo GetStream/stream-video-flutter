@@ -413,7 +413,7 @@ be built in parallel.
   and `fullscreenVideoFit` reach the HLS video. `stream_video_flutter` does not depend on
   `stream_video_hls`: apps pass `(context, p) => StreamHlsVideoRenderer(call: p.call,
   videoFit: p.videoFit)`. `StreamHlsVideoRenderer` takes a `VideoFit` and resolves `adaptive`
-  with `resolveVideoFit`, now public.
+  with `resolveVideoFit`, exported only from `stream_video_flutter/hls.dart`.
 - `LivestreamContent` branches on `playbackType` before the participants: on HLS it shows
   `LivestreamHlsContent` (exported) while connected, so an HLS join no longer shows "host not
   available". The back button and diagnostics frame both branches.
