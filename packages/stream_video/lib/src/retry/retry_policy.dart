@@ -10,6 +10,7 @@ const _defaultMaxTotalRetryDelay = Duration(seconds: 30);
 const _defaultRpcTimeout = Duration(seconds: 10);
 const _defaultSfuRpcMaxRetries = 3;
 const _defaultSfuRpcTimeout = Duration(seconds: 10);
+const _defaultSfuConnectTimeout = Duration(seconds: 4);
 
 final Random _rnd = Random();
 
@@ -50,6 +51,7 @@ class RetryConfig extends Equatable {
     this.rpcTimeout = _defaultRpcTimeout,
     this.sfuRpcMaxRetries = _defaultSfuRpcMaxRetries,
     this.sfuRpcTimeout = _defaultSfuRpcTimeout,
+    this.sfuConnectTimeout = _defaultSfuConnectTimeout,
   });
 
   /// How many attempts a coordinator HTTP request gets in total, the first one
@@ -74,6 +76,13 @@ class RetryConfig extends Equatable {
   /// How long one SFU signalling attempt may take before it is abandoned.
   final Duration sfuRpcTimeout;
 
+  /// How long one SFU signalling attempt may take to open its connection:
+  /// the DNS lookup, the TCP connect and the TLS handshake. An attempt that
+  /// cannot connect in time is retried on a new connection instead of waiting
+  /// out [sfuRpcTimeout]. Not applied on web, where the browser opens the
+  /// connections.
+  final Duration sfuConnectTimeout;
+
   @override
   bool? get stringify => true;
 
@@ -85,5 +94,6 @@ class RetryConfig extends Equatable {
     rpcTimeout,
     sfuRpcMaxRetries,
     sfuRpcTimeout,
+    sfuConnectTimeout,
   ];
 }

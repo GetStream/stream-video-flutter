@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:http/http.dart' as http;
 import 'package:protobuf/protobuf.dart';
 import 'package:tart/tart.dart';
 import 'package:uuid/uuid.dart';
@@ -18,6 +19,7 @@ import '../logger/impl/tagged_logger.dart';
 import '../retry/retry_policy.dart';
 import '../utils/result.dart';
 import 'sfu_extensions.dart';
+import 'sfu_http_client.dart' if (dart.library.io) 'sfu_http_client_io.dart';
 
 class SfuClient {
   SfuClient({
@@ -31,8 +33,13 @@ class SfuClient {
     List<Interceptor> interceptors = const [],
     Duration? rpcTimeout,
     int? rpcMaxRetries,
+    Duration? connectTimeout,
   }) : rpcTimeout = rpcTimeout ?? retryPolicy.config.sfuRpcTimeout,
        rpcMaxRetries = rpcMaxRetries ?? retryPolicy.config.sfuRpcMaxRetries,
+       connectTimeout = connectTimeout ?? retryPolicy.config.sfuConnectTimeout,
+       _httpClientFactory = sfuHttpClientFactory(
+         connectTimeout: connectTimeout ?? retryPolicy.config.sfuConnectTimeout,
+       ),
        _client = signal_twirp.SignalServerProtobufClient(
          baseUrl,
          prefix,
@@ -48,6 +55,10 @@ class SfuClient {
   final RetryPolicy _retryPolicy;
   final signal_twirp.SignalServer _client;
 
+  /// Makes the HTTP client each request of an attempt sends through, or
+  /// `null` to keep the platform's default.
+  final http.Client Function()? _httpClientFactory;
+
   final int sessionSeq;
   final String sfuToken;
 
@@ -58,6 +69,11 @@ class SfuClient {
   /// How many attempts an RPC gets. From [RetryConfig.sfuRpcMaxRetries] unless
   /// a caller overrode it.
   final int rpcMaxRetries;
+
+  /// How long one attempt may take to open its connection. From
+  /// [RetryConfig.sfuConnectTimeout] unless a caller overrode it. Not applied
+  /// on web.
+  final Duration connectTimeout;
 
   /// Runs [call] until it produces a verdict, or the retry budget runs out.
   Future<Result<T>> _executeWithRetry<T extends GeneratedMessage>({
@@ -70,17 +86,7 @@ class SfuClient {
 
     while (attempt < rpcMaxRetries) {
       try {
-        final response = await call().timeout(
-          rpcTimeout,
-          onTimeout: () {
-            _logger.w(
-              () =>
-                  '[$label] SFU HTTP call timed out after '
-                  '${rpcTimeout.inSeconds}s',
-            );
-            throw TimeoutException('SFU HTTP call timed out', rpcTimeout);
-          },
-        );
+        final response = await _attempt(call, label: label);
 
         // Every signal response declares an optional `error` field.
         final dynamicResponse = response as dynamic;
@@ -126,6 +132,42 @@ class SfuClient {
         lastStackTrace,
       ),
       lastStackTrace,
+    );
+  }
+
+  /// Runs one attempt of [call], bounded by [rpcTimeout].
+  ///
+  /// The generated Twirp client makes a new `http.Client` for every request.
+  /// Those are made here instead, so they get [connectTimeout], and so an
+  /// attempt that times out closes them. Otherwise the abandoned request keeps
+  /// its connection until the operating system gives up on it.
+  Future<T> _attempt<T>(
+    Future<T> Function() call, {
+    required String label,
+  }) {
+    final factory = _httpClientFactory;
+    final opened = <http.Client>[];
+    final pending = factory == null
+        ? call()
+        : http.runWithClient(call, () {
+            final client = factory();
+            opened.add(client);
+            return client;
+          });
+
+    return pending.timeout(
+      rpcTimeout,
+      onTimeout: () {
+        for (final client in opened) {
+          client.close();
+        }
+        _logger.w(
+          () =>
+              '[$label] SFU HTTP call timed out after '
+              '${rpcTimeout.inSeconds}s',
+        );
+        throw TimeoutException('SFU HTTP call timed out', rpcTimeout);
+      },
     );
   }
 
