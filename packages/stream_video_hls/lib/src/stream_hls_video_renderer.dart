@@ -5,7 +5,6 @@ import 'package:stream_video/hls.dart';
 import 'package:stream_video_flutter/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
-import 'method_channel_hls_player.dart';
 import 'stream_hls_player.dart';
 
 /// Shows the HLS stream of a call the backend sent to HLS.
@@ -116,25 +115,34 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
   }
 
   /// The player this renderer asked for picture in picture, if any.
-  MethodChannelHlsPlayer? _pictureInPicturePlayer;
+  HlsPictureInPictureControl? _pictureInPicturePlayer;
+
+  /// Completes with whether the request to [_pictureInPicturePlayer] was
+  /// counted.
+  Future<bool>? _pictureInPictureRequest;
 
   void _setPictureInPicture() {
-    final player = widget.player;
-    final wanted =
-        widget.enablePictureInPicture && player is MethodChannelHlsPlayer;
-    if (!wanted) {
-      _withdrawPictureInPicture(_pictureInPicturePlayer);
-      return;
+    final wanted = widget.enablePictureInPicture;
+    if (widget.player case final HlsPictureInPictureControl control
+        when wanted) {
+      if (_pictureInPicturePlayer != null) return;
+      _requestPictureInPicture(control);
+    } else {
+      _withdrawPictureInPicture();
     }
-    if (identical(_pictureInPicturePlayer, player)) return;
-    _pictureInPicturePlayer = player;
-    unawaited(
-      player.addPictureInPictureRequest().catchError(
-        (Object e, StackTrace st) => streamLog.w(
+  }
+
+  void _requestPictureInPicture(HlsPictureInPictureControl control) {
+    _pictureInPicturePlayer = control;
+    _pictureInPictureRequest = control.addPictureInPictureRequest().then(
+      (_) => true,
+      onError: (Object e, StackTrace st) {
+        streamLog.w(
           'SV:StreamHlsVideoRenderer',
           () => 'Setting up picture in picture failed: $e\n$st',
-        ),
-      ),
+        );
+        return false;
+      },
     );
   }
 
@@ -172,19 +180,26 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
     );
   }
 
-  /// Withdraws this renderer's request from [player], if it made one.
-  void _withdrawPictureInPicture(HlsPlayer? player) {
-    if (player == null || !identical(player, _pictureInPicturePlayer)) return;
+  /// Withdraws this renderer's request, if it made one, once it was
+  /// counted.
+  void _withdrawPictureInPicture() {
+    final player = _pictureInPicturePlayer;
+    final request = _pictureInPictureRequest;
     _pictureInPicturePlayer = null;
+    _pictureInPictureRequest = null;
+    if (player == null || request == null) return;
     unawaited(
-      (player as MethodChannelHlsPlayer)
-          .removePictureInPictureRequest()
-          .catchError(
-            (Object e, StackTrace st) => streamLog.w(
-              'SV:StreamHlsVideoRenderer',
-              () => 'Stopping picture in picture failed: $e\n$st',
-            ),
-          ),
+      request.then((counted) async {
+        if (!counted) return;
+        try {
+          await player.removePictureInPictureRequest();
+        } catch (e, st) {
+          streamLog.w(
+            'SV:StreamHlsVideoRenderer',
+            () => 'Stopping picture in picture failed: $e\n$st',
+          );
+        }
+      }),
     );
   }
 
@@ -205,7 +220,7 @@ class _HlsVideoState extends State<_HlsVideo> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     // The player outlives the renderer; its window goes with this request.
-    _withdrawPictureInPicture(_pictureInPicturePlayer);
+    _withdrawPictureInPicture();
     widget.player.videoSize.removeListener(_reportSize);
     RenderedVideoSizes.instance.remove(widget.sizeId, this);
     super.dispose();
