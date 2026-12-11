@@ -136,6 +136,9 @@ class StreamVideoFlutterLocalizationsNl
       'De livestream kon niet worden afgespeeld.';
 
   @override
+  String get livestreamRetry => 'Opnieuw proberen';
+
+  @override
   String get livestreamAutoplayBlocked =>
       'De browser wacht op een tik om de livestream af te spelen.';
 

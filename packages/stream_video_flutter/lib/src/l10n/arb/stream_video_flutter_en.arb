@@ -151,6 +151,10 @@
   "@livestreamPlaybackFailed": {
     "description": "Shown over the livestream when its HLS playback failed."
   },
+  "livestreamRetry": "Try again",
+  "@livestreamRetry": {
+    "description": "Button under a failed livestream that starts its playback again."
+  },
   "livestreamAutoplayBlocked": "The browser waits for a tap to play the livestream.",
   "@livestreamAutoplayBlocked": {
     "description": "Shown over a livestream the browser did not let play on its own, above the tap to play button."

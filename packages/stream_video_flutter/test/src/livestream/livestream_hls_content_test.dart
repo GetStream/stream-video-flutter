@@ -175,8 +175,27 @@ void main() {
     expect(find.text('The livestream could not be played.'), findsOneWidget);
     expect(find.byType(StreamLoadingSpinner), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    // Beside the card, which holds the retry button.
+    await tester.tapAt(
+      tester.getTopLeft(find.byKey(const ValueKey('hls-video'))) +
+          const Offset(4, 4),
+    );
     verifyNever(() => call.setHlsPlaybackPaused(any()));
+  });
+
+  testWidgets('a failure offers to try again', (tester) async {
+    when(call.retryHlsPlayback).thenAnswer((_) async {});
+    call.callState = withPlayback(
+      HlsPlaybackState.loading,
+      error: const HlsPlaybackError(
+        reason: HlsPlaybackErrorReason.network,
+        code: 'load_timeout',
+      ),
+    );
+    await pumpContent(tester);
+
+    await tester.tap(find.text('Try again'));
+    verify(call.retryHlsPlayback).called(1);
   });
 
   testWidgets('a stream the browser blocks asks for a tap to play', (
