@@ -47,7 +47,7 @@ typedef HlsStatsClient = ({
 /// player starts loading, `stats` every interval, and `ended`.
 ///
 /// `started` and `ended` are retried after 1, 2 and 4 s on a network error,
-/// 408, 429 or 5xx. A refused stats token (403) stops the reports. Events a
+/// 408, 429 or 5xx. A 400, 403 or 404 stops the reports. Events a
 /// report fails to deliver go back in the buffer when the failure is
 /// retryable.
 @internal
@@ -152,8 +152,11 @@ class HlsStatsReporter {
   int _queued = 0;
   _ReporterPhase _phase = const _Idle();
 
-  /// Whether the server refused the stats token: nothing more is sent.
-  bool _isTokenRefused = false;
+  /// Whether the server refused the reports for good: nothing more is sent.
+  bool _isRefused = false;
+
+  /// The statuses after which no report can succeed.
+  static const _permanentStatuses = {400, 403, 404};
 
   /// Sends `started` and starts the `stats` reports.
   void start() {
@@ -272,7 +275,7 @@ class HlsStatsReporter {
     required bool retry,
   }) async {
     for (var attempt = 0; ; attempt++) {
-      if (_isTokenRefused) return;
+      if (_isRefused) return;
 
       final events = _tracer.take();
       final result = await _sendRequest(
@@ -297,14 +300,14 @@ class HlsStatsReporter {
     }
   }
 
-  /// Handles a report the backend refused: a refused token stops the reports,
-  /// and a failure worth retrying puts [events] back for the next report.
-  /// Returns whether the report may be retried.
+  /// Handles a report the backend refused: a permanent refusal stops the
+  /// reports, and a failure worth retrying puts [events] back for the next
+  /// report. Returns whether the report may be retried.
   bool _onSendFailed(Failure failure, List<HLSPlayerEvent> events) {
     final status = failure.videoError.apiStatusCode;
-    if (status == 403) {
-      _logger.w(() => '[send] stats token refused, stopping the reports');
-      _isTokenRefused = true;
+    if (_permanentStatuses.contains(status)) {
+      _logger.w(() => '[send] refused with $status, stopping the reports');
+      _isRefused = true;
       if (_phase case _Started(:final timer)) timer.cancel();
     }
     final retryable =

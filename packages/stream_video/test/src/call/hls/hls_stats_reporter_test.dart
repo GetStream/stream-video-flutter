@@ -406,15 +406,27 @@ void main() {
     });
   });
 
-  test('stops reporting once the token is refused', () {
-    fakeAsync((async) {
-      answers = [_failure(403)];
-      final reporter = create()..start();
-      async.elapse(const Duration(seconds: 10));
-      reporter.stop();
-      async.flushMicrotasks();
+  for (final status in [400, 403, 404]) {
+    test('stops reporting once refused with $status', () {
+      fakeAsync((async) {
+        answers = [_failure(status)];
+        final reporter = create()..start();
+        async.elapse(const Duration(seconds: 10));
+        reporter.stop();
+        async.flushMicrotasks();
 
-      expect(sent, hasLength(1));
+        expect(sent, hasLength(1));
+      });
+    });
+  }
+
+  test('keeps reporting after a refused report that may succeed later', () {
+    fakeAsync((async) {
+      answers = [_failure(409)];
+      create().start();
+      async.elapse(const Duration(seconds: 2));
+
+      expect(sent, hasLength(2));
     });
   });
 
