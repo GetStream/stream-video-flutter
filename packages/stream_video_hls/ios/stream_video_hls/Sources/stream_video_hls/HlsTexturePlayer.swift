@@ -32,6 +32,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     /// The notifications of the current item, replaced on every reload.
     private var itemNotificationTokens: [NSObjectProtocol] = []
     private var playerObservation: NSKeyValueObservation?
+    private var playerStatusObservation: NSKeyValueObservation?
     private var notificationTokens: [NSObjectProtocol] = []
     private var displayLink: CADisplayLink?
 
@@ -71,9 +72,10 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     func start() {
         guard lifecycle == .created else { return }
         lifecycle = .started
-        HlsAudioSession.shared.acquire()
+        let audioSessionFailure = HlsAudioSession.shared.acquire()
         reportedState = "loading"
         send(["event": "state", "state": "loading"])
+        audioSessionFailure.map(sendWarning)
         observePlayer()
         observeApp()
         startDisplayLink()
@@ -86,8 +88,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         player.pause()
     }
 
-    /// Resumes at the live edge. Does nothing before the start, or once the
-    /// stream ended or failed: there is nothing left to play.
+    /// Resumes at the live edge. Before the start it only undoes a pause, so
+    /// the start plays; once the stream ended or failed it does nothing more.
     func resume() {
         userPaused = false
         guard lifecycle.isPlaying else { return }
@@ -131,6 +133,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         stopObservingItem()
         playerObservation?.invalidate()
         playerObservation = nil
+        playerStatusObservation?.invalidate()
+        playerStatusObservation = nil
         notificationTokens.forEach(NotificationCenter.default.removeObserver)
         notificationTokens.removeAll()
         player.pause()
@@ -376,6 +380,19 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         playerObservation = player.observe(\.timeControlStatus) { [weak self] _, _ in
             DispatchQueue.main.async { self?.didChangeTimeControlStatus() }
         }
+        playerStatusObservation = player.observe(\.status) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.didChangePlayerStatus() }
+        }
+    }
+
+    /// A failed AVPlayer cannot play again, whatever item it gets.
+    private func didChangePlayerStatus() {
+        guard lifecycle.isPlaying, player.status == .failed else { return }
+        let error = player.error
+        fail(
+            code: error.flatMap(HlsErrorCodes.entry(for:))?.name ?? HlsErrorCodes.unspecified,
+            message: error?.localizedDescription
+        )
     }
 
     private func didChangeTimeControlStatus() {
@@ -469,6 +486,17 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             guard type == .ended, options?.contains(.shouldResume) == true else { return }
             self?.resumeAfterSystemPause()
         })
+        notificationTokens.append(center.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.mediaServicesWereReset() })
+    }
+
+    /// A reset of the media services drops the audio session's configuration
+    /// and the item's decoding: configures the one and loads the other again.
+    private func mediaServicesWereReset() {
+        guard lifecycle.isPlaying else { return }
+        HlsAudioSession.shared.mediaServicesWereReset().map(sendWarning)
+        recover(after: 0)
     }
 
     private func resumeAfterSystemPause() {
@@ -501,6 +529,11 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     // MARK: - Helpers
+
+    /// Reports a problem that does not stop playback, for the Dart log.
+    private func sendWarning(_ message: String) {
+        send(["event": "warning", "message": message])
+    }
 
     private func send(_ event: [String: Any?]) {
         guard lifecycle != .released else { return }

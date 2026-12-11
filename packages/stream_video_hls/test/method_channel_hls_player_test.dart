@@ -367,6 +367,7 @@ void main() {
     test('drops what the call does not take', () {
       expect(parseHlsPlayerEvent({'event': 'recoverableError'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'videoSize'}), isNull);
+      expect(parseHlsPlayerEvent({'event': 'warning', 'message': 'x'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'state', 'state': 'x'}), isNull);
       expect(parseHlsPlayerEvent({'event': 'other'}), isNull);
     });

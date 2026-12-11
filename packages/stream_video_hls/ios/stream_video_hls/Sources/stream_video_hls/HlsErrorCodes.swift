@@ -5,6 +5,7 @@ import Foundation
 /// them.
 enum HlsErrorCodes {
     static let malformedPlaylist = "PARSING_MANIFEST_MALFORMED"
+    static let unspecified = "UNSPECIFIED"
 
     private static let known: [String: [Int: (name: String, isTerminal: Bool)]] = [
         NSURLErrorDomain: [
