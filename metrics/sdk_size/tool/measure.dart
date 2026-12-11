@@ -9,7 +9,7 @@
 //
 // Results land in build/sdk_size/results:
 //
-// - sizes-<platform>.json: KB each variant adds on top of `baseline`, or the
+// - sizes-<platform>.json: KB each variant adds on top of its base, or the
 //   archive size of each package for `pub`.
 // - breakdown-<platform>.json: bytes each variant adds per component, such as a
 //   Dart package or a native library.
@@ -19,6 +19,13 @@ import 'dart:convert';
 import 'dart:io';
 
 const _baseline = 'baseline';
+
+/// The variant each variant is measured against, when that is not `baseline`.
+/// An add-on package is measured against the SDK it plugs into, so its size is
+/// what the add-on adds.
+const _bases = {'stream_video_hls': 'stream_video_flutter'};
+
+String _baseOf(String variant) => _bases[variant] ?? _baseline;
 const _platforms = ['android', 'ios', 'pub'];
 
 final _root = File.fromUri(Platform.script).parent.parent.parent.parent;
@@ -64,11 +71,10 @@ Future<void> main(List<String> args) async {
 
   final sizes = <String, double>{};
   final breakdown = <String, Map<String, int>>{};
-  final baselineTotal = totals[_baseline]!;
-  final baselineComponents = components[_baseline]!;
   for (final variant in variants.where((it) => it != _baseline)) {
-    sizes[variant] = _kb(totals[variant]! - baselineTotal);
-    breakdown[variant] = _subtract(components[variant]!, baselineComponents);
+    final base = _baseOf(variant);
+    sizes[variant] = _kb(totals[variant]! - totals[base]!);
+    breakdown[variant] = _subtract(components[variant]!, components[base]!);
   }
 
   _writeJson('sizes-$platform.json', sizes);
@@ -115,20 +121,21 @@ _Options _parseArgs(List<String> args) {
 }
 
 /// The variants under `variants/` passed with `--variant`, or all of them, with
-/// `baseline` first since the others are measured against it.
+/// `baseline` first. The variants they are measured against are built too.
 List<String> _variants({required List<String> only}) {
-  final all =
-      Directory('${_metricsDir.path}/variants')
-          .listSync()
-          .whereType<Directory>()
-          .map(_name)
-          .where((it) => only.isEmpty || only.contains(it) || it == _baseline)
-          .toList()
-        ..sort();
+  final all = Directory(
+    '${_metricsDir.path}/variants',
+  ).listSync().whereType<Directory>().map(_name).toList()..sort();
   for (final name in only) {
     if (!all.contains(name)) _fail('Unknown variant: $name');
   }
-  return [_baseline, ...all.where((it) => it != _baseline)];
+  final wanted = {...only, ...only.map(_baseOf)};
+  return [
+    _baseline,
+    ...all.where(
+      (it) => it != _baseline && (only.isEmpty || wanted.contains(it)),
+    ),
+  ];
 }
 
 /// A fresh `flutter create --empty` app.
@@ -424,7 +431,7 @@ void _printSizes(String title, Map<String, double> sizes) {
 }
 
 void _printBreakdown(String title, Map<String, int> parts) {
-  stdout.writeln('\n$title, added on top of $_baseline (KB)');
+  stdout.writeln('\n$title, added on top of its base (KB)');
   for (final MapEntry(:key, :value) in parts.entries.take(15)) {
     stdout.writeln('  ${key.padRight(60)} ${_kb(value).toStringAsFixed(1)}');
   }

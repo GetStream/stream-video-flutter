@@ -27,7 +27,7 @@ The repo releases two kinds of product, each under its own tag:
 
 | Product | Packages | Version | Tag |
 |---|---|---|---|
-| `stream-video` | the six `packages/stream_video*` packages | one shared `X.Y.Z` | `stream-video-vX.Y.Z` |
+| `stream-video` | the seven `packages/stream_video*` packages | one shared `X.Y.Z` | `stream-video-vX.Y.Z` |
 | `webrtc-flutter` | `webrtc/stream_webrtc_flutter` | its own | `webrtc-flutter-vX.Y.Z` |
 | `dart-webrtc` | `webrtc/stream_dart_webrtc` | its own | `dart-webrtc-vX.Y.Z` |
 | `webrtc-interface` | `webrtc/stream_webrtc_interface` | its own | `webrtc-interface-vX.Y.Z` |
@@ -39,6 +39,10 @@ A webrtc package's version is not aligned with the others or with stream-video, 
 own. `stream_dart_webrtc` and `stream_webrtc_interface` are new on pub.dev and not published yet (`lint:pub`,
 `release:pub` and `release_tag.yml` skip them): their first version is published by hand. Until then, refuse a
 release of either, of `stream_webrtc_flutter` and of `stream-video`, which all depend on them, and tell the user.
+
+`stream_video_hls` is one of the seven `stream-video` packages and takes the shared version bump, but it is not on
+pub.dev yet either: `release_tag.yml`, `release_publish.yml` and the root `pubspec.yaml` skip it until its first
+version is published by hand. Tell the user a `stream-video` release does not publish it.
 
 `<tag>` below is `<product>-v<version>`, e.g. `stream-video-v2.0.0`.
 
@@ -102,9 +106,9 @@ Edit these by hand, then let `melos bs` propagate the rest.
 
 **stream-video — edit:**
 
-- Root `pubspec.yaml` — in the `melos.command.bootstrap.dependencies` block, bump all six `stream_video*: ^<version>`
+- Root `pubspec.yaml` — in the `melos.command.bootstrap.dependencies` block, bump all seven `stream_video*: ^<version>`
   entries. Locate with `grep -n "stream_video.*: \^" pubspec.yaml`.
-- Each `packages/*/pubspec.yaml` (6 files) — set `version: <version>`. Do **not** touch the intra-package
+- Each `packages/*/pubspec.yaml` (7 files) — set `version: <version>`. Do **not** touch the intra-package
   `stream_video*` constraints, `packages/*/example/pubspec.yaml`, or `dogfooding/pubspec.yaml` — bootstrap syncs all
   of those from the deps block. (`dogfooding` has its own independent app version; bump it only if the app itself is
   being released.)
@@ -152,8 +156,8 @@ gh pr diff <prev-release-pr-number> --name-only   # for comparison
 `[<version>] - <date>`, keeping the file's existing heading and date format. If there is no `[Unreleased]` section,
 ask the user what goes in it; don't release a package with an empty section. Then skip to step 4.
 
-**stream-video:** six files: `packages/{stream_video, stream_video_flutter, stream_video_push_notification,
-stream_video_noise_cancellation, stream_video_screen_sharing, stream_video_filters}/CHANGELOG.md`.
+**stream-video:** seven files: `packages/{stream_video, stream_video_flutter, stream_video_push_notification,
+stream_video_noise_cancellation, stream_video_screen_sharing, stream_video_filters, stream_video_hls}/CHANGELOG.md`.
 
 For each, **apply the first matching rule below** — it's a decision tree, not a sequence:
 

@@ -174,7 +174,7 @@ be built in parallel.
   - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
 - [x] **3. `hls_stats` reporter** #1789 (Dart, in `stream_video`): sessions, cumulative stats, stall
   definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
-- [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
+- [x] **3b. `stream_video_hls` package skeleton.** #1790 Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
 - [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
@@ -273,3 +273,29 @@ be built in parallel.
   and playback goes on without stats.
 - Tests: tracer, reporter (fake async) and the playback integration.
 
+
+### 3b. `stream_video_hls` package skeleton (#1790)
+
+- `packages/stream_video_hls`: a Flutter plugin (`android`, `ios` with Swift Package Manager; web
+  joins in step 6), depending on `stream_video` and `stream_video_flutter`. Versioned with the
+  other packages (2.0.0-alpha); release, publish and the dependency sync pick it up from
+  `packages/*` and the root `pubspec.yaml`.
+- Public API: `StreamHlsPlayerFactory` (implements the `@sealed` `HlsPlayerFactory`;
+  `isSupported` is false until a platform's player lands, via the internal `supportedPlatforms`)
+  and `StreamHlsVideoRenderer(call:, fit:)`.
+- `MethodChannelHlsPlayer` is the Dart side of every native player. Channel
+  `io.getstream.video.flutter/stream_video_hls`: `create {url} → {playerId, textureId}`, `start`,
+  `pause`, `resume`, `setMuted {muted}`, `metrics → {width, height, droppedFrames, bufferLengthMs,
+  playedBits, playedDurationMs, liveEdgeOffsetMs?, programDateTimeMs?}`, `dispose`. Events on
+  `<channel>/events/<playerId>`: `state {state}`, `firstFrame`, `videoSize {width, height}`,
+  `recoverableError {code}`, `failed {reason, code, message?}`. A native player that cannot be
+  created is reported as `failed` with `player_unavailable`.
+- `StreamHlsVideoRenderer` (minimal until step 7): follows `playbackType`, starts the call's player
+  when it first shows it, and draws its texture fitted to the video size.
+- Native stubs: `StreamVideoHlsPlugin` on Android (Kotlin) and iOS (Swift) register the channel and
+  answer `notImplemented`.
+- Wiring: workspace and dependency sync in the root `pubspec.yaml`, dependabot, the cognitive
+  complexity targets, the package-analysis action (analyze + tests), a pana job (min score 50 while
+  `stream_core` is a git dependency), and an SDK size variant `stream_video_hls`, whose size minus
+  `stream_video_flutter` is the HLS cost.
+- Native CI filters (`android_*` / `ios_*`) come with the first native tests in steps 4 and 5.
