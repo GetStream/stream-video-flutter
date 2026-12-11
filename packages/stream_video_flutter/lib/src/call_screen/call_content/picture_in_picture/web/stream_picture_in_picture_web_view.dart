@@ -4,6 +4,7 @@ import 'dart:ui' show FlutterView;
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:meta/meta.dart' show sealed;
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import '../../../../../stream_video_flutter.dart';
@@ -61,7 +62,8 @@ class StreamPictureInPictureWebView extends StatefulWidget {
 ///
 /// Owned by its [StreamPictureInPictureWebView], which disposes it; listen
 /// to it, but do not dispose it.
-final class StreamPictureInPictureWebController extends ChangeNotifier {
+@sealed
+class StreamPictureInPictureWebController extends ChangeNotifier {
   StreamPictureInPictureWebController._(this._state);
 
   final _StreamPictureInPictureWebViewState _state;
@@ -81,7 +83,7 @@ final class StreamPictureInPictureWebController extends ChangeNotifier {
       _state._browser.isVideoWindowSupported;
 
   /// Whether the window is open.
-  bool get isOpen => _state._mode != _WindowMode.none;
+  bool get isOpen => _state._window.isOpen;
 
   /// Opens the window, returning whether it opened. The browser only allows
   /// this from a user's tap or click, or when it asks for the window itself.
@@ -96,15 +98,23 @@ final class StreamPictureInPictureWebController extends ChangeNotifier {
   /// [PictureInPictureConfiguration.sort]. Returns whether it opened, and
   /// false in browsers without `<video>` picture-in-picture.
   ///
-  /// A participants window that is open closes first; a video window that is
-  /// open switches to [participant]. Otherwise, like [open], the browser only
-  /// allows this from a user's tap or click.
+  /// A participants window that is open closes once the video is ready to
+  /// take its place; a video window that is open switches to [participant].
+  /// Otherwise, like [open], the browser only allows this from a user's tap
+  /// or click.
+  ///
+  /// Does not open while the local participant shares their screen and
+  /// [PictureInPictureConfiguration.disablePictureInPictureWhenScreenSharing]
+  /// is on.
   Future<bool> openFor(CallParticipantState participant) =>
       _state._openFor(participant);
 
   /// Whether the window is open for [participant], through [openFor].
-  bool isOpenFor(CallParticipantState participant) =>
-      isOpen && _state._participantKey == participant.uniqueParticipantKey;
+  bool isOpenFor(CallParticipantState participant) {
+    final window = _state._window;
+    return window is _VideoWindow &&
+        window.participantKey == participant.uniqueParticipantKey;
+  }
 
   /// Closes the window.
   void close() => _state._close();
@@ -117,7 +127,53 @@ class _ControllerScope
   const _ControllerScope({required super.notifier, required super.child});
 }
 
-enum _WindowMode { none, document, video }
+// The window, and what exists only while it is in that state.
+sealed class _WindowState {
+  const _WindowState();
+
+  bool get isOpen => false;
+
+  // The view of the participants window on screen, which is drawn.
+  FlutterView? get view => null;
+}
+
+final class _NoWindow extends _WindowState {
+  const _NoWindow();
+}
+
+// A window the browser was asked for and has not answered yet. With [view],
+// a video window that takes the place of the participants window, which
+// stays until the video has loaded.
+final class _OpeningWindow extends _WindowState {
+  const _OpeningWindow({this.view});
+
+  @override
+  final FlutterView? view;
+
+  @override
+  bool get isOpen => view != null;
+}
+
+final class _DocumentWindow extends _WindowState {
+  const _DocumentWindow(this.view);
+
+  @override
+  final FlutterView view;
+
+  @override
+  bool get isOpen => true;
+}
+
+final class _VideoWindow extends _WindowState {
+  const _VideoWindow({this.participantKey});
+
+  // The participant the window was opened for, or null when it shows the
+  // first participant by the configured sort.
+  final String? participantKey;
+
+  @override
+  bool get isOpen => true;
+}
 
 typedef _VideoWindowTrack = ({
   SfuTrackTypeVideo type,
@@ -138,6 +194,10 @@ const _VideoWindowSource _noVideoWindowSource = (
   placeholder: null,
 );
 
+// What of the call the media session and the window follow, apart from its
+// participants.
+typedef _CallSelection = ({bool ended, bool? microphoneOn, bool? cameraOn});
+
 // The size the user left the last window at, which the next one opens at.
 Size? _lastWindowSize;
 
@@ -155,48 +215,77 @@ class _StreamPictureInPictureWebViewState
   // another registers before the old one is disposed.
   static _StreamPictureInPictureWebViewState? _handlersOwner;
 
-  late final PictureInPictureBrowser _browser = createPictureInPictureBrowser(
-    flutterAppProperty: _webConfiguration.flutterAppProperty,
-  )..onWindowClosed = _onWindowClosed;
+  // One for each call, so a window of the call before cannot report to this
+  // one.
+  late PictureInPictureBrowser _browser = _createBrowser();
 
   late final _controller = StreamPictureInPictureWebController._(this);
 
-  StreamSubscription<CallState>? _callStateSubscription;
+  StreamSubscription<_CallSelection>? _callSubscription;
+  StreamSubscription<List<CallParticipantState>>? _participantsSubscription;
 
   // Keeps the participant the video window shows subscribed, whether or not
   // their tile is on the page.
   late ViewportHandle _viewport = widget.call.viewportVisibility.attach();
 
-  _WindowMode _mode = _WindowMode.none;
-  FlutterView? _windowView;
-  bool _opening = false;
+  _WindowState _window = const _NoWindow();
   bool _callEnded = false;
   bool _disposing = false;
 
-  // The participant the window was opened for, or null when it shows the
-  // first participant by the configured sort.
-  String? _participantKey;
-
   WebPictureInPictureConfiguration get _webConfiguration =>
       widget.configuration.webPiPConfiguration;
+
+  // Whether the video window's source stays loaded while no window is open:
+  // where the browser needs that for a tap, and for the window Chromium asks
+  // for itself, which it only allows while its request is being handled.
+  bool get _keepsVideoWindowLoaded =>
+      _browser.preparesVideoWindow ||
+      (_webConfiguration.enableAutomaticPictureInPicture &&
+          _browser.isVideoWindowSupported &&
+          !_browser.isDocumentWindowSupported);
+
+  static _CallSelection _selectCall(CallState state) => (
+    ended: state.status.isDisconnected,
+    microphoneOn: state.localParticipant?.isAudioEnabled,
+    cameraOn: state.localParticipant?.isVideoEnabled,
+  );
+
+  PictureInPictureBrowser _createBrowser() {
+    final browser = createPictureInPictureBrowser(
+      flutterAppProperty: _webConfiguration.flutterAppProperty,
+    );
+    return browser..onWindowClosed = () => _onWindowClosed(browser);
+  }
 
   @override
   void initState() {
     super.initState();
     _registerActionHandlers();
+    _followCall();
   }
 
-  // Call state is followed from here rather than from initState: it reads
-  // the theme, and the call's state is replayed to a new listener at once.
+  // Follows the call rather than this widget: with the tab hidden Flutter
+  // draws no frames, so a screen left from the window is not taken down until
+  // the tab is shown again.
+  void _followCall() {
+    _callSubscription = widget.call
+        .partialState(_selectCall)
+        .listen(_onCallChanged);
+    _participantsSubscription = widget.call.participantsStream.listen(
+      _onParticipants,
+    );
+  }
+
+  void _unfollowCall() {
+    unawaited(_callSubscription?.cancel());
+    unawaited(_participantsSubscription?.cancel());
+  }
+
+  // The placeholder is drawn in the theme, which may have changed.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_callStateSubscription == null) {
-      _callStateSubscription = widget.call.state.listen(_onCallState);
-    } else {
-      // The theme may have changed, which the placeholder is drawn in.
-      _onCallState(widget.call.state.value);
-    }
+    _updateVideoWindow();
   }
 
   @override
@@ -206,25 +295,31 @@ class _StreamPictureInPictureWebViewState
     _browser.flutterAppProperty = _webConfiguration.flutterAppProperty;
 
     if (widget.call != oldWidget.call) {
-      _browser.dispose();
+      _unfollowCall();
+      // A participants window closes at once. A video window closes later,
+      // which its browser no longer reports.
+      final previous = _browser;
+      _browser = _createBrowser();
+      previous.dispose();
+      previous.onWindowClosed = null;
+      _window = const _NoWindow();
       _viewport.dispose();
       _viewport = widget.call.viewportVisibility.attach();
-      unawaited(_callStateSubscription?.cancel());
       _callEnded = false;
-      _participantKey = null;
-      _callStateSubscription = widget.call.state.listen(_onCallState);
       _registerActionHandlers();
+      _followCall();
     } else if (!_callEnded &&
         oldConfiguration.enableAutomaticPictureInPicture !=
             _webConfiguration.enableAutomaticPictureInPicture) {
       _registerActionHandlers();
+      _updateVideoWindow();
     }
   }
 
   @override
   void dispose() {
     _disposing = true;
-    unawaited(_callStateSubscription?.cancel());
+    _unfollowCall();
     _clearActionHandlers();
     _browser.dispose();
     _viewport.dispose();
@@ -285,105 +380,153 @@ class _StreamPictureInPictureWebViewState
     );
   }
 
-  // Follows the call rather than this widget: with the tab hidden Flutter
-  // draws no frames, so a screen left from the window is not taken down until
-  // the tab is shown again.
-  void _onCallState(CallState state) {
+  void _onCallChanged(_CallSelection call) {
     if (_callEnded) return;
-    if (state.status.isDisconnected) {
+    if (call.ended) {
       _callEnded = true;
       _clearActionHandlers();
       _browser.dispose();
       return;
     }
-
-    final local = state.localParticipant;
-    if (local != null) {
-      _browser.setCallState(
-        microphoneOn: local.isAudioEnabled,
-        cameraOn: local.isVideoEnabled,
-      );
+    final (microphoneOn, cameraOn) = (call.microphoneOn, call.cameraOn);
+    if (microphoneOn != null && cameraOn != null) {
+      _browser.setCallState(microphoneOn: microphoneOn, cameraOn: cameraOn);
     }
-    if (_participantKey case final key?
-        when !state.callParticipants.any(
-          (p) => p.uniqueParticipantKey == key,
-        )) {
+  }
+
+  void _onParticipants(List<CallParticipantState> participants) {
+    if (_callEnded) return;
+    if (_window case _VideoWindow(
+      participantKey: final key?,
+    ) when !participants.any((p) => p.uniqueParticipantKey == key)) {
       _close();
       return;
     }
+    _updateVideoWindow();
+  }
 
-    if (_mode == _WindowMode.video || _browser.preparesVideoWindow) {
-      _showInVideoWindow(_videoWindowSource());
+  // Loads what the video window shows, or would show, into it.
+  void _updateVideoWindow() {
+    if (_callEnded) return;
+    final window = _window;
+    if (window is _VideoWindow) {
+      _showInVideoWindow(_videoWindowSource(window.participantKey));
+    } else if (window is _NoWindow && _keepsVideoWindowLoaded) {
+      final source = _videoWindowSource(null);
+      _browser.prepareVideoWindow(source.video?.track, source.placeholder);
+    }
+  }
+
+  bool get _sharingKeepsWindowClosed {
+    final sharing =
+        widget.call.state.value.localParticipant?.isScreenShareEnabled ?? false;
+    return sharing &&
+        widget.configuration.disablePictureInPictureWhenScreenSharing;
+  }
+
+  // Whether the window [browser] was asked for is still wanted once the
+  // browser has answered.
+  bool _isStillOpening(PictureInPictureBrowser browser) =>
+      mounted &&
+      !_callEnded &&
+      identical(browser, _browser) &&
+      _window is _OpeningWindow;
+
+  // Goes back to the participants window the video window was to replace,
+  // when it is still open.
+  void _openingFailed(PictureInPictureBrowser browser) {
+    if (!identical(browser, _browser)) return;
+    if (_window case _OpeningWindow(:final view)) {
+      _window = view == null ? const _NoWindow() : _DocumentWindow(view);
     }
   }
 
   Future<bool> _open() async {
-    if (!mounted || _opening || _mode != _WindowMode.none || _callEnded) {
-      return false;
-    }
-    final sharing =
-        widget.call.state.value.localParticipant?.isScreenShareEnabled ?? false;
-    if (sharing &&
-        widget.configuration.disablePictureInPictureWhenScreenSharing) {
+    if (!mounted || _window is! _NoWindow || _callEnded) return false;
+    if (_sharingKeepsWindowClosed) {
       _logger.d(() => '[open] not while sharing the screen');
       return false;
     }
-    _opening = true;
+    final browser = _browser;
+    _window = const _OpeningWindow();
     try {
-      if (_browser.isDocumentWindowSupported) {
-        return await _openDocumentWindow();
+      if (browser.isDocumentWindowSupported) {
+        if (await _openDocumentWindow(browser)) return true;
+      } else if (browser.isVideoWindowSupported) {
+        if (await _openVideoWindow(browser, null)) return true;
       }
-      if (_browser.isVideoWindowSupported) return await _openVideoWindow();
-      return false;
     } catch (e, stackTrace) {
       _logger.e(() => '[open] failed: $e\n$stackTrace');
-      return false;
-    } finally {
-      _opening = false;
     }
+    _openingFailed(browser);
+    return false;
   }
 
   Future<bool> _openFor(CallParticipantState participant) async {
+    final window = _window;
     if (!mounted ||
-        _opening ||
+        window is _OpeningWindow ||
         _callEnded ||
         !_browser.isVideoWindowSupported) {
       return false;
     }
-
-    // One window at a time: a Document Picture-in-Picture window gives way.
-    // Closed before the participant is set, since closing clears it.
-    if (_mode == _WindowMode.document) _close();
-
-    final previous = _participantKey;
-    _participantKey = participant.uniqueParticipantKey;
+    if (_sharingKeepsWindowClosed) {
+      _logger.d(() => '[openFor] not while sharing the screen');
+      return false;
+    }
+    final key = participant.uniqueParticipantKey;
 
     // A video window already open only changes what it shows.
-    if (_mode == _WindowMode.video) {
-      _showInVideoWindow(_videoWindowSource());
+    if (window is _VideoWindow) {
+      _window = _VideoWindow(participantKey: key);
+      _showInVideoWindow(_videoWindowSource(key));
       _controller._changed();
       return true;
     }
 
-    _opening = true;
+    final browser = _browser;
+    _window = _OpeningWindow(view: window.view);
     try {
-      if (await _openVideoWindow()) return true;
+      // Nothing is waited for without a participants window, so the video
+      // window is asked for while the tap is still being handled.
+      final replaced =
+          window.view == null || await _replaceDocumentWindow(browser, key);
+      if (replaced && await _openVideoWindow(browser, key)) return true;
     } catch (e, stackTrace) {
       _logger.e(() => '[openFor] failed: $e\n$stackTrace');
-    } finally {
-      _opening = false;
     }
-    _participantKey = previous;
+    _openingFailed(browser);
     return false;
   }
 
-  Future<bool> _openDocumentWindow() async {
+  // One window at a time: the participants window gives way to the video
+  // window, once the video has loaded, so a video that does not load leaves
+  // the participants window open. Returns whether the video window can open.
+  Future<bool> _replaceDocumentWindow(
+    PictureInPictureBrowser browser,
+    String participantKey,
+  ) async {
+    final source = _videoWindowSource(participantKey);
+    _reportViewport(source);
+    final loaded = await browser.loadVideoWindow(
+      source.video?.track,
+      source.placeholder,
+    );
+    if (!loaded || !_isStillOpening(browser)) {
+      if (!_disposing) _viewport.release();
+      return false;
+    }
+    browser.close();
+    return true;
+  }
+
+  Future<bool> _openDocumentWindow(PictureInPictureBrowser browser) async {
     final background =
         StreamVideoTheme.of(
           context,
         ).callContentTheme.callContentBackgroundColor ??
         context.streamColorScheme.backgroundApp;
-    final viewId = await _browser.openDocumentWindow(
+    final viewId = await browser.openDocumentWindow(
       size: _lastWindowSize ?? _webConfiguration.windowSize,
       background: background,
     );
@@ -394,24 +537,24 @@ class _StreamPictureInPictureWebViewState
       _logger.w(() => '[openDocumentWindow] the engine has no view $viewId');
     }
     // Nothing to show it for any more.
-    if (view == null || !mounted || _callEnded) {
-      _browser
+    if (view == null || !_isStillOpening(browser)) {
+      browser
         ..close()
         ..removeView(viewId);
       return false;
     }
-    setState(() {
-      _mode = _WindowMode.document;
-      _windowView = view;
-    });
+    setState(() => _window = _DocumentWindow(view));
     _controller._changed();
     return true;
   }
 
-  Future<bool> _openVideoWindow() async {
-    final source = _videoWindowSource();
+  Future<bool> _openVideoWindow(
+    PictureInPictureBrowser browser,
+    String? participantKey,
+  ) async {
+    final source = _videoWindowSource(participantKey);
     _reportViewport(source);
-    final opened = await _browser.openVideoWindow(
+    final opened = await browser.openVideoWindow(
       source.video?.track,
       source.placeholder,
     );
@@ -420,11 +563,11 @@ class _StreamPictureInPictureWebViewState
       return false;
     }
     // Nothing to show it for any more.
-    if (!mounted || _callEnded) {
-      _browser.close();
+    if (!_isStillOpening(browser)) {
+      browser.close();
       return false;
     }
-    setState(() => _mode = _WindowMode.video);
+    setState(() => _window = _VideoWindow(participantKey: participantKey));
     _controller._changed();
     return true;
   }
@@ -433,12 +576,12 @@ class _StreamPictureInPictureWebViewState
   // placeholder while it is off. Otherwise the track of the first participant
   // by the configured sort with video on, and with nobody's video on, a
   // placeholder for the first participant.
-  _VideoWindowSource _videoWindowSource() {
-    final participants = [...widget.call.state.value.callParticipants];
+  _VideoWindowSource _videoWindowSource(String? participantKey) {
+    final participants = widget.call.state.value.callParticipants;
 
-    if (_participantKey case final key?) {
+    if (participantKey != null) {
       final participant = participants.firstWhereOrNull(
-        (p) => p.uniqueParticipantKey == key,
+        (p) => p.uniqueParticipantKey == participantKey,
       );
       if (participant == null) return _noVideoWindowSource;
       return (
@@ -449,29 +592,29 @@ class _StreamPictureInPictureWebViewState
     }
 
     if (participants.isEmpty) return _noVideoWindowSource;
+    final sorted = [...participants];
     mergeSort(
-      participants,
+      sorted,
       compare:
           (widget.configuration.sort ?? CallParticipantSorts.pictureInPicture)
               .compare,
     );
 
-    for (final participant in participants) {
+    for (final participant in sorted) {
       if (_videoTrackOf(participant) case final video?) {
         return (participant: participant, video: video, placeholder: null);
       }
     }
     return (
-      participant: participants.first,
+      participant: sorted.first,
       video: null,
-      placeholder: _placeholderFor(participants.first),
+      placeholder: _placeholderFor(sorted.first),
     );
   }
 
-  // Shows [source] in the video window, keeping its track subscribed while
-  // the window is open.
+  // Shows [source] in the open video window, keeping its track subscribed.
   void _showInVideoWindow(_VideoWindowSource source) {
-    if (_mode == _WindowMode.video) _reportViewport(source);
+    _reportViewport(source);
     _browser.prepareVideoWindow(source.video?.track, source.placeholder);
   }
 
@@ -532,29 +675,33 @@ class _StreamPictureInPictureWebViewState
 
   void _close() => _browser.close();
 
-  void _onWindowClosed() {
-    final view = _windowView;
-    if (_browser.lastWindowSize case final size?) _lastWindowSize = size;
-    _windowView = null;
-    _mode = _WindowMode.none;
-    _participantKey = null;
-    if (!_disposing) _viewport.release();
+  void _onWindowClosed(PictureInPictureBrowser browser) {
+    if (browser.lastWindowSize case final size?) _lastWindowSize = size;
+    final window = _window;
+    final view = window.view;
+    // A participants window closed while a video loads to replace it: the
+    // video window still opens.
+    _window = window is _OpeningWindow
+        ? const _OpeningWindow()
+        : const _NoWindow();
+    if (!_disposing && window is _VideoWindow) _viewport.release();
 
     if (view != null) {
       // The view is taken out of the app once the frame that stops drawing
       // it has run. The tab may be hidden, where no frame would come.
       SchedulerBinding.instance
-        ..addPostFrameCallback((_) => _browser.removeView(view.viewId))
+        ..addPostFrameCallback((_) => browser.removeView(view.viewId))
         ..scheduleForcedFrame();
     }
     if (_disposing) return;
+    _updateVideoWindow();
     setState(() {});
     _controller._changed();
   }
 
   @override
   Widget build(BuildContext context) {
-    final view = _windowView;
+    final view = _window.view;
 
     return _ControllerScope(
       notifier: _controller,

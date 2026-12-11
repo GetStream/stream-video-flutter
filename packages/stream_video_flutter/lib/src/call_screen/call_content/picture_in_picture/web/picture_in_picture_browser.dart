@@ -32,7 +32,8 @@ abstract interface class PictureInPictureBrowser {
   /// Whether a window is open.
   bool get isOpen;
 
-  /// Whether the video window has to be kept loaded before it is asked for.
+  /// Whether the video window has to be kept loaded before it is asked for,
+  /// even from a tap.
   bool get preparesVideoWindow;
 
   /// The size the last participants window had when it closed.
@@ -47,7 +48,8 @@ abstract interface class PictureInPictureBrowser {
   void setCallState({required bool microphoneOn, required bool cameraOn});
 
   /// Opens a window and adds a Flutter view to it, returning the view's id,
-  /// or null when no window opened.
+  /// or null when no window opened. A window [close] was called for while it
+  /// opened does not open.
   Future<int?> openDocumentWindow({
     required Size size,
     required Color background,
@@ -60,8 +62,16 @@ abstract interface class PictureInPictureBrowser {
     VideoWindowPlaceholder? placeholder,
   );
 
+  /// Loads [track] into the video the window would show, or draws
+  /// [placeholder] when there is no track, returning whether it loaded.
+  Future<bool> loadVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  );
+
   /// Opens a window showing [track], or [placeholder] when there is none,
-  /// returning whether it opened.
+  /// returning whether it opened. A window [close] was called for while it
+  /// opened does not open.
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,

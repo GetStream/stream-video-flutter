@@ -79,8 +79,8 @@ class PictureInPictureConfiguration {
 /// not, and opens it only from a tap.
 ///
 /// While the participants window is open, the page's `visibilitychange`
-/// events are stopped before they reach any listener, the app's own
-/// included, so that Flutter keeps drawing. When the window closes with the
+/// events do not reach the document, or any listener added after the window
+/// opened, so that Flutter keeps drawing. When the window closes with the
 /// tab hidden, one `visibilitychange` event is sent to the document.
 @immutable
 class WebPictureInPictureConfiguration {

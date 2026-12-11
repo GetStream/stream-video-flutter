@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +11,9 @@ import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import '../../../../../test_utils/test_wrapper.dart';
 import '../../../../mocks.dart';
+
+// What the view selects from the call's state.
+typedef _CallSelection = ({bool ended, bool? microphoneOn, bool? cameraOn});
 
 typedef _Source = ({
   rtc.MediaStreamTrack? track,
@@ -40,6 +42,9 @@ class _FakeBrowser implements PictureInPictureBrowser {
   Completer<void>? openGate;
   final prepared = <_Source>[];
   int disposeCount = 0;
+
+  // The window reports its closing later, as the browser does.
+  bool closesLater = false;
 
   @override
   bool get isDocumentWindowSupported => false;
@@ -78,6 +83,12 @@ class _FakeBrowser implements PictureInPictureBrowser {
   ) => prepared.add((track: track, placeholder: placeholder));
 
   @override
+  Future<bool> loadVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) async => track != null || placeholder != null;
+
+  @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
     VideoWindowPlaceholder? placeholder,
@@ -91,7 +102,11 @@ class _FakeBrowser implements PictureInPictureBrowser {
 
   @override
   void close() {
-    if (!videoWindowOpen) return;
+    if (!videoWindowOpen || closesLater) return;
+    reportClosed();
+  }
+
+  void reportClosed() {
     videoWindowOpen = false;
     onWindowClosed?.call();
   }
@@ -163,6 +178,31 @@ void main() {
     return mediaTrack;
   }
 
+  // A call whose state the tests set through the returned emitter.
+  (MockCall, MutableStateEmitter<CallState>) callWith(CallState state) {
+    final call = MockCall();
+    final emitter = MutableStateEmitter<CallState>(state, sync: true);
+    // No grace, so nothing is left pending when the window closes.
+    when(() => call.viewportVisibility).thenReturn(
+      ViewportVisibilityRegistry(
+        releaseGrace: Duration.zero,
+        onAggregate: (_) async => true,
+      ),
+    );
+    when(() => call.state).thenAnswer((_) => emitter);
+    when(() => call.partialState<_CallSelection>(any())).thenAnswer((
+      invocation,
+    ) {
+      final CallStateSelector<_CallSelection> selector =
+          invocation.positionalArguments[0];
+      return emitter.map(selector).distinct();
+    });
+    when(
+      () => call.participantsStream,
+    ).thenAnswer((_) => emitter.map((state) => state.callParticipants));
+    return (call, emitter);
+  }
+
   setUp(() {
     _FakeBrowser.handlers.clear();
     _FakeBrowser.instances.clear();
@@ -171,16 +211,7 @@ void main() {
       _FakeBrowser.instances.add(browser);
       return browser;
     };
-    call = MockCall();
-    // No grace, so nothing is left pending when the window closes.
-    when(() => call.viewportVisibility).thenReturn(
-      ViewportVisibilityRegistry(
-        releaseGrace: Duration.zero,
-        onAggregate: (_) async => true,
-      ),
-    );
-    emitter = MutableStateEmitter<CallState>(stateWith([]), sync: true);
-    when(() => call.state).thenAnswer((_) => emitter);
+    (call, emitter) = callWith(stateWith([]));
   });
 
   tearDown(
@@ -193,13 +224,14 @@ void main() {
     WidgetTester tester, {
     PictureInPictureConfiguration? configuration,
     Key? key,
+    Call? forCall,
   }) async {
     late StreamPictureInPictureWebController controller;
     await tester.pumpWidget(
       TestWrapper(
         child: StreamPictureInPictureWebView(
           key: key,
-          call: call,
+          call: forCall ?? call,
           configuration:
               configuration ??
               PictureInPictureConfiguration(
@@ -382,6 +414,93 @@ void main() {
       expect(await controller.open(), isFalse);
       expect(controller.isOpen, isFalse);
     });
+
+    testWidgets('is kept loaded for the window the browser asks for', (
+      tester,
+    ) async {
+      final a = trackOf('a', SfuTrackType.video);
+      emitter.value = stateWith([participant('a', video: true)]);
+      await pumpView(tester);
+      expect(browser().prepared.last.track, a);
+
+      final b = trackOf('b', SfuTrackType.video);
+      emitter.value = stateWith([participant('b', video: true)]);
+      await tester.pump();
+      expect(browser().prepared.last.track, b);
+    });
+
+    testWidgets('is not loaded ahead when the browser never asks for it', (
+      tester,
+    ) async {
+      trackOf('a', SfuTrackType.video);
+      emitter.value = stateWith([participant('a', video: true)]);
+      await pumpView(
+        tester,
+        configuration: PictureInPictureConfiguration(
+          enablePictureInPicture: true,
+          sort: keepOrder,
+          webPiPConfiguration: const WebPictureInPictureConfiguration(
+            enableAutomaticPictureInPicture: false,
+          ),
+        ),
+      );
+
+      emitter.value = stateWith([participant('a', video: true)]);
+      await tester.pump();
+      expect(browser().prepared, isEmpty);
+    });
+  });
+
+  group('another call', () {
+    testWidgets('leaves nothing of the window of the call before', (
+      tester,
+    ) async {
+      emitter.value = stateWith([participant('a')]);
+      final controller = await pumpView(tester);
+      final first = browser()..closesLater = true;
+      await controller.open();
+
+      final (second, secondEmitter) = callWith(stateWith([participant('b')]));
+      await pumpView(tester, forCall: second);
+
+      expect(_FakeBrowser.instances, hasLength(2));
+      expect(first.disposeCount, 1);
+      expect(controller.isOpen, isFalse);
+
+      // The window of the call before closes late: the new call's is kept.
+      expect(await controller.open(), isTrue);
+      expect(browser().opened?.placeholder?.name, 'b');
+      first.reportClosed();
+      await tester.pump();
+      expect(controller.isOpen, isTrue);
+      expect(browser().videoWindowOpen, isTrue);
+
+      // And follows the new call.
+      secondEmitter.value = stateWith(
+        [],
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+      );
+      await tester.pump();
+      expect(controller.isOpen, isFalse);
+    });
+
+    testWidgets('drops a window that opens after the call changed', (
+      tester,
+    ) async {
+      emitter.value = stateWith([participant('a')]);
+      final controller = await pumpView(tester);
+      final first = browser();
+      final gate = first.openGate = Completer<void>();
+      final opening = controller.open();
+
+      final (second, _) = callWith(stateWith([participant('b')]));
+      await pumpView(tester, forCall: second);
+      gate.complete();
+
+      expect(await opening, isFalse);
+      expect(first.videoWindowOpen, isFalse);
+      expect(controller.isOpen, isFalse);
+    });
   });
 
   group('openFor', () {
@@ -405,6 +524,29 @@ void main() {
       await tester.pump();
       expect(browser().prepared.last.track, bTrack);
       expect(controller.isOpenFor(bWithVideo), isTrue);
+    });
+
+    testWidgets('does not open while sharing the screen', (tester) async {
+      final local = participant('me', screenShare: true);
+      final b = participant('b');
+      emitter.value = stateWith([local, b], local: local);
+      final controller = await pumpView(tester);
+
+      expect(await controller.openFor(b), isFalse);
+      expect(controller.isOpen, isFalse);
+      expect(browser().opened, isNull);
+    });
+
+    testWidgets('switches an open window to that participant', (tester) async {
+      final b = participant('b');
+      emitter.value = stateWith([participant('a'), b]);
+      final controller = await pumpView(tester);
+      await controller.open();
+      expect(controller.isOpenFor(b), isFalse);
+
+      expect(await controller.openFor(b), isTrue);
+      expect(browser().prepared.last.placeholder?.name, 'b');
+      expect(controller.isOpenFor(b), isTrue);
     });
 
     testWidgets('closes the window when that participant leaves', (

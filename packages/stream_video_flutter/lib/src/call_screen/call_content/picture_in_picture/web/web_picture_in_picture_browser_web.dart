@@ -46,8 +46,9 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   JSObject? get _documentPictureInPicture =>
       web.window.getProperty<JSObject?>('documentPictureInPicture'.toJS);
 
-  // The property a missing app was last reported for, so it is said once.
-  String? _reportedMissingApp;
+  // The property a missing app was last reported for, so it is said once
+  // for the page.
+  static String? _reportedMissingApp;
 
   JSObject? get _flutterApp {
     final property = flutterAppProperty;
@@ -59,7 +60,7 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
     }
     if (_reportedMissingApp != property) {
       _reportedMissingApp = property;
-      _logger.w(
+      _logger.i(
         () =>
             'window.$property is not a multi-view FlutterApp, so the '
             'picture-in-picture window shows one video. See '
@@ -152,6 +153,7 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
     final api = _documentPictureInPicture;
     final app = _flutterApp;
     if (api == null || app == null) return null;
+    final closes = _closes;
 
     final options = JSObject()
       ..setProperty('width'.toJS, size.width.round().toJS)
@@ -163,6 +165,11 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
           .toDart;
     } catch (e) {
       _logger.w(() => '[openDocumentWindow] requestWindow failed: $e');
+      return null;
+    }
+    if (closes != _closes) {
+      _logger.d(() => '[openDocumentWindow] closed while it opened');
+      pipWindow.callMethod('close'.toJS);
       return null;
     }
 
@@ -303,6 +310,26 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
     _setVideoSource(track, placeholder);
   }
 
+  static const _loadTimeout = Duration(seconds: 3);
+
+  @override
+  Future<bool> loadVideoWindow(
+    rtc.MediaStreamTrack? track,
+    VideoWindowPlaceholder? placeholder,
+  ) async {
+    if (track == null && placeholder == null) return false;
+    final video = _video ??= _createVideo();
+    _setVideoSource(track, placeholder);
+    if (video.readyState >= web.HTMLMediaElement.HAVE_METADATA) return true;
+    try {
+      await video.onLoadedMetadata.first.timeout(_loadTimeout);
+      return true;
+    } on TimeoutException {
+      _logger.w(() => '[loadVideoWindow] the video did not load');
+      return false;
+    }
+  }
+
   @override
   Future<bool> openVideoWindow(
     rtc.MediaStreamTrack? track,
@@ -310,12 +337,14 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   ) async {
     if (track == null && placeholder == null) return false;
     final video = _video ??= _createVideo();
+    final closes = _closes;
     try {
-      if (preparesVideoWindow &&
-          video.readyState >= web.HTMLMediaElement.HAVE_METADATA) {
-        // Safari: asked for before anything is awaited, so still in the
-        // user's tap, from what the video already shows. A new source would
-        // have to load first, so it is swapped in once the window is open.
+      if (video.readyState >= web.HTMLMediaElement.HAVE_METADATA) {
+        // Asked for before anything is awaited, from what the video already
+        // shows: Safari allows the window only while the user's tap is being
+        // handled, and Chromium a window it asks for itself only while its
+        // request is. A new source would have to load first, so it is swapped
+        // in once the window is open.
         final request = video.requestPictureInPicture();
         unawaited(
           video.play().toDart.then(
@@ -328,21 +357,15 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
           ),
         );
         await request.toDart;
-        _setVideoSource(track, placeholder);
+        if (closes == _closes) _setVideoSource(track, placeholder);
       } else {
-        // Other browsers keep the tap long enough to load the source first.
-        // Safari, with nothing loaded yet, is asked anyway and may refuse.
+        // Nothing is loaded yet. A tap lasts long enough to load the source
+        // first, except in Safari, which is asked anyway and may refuse.
         _setVideoSource(track, placeholder);
-        if (video.readyState < web.HTMLMediaElement.HAVE_METADATA) {
-          await video.onLoadedMetadata.first.timeout(
-            const Duration(seconds: 3),
-          );
-        }
+        await video.onLoadedMetadata.first.timeout(_loadTimeout);
         await video.play().toDart;
         await video.requestPictureInPicture().toDart;
       }
-      _videoWindowOpen = true;
-      return true;
     } catch (e, stackTrace) {
       _logger.w(
         () =>
@@ -353,6 +376,13 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
       if (!preparesVideoWindow) _setVideoSource(null, null);
       return false;
     }
+    if (closes != _closes) {
+      _logger.d(() => '[openVideoWindow] closed while it opened');
+      _exitVideoWindow(video);
+      return false;
+    }
+    _videoWindowOpen = true;
+    return true;
   }
 
   bool _videoWindowOpen = false;
@@ -488,8 +518,13 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
   // Whether the video window was asked to close and has not yet.
   bool _exitingVideoWindow = false;
 
+  // How often [close] was called, which tells a window that is opening that
+  // it is no longer wanted.
+  int _closes = 0;
+
   @override
   void close() {
+    _closes++;
     final pipWindow = _documentWindow;
     if (pipWindow != null) {
       // Handled here rather than in its `pagehide` handler, which then finds
@@ -499,21 +534,26 @@ final class WebPictureInPictureBrowser implements PictureInPictureBrowser {
     }
     final video = _video;
     if (video != null && web.document.pictureInPictureElement == video) {
-      if (_exitingVideoWindow) return;
-      _exitingVideoWindow = true;
-      unawaited(
-        web.document.exitPictureInPicture().toDart.then(
-          (_) {},
-          onError: (Object e) {
-            _exitingVideoWindow = false;
-            _logger.w(() => '[close] exitPictureInPicture failed: $e');
-          },
-        ),
-      );
+      _exitVideoWindow(video);
     } else {
       // Already gone without the browser saying so.
       _onVideoWindowClosed();
     }
+  }
+
+  void _exitVideoWindow(web.HTMLVideoElement video) {
+    if (web.document.pictureInPictureElement != video) return;
+    if (_exitingVideoWindow) return;
+    _exitingVideoWindow = true;
+    unawaited(
+      web.document.exitPictureInPicture().toDart.then(
+        (_) {},
+        onError: (Object e) {
+          _exitingVideoWindow = false;
+          _logger.w(() => '[close] exitPictureInPicture failed: $e');
+        },
+      ),
+    );
   }
 
   @override
