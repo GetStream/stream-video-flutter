@@ -304,8 +304,13 @@ class CallHlsPlayback {
     if (egress.hlsStatus != 'running' ||
         url == null ||
         url == _egressUrl ||
-        url == _playlistUrl ||
-        !isHttpsUrl(url)) {
+        url == _playlistUrl) {
+      return;
+    }
+    // The URL may carry a signature, so it is not logged.
+    if (!isHttpsUrl(url)) {
+      _logger.w(() => '[followEgress] ignored a restart without an https URL');
+      _egressUrl = url;
       return;
     }
 

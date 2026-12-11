@@ -7,6 +7,7 @@ import 'package:stream_video/src/call/hls/call_hls_playback.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
 
+import '../../logger/impl/test_logger.dart';
 import '../fixtures/call_test_helpers.dart';
 import '../fixtures/fake_hls_player.dart';
 
@@ -367,12 +368,16 @@ void main() {
       );
     });
 
-    test('ignores an egress URL that is not https', () async {
+    test('ignores and logs an egress URL that is not https', () async {
+      final logger = installRecordingLogger();
       createPlayback().start();
       setRunningEgress(stateManager, 'http://hls.example.com/restarted.m3u8');
       await pumpEventQueue();
 
       expect(playerFactory.players, hasLength(1));
+      expect(logger.warnings, [contains('without an https URL')]);
+      // The URL may carry a signature.
+      expect(logger.warnings.single, isNot(contains('hls.example.com')));
     });
 
     test('keeps the new player muted and not started without a '

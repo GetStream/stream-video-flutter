@@ -6,6 +6,7 @@ import 'package:stream_video/src/call/call.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/stream_video.dart';
 
+import '../../logger/impl/test_logger.dart';
 import '../fixtures/call_test_helpers.dart';
 import '../fixtures/connection_harness.dart';
 import '../fixtures/data.dart';
@@ -144,25 +145,41 @@ void main() {
       expect(joinRequests.single.enableHlsPlayback, isFalse);
     });
 
-    test('is not declared without a factory', () async {
+    test('is not declared without a factory, which is logged', () async {
       answer = _joined;
       useFactory(null);
+      final logger = installRecordingLogger();
       final call = harness.buildCall();
 
       await call.join(enableHlsPlayback: true);
 
       expect(joinRequests.single.enableHlsPlayback, isFalse);
+      expect(logger.warnings, contains(contains('no hlsPlayerFactory')));
     });
 
     test('is not declared when the factory does not support the '
-        'platform', () async {
+        'platform, which is logged', () async {
       answer = _joined;
       useFactory(FakeHlsPlayerFactory(isSupported: false));
+      final logger = installRecordingLogger();
       final call = harness.buildCall();
 
       await call.join(enableHlsPlayback: true);
 
       expect(joinRequests.single.enableHlsPlayback, isFalse);
+      expect(logger.warnings, contains(contains('does not support')));
+    });
+
+    test('is not logged as ignored when the join does not ask for '
+        'it', () async {
+      answer = _joined;
+      useFactory(null);
+      final logger = installRecordingLogger();
+      final call = harness.buildCall();
+
+      await call.join();
+
+      expect(logger.warnings, isNot(contains(contains('hlsPlayerFactory'))));
     });
 
     test('is not declared on a rejoin, which keeps the unified session '

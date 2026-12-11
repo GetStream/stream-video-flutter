@@ -362,6 +362,7 @@ class CallConnectionCoordinator {
       return phase.request;
     }
 
+    if (enableHlsPlayback) _warnIfHlsUnavailable();
     final request = _joinOnce(
       connectOptions: connectOptions,
       membersLimit: membersLimit,
@@ -379,6 +380,23 @@ class CallConnectionCoordinator {
     return request.whenComplete(() {
       if (identical(_phase.value, joining)) _setPhase(const ConnectionIdle());
     });
+  }
+
+  /// Logs that a join asking for HLS will stay on WebRTC: there is no
+  /// supported HLS player.
+  void _warnIfHlsUnavailable() {
+    final factory = _call._host.options.hlsPlayerFactory;
+    if (factory == null) {
+      _call._logger.w(
+        () => '[join] enableHlsPlayback is ignored: no hlsPlayerFactory',
+      );
+    } else if (!factory.isSupported) {
+      _call._logger.w(
+        () =>
+            '[join] enableHlsPlayback is ignored: the hlsPlayerFactory does '
+            'not support this platform',
+      );
+    }
   }
 
   /// The answer to a join on a call that is left or leaving.
