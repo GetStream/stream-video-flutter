@@ -5,6 +5,7 @@
 - Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
 - Added `livestreamPlaybackFailed`, `livestreamRetry`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
 - On HLS, the livestream UI's picture-in-picture window shows the HLS video in the stream's shape.
+- On the web, Chrome and Edge open an HLS livestream in a picture-in-picture window when the viewer switches tabs.
 - Added `copyWith` to `PictureInPictureConfiguration` and `AndroidPictureInPictureConfiguration`.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.

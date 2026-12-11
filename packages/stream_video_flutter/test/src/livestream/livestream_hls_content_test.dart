@@ -63,6 +63,7 @@ void main() {
     WidgetBuilder? backButtonBuilder,
     TextDirection textDirection = TextDirection.ltr,
     bool enablePictureInPicture = false,
+    bool enableAutomaticPictureInPicture = true,
   }) async {
     await tester.pumpWidget(
       TestWrapper(
@@ -75,6 +76,10 @@ void main() {
             backButtonBuilder: backButtonBuilder,
             pictureInPictureConfiguration: PictureInPictureConfiguration(
               enablePictureInPicture: enablePictureInPicture,
+              webPiPConfiguration: WebPictureInPictureConfiguration(
+                enableAutomaticPictureInPicture:
+                    enableAutomaticPictureInPicture,
+              ),
             ),
           ),
         ),
@@ -254,6 +259,29 @@ void main() {
         tester.element(find.byKey(const ValueKey('hls-video'))),
         same(video),
       );
+    });
+  });
+
+  group('on the web', () {
+    setUp(
+      () => CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web,
+    );
+    tearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
+
+    testWidgets('hands picture in picture to the builder only while the '
+        'browser may open the window by itself', (tester) async {
+      await pumpContent(tester, enablePictureInPicture: true);
+      expect(built.last.enablePictureInPicture, isTrue);
+
+      await pumpContent(
+        tester,
+        enablePictureInPicture: true,
+        enableAutomaticPictureInPicture: false,
+      );
+      expect(built.last.enablePictureInPicture, isFalse);
+
+      await pumpContent(tester);
+      expect(built.last.enablePictureInPicture, isFalse);
     });
   });
 
