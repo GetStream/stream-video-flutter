@@ -47,7 +47,7 @@ void main() {
 
   Widget content(CallState state) => LivestreamHlsContent(
     call: FakeLivestreamCall(state),
-    videoBuilder: video,
+    hls: LivestreamHlsOptions(videoBuilder: video),
   );
 
   for (final brightness in Brightness.values) {

@@ -1,5 +1,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -67,7 +69,7 @@ void main() {
           textDirection: textDirection,
           child: LivestreamContent(
             call: call,
-            hlsVideoBuilder: withVideo ? video : null,
+            hls: withVideo ? LivestreamHlsOptions(videoBuilder: video) : null,
             videoFit: videoFit,
             backButtonBuilder: backButtonBuilder,
           ),
@@ -84,12 +86,49 @@ void main() {
     expect(find.text("The host's video is not available."), findsNothing);
   });
 
-  testWidgets('says the livestream cannot play without a video builder', (
-    tester,
-  ) async {
+  testWidgets('without HLS options says the livestream cannot play and '
+      'reports the missing options', (tester) async {
     await pumpContent(tester, withVideo: false);
 
     expect(find.text('The livestream could not be played.'), findsOneWidget);
+    final error = tester.takeException();
+    expect(error, isA<FlutterError>());
+    expect('$error', contains('LivestreamPlayer.hls'));
+  });
+
+  testWidgets('an ended stream says so and the tap does nothing', (
+    tester,
+  ) async {
+    call.callState = withPlayback(HlsPlaybackState.ended);
+    await pumpContent(tester);
+
+    expect(find.text('Livestream stopped'), findsOneWidget);
+    expect(find.byType(StreamLoadingSpinner), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verifyNever(() => call.setHlsPlaybackPaused(any()));
+  });
+
+  testWidgets('a tap while a pause is in flight sends nothing more, and a '
+      'failed pause lets the next tap try again', (tester) async {
+    final pause = Completer<Result<None>>();
+    when(
+      () => call.setHlsPlaybackPaused(any()),
+    ).thenAnswer((_) => pause.future);
+    await pumpContent(tester);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verify(() => call.setHlsPlaybackPaused(true)).called(1);
+
+    pause.complete(
+      const Result.failure(StreamVideoException(message: 'cannot pause')),
+    );
+    await tester.pump();
+    expect(find.bySemanticsLabel('Play'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verify(() => call.setHlsPlaybackPaused(true)).called(1);
   });
 
   testWidgets('shows a spinner while the stream loads or buffers', (
@@ -305,25 +344,51 @@ void main() {
     verify(() => call.setHlsPlaybackPaused(true)).called(1);
   });
 
-  testWidgets('with diagnostics a double tap shows them', (tester) async {
-    when(() => call.stats).thenAnswer((_) => MutableSharedEmitter());
+  testWidgets('on HLS a tap pauses at once even with diagnostics allowed', (
+    tester,
+  ) async {
     await pumpPlayer(tester, allowDiagnostics: true);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    await tester.pump();
+
+    verify(() => call.setHlsPlaybackPaused(true)).called(1);
+  });
+
+  testWidgets('shows the diagnostics on WebRTC only', (tester) async {
+    when(() => call.stats).thenAnswer((_) => MutableSharedEmitter());
+    await tester.pumpWidget(
+      TestWrapper(
+        child: LivestreamContent(
+          call: call,
+          hls: LivestreamHlsOptions(videoBuilder: video),
+          displayDiagnostics: true,
+        ),
+      ),
+    );
+    await tester.pump();
     expect(find.byType(CallDiagnosticsContent), findsNothing);
 
-    final videoFinder = find.byKey(const ValueKey('hls-video'));
-    await tester.tap(videoFinder);
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(videoFinder);
-    await tester.pumpAndSettle();
-
-    expect(
-      tester
-          .widget<LivestreamContent>(find.byType(LivestreamContent))
-          .displayDiagnostics,
-      isTrue,
+    call.callState = call.callState.copyWith(
+      playbackType: const PlaybackType.webRtc(),
     );
+    await tester.pump();
     expect(find.byType(CallDiagnosticsContent), findsOneWidget);
-    verifyNever(() => call.setHlsPlaybackPaused(any()));
+  });
+
+  test('LivestreamHlsOptions with the same builder are equal', () {
+    expect(
+      LivestreamHlsOptions(videoBuilder: video),
+      LivestreamHlsOptions(videoBuilder: video),
+    );
+    expect(
+      LivestreamHlsOptions(videoBuilder: video).hashCode,
+      LivestreamHlsOptions(videoBuilder: video).hashCode,
+    );
+    expect(
+      LivestreamHlsOptions(videoBuilder: video),
+      isNot(LivestreamHlsOptions(videoBuilder: (_, _) => const SizedBox())),
+    );
   });
 }
 
