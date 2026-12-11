@@ -177,6 +177,19 @@ final class HlsAudioSessionTests: XCTestCase {
     XCTAssertEqual(fake.mode, .voiceChat)
   }
 
+  func testLeavesEveryCategoryWithInput() {
+    for category in [AVAudioSession.Category.record, .multiRoute] {
+      let fake = FakeAudioSession(category: category, mode: .default)
+      let session = HlsAudioSession(session: fake)
+
+      session.acquire()
+      session.release()
+
+      XCTAssertEqual(fake.categoryChanges, 0)
+      XCTAssertEqual(fake.category, category)
+    }
+  }
+
   func testRestoresOnlyWhileTheSessionIsStillItsOwn() {
     let fake = FakeAudioSession(category: .ambient, mode: .default)
     let session = HlsAudioSession(session: fake)

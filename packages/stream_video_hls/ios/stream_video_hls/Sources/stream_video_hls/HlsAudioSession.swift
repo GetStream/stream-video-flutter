@@ -10,6 +10,11 @@ import AVFoundation
 final class HlsAudioSession {
     static let shared = HlsAudioSession(session: AVAudioSession.sharedInstance())
 
+    /// The categories with input, which the player leaves as they are.
+    private static let recordingCategories: Set<AVAudioSession.Category> = [
+        .playAndRecord, .record, .multiRoute,
+    ]
+
     private let session: HlsAudioSessionControl
     private var users = 0
     private var previous: (category: AVAudioSession.Category, mode: AVAudioSession.Mode,
@@ -59,7 +64,7 @@ final class HlsAudioSession {
 
     private func configure(savingPrevious: Bool) -> String? {
         var failure: String?
-        if session.category != .playAndRecord {
+        if !Self.recordingCategories.contains(session.category) {
             if savingPrevious {
                 previous = (session.category, session.mode, session.categoryOptions)
             }
