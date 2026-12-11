@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallLevelEventPayload {
-  /// Create a copy of CallLevelEventPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallLevelEventPayloadCopyWith<CallLevelEventPayload> get copyWith =>
-      _$CallLevelEventPayloadCopyWithImpl<CallLevelEventPayload>(
-        this as CallLevelEventPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallLevelEventPayload;
@@ -58,61 +48,5 @@ mixin _$CallLevelEventPayload {
   String toString() {
     final _this = this as CallLevelEventPayload;
     return 'CallLevelEventPayload(eventType: ${_this.eventType}, payload: ${_this.payload}, timestamp: ${_this.timestamp}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallLevelEventPayloadCopyWith<$Res> {
-  factory $CallLevelEventPayloadCopyWith(
-    CallLevelEventPayload value,
-    $Res Function(CallLevelEventPayload) _then,
-  ) = _$CallLevelEventPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    String eventType,
-    Map<String, Object?>? payload,
-    int timestamp,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$CallLevelEventPayloadCopyWithImpl<$Res>
-    implements $CallLevelEventPayloadCopyWith<$Res> {
-  _$CallLevelEventPayloadCopyWithImpl(this._self, this._then);
-
-  final CallLevelEventPayload _self;
-  final $Res Function(CallLevelEventPayload) _then;
-
-  /// Create a copy of CallLevelEventPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? eventType = null,
-    Object? payload = freezed,
-    Object? timestamp = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      CallLevelEventPayload(
-        eventType: null == eventType
-            ? _self.eventType
-            : eventType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        payload: freezed == payload
-            ? _self.payload
-            : payload // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        timestamp: null == timestamp
-            ? _self.timestamp
-            : timestamp // ignore: cast_nullable_to_non_nullable
-                  as int,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

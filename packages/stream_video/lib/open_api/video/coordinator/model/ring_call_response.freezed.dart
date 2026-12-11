@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RingCallResponse {
-  /// Create a copy of RingCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RingCallResponseCopyWith<RingCallResponse> get copyWith =>
-      _$RingCallResponseCopyWithImpl<RingCallResponse>(
-        this as RingCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RingCallResponse;
@@ -55,51 +45,5 @@ mixin _$RingCallResponse {
   String toString() {
     final _this = this as RingCallResponse;
     return 'RingCallResponse(duration: ${_this.duration}, membersIds: ${_this.membersIds}, ringId: ${_this.ringId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RingCallResponseCopyWith<$Res> {
-  factory $RingCallResponseCopyWith(
-    RingCallResponse value,
-    $Res Function(RingCallResponse) _then,
-  ) = _$RingCallResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<String> membersIds, String? ringId});
-}
-
-/// @nodoc
-class _$RingCallResponseCopyWithImpl<$Res>
-    implements $RingCallResponseCopyWith<$Res> {
-  _$RingCallResponseCopyWithImpl(this._self, this._then);
-
-  final RingCallResponse _self;
-  final $Res Function(RingCallResponse) _then;
-
-  /// Create a copy of RingCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? membersIds = null,
-    Object? ringId = freezed,
-  }) {
-    return _then(
-      RingCallResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        membersIds: null == membersIds
-            ? _self.membersIds
-            : membersIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        ringId: freezed == ringId
-            ? _self.ringId
-            : ringId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

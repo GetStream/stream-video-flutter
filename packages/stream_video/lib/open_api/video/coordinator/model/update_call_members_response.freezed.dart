@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateCallMembersResponse {
-  /// Create a copy of UpdateCallMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateCallMembersResponseCopyWith<UpdateCallMembersResponse> get copyWith =>
-      _$UpdateCallMembersResponseCopyWithImpl<UpdateCallMembersResponse>(
-        this as UpdateCallMembersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UpdateCallMembersResponse;
@@ -52,43 +42,5 @@ mixin _$UpdateCallMembersResponse {
   String toString() {
     final _this = this as UpdateCallMembersResponse;
     return 'UpdateCallMembersResponse(duration: ${_this.duration}, members: ${_this.members})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateCallMembersResponseCopyWith<$Res> {
-  factory $UpdateCallMembersResponseCopyWith(
-    UpdateCallMembersResponse value,
-    $Res Function(UpdateCallMembersResponse) _then,
-  ) = _$UpdateCallMembersResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<MemberResponse> members});
-}
-
-/// @nodoc
-class _$UpdateCallMembersResponseCopyWithImpl<$Res>
-    implements $UpdateCallMembersResponseCopyWith<$Res> {
-  _$UpdateCallMembersResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateCallMembersResponse _self;
-  final $Res Function(UpdateCallMembersResponse) _then;
-
-  /// Create a copy of UpdateCallMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? members = null}) {
-    return _then(
-      UpdateCallMembersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberResponse>,
-      ),
-    );
   }
 }

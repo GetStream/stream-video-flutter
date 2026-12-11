@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolutionMetricsTimeSeries {
-  /// Create a copy of ResolutionMetricsTimeSeries
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ResolutionMetricsTimeSeriesCopyWith<ResolutionMetricsTimeSeries>
-  get copyWith =>
-      _$ResolutionMetricsTimeSeriesCopyWithImpl<ResolutionMetricsTimeSeries>(
-        this as ResolutionMetricsTimeSeries,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ResolutionMetricsTimeSeries;
@@ -47,43 +36,5 @@ mixin _$ResolutionMetricsTimeSeries {
   String toString() {
     final _this = this as ResolutionMetricsTimeSeries;
     return 'ResolutionMetricsTimeSeries(height: ${_this.height}, width: ${_this.width})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ResolutionMetricsTimeSeriesCopyWith<$Res> {
-  factory $ResolutionMetricsTimeSeriesCopyWith(
-    ResolutionMetricsTimeSeries value,
-    $Res Function(ResolutionMetricsTimeSeries) _then,
-  ) = _$ResolutionMetricsTimeSeriesCopyWithImpl;
-  @useResult
-  $Res call({MetricTimeSeries? height, MetricTimeSeries? width});
-}
-
-/// @nodoc
-class _$ResolutionMetricsTimeSeriesCopyWithImpl<$Res>
-    implements $ResolutionMetricsTimeSeriesCopyWith<$Res> {
-  _$ResolutionMetricsTimeSeriesCopyWithImpl(this._self, this._then);
-
-  final ResolutionMetricsTimeSeries _self;
-  final $Res Function(ResolutionMetricsTimeSeries) _then;
-
-  /// Create a copy of ResolutionMetricsTimeSeries
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? height = freezed, Object? width = freezed}) {
-    return _then(
-      ResolutionMetricsTimeSeries(
-        height: freezed == height
-            ? _self.height
-            : height // ignore: cast_nullable_to_non_nullable
-                  as MetricTimeSeries?,
-        width: freezed == width
-            ? _self.width
-            : width // ignore: cast_nullable_to_non_nullable
-                  as MetricTimeSeries?,
-      ),
-    );
   }
 }

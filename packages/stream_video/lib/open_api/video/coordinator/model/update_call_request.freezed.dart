@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateCallRequest {
-  /// Create a copy of UpdateCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateCallRequestCopyWith<UpdateCallRequest> get copyWith =>
-      _$UpdateCallRequestCopyWithImpl<UpdateCallRequest>(
-        this as UpdateCallRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UpdateCallRequest;
@@ -52,55 +42,5 @@ mixin _$UpdateCallRequest {
   String toString() {
     final _this = this as UpdateCallRequest;
     return 'UpdateCallRequest(custom: ${_this.custom}, settingsOverride: ${_this.settingsOverride}, startsAt: ${_this.startsAt})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateCallRequestCopyWith<$Res> {
-  factory $UpdateCallRequestCopyWith(
-    UpdateCallRequest value,
-    $Res Function(UpdateCallRequest) _then,
-  ) = _$UpdateCallRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? custom,
-    CallSettingsRequest? settingsOverride,
-    DateTime? startsAt,
-  });
-}
-
-/// @nodoc
-class _$UpdateCallRequestCopyWithImpl<$Res>
-    implements $UpdateCallRequestCopyWith<$Res> {
-  _$UpdateCallRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateCallRequest _self;
-  final $Res Function(UpdateCallRequest) _then;
-
-  /// Create a copy of UpdateCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? settingsOverride = freezed,
-    Object? startsAt = freezed,
-  }) {
-    return _then(
-      UpdateCallRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        settingsOverride: freezed == settingsOverride
-            ? _self.settingsOverride
-            : settingsOverride // ignore: cast_nullable_to_non_nullable
-                  as CallSettingsRequest?,
-        startsAt: freezed == startsAt
-            ? _self.startsAt
-            : startsAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }

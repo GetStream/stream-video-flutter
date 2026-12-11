@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryAggregateCallStatsResponse {
-  /// Create a copy of QueryAggregateCallStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryAggregateCallStatsResponseCopyWith<QueryAggregateCallStatsResponse>
-  get copyWith =>
-      _$QueryAggregateCallStatsResponseCopyWithImpl<
-        QueryAggregateCallStatsResponse
-      >(this as QueryAggregateCallStatsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryAggregateCallStatsResponse;
@@ -75,85 +65,5 @@ mixin _$QueryAggregateCallStatsResponse {
   String toString() {
     final _this = this as QueryAggregateCallStatsResponse;
     return 'QueryAggregateCallStatsResponse(callDurationReport: ${_this.callDurationReport}, callParticipantCountReport: ${_this.callParticipantCountReport}, callsPerDayReport: ${_this.callsPerDayReport}, duration: ${_this.duration}, networkMetricsReport: ${_this.networkMetricsReport}, qualityScoreReport: ${_this.qualityScoreReport}, sdkUsageReport: ${_this.sdkUsageReport}, userFeedbackReport: ${_this.userFeedbackReport})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryAggregateCallStatsResponseCopyWith<$Res> {
-  factory $QueryAggregateCallStatsResponseCopyWith(
-    QueryAggregateCallStatsResponse value,
-    $Res Function(QueryAggregateCallStatsResponse) _then,
-  ) = _$QueryAggregateCallStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    CallDurationReportResponse? callDurationReport,
-    CallParticipantCountReportResponse? callParticipantCountReport,
-    CallsPerDayReportResponse? callsPerDayReport,
-    String duration,
-    NetworkMetricsReportResponse? networkMetricsReport,
-    QualityScoreReportResponse? qualityScoreReport,
-    SDKUsageReportResponse? sdkUsageReport,
-    UserFeedbackReportResponse? userFeedbackReport,
-  });
-}
-
-/// @nodoc
-class _$QueryAggregateCallStatsResponseCopyWithImpl<$Res>
-    implements $QueryAggregateCallStatsResponseCopyWith<$Res> {
-  _$QueryAggregateCallStatsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryAggregateCallStatsResponse _self;
-  final $Res Function(QueryAggregateCallStatsResponse) _then;
-
-  /// Create a copy of QueryAggregateCallStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callDurationReport = freezed,
-    Object? callParticipantCountReport = freezed,
-    Object? callsPerDayReport = freezed,
-    Object? duration = null,
-    Object? networkMetricsReport = freezed,
-    Object? qualityScoreReport = freezed,
-    Object? sdkUsageReport = freezed,
-    Object? userFeedbackReport = freezed,
-  }) {
-    return _then(
-      QueryAggregateCallStatsResponse(
-        callDurationReport: freezed == callDurationReport
-            ? _self.callDurationReport
-            : callDurationReport // ignore: cast_nullable_to_non_nullable
-                  as CallDurationReportResponse?,
-        callParticipantCountReport: freezed == callParticipantCountReport
-            ? _self.callParticipantCountReport
-            : callParticipantCountReport // ignore: cast_nullable_to_non_nullable
-                  as CallParticipantCountReportResponse?,
-        callsPerDayReport: freezed == callsPerDayReport
-            ? _self.callsPerDayReport
-            : callsPerDayReport // ignore: cast_nullable_to_non_nullable
-                  as CallsPerDayReportResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        networkMetricsReport: freezed == networkMetricsReport
-            ? _self.networkMetricsReport
-            : networkMetricsReport // ignore: cast_nullable_to_non_nullable
-                  as NetworkMetricsReportResponse?,
-        qualityScoreReport: freezed == qualityScoreReport
-            ? _self.qualityScoreReport
-            : qualityScoreReport // ignore: cast_nullable_to_non_nullable
-                  as QualityScoreReportResponse?,
-        sdkUsageReport: freezed == sdkUsageReport
-            ? _self.sdkUsageReport
-            : sdkUsageReport // ignore: cast_nullable_to_non_nullable
-                  as SDKUsageReportResponse?,
-        userFeedbackReport: freezed == userFeedbackReport
-            ? _self.userFeedbackReport
-            : userFeedbackReport // ignore: cast_nullable_to_non_nullable
-                  as UserFeedbackReportResponse?,
-      ),
-    );
   }
 }

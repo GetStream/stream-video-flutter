@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallStatsLocation {
-  /// Create a copy of CallStatsLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallStatsLocationCopyWith<CallStatsLocation> get copyWith =>
-      _$CallStatsLocationCopyWithImpl<CallStatsLocation>(
-        this as CallStatsLocation,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallStatsLocation;
@@ -70,85 +60,5 @@ mixin _$CallStatsLocation {
   String toString() {
     final _this = this as CallStatsLocation;
     return 'CallStatsLocation(accuracyRadiusMeters: ${_this.accuracyRadiusMeters}, city: ${_this.city}, continent: ${_this.continent}, country: ${_this.country}, countryIsoCode: ${_this.countryIsoCode}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, subdivision: ${_this.subdivision})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallStatsLocationCopyWith<$Res> {
-  factory $CallStatsLocationCopyWith(
-    CallStatsLocation value,
-    $Res Function(CallStatsLocation) _then,
-  ) = _$CallStatsLocationCopyWithImpl;
-  @useResult
-  $Res call({
-    int? accuracyRadiusMeters,
-    String? city,
-    String? continent,
-    String? country,
-    String? countryIsoCode,
-    double? latitude,
-    double? longitude,
-    String? subdivision,
-  });
-}
-
-/// @nodoc
-class _$CallStatsLocationCopyWithImpl<$Res>
-    implements $CallStatsLocationCopyWith<$Res> {
-  _$CallStatsLocationCopyWithImpl(this._self, this._then);
-
-  final CallStatsLocation _self;
-  final $Res Function(CallStatsLocation) _then;
-
-  /// Create a copy of CallStatsLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? accuracyRadiusMeters = freezed,
-    Object? city = freezed,
-    Object? continent = freezed,
-    Object? country = freezed,
-    Object? countryIsoCode = freezed,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-    Object? subdivision = freezed,
-  }) {
-    return _then(
-      CallStatsLocation(
-        accuracyRadiusMeters: freezed == accuracyRadiusMeters
-            ? _self.accuracyRadiusMeters
-            : accuracyRadiusMeters // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        city: freezed == city
-            ? _self.city
-            : city // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        continent: freezed == continent
-            ? _self.continent
-            : continent // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        country: freezed == country
-            ? _self.country
-            : country // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        countryIsoCode: freezed == countryIsoCode
-            ? _self.countryIsoCode
-            : countryIsoCode // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        latitude: freezed == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        longitude: freezed == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        subdivision: freezed == subdivision
-            ? _self.subdivision
-            : subdivision // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

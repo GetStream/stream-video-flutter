@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryUsersResponse {
-  /// Create a copy of QueryUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryUsersResponseCopyWith<QueryUsersResponse> get copyWith =>
-      _$QueryUsersResponseCopyWithImpl<QueryUsersResponse>(
-        this as QueryUsersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryUsersResponse;
@@ -49,43 +39,5 @@ mixin _$QueryUsersResponse {
   String toString() {
     final _this = this as QueryUsersResponse;
     return 'QueryUsersResponse(duration: ${_this.duration}, users: ${_this.users})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryUsersResponseCopyWith<$Res> {
-  factory $QueryUsersResponseCopyWith(
-    QueryUsersResponse value,
-    $Res Function(QueryUsersResponse) _then,
-  ) = _$QueryUsersResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<FullUserResponse> users});
-}
-
-/// @nodoc
-class _$QueryUsersResponseCopyWithImpl<$Res>
-    implements $QueryUsersResponseCopyWith<$Res> {
-  _$QueryUsersResponseCopyWithImpl(this._self, this._then);
-
-  final QueryUsersResponse _self;
-  final $Res Function(QueryUsersResponse) _then;
-
-  /// Create a copy of QueryUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? users = null}) {
-    return _then(
-      QueryUsersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        users: null == users
-            ? _self.users
-            : users // ignore: cast_nullable_to_non_nullable
-                  as List<FullUserResponse>,
-      ),
-    );
   }
 }

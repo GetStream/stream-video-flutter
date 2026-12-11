@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CompositeRecordingResponse {
-  /// Create a copy of CompositeRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CompositeRecordingResponseCopyWith<CompositeRecordingResponse>
-  get copyWith =>
-      _$CompositeRecordingResponseCopyWithImpl<CompositeRecordingResponse>(
-        this as CompositeRecordingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CompositeRecordingResponse;
@@ -45,39 +34,5 @@ mixin _$CompositeRecordingResponse {
   String toString() {
     final _this = this as CompositeRecordingResponse;
     return 'CompositeRecordingResponse(status: ${_this.status})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CompositeRecordingResponseCopyWith<$Res> {
-  factory $CompositeRecordingResponseCopyWith(
-    CompositeRecordingResponse value,
-    $Res Function(CompositeRecordingResponse) _then,
-  ) = _$CompositeRecordingResponseCopyWithImpl;
-  @useResult
-  $Res call({String status});
-}
-
-/// @nodoc
-class _$CompositeRecordingResponseCopyWithImpl<$Res>
-    implements $CompositeRecordingResponseCopyWith<$Res> {
-  _$CompositeRecordingResponseCopyWithImpl(this._self, this._then);
-
-  final CompositeRecordingResponse _self;
-  final $Res Function(CompositeRecordingResponse) _then;
-
-  /// Create a copy of CompositeRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? status = null}) {
-    return _then(
-      CompositeRecordingResponse(
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

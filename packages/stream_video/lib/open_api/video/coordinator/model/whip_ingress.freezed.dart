@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$WHIPIngress {
-  /// Create a copy of WHIPIngress
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $WHIPIngressCopyWith<WHIPIngress> get copyWith =>
-      _$WHIPIngressCopyWithImpl<WHIPIngress>(this as WHIPIngress, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as WHIPIngress;
@@ -41,38 +34,5 @@ mixin _$WHIPIngress {
   String toString() {
     final _this = this as WHIPIngress;
     return 'WHIPIngress(address: ${_this.address})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $WHIPIngressCopyWith<$Res> {
-  factory $WHIPIngressCopyWith(
-    WHIPIngress value,
-    $Res Function(WHIPIngress) _then,
-  ) = _$WHIPIngressCopyWithImpl;
-  @useResult
-  $Res call({String address});
-}
-
-/// @nodoc
-class _$WHIPIngressCopyWithImpl<$Res> implements $WHIPIngressCopyWith<$Res> {
-  _$WHIPIngressCopyWithImpl(this._self, this._then);
-
-  final WHIPIngress _self;
-  final $Res Function(WHIPIngress) _then;
-
-  /// Create a copy of WHIPIngress
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? address = null}) {
-    return _then(
-      WHIPIngress(
-        address: null == address
-            ? _self.address
-            : address // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

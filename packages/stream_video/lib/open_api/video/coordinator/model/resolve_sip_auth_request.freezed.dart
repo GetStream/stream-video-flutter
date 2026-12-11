@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipAuthRequest {
-  /// Create a copy of ResolveSipAuthRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ResolveSipAuthRequestCopyWith<ResolveSipAuthRequest> get copyWith =>
-      _$ResolveSipAuthRequestCopyWithImpl<ResolveSipAuthRequest>(
-        this as ResolveSipAuthRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ResolveSipAuthRequest;
@@ -56,61 +46,5 @@ mixin _$ResolveSipAuthRequest {
   String toString() {
     final _this = this as ResolveSipAuthRequest;
     return 'ResolveSipAuthRequest(fromHost: ${_this.fromHost}, sipCallerNumber: ${_this.sipCallerNumber}, sipTrunkNumber: ${_this.sipTrunkNumber}, sourceIp: ${_this.sourceIp})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ResolveSipAuthRequestCopyWith<$Res> {
-  factory $ResolveSipAuthRequestCopyWith(
-    ResolveSipAuthRequest value,
-    $Res Function(ResolveSipAuthRequest) _then,
-  ) = _$ResolveSipAuthRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String? fromHost,
-    String sipCallerNumber,
-    String sipTrunkNumber,
-    String? sourceIp,
-  });
-}
-
-/// @nodoc
-class _$ResolveSipAuthRequestCopyWithImpl<$Res>
-    implements $ResolveSipAuthRequestCopyWith<$Res> {
-  _$ResolveSipAuthRequestCopyWithImpl(this._self, this._then);
-
-  final ResolveSipAuthRequest _self;
-  final $Res Function(ResolveSipAuthRequest) _then;
-
-  /// Create a copy of ResolveSipAuthRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? fromHost = freezed,
-    Object? sipCallerNumber = null,
-    Object? sipTrunkNumber = null,
-    Object? sourceIp = freezed,
-  }) {
-    return _then(
-      ResolveSipAuthRequest(
-        fromHost: freezed == fromHost
-            ? _self.fromHost
-            : fromHost // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sipCallerNumber: null == sipCallerNumber
-            ? _self.sipCallerNumber
-            : sipCallerNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sipTrunkNumber: null == sipTrunkNumber
-            ? _self.sipTrunkNumber
-            : sipTrunkNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sourceIp: freezed == sourceIp
-            ? _self.sourceIp
-            : sourceIp // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

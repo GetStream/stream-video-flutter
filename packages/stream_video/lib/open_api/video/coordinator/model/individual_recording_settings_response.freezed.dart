@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IndividualRecordingSettingsResponse {
-  /// Create a copy of IndividualRecordingSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IndividualRecordingSettingsResponseCopyWith<
-    IndividualRecordingSettingsResponse
-  >
-  get copyWith =>
-      _$IndividualRecordingSettingsResponseCopyWithImpl<
-        IndividualRecordingSettingsResponse
-      >(this as IndividualRecordingSettingsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as IndividualRecordingSettingsResponse;
@@ -53,43 +41,5 @@ mixin _$IndividualRecordingSettingsResponse {
   String toString() {
     final _this = this as IndividualRecordingSettingsResponse;
     return 'IndividualRecordingSettingsResponse(mode: ${_this.mode}, outputTypes: ${_this.outputTypes})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IndividualRecordingSettingsResponseCopyWith<$Res> {
-  factory $IndividualRecordingSettingsResponseCopyWith(
-    IndividualRecordingSettingsResponse value,
-    $Res Function(IndividualRecordingSettingsResponse) _then,
-  ) = _$IndividualRecordingSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({FeatureActivationMode mode, List<String>? outputTypes});
-}
-
-/// @nodoc
-class _$IndividualRecordingSettingsResponseCopyWithImpl<$Res>
-    implements $IndividualRecordingSettingsResponseCopyWith<$Res> {
-  _$IndividualRecordingSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final IndividualRecordingSettingsResponse _self;
-  final $Res Function(IndividualRecordingSettingsResponse) _then;
-
-  /// Create a copy of IndividualRecordingSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? mode = null, Object? outputTypes = freezed}) {
-    return _then(
-      IndividualRecordingSettingsResponse(
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-        outputTypes: freezed == outputTypes
-            ? _self.outputTypes
-            : outputTypes // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

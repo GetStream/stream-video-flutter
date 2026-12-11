@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallStateResponseFields {
-  /// Create a copy of CallStateResponseFields
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallStateResponseFieldsCopyWith<CallStateResponseFields> get copyWith =>
-      _$CallStateResponseFieldsCopyWithImpl<CallStateResponseFields>(
-        this as CallStateResponseFields,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallStateResponseFields;
@@ -59,61 +49,5 @@ mixin _$CallStateResponseFields {
   String toString() {
     final _this = this as CallStateResponseFields;
     return 'CallStateResponseFields(call: ${_this.call}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallStateResponseFieldsCopyWith<$Res> {
-  factory $CallStateResponseFieldsCopyWith(
-    CallStateResponseFields value,
-    $Res Function(CallStateResponseFields) _then,
-  ) = _$CallStateResponseFieldsCopyWithImpl;
-  @useResult
-  $Res call({
-    CallResponse call,
-    List<MemberResponse> members,
-    MemberResponse? membership,
-    List<OwnCapability> ownCapabilities,
-  });
-}
-
-/// @nodoc
-class _$CallStateResponseFieldsCopyWithImpl<$Res>
-    implements $CallStateResponseFieldsCopyWith<$Res> {
-  _$CallStateResponseFieldsCopyWithImpl(this._self, this._then);
-
-  final CallStateResponseFields _self;
-  final $Res Function(CallStateResponseFields) _then;
-
-  /// Create a copy of CallStateResponseFields
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? call = null,
-    Object? members = null,
-    Object? membership = freezed,
-    Object? ownCapabilities = null,
-  }) {
-    return _then(
-      CallStateResponseFields(
-        call: null == call
-            ? _self.call
-            : call // ignore: cast_nullable_to_non_nullable
-                  as CallResponse,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberResponse>,
-        membership: freezed == membership
-            ? _self.membership
-            : membership // ignore: cast_nullable_to_non_nullable
-                  as MemberResponse?,
-        ownCapabilities: null == ownCapabilities
-            ? _self.ownCapabilities
-            : ownCapabilities // ignore: cast_nullable_to_non_nullable
-                  as List<OwnCapability>,
-      ),
-    );
   }
 }

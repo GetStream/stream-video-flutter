@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PoorByCause {
-  /// Create a copy of PoorByCause
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PoorByCauseCopyWith<PoorByCause> get copyWith =>
-      _$PoorByCauseCopyWithImpl<PoorByCause>(this as PoorByCause, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as PoorByCause;
@@ -55,66 +48,5 @@ mixin _$PoorByCause {
   String toString() {
     final _this = this as PoorByCause;
     return 'PoorByCause(delivery: ${_this.delivery}, edge: ${_this.edge}, isolatedLocal: ${_this.isolatedLocal}, source: ${_this.source}, unattributed: ${_this.unattributed})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PoorByCauseCopyWith<$Res> {
-  factory $PoorByCauseCopyWith(
-    PoorByCause value,
-    $Res Function(PoorByCause) _then,
-  ) = _$PoorByCauseCopyWithImpl;
-  @useResult
-  $Res call({
-    int delivery,
-    int edge,
-    int isolatedLocal,
-    int source,
-    int unattributed,
-  });
-}
-
-/// @nodoc
-class _$PoorByCauseCopyWithImpl<$Res> implements $PoorByCauseCopyWith<$Res> {
-  _$PoorByCauseCopyWithImpl(this._self, this._then);
-
-  final PoorByCause _self;
-  final $Res Function(PoorByCause) _then;
-
-  /// Create a copy of PoorByCause
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? delivery = null,
-    Object? edge = null,
-    Object? isolatedLocal = null,
-    Object? source = null,
-    Object? unattributed = null,
-  }) {
-    return _then(
-      PoorByCause(
-        delivery: null == delivery
-            ? _self.delivery
-            : delivery // ignore: cast_nullable_to_non_nullable
-                  as int,
-        edge: null == edge
-            ? _self.edge
-            : edge // ignore: cast_nullable_to_non_nullable
-                  as int,
-        isolatedLocal: null == isolatedLocal
-            ? _self.isolatedLocal
-            : isolatedLocal // ignore: cast_nullable_to_non_nullable
-                  as int,
-        source: null == source
-            ? _self.source
-            : source // ignore: cast_nullable_to_non_nullable
-                  as int,
-        unattributed: null == unattributed
-            ? _self.unattributed
-            : unattributed // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

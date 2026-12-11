@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BlockUserRequest {
-  /// Create a copy of BlockUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockUserRequestCopyWith<BlockUserRequest> get copyWith =>
-      _$BlockUserRequestCopyWithImpl<BlockUserRequest>(
-        this as BlockUserRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BlockUserRequest;
@@ -44,39 +34,5 @@ mixin _$BlockUserRequest {
   String toString() {
     final _this = this as BlockUserRequest;
     return 'BlockUserRequest(userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockUserRequestCopyWith<$Res> {
-  factory $BlockUserRequestCopyWith(
-    BlockUserRequest value,
-    $Res Function(BlockUserRequest) _then,
-  ) = _$BlockUserRequestCopyWithImpl;
-  @useResult
-  $Res call({String userId});
-}
-
-/// @nodoc
-class _$BlockUserRequestCopyWithImpl<$Res>
-    implements $BlockUserRequestCopyWith<$Res> {
-  _$BlockUserRequestCopyWithImpl(this._self, this._then);
-
-  final BlockUserRequest _self;
-  final $Res Function(BlockUserRequest) _then;
-
-  /// Create a copy of BlockUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? userId = null}) {
-    return _then(
-      BlockUserRequest(
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallStatsMapSubscriber {
-  /// Create a copy of CallStatsMapSubscriber
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallStatsMapSubscriberCopyWith<CallStatsMapSubscriber> get copyWith =>
-      _$CallStatsMapSubscriberCopyWithImpl<CallStatsMapSubscriber>(
-        this as CallStatsMapSubscriber,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallStatsMapSubscriber;
@@ -58,67 +48,5 @@ mixin _$CallStatsMapSubscriber {
   String toString() {
     final _this = this as CallStatsMapSubscriber;
     return 'CallStatsMapSubscriber(isLive: ${_this.isLive}, location: ${_this.location}, name: ${_this.name}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallStatsMapSubscriberCopyWith<$Res> {
-  factory $CallStatsMapSubscriberCopyWith(
-    CallStatsMapSubscriber value,
-    $Res Function(CallStatsMapSubscriber) _then,
-  ) = _$CallStatsMapSubscriberCopyWithImpl;
-  @useResult
-  $Res call({
-    bool isLive,
-    CallStatsLocation? location,
-    String? name,
-    String userId,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$CallStatsMapSubscriberCopyWithImpl<$Res>
-    implements $CallStatsMapSubscriberCopyWith<$Res> {
-  _$CallStatsMapSubscriberCopyWithImpl(this._self, this._then);
-
-  final CallStatsMapSubscriber _self;
-  final $Res Function(CallStatsMapSubscriber) _then;
-
-  /// Create a copy of CallStatsMapSubscriber
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isLive = null,
-    Object? location = freezed,
-    Object? name = freezed,
-    Object? userId = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      CallStatsMapSubscriber(
-        isLive: null == isLive
-            ? _self.isLive
-            : isLive // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        location: freezed == location
-            ? _self.location
-            : location // ignore: cast_nullable_to_non_nullable
-                  as CallStatsLocation?,
-        name: freezed == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

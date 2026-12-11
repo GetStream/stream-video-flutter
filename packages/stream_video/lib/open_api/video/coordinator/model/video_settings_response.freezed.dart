@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$VideoSettingsResponse {
-  /// Create a copy of VideoSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoSettingsResponseCopyWith<VideoSettingsResponse> get copyWith =>
-      _$VideoSettingsResponseCopyWithImpl<VideoSettingsResponse>(
-        this as VideoSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as VideoSettingsResponse;
@@ -62,67 +52,5 @@ mixin _$VideoSettingsResponse {
   String toString() {
     final _this = this as VideoSettingsResponse;
     return 'VideoSettingsResponse(accessRequestEnabled: ${_this.accessRequestEnabled}, cameraDefaultOn: ${_this.cameraDefaultOn}, cameraFacing: ${_this.cameraFacing}, enabled: ${_this.enabled}, targetResolution: ${_this.targetResolution})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoSettingsResponseCopyWith<$Res> {
-  factory $VideoSettingsResponseCopyWith(
-    VideoSettingsResponse value,
-    $Res Function(VideoSettingsResponse) _then,
-  ) = _$VideoSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    bool accessRequestEnabled,
-    bool cameraDefaultOn,
-    CameraFacing cameraFacing,
-    bool enabled,
-    TargetResolution targetResolution,
-  });
-}
-
-/// @nodoc
-class _$VideoSettingsResponseCopyWithImpl<$Res>
-    implements $VideoSettingsResponseCopyWith<$Res> {
-  _$VideoSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final VideoSettingsResponse _self;
-  final $Res Function(VideoSettingsResponse) _then;
-
-  /// Create a copy of VideoSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? accessRequestEnabled = null,
-    Object? cameraDefaultOn = null,
-    Object? cameraFacing = null,
-    Object? enabled = null,
-    Object? targetResolution = null,
-  }) {
-    return _then(
-      VideoSettingsResponse(
-        accessRequestEnabled: null == accessRequestEnabled
-            ? _self.accessRequestEnabled
-            : accessRequestEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        cameraDefaultOn: null == cameraDefaultOn
-            ? _self.cameraDefaultOn
-            : cameraDefaultOn // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        cameraFacing: null == cameraFacing
-            ? _self.cameraFacing
-            : cameraFacing // ignore: cast_nullable_to_non_nullable
-                  as CameraFacing,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        targetResolution: null == targetResolution
-            ? _self.targetResolution
-            : targetResolution // ignore: cast_nullable_to_non_nullable
-                  as TargetResolution,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CountByMinuteResponse {
-  /// Create a copy of CountByMinuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CountByMinuteResponseCopyWith<CountByMinuteResponse> get copyWith =>
-      _$CountByMinuteResponseCopyWithImpl<CountByMinuteResponse>(
-        this as CountByMinuteResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CountByMinuteResponse;
@@ -46,43 +36,5 @@ mixin _$CountByMinuteResponse {
   String toString() {
     final _this = this as CountByMinuteResponse;
     return 'CountByMinuteResponse(count: ${_this.count}, startTs: ${_this.startTs})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CountByMinuteResponseCopyWith<$Res> {
-  factory $CountByMinuteResponseCopyWith(
-    CountByMinuteResponse value,
-    $Res Function(CountByMinuteResponse) _then,
-  ) = _$CountByMinuteResponseCopyWithImpl;
-  @useResult
-  $Res call({int count, DateTime startTs});
-}
-
-/// @nodoc
-class _$CountByMinuteResponseCopyWithImpl<$Res>
-    implements $CountByMinuteResponseCopyWith<$Res> {
-  _$CountByMinuteResponseCopyWithImpl(this._self, this._then);
-
-  final CountByMinuteResponse _self;
-  final $Res Function(CountByMinuteResponse) _then;
-
-  /// Create a copy of CountByMinuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? count = null, Object? startTs = null}) {
-    return _then(
-      CountByMinuteResponse(
-        count: null == count
-            ? _self.count
-            : count // ignore: cast_nullable_to_non_nullable
-                  as int,
-        startTs: null == startTs
-            ? _self.startTs
-            : startTs // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-      ),
-    );
   }
 }

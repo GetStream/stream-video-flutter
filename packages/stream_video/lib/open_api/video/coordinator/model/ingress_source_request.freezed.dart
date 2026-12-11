@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressSourceRequest {
-  /// Create a copy of IngressSourceRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressSourceRequestCopyWith<IngressSourceRequest> get copyWith =>
-      _$IngressSourceRequestCopyWithImpl<IngressSourceRequest>(
-        this as IngressSourceRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressSourceRequest;
@@ -47,47 +37,5 @@ mixin _$IngressSourceRequest {
   String toString() {
     final _this = this as IngressSourceRequest;
     return 'IngressSourceRequest(fps: ${_this.fps}, height: ${_this.height}, width: ${_this.width})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressSourceRequestCopyWith<$Res> {
-  factory $IngressSourceRequestCopyWith(
-    IngressSourceRequest value,
-    $Res Function(IngressSourceRequest) _then,
-  ) = _$IngressSourceRequestCopyWithImpl;
-  @useResult
-  $Res call({int fps, int height, int width});
-}
-
-/// @nodoc
-class _$IngressSourceRequestCopyWithImpl<$Res>
-    implements $IngressSourceRequestCopyWith<$Res> {
-  _$IngressSourceRequestCopyWithImpl(this._self, this._then);
-
-  final IngressSourceRequest _self;
-  final $Res Function(IngressSourceRequest) _then;
-
-  /// Create a copy of IngressSourceRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? fps = null, Object? height = null, Object? width = null}) {
-    return _then(
-      IngressSourceRequest(
-        fps: null == fps
-            ? _self.fps
-            : fps // ignore: cast_nullable_to_non_nullable
-                  as int,
-        height: null == height
-            ? _self.height
-            : height // ignore: cast_nullable_to_non_nullable
-                  as int,
-        width: null == width
-            ? _self.width
-            : width // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

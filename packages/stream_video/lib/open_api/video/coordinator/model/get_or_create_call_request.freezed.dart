@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GetOrCreateCallRequest {
-  /// Create a copy of GetOrCreateCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetOrCreateCallRequestCopyWith<GetOrCreateCallRequest> get copyWith =>
-      _$GetOrCreateCallRequestCopyWithImpl<GetOrCreateCallRequest>(
-        this as GetOrCreateCallRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as GetOrCreateCallRequest;
@@ -57,67 +47,5 @@ mixin _$GetOrCreateCallRequest {
   String toString() {
     final _this = this as GetOrCreateCallRequest;
     return 'GetOrCreateCallRequest(data: ${_this.data}, membersLimit: ${_this.membersLimit}, notify: ${_this.notify}, ring: ${_this.ring}, video: ${_this.video})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetOrCreateCallRequestCopyWith<$Res> {
-  factory $GetOrCreateCallRequestCopyWith(
-    GetOrCreateCallRequest value,
-    $Res Function(GetOrCreateCallRequest) _then,
-  ) = _$GetOrCreateCallRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    CallRequest? data,
-    int? membersLimit,
-    bool? notify,
-    bool? ring,
-    bool? video,
-  });
-}
-
-/// @nodoc
-class _$GetOrCreateCallRequestCopyWithImpl<$Res>
-    implements $GetOrCreateCallRequestCopyWith<$Res> {
-  _$GetOrCreateCallRequestCopyWithImpl(this._self, this._then);
-
-  final GetOrCreateCallRequest _self;
-  final $Res Function(GetOrCreateCallRequest) _then;
-
-  /// Create a copy of GetOrCreateCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? membersLimit = freezed,
-    Object? notify = freezed,
-    Object? ring = freezed,
-    Object? video = freezed,
-  }) {
-    return _then(
-      GetOrCreateCallRequest(
-        data: freezed == data
-            ? _self.data
-            : data // ignore: cast_nullable_to_non_nullable
-                  as CallRequest?,
-        membersLimit: freezed == membersLimit
-            ? _self.membersLimit
-            : membersLimit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        notify: freezed == notify
-            ? _self.notify
-            : notify // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        ring: freezed == ring
-            ? _self.ring
-            : ring // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        video: freezed == video
-            ? _self.video
-            : video // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

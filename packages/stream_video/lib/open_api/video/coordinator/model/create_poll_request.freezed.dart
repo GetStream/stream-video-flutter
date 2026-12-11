@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CreatePollRequest {
-  /// Create a copy of CreatePollRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreatePollRequestCopyWith<CreatePollRequest> get copyWith =>
-      _$CreatePollRequestCopyWithImpl<CreatePollRequest>(
-        this as CreatePollRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CreatePollRequest;
@@ -82,109 +72,5 @@ mixin _$CreatePollRequest {
   String toString() {
     final _this = this as CreatePollRequest;
     return 'CreatePollRequest(allowAnswers: ${_this.allowAnswers}, allowUserSuggestedOptions: ${_this.allowUserSuggestedOptions}, custom: ${_this.custom}, description: ${_this.description}, enforceUniqueVote: ${_this.enforceUniqueVote}, id: ${_this.id}, isClosed: ${_this.isClosed}, maxVotesAllowed: ${_this.maxVotesAllowed}, name: ${_this.name}, options: ${_this.options}, team: ${_this.team}, votingVisibility: ${_this.votingVisibility})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreatePollRequestCopyWith<$Res> {
-  factory $CreatePollRequestCopyWith(
-    CreatePollRequest value,
-    $Res Function(CreatePollRequest) _then,
-  ) = _$CreatePollRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? allowAnswers,
-    bool? allowUserSuggestedOptions,
-    Map<String, Object?>? custom,
-    String? description,
-    bool? enforceUniqueVote,
-    String? id,
-    bool? isClosed,
-    int? maxVotesAllowed,
-    String name,
-    List<PollOptionInput>? options,
-    String? team,
-    VotingVisibility? votingVisibility,
-  });
-}
-
-/// @nodoc
-class _$CreatePollRequestCopyWithImpl<$Res>
-    implements $CreatePollRequestCopyWith<$Res> {
-  _$CreatePollRequestCopyWithImpl(this._self, this._then);
-
-  final CreatePollRequest _self;
-  final $Res Function(CreatePollRequest) _then;
-
-  /// Create a copy of CreatePollRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? allowAnswers = freezed,
-    Object? allowUserSuggestedOptions = freezed,
-    Object? custom = freezed,
-    Object? description = freezed,
-    Object? enforceUniqueVote = freezed,
-    Object? id = freezed,
-    Object? isClosed = freezed,
-    Object? maxVotesAllowed = freezed,
-    Object? name = null,
-    Object? options = freezed,
-    Object? team = freezed,
-    Object? votingVisibility = freezed,
-  }) {
-    return _then(
-      CreatePollRequest(
-        allowAnswers: freezed == allowAnswers
-            ? _self.allowAnswers
-            : allowAnswers // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        allowUserSuggestedOptions: freezed == allowUserSuggestedOptions
-            ? _self.allowUserSuggestedOptions
-            : allowUserSuggestedOptions // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        description: freezed == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        enforceUniqueVote: freezed == enforceUniqueVote
-            ? _self.enforceUniqueVote
-            : enforceUniqueVote // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        id: freezed == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        isClosed: freezed == isClosed
-            ? _self.isClosed
-            : isClosed // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        maxVotesAllowed: freezed == maxVotesAllowed
-            ? _self.maxVotesAllowed
-            : maxVotesAllowed // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        options: freezed == options
-            ? _self.options
-            : options // ignore: cast_nullable_to_non_nullable
-                  as List<PollOptionInput>?,
-        team: freezed == team
-            ? _self.team
-            : team // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        votingVisibility: freezed == votingVisibility
-            ? _self.votingVisibility
-            : votingVisibility // ignore: cast_nullable_to_non_nullable
-                  as VotingVisibility?,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RejectCallRequest {
-  /// Create a copy of RejectCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RejectCallRequestCopyWith<RejectCallRequest> get copyWith =>
-      _$RejectCallRequestCopyWithImpl<RejectCallRequest>(
-        this as RejectCallRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RejectCallRequest;
@@ -44,39 +34,5 @@ mixin _$RejectCallRequest {
   String toString() {
     final _this = this as RejectCallRequest;
     return 'RejectCallRequest(reason: ${_this.reason})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RejectCallRequestCopyWith<$Res> {
-  factory $RejectCallRequestCopyWith(
-    RejectCallRequest value,
-    $Res Function(RejectCallRequest) _then,
-  ) = _$RejectCallRequestCopyWithImpl;
-  @useResult
-  $Res call({String? reason});
-}
-
-/// @nodoc
-class _$RejectCallRequestCopyWithImpl<$Res>
-    implements $RejectCallRequestCopyWith<$Res> {
-  _$RejectCallRequestCopyWithImpl(this._self, this._then);
-
-  final RejectCallRequest _self;
-  final $Res Function(RejectCallRequest) _then;
-
-  /// Create a copy of RejectCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? reason = freezed}) {
-    return _then(
-      RejectCallRequest(
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

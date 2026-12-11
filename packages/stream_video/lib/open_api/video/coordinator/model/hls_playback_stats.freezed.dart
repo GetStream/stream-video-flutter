@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$HLSPlaybackStats {
-  /// Create a copy of HLSPlaybackStats
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HLSPlaybackStatsCopyWith<HLSPlaybackStats> get copyWith =>
-      _$HLSPlaybackStatsCopyWithImpl<HLSPlaybackStats>(
-        this as HLSPlaybackStats,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as HLSPlaybackStats;
@@ -74,97 +64,5 @@ mixin _$HLSPlaybackStats {
   String toString() {
     final _this = this as HLSPlaybackStats;
     return 'HLSPlaybackStats(bitrateKbps: ${_this.bitrateKbps}, bufferLengthMs: ${_this.bufferLengthMs}, droppedFrames: ${_this.droppedFrames}, height: ${_this.height}, liveLatencyMs: ${_this.liveLatencyMs}, maxStallDurationMs: ${_this.maxStallDurationMs}, stallCount: ${_this.stallCount}, stallDurationMs: ${_this.stallDurationMs}, watchDurationMs: ${_this.watchDurationMs}, width: ${_this.width})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HLSPlaybackStatsCopyWith<$Res> {
-  factory $HLSPlaybackStatsCopyWith(
-    HLSPlaybackStats value,
-    $Res Function(HLSPlaybackStats) _then,
-  ) = _$HLSPlaybackStatsCopyWithImpl;
-  @useResult
-  $Res call({
-    int bitrateKbps,
-    int bufferLengthMs,
-    int droppedFrames,
-    int height,
-    int liveLatencyMs,
-    int maxStallDurationMs,
-    int stallCount,
-    int stallDurationMs,
-    int watchDurationMs,
-    int width,
-  });
-}
-
-/// @nodoc
-class _$HLSPlaybackStatsCopyWithImpl<$Res>
-    implements $HLSPlaybackStatsCopyWith<$Res> {
-  _$HLSPlaybackStatsCopyWithImpl(this._self, this._then);
-
-  final HLSPlaybackStats _self;
-  final $Res Function(HLSPlaybackStats) _then;
-
-  /// Create a copy of HLSPlaybackStats
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bitrateKbps = null,
-    Object? bufferLengthMs = null,
-    Object? droppedFrames = null,
-    Object? height = null,
-    Object? liveLatencyMs = null,
-    Object? maxStallDurationMs = null,
-    Object? stallCount = null,
-    Object? stallDurationMs = null,
-    Object? watchDurationMs = null,
-    Object? width = null,
-  }) {
-    return _then(
-      HLSPlaybackStats(
-        bitrateKbps: null == bitrateKbps
-            ? _self.bitrateKbps
-            : bitrateKbps // ignore: cast_nullable_to_non_nullable
-                  as int,
-        bufferLengthMs: null == bufferLengthMs
-            ? _self.bufferLengthMs
-            : bufferLengthMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        droppedFrames: null == droppedFrames
-            ? _self.droppedFrames
-            : droppedFrames // ignore: cast_nullable_to_non_nullable
-                  as int,
-        height: null == height
-            ? _self.height
-            : height // ignore: cast_nullable_to_non_nullable
-                  as int,
-        liveLatencyMs: null == liveLatencyMs
-            ? _self.liveLatencyMs
-            : liveLatencyMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        maxStallDurationMs: null == maxStallDurationMs
-            ? _self.maxStallDurationMs
-            : maxStallDurationMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        stallCount: null == stallCount
-            ? _self.stallCount
-            : stallCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        stallDurationMs: null == stallDurationMs
-            ? _self.stallDurationMs
-            : stallDurationMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        watchDurationMs: null == watchDurationMs
-            ? _self.watchDurationMs
-            : watchDurationMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        width: null == width
-            ? _self.width
-            : width // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

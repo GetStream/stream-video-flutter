@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$EndCallResponse {
-  /// Create a copy of EndCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $EndCallResponseCopyWith<EndCallResponse> get copyWith =>
-      _$EndCallResponseCopyWithImpl<EndCallResponse>(
-        this as EndCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as EndCallResponse;
@@ -44,39 +34,5 @@ mixin _$EndCallResponse {
   String toString() {
     final _this = this as EndCallResponse;
     return 'EndCallResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $EndCallResponseCopyWith<$Res> {
-  factory $EndCallResponseCopyWith(
-    EndCallResponse value,
-    $Res Function(EndCallResponse) _then,
-  ) = _$EndCallResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$EndCallResponseCopyWithImpl<$Res>
-    implements $EndCallResponseCopyWith<$Res> {
-  _$EndCallResponseCopyWithImpl(this._self, this._then);
-
-  final EndCallResponse _self;
-  final $Res Function(EndCallResponse) _then;
-
-  /// Create a copy of EndCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      EndCallResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

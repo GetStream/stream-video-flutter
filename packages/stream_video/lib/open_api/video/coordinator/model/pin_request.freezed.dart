@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PinRequest {
-  /// Create a copy of PinRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PinRequestCopyWith<PinRequest> get copyWith =>
-      _$PinRequestCopyWithImpl<PinRequest>(this as PinRequest, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as PinRequest;
@@ -43,42 +36,5 @@ mixin _$PinRequest {
   String toString() {
     final _this = this as PinRequest;
     return 'PinRequest(sessionId: ${_this.sessionId}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PinRequestCopyWith<$Res> {
-  factory $PinRequestCopyWith(
-    PinRequest value,
-    $Res Function(PinRequest) _then,
-  ) = _$PinRequestCopyWithImpl;
-  @useResult
-  $Res call({String sessionId, String userId});
-}
-
-/// @nodoc
-class _$PinRequestCopyWithImpl<$Res> implements $PinRequestCopyWith<$Res> {
-  _$PinRequestCopyWithImpl(this._self, this._then);
-
-  final PinRequest _self;
-  final $Res Function(PinRequest) _then;
-
-  /// Create a copy of PinRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? sessionId = null, Object? userId = null}) {
-    return _then(
-      PinRequest(
-        sessionId: null == sessionId
-            ? _self.sessionId
-            : sessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

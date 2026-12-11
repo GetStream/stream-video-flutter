@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallDurationReportResponse {
-  /// Create a copy of CallDurationReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallDurationReportResponseCopyWith<CallDurationReportResponse>
-  get copyWith =>
-      _$CallDurationReportResponseCopyWithImpl<CallDurationReportResponse>(
-        this as CallDurationReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallDurationReportResponse;
@@ -47,39 +36,5 @@ mixin _$CallDurationReportResponse {
   String toString() {
     final _this = this as CallDurationReportResponse;
     return 'CallDurationReportResponse(daily: ${_this.daily})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallDurationReportResponseCopyWith<$Res> {
-  factory $CallDurationReportResponseCopyWith(
-    CallDurationReportResponse value,
-    $Res Function(CallDurationReportResponse) _then,
-  ) = _$CallDurationReportResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DailyAggregateCallDurationReportResponse> daily});
-}
-
-/// @nodoc
-class _$CallDurationReportResponseCopyWithImpl<$Res>
-    implements $CallDurationReportResponseCopyWith<$Res> {
-  _$CallDurationReportResponseCopyWithImpl(this._self, this._then);
-
-  final CallDurationReportResponse _self;
-  final $Res Function(CallDurationReportResponse) _then;
-
-  /// Create a copy of CallDurationReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? daily = null}) {
-    return _then(
-      CallDurationReportResponse(
-        daily: null == daily
-            ? _self.daily
-            : daily // ignore: cast_nullable_to_non_nullable
-                  as List<DailyAggregateCallDurationReportResponse>,
-      ),
-    );
   }
 }

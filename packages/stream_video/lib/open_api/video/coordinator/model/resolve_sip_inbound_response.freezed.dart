@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipInboundResponse {
-  /// Create a copy of ResolveSipInboundResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ResolveSipInboundResponseCopyWith<ResolveSipInboundResponse> get copyWith =>
-      _$ResolveSipInboundResponseCopyWithImpl<ResolveSipInboundResponse>(
-        this as ResolveSipInboundResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ResolveSipInboundResponse;
@@ -56,61 +46,5 @@ mixin _$ResolveSipInboundResponse {
   String toString() {
     final _this = this as ResolveSipInboundResponse;
     return 'ResolveSipInboundResponse(credentials: ${_this.credentials}, duration: ${_this.duration}, sipRoutingRule: ${_this.sipRoutingRule}, sipTrunk: ${_this.sipTrunk})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ResolveSipInboundResponseCopyWith<$Res> {
-  factory $ResolveSipInboundResponseCopyWith(
-    ResolveSipInboundResponse value,
-    $Res Function(ResolveSipInboundResponse) _then,
-  ) = _$ResolveSipInboundResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    SipInboundCredentials credentials,
-    String duration,
-    SIPInboundRoutingRuleResponse? sipRoutingRule,
-    SIPTrunkResponse? sipTrunk,
-  });
-}
-
-/// @nodoc
-class _$ResolveSipInboundResponseCopyWithImpl<$Res>
-    implements $ResolveSipInboundResponseCopyWith<$Res> {
-  _$ResolveSipInboundResponseCopyWithImpl(this._self, this._then);
-
-  final ResolveSipInboundResponse _self;
-  final $Res Function(ResolveSipInboundResponse) _then;
-
-  /// Create a copy of ResolveSipInboundResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? credentials = null,
-    Object? duration = null,
-    Object? sipRoutingRule = freezed,
-    Object? sipTrunk = freezed,
-  }) {
-    return _then(
-      ResolveSipInboundResponse(
-        credentials: null == credentials
-            ? _self.credentials
-            : credentials // ignore: cast_nullable_to_non_nullable
-                  as SipInboundCredentials,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sipRoutingRule: freezed == sipRoutingRule
-            ? _self.sipRoutingRule
-            : sipRoutingRule // ignore: cast_nullable_to_non_nullable
-                  as SIPInboundRoutingRuleResponse?,
-        sipTrunk: freezed == sipTrunk
-            ? _self.sipTrunk
-            : sipTrunk // ignore: cast_nullable_to_non_nullable
-                  as SIPTrunkResponse?,
-      ),
-    );
   }
 }

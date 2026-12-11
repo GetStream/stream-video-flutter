@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallStatsMapLocation {
-  /// Create a copy of CallStatsMapLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallStatsMapLocationCopyWith<CallStatsMapLocation> get copyWith =>
-      _$CallStatsMapLocationCopyWithImpl<CallStatsMapLocation>(
-        this as CallStatsMapLocation,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallStatsMapLocation;
@@ -53,51 +43,5 @@ mixin _$CallStatsMapLocation {
   String toString() {
     final _this = this as CallStatsMapLocation;
     return 'CallStatsMapLocation(count: ${_this.count}, liveCount: ${_this.liveCount}, location: ${_this.location})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallStatsMapLocationCopyWith<$Res> {
-  factory $CallStatsMapLocationCopyWith(
-    CallStatsMapLocation value,
-    $Res Function(CallStatsMapLocation) _then,
-  ) = _$CallStatsMapLocationCopyWithImpl;
-  @useResult
-  $Res call({int count, int liveCount, CallStatsLocation? location});
-}
-
-/// @nodoc
-class _$CallStatsMapLocationCopyWithImpl<$Res>
-    implements $CallStatsMapLocationCopyWith<$Res> {
-  _$CallStatsMapLocationCopyWithImpl(this._self, this._then);
-
-  final CallStatsMapLocation _self;
-  final $Res Function(CallStatsMapLocation) _then;
-
-  /// Create a copy of CallStatsMapLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? count = null,
-    Object? liveCount = null,
-    Object? location = freezed,
-  }) {
-    return _then(
-      CallStatsMapLocation(
-        count: null == count
-            ? _self.count
-            : count // ignore: cast_nullable_to_non_nullable
-                  as int,
-        liveCount: null == liveCount
-            ? _self.liveCount
-            : liveCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        location: freezed == location
-            ? _self.location
-            : location // ignore: cast_nullable_to_non_nullable
-                  as CallStatsLocation?,
-      ),
-    );
   }
 }

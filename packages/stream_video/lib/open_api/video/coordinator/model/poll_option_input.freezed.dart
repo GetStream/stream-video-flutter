@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollOptionInput {
-  /// Create a copy of PollOptionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PollOptionInputCopyWith<PollOptionInput> get copyWith =>
-      _$PollOptionInputCopyWithImpl<PollOptionInput>(
-        this as PollOptionInput,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PollOptionInput;
@@ -48,43 +38,5 @@ mixin _$PollOptionInput {
   String toString() {
     final _this = this as PollOptionInput;
     return 'PollOptionInput(custom: ${_this.custom}, text: ${_this.text})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PollOptionInputCopyWith<$Res> {
-  factory $PollOptionInputCopyWith(
-    PollOptionInput value,
-    $Res Function(PollOptionInput) _then,
-  ) = _$PollOptionInputCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String? text});
-}
-
-/// @nodoc
-class _$PollOptionInputCopyWithImpl<$Res>
-    implements $PollOptionInputCopyWith<$Res> {
-  _$PollOptionInputCopyWithImpl(this._self, this._then);
-
-  final PollOptionInput _self;
-  final $Res Function(PollOptionInput) _then;
-
-  /// Create a copy of PollOptionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? custom = freezed, Object? text = freezed}) {
-    return _then(
-      PollOptionInput(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        text: freezed == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

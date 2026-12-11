@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallParticipantTimeline {
-  /// Create a copy of CallParticipantTimeline
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallParticipantTimelineCopyWith<CallParticipantTimeline> get copyWith =>
-      _$CallParticipantTimelineCopyWithImpl<CallParticipantTimeline>(
-        this as CallParticipantTimeline,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallParticipantTimeline;
@@ -54,61 +44,5 @@ mixin _$CallParticipantTimeline {
   String toString() {
     final _this = this as CallParticipantTimeline;
     return 'CallParticipantTimeline(data: ${_this.data}, severity: ${_this.severity}, timestamp: ${_this.timestamp}, type: ${_this.type})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallParticipantTimelineCopyWith<$Res> {
-  factory $CallParticipantTimelineCopyWith(
-    CallParticipantTimeline value,
-    $Res Function(CallParticipantTimeline) _then,
-  ) = _$CallParticipantTimelineCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?> data,
-    String severity,
-    DateTime timestamp,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$CallParticipantTimelineCopyWithImpl<$Res>
-    implements $CallParticipantTimelineCopyWith<$Res> {
-  _$CallParticipantTimelineCopyWithImpl(this._self, this._then);
-
-  final CallParticipantTimeline _self;
-  final $Res Function(CallParticipantTimeline) _then;
-
-  /// Create a copy of CallParticipantTimeline
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = null,
-    Object? severity = null,
-    Object? timestamp = null,
-    Object? type = null,
-  }) {
-    return _then(
-      CallParticipantTimeline(
-        data: null == data
-            ? _self.data
-            : data // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        severity: null == severity
-            ? _self.severity
-            : severity // ignore: cast_nullable_to_non_nullable
-                  as String,
-        timestamp: null == timestamp
-            ? _self.timestamp
-            : timestamp // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

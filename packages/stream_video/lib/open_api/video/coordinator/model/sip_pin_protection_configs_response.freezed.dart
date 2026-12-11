@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPPinProtectionConfigsResponse {
-  /// Create a copy of SIPPinProtectionConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPPinProtectionConfigsResponseCopyWith<SIPPinProtectionConfigsResponse>
-  get copyWith =>
-      _$SIPPinProtectionConfigsResponseCopyWithImpl<
-        SIPPinProtectionConfigsResponse
-      >(this as SIPPinProtectionConfigsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPPinProtectionConfigsResponse;
@@ -56,61 +46,5 @@ mixin _$SIPPinProtectionConfigsResponse {
   String toString() {
     final _this = this as SIPPinProtectionConfigsResponse;
     return 'SIPPinProtectionConfigsResponse(defaultPin: ${_this.defaultPin}, enabled: ${_this.enabled}, maxAttempts: ${_this.maxAttempts}, requiredPinDigits: ${_this.requiredPinDigits})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPPinProtectionConfigsResponseCopyWith<$Res> {
-  factory $SIPPinProtectionConfigsResponseCopyWith(
-    SIPPinProtectionConfigsResponse value,
-    $Res Function(SIPPinProtectionConfigsResponse) _then,
-  ) = _$SIPPinProtectionConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String? defaultPin,
-    bool enabled,
-    int? maxAttempts,
-    int? requiredPinDigits,
-  });
-}
-
-/// @nodoc
-class _$SIPPinProtectionConfigsResponseCopyWithImpl<$Res>
-    implements $SIPPinProtectionConfigsResponseCopyWith<$Res> {
-  _$SIPPinProtectionConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final SIPPinProtectionConfigsResponse _self;
-  final $Res Function(SIPPinProtectionConfigsResponse) _then;
-
-  /// Create a copy of SIPPinProtectionConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? defaultPin = freezed,
-    Object? enabled = null,
-    Object? maxAttempts = freezed,
-    Object? requiredPinDigits = freezed,
-  }) {
-    return _then(
-      SIPPinProtectionConfigsResponse(
-        defaultPin: freezed == defaultPin
-            ? _self.defaultPin
-            : defaultPin // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        maxAttempts: freezed == maxAttempts
-            ? _self.maxAttempts
-            : maxAttempts // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        requiredPinDigits: freezed == requiredPinDigits
-            ? _self.requiredPinDigits
-            : requiredPinDigits // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

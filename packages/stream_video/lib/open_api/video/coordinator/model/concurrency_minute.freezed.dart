@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ConcurrencyMinute {
-  /// Create a copy of ConcurrencyMinute
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ConcurrencyMinuteCopyWith<ConcurrencyMinute> get copyWith =>
-      _$ConcurrencyMinuteCopyWithImpl<ConcurrencyMinute>(
-        this as ConcurrencyMinute,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ConcurrencyMinute;
@@ -57,61 +47,5 @@ mixin _$ConcurrencyMinute {
   String toString() {
     final _this = this as ConcurrencyMinute;
     return 'ConcurrencyMinute(joins: ${_this.joins}, leaves: ${_this.leaves}, max: ${_this.max}, min: ${_this.min}, minute: ${_this.minute})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ConcurrencyMinuteCopyWith<$Res> {
-  factory $ConcurrencyMinuteCopyWith(
-    ConcurrencyMinute value,
-    $Res Function(ConcurrencyMinute) _then,
-  ) = _$ConcurrencyMinuteCopyWithImpl;
-  @useResult
-  $Res call({int joins, int leaves, int max, int min, String minute});
-}
-
-/// @nodoc
-class _$ConcurrencyMinuteCopyWithImpl<$Res>
-    implements $ConcurrencyMinuteCopyWith<$Res> {
-  _$ConcurrencyMinuteCopyWithImpl(this._self, this._then);
-
-  final ConcurrencyMinute _self;
-  final $Res Function(ConcurrencyMinute) _then;
-
-  /// Create a copy of ConcurrencyMinute
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? joins = null,
-    Object? leaves = null,
-    Object? max = null,
-    Object? min = null,
-    Object? minute = null,
-  }) {
-    return _then(
-      ConcurrencyMinute(
-        joins: null == joins
-            ? _self.joins
-            : joins // ignore: cast_nullable_to_non_nullable
-                  as int,
-        leaves: null == leaves
-            ? _self.leaves
-            : leaves // ignore: cast_nullable_to_non_nullable
-                  as int,
-        max: null == max
-            ? _self.max
-            : max // ignore: cast_nullable_to_non_nullable
-                  as int,
-        min: null == min
-            ? _self.min
-            : min // ignore: cast_nullable_to_non_nullable
-                  as int,
-        minute: null == minute
-            ? _self.minute
-            : minute // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

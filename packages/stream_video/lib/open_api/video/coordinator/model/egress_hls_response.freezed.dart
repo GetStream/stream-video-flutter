@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$EgressHLSResponse {
-  /// Create a copy of EgressHLSResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $EgressHLSResponseCopyWith<EgressHLSResponse> get copyWith =>
-      _$EgressHLSResponseCopyWithImpl<EgressHLSResponse>(
-        this as EgressHLSResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as EgressHLSResponse;
@@ -46,43 +36,5 @@ mixin _$EgressHLSResponse {
   String toString() {
     final _this = this as EgressHLSResponse;
     return 'EgressHLSResponse(playlistUrl: ${_this.playlistUrl}, status: ${_this.status})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $EgressHLSResponseCopyWith<$Res> {
-  factory $EgressHLSResponseCopyWith(
-    EgressHLSResponse value,
-    $Res Function(EgressHLSResponse) _then,
-  ) = _$EgressHLSResponseCopyWithImpl;
-  @useResult
-  $Res call({String playlistUrl, String status});
-}
-
-/// @nodoc
-class _$EgressHLSResponseCopyWithImpl<$Res>
-    implements $EgressHLSResponseCopyWith<$Res> {
-  _$EgressHLSResponseCopyWithImpl(this._self, this._then);
-
-  final EgressHLSResponse _self;
-  final $Res Function(EgressHLSResponse) _then;
-
-  /// Create a copy of EgressHLSResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? playlistUrl = null, Object? status = null}) {
-    return _then(
-      EgressHLSResponse(
-        playlistUrl: null == playlistUrl
-            ? _self.playlistUrl
-            : playlistUrl // ignore: cast_nullable_to_non_nullable
-                  as String,
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

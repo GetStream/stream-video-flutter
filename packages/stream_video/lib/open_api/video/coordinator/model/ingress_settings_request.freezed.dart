@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressSettingsRequest {
-  /// Create a copy of IngressSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressSettingsRequestCopyWith<IngressSettingsRequest> get copyWith =>
-      _$IngressSettingsRequestCopyWithImpl<IngressSettingsRequest>(
-        this as IngressSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressSettingsRequest;
@@ -58,55 +48,5 @@ mixin _$IngressSettingsRequest {
   String toString() {
     final _this = this as IngressSettingsRequest;
     return 'IngressSettingsRequest(audioEncodingOptions: ${_this.audioEncodingOptions}, enabled: ${_this.enabled}, videoEncodingOptions: ${_this.videoEncodingOptions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressSettingsRequestCopyWith<$Res> {
-  factory $IngressSettingsRequestCopyWith(
-    IngressSettingsRequest value,
-    $Res Function(IngressSettingsRequest) _then,
-  ) = _$IngressSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    IngressAudioEncodingOptionsRequest? audioEncodingOptions,
-    bool? enabled,
-    Map<String, IngressVideoEncodingOptionsRequest>? videoEncodingOptions,
-  });
-}
-
-/// @nodoc
-class _$IngressSettingsRequestCopyWithImpl<$Res>
-    implements $IngressSettingsRequestCopyWith<$Res> {
-  _$IngressSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final IngressSettingsRequest _self;
-  final $Res Function(IngressSettingsRequest) _then;
-
-  /// Create a copy of IngressSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audioEncodingOptions = freezed,
-    Object? enabled = freezed,
-    Object? videoEncodingOptions = freezed,
-  }) {
-    return _then(
-      IngressSettingsRequest(
-        audioEncodingOptions: freezed == audioEncodingOptions
-            ? _self.audioEncodingOptions
-            : audioEncodingOptions // ignore: cast_nullable_to_non_nullable
-                  as IngressAudioEncodingOptionsRequest?,
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        videoEncodingOptions: freezed == videoEncodingOptions
-            ? _self.videoEncodingOptions
-            : videoEncodingOptions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, IngressVideoEncodingOptionsRequest>?,
-      ),
-    );
   }
 }

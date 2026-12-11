@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QualityScoreReport {
-  /// Create a copy of QualityScoreReport
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QualityScoreReportCopyWith<QualityScoreReport> get copyWith =>
-      _$QualityScoreReportCopyWithImpl<QualityScoreReport>(
-        this as QualityScoreReport,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QualityScoreReport;
@@ -49,39 +39,5 @@ mixin _$QualityScoreReport {
   String toString() {
     final _this = this as QualityScoreReport;
     return 'QualityScoreReport(histogram: ${_this.histogram})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QualityScoreReportCopyWith<$Res> {
-  factory $QualityScoreReportCopyWith(
-    QualityScoreReport value,
-    $Res Function(QualityScoreReport) _then,
-  ) = _$QualityScoreReportCopyWithImpl;
-  @useResult
-  $Res call({List<ReportByHistogramBucket> histogram});
-}
-
-/// @nodoc
-class _$QualityScoreReportCopyWithImpl<$Res>
-    implements $QualityScoreReportCopyWith<$Res> {
-  _$QualityScoreReportCopyWithImpl(this._self, this._then);
-
-  final QualityScoreReport _self;
-  final $Res Function(QualityScoreReport) _then;
-
-  /// Create a copy of QualityScoreReport
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? histogram = null}) {
-    return _then(
-      QualityScoreReport(
-        histogram: null == histogram
-            ? _self.histogram
-            : histogram // ignore: cast_nullable_to_non_nullable
-                  as List<ReportByHistogramBucket>,
-      ),
-    );
   }
 }

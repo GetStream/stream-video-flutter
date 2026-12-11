@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartRecordingResponse {
-  /// Create a copy of StartRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartRecordingResponseCopyWith<StartRecordingResponse> get copyWith =>
-      _$StartRecordingResponseCopyWithImpl<StartRecordingResponse>(
-        this as StartRecordingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartRecordingResponse;
@@ -44,39 +34,5 @@ mixin _$StartRecordingResponse {
   String toString() {
     final _this = this as StartRecordingResponse;
     return 'StartRecordingResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartRecordingResponseCopyWith<$Res> {
-  factory $StartRecordingResponseCopyWith(
-    StartRecordingResponse value,
-    $Res Function(StartRecordingResponse) _then,
-  ) = _$StartRecordingResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$StartRecordingResponseCopyWithImpl<$Res>
-    implements $StartRecordingResponseCopyWith<$Res> {
-  _$StartRecordingResponseCopyWithImpl(this._self, this._then);
-
-  final StartRecordingResponse _self;
-  final $Res Function(StartRecordingResponse) _then;
-
-  /// Create a copy of StartRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      StartRecordingResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

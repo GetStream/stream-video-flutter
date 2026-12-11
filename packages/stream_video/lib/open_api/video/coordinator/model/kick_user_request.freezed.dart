@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$KickUserRequest {
-  /// Create a copy of KickUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $KickUserRequestCopyWith<KickUserRequest> get copyWith =>
-      _$KickUserRequestCopyWithImpl<KickUserRequest>(
-        this as KickUserRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as KickUserRequest;
@@ -46,43 +36,5 @@ mixin _$KickUserRequest {
   String toString() {
     final _this = this as KickUserRequest;
     return 'KickUserRequest(block: ${_this.block}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $KickUserRequestCopyWith<$Res> {
-  factory $KickUserRequestCopyWith(
-    KickUserRequest value,
-    $Res Function(KickUserRequest) _then,
-  ) = _$KickUserRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? block, String userId});
-}
-
-/// @nodoc
-class _$KickUserRequestCopyWithImpl<$Res>
-    implements $KickUserRequestCopyWith<$Res> {
-  _$KickUserRequestCopyWithImpl(this._self, this._then);
-
-  final KickUserRequest _self;
-  final $Res Function(KickUserRequest) _then;
-
-  /// Create a copy of KickUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? block = freezed, Object? userId = null}) {
-    return _then(
-      KickUserRequest(
-        block: freezed == block
-            ? _self.block
-            : block // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressVideoLayerResponse {
-  /// Create a copy of IngressVideoLayerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressVideoLayerResponseCopyWith<IngressVideoLayerResponse> get copyWith =>
-      _$IngressVideoLayerResponseCopyWithImpl<IngressVideoLayerResponse>(
-        this as IngressVideoLayerResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressVideoLayerResponse;
@@ -59,67 +49,5 @@ mixin _$IngressVideoLayerResponse {
   String toString() {
     final _this = this as IngressVideoLayerResponse;
     return 'IngressVideoLayerResponse(bitrate: ${_this.bitrate}, codec: ${_this.codec}, frameRateLimit: ${_this.frameRateLimit}, maxDimension: ${_this.maxDimension}, minDimension: ${_this.minDimension})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressVideoLayerResponseCopyWith<$Res> {
-  factory $IngressVideoLayerResponseCopyWith(
-    IngressVideoLayerResponse value,
-    $Res Function(IngressVideoLayerResponse) _then,
-  ) = _$IngressVideoLayerResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    int bitrate,
-    String codec,
-    int frameRateLimit,
-    int maxDimension,
-    int minDimension,
-  });
-}
-
-/// @nodoc
-class _$IngressVideoLayerResponseCopyWithImpl<$Res>
-    implements $IngressVideoLayerResponseCopyWith<$Res> {
-  _$IngressVideoLayerResponseCopyWithImpl(this._self, this._then);
-
-  final IngressVideoLayerResponse _self;
-  final $Res Function(IngressVideoLayerResponse) _then;
-
-  /// Create a copy of IngressVideoLayerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bitrate = null,
-    Object? codec = null,
-    Object? frameRateLimit = null,
-    Object? maxDimension = null,
-    Object? minDimension = null,
-  }) {
-    return _then(
-      IngressVideoLayerResponse(
-        bitrate: null == bitrate
-            ? _self.bitrate
-            : bitrate // ignore: cast_nullable_to_non_nullable
-                  as int,
-        codec: null == codec
-            ? _self.codec
-            : codec // ignore: cast_nullable_to_non_nullable
-                  as String,
-        frameRateLimit: null == frameRateLimit
-            ? _self.frameRateLimit
-            : frameRateLimit // ignore: cast_nullable_to_non_nullable
-                  as int,
-        maxDimension: null == maxDimension
-            ? _self.maxDimension
-            : maxDimension // ignore: cast_nullable_to_non_nullable
-                  as int,
-        minDimension: null == minDimension
-            ? _self.minDimension
-            : minDimension // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

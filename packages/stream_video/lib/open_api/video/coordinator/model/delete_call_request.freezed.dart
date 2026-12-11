@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DeleteCallRequest {
-  /// Create a copy of DeleteCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteCallRequestCopyWith<DeleteCallRequest> get copyWith =>
-      _$DeleteCallRequestCopyWithImpl<DeleteCallRequest>(
-        this as DeleteCallRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as DeleteCallRequest;
@@ -43,39 +33,5 @@ mixin _$DeleteCallRequest {
   String toString() {
     final _this = this as DeleteCallRequest;
     return 'DeleteCallRequest(hard: ${_this.hard})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteCallRequestCopyWith<$Res> {
-  factory $DeleteCallRequestCopyWith(
-    DeleteCallRequest value,
-    $Res Function(DeleteCallRequest) _then,
-  ) = _$DeleteCallRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? hard});
-}
-
-/// @nodoc
-class _$DeleteCallRequestCopyWithImpl<$Res>
-    implements $DeleteCallRequestCopyWith<$Res> {
-  _$DeleteCallRequestCopyWithImpl(this._self, this._then);
-
-  final DeleteCallRequest _self;
-  final $Res Function(DeleteCallRequest) _then;
-
-  /// Create a copy of DeleteCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? hard = freezed}) {
-    return _then(
-      DeleteCallRequest(
-        hard: freezed == hard
-            ? _self.hard
-            : hard // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

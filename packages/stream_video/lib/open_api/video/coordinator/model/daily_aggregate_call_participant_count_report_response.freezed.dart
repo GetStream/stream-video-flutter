@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DailyAggregateCallParticipantCountReportResponse {
-  /// Create a copy of DailyAggregateCallParticipantCountReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DailyAggregateCallParticipantCountReportResponseCopyWith<
-    DailyAggregateCallParticipantCountReportResponse
-  >
-  get copyWith =>
-      _$DailyAggregateCallParticipantCountReportResponseCopyWithImpl<
-        DailyAggregateCallParticipantCountReportResponse
-      >(this as DailyAggregateCallParticipantCountReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as DailyAggregateCallParticipantCountReportResponse;
@@ -47,48 +35,5 @@ mixin _$DailyAggregateCallParticipantCountReportResponse {
   String toString() {
     final _this = this as DailyAggregateCallParticipantCountReportResponse;
     return 'DailyAggregateCallParticipantCountReportResponse(date: ${_this.date}, report: ${_this.report})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DailyAggregateCallParticipantCountReportResponseCopyWith<
-  $Res
-> {
-  factory $DailyAggregateCallParticipantCountReportResponseCopyWith(
-    DailyAggregateCallParticipantCountReportResponse value,
-    $Res Function(DailyAggregateCallParticipantCountReportResponse) _then,
-  ) = _$DailyAggregateCallParticipantCountReportResponseCopyWithImpl;
-  @useResult
-  $Res call({String date, CallParticipantCountReport report});
-}
-
-/// @nodoc
-class _$DailyAggregateCallParticipantCountReportResponseCopyWithImpl<$Res>
-    implements $DailyAggregateCallParticipantCountReportResponseCopyWith<$Res> {
-  _$DailyAggregateCallParticipantCountReportResponseCopyWithImpl(
-    this._self,
-    this._then,
-  );
-
-  final DailyAggregateCallParticipantCountReportResponse _self;
-  final $Res Function(DailyAggregateCallParticipantCountReportResponse) _then;
-
-  /// Create a copy of DailyAggregateCallParticipantCountReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? date = null, Object? report = null}) {
-    return _then(
-      DailyAggregateCallParticipantCountReportResponse(
-        date: null == date
-            ? _self.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        report: null == report
-            ? _self.report
-            : report // ignore: cast_nullable_to_non_nullable
-                  as CallParticipantCountReport,
-      ),
-    );
   }
 }

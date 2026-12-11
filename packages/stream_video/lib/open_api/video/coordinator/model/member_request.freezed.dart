@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MemberRequest {
-  /// Create a copy of MemberRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MemberRequestCopyWith<MemberRequest> get copyWith =>
-      _$MemberRequestCopyWithImpl<MemberRequest>(
-        this as MemberRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MemberRequest;
@@ -51,51 +41,5 @@ mixin _$MemberRequest {
   String toString() {
     final _this = this as MemberRequest;
     return 'MemberRequest(custom: ${_this.custom}, role: ${_this.role}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MemberRequestCopyWith<$Res> {
-  factory $MemberRequestCopyWith(
-    MemberRequest value,
-    $Res Function(MemberRequest) _then,
-  ) = _$MemberRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String? role, String userId});
-}
-
-/// @nodoc
-class _$MemberRequestCopyWithImpl<$Res>
-    implements $MemberRequestCopyWith<$Res> {
-  _$MemberRequestCopyWithImpl(this._self, this._then);
-
-  final MemberRequest _self;
-  final $Res Function(MemberRequest) _then;
-
-  /// Create a copy of MemberRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? role = freezed,
-    Object? userId = null,
-  }) {
-    return _then(
-      MemberRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        role: freezed == role
-            ? _self.role
-            : role // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

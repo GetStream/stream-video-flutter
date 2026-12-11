@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollOptionResponse {
-  /// Create a copy of PollOptionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PollOptionResponseCopyWith<PollOptionResponse> get copyWith =>
-      _$PollOptionResponseCopyWithImpl<PollOptionResponse>(
-        this as PollOptionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PollOptionResponse;
@@ -46,43 +36,5 @@ mixin _$PollOptionResponse {
   String toString() {
     final _this = this as PollOptionResponse;
     return 'PollOptionResponse(duration: ${_this.duration}, pollOption: ${_this.pollOption})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PollOptionResponseCopyWith<$Res> {
-  factory $PollOptionResponseCopyWith(
-    PollOptionResponse value,
-    $Res Function(PollOptionResponse) _then,
-  ) = _$PollOptionResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, PollOptionResponseData pollOption});
-}
-
-/// @nodoc
-class _$PollOptionResponseCopyWithImpl<$Res>
-    implements $PollOptionResponseCopyWith<$Res> {
-  _$PollOptionResponseCopyWithImpl(this._self, this._then);
-
-  final PollOptionResponse _self;
-  final $Res Function(PollOptionResponse) _then;
-
-  /// Create a copy of PollOptionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? pollOption = null}) {
-    return _then(
-      PollOptionResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        pollOption: null == pollOption
-            ? _self.pollOption
-            : pollOption // ignore: cast_nullable_to_non_nullable
-                  as PollOptionResponseData,
-      ),
-    );
   }
 }

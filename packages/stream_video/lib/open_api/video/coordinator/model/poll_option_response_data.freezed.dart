@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollOptionResponseData {
-  /// Create a copy of PollOptionResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PollOptionResponseDataCopyWith<PollOptionResponseData> get copyWith =>
-      _$PollOptionResponseDataCopyWithImpl<PollOptionResponseData>(
-        this as PollOptionResponseData,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PollOptionResponseData;
@@ -55,61 +45,5 @@ mixin _$PollOptionResponseData {
   String toString() {
     final _this = this as PollOptionResponseData;
     return 'PollOptionResponseData(custom: ${_this.custom}, id: ${_this.id}, text: ${_this.text}, textI18n: ${_this.textI18n})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PollOptionResponseDataCopyWith<$Res> {
-  factory $PollOptionResponseDataCopyWith(
-    PollOptionResponseData value,
-    $Res Function(PollOptionResponseData) _then,
-  ) = _$PollOptionResponseDataCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?> custom,
-    String id,
-    String text,
-    Map<String, String>? textI18n,
-  });
-}
-
-/// @nodoc
-class _$PollOptionResponseDataCopyWithImpl<$Res>
-    implements $PollOptionResponseDataCopyWith<$Res> {
-  _$PollOptionResponseDataCopyWithImpl(this._self, this._then);
-
-  final PollOptionResponseData _self;
-  final $Res Function(PollOptionResponseData) _then;
-
-  /// Create a copy of PollOptionResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = null,
-    Object? id = null,
-    Object? text = null,
-    Object? textI18n = freezed,
-  }) {
-    return _then(
-      PollOptionResponseData(
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        text: null == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String,
-        textI18n: freezed == textI18n
-            ? _self.textI18n
-            : textI18n // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>?,
-      ),
-    );
   }
 }
