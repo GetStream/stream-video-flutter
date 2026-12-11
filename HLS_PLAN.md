@@ -202,7 +202,7 @@ be built in parallel.
     `AVPlayerLayer` inside the video-call PiP view stops drawing ~1 s after backgrounding, so prove
     this first.
   - Web: waits (decided 2026-12-04), to be aligned with the web PiP work in #1763 later.
-- [ ] **9. macOS** (stretch): enable the darwin player on macOS.
+- [x] **9. macOS** (stretch): enable the darwin player on macOS. #1797
 - [ ] **10. Dogfooding, docs, changelog, size.** Add `stream_video_hls` to dogfooding, register the
   factory and opt the livestream viewer in; test on the
   `livestream-patreon` call type on pronto (`hls_percentage` 50%) against the shared HLS test
@@ -456,4 +456,17 @@ be built in parallel.
   device. The iOS SDK found an `AVPlayerLayer` inside a PiP view stops drawing after
   backgrounding, which is why the layer sits in the key window here.
 - Web: waits (decided 2026-12-04), to be aligned with #1763.
+
+### 9. macOS (#1797)
+
+- The Swift package moves from `ios/` to `darwin/` and the pubspec declares
+  `sharedDarwinSource: true` for `ios` and a new `macos` platform, so both build from one package
+  (`.iOS("14.0")`, `.macOS("10.15")`).
+- `#if os(iOS)` keeps to iOS: the audio session (macOS has none; `HlsAudioSession` is a no-op),
+  the foreground and interruption resumes, picture in picture (`setPictureInPictureEnabled`
+  answers unsupported on macOS) and `CADisplayLink`; macOS pulls frames with a 60 Hz main-run-loop
+  timer. The plugin reads the registrar's `messenger`/`textures` as properties on macOS.
+- `StreamHlsPlayerFactory` supports macOS. The example gains a macOS target with the
+  network-client entitlement; its integration tests pass on macOS (real playback of the public
+  stream) and still on the iOS simulator and the Android emulator.
 
