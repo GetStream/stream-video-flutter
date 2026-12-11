@@ -23,6 +23,8 @@ import 'package:stream_video/stream_video.dart';
 /// - `recoverableError {code}`
 /// - `failed {code, message?}`: the reason follows from the code, see
 ///   [hlsErrorReasonOf]
+/// - `warning {message}`: a problem that does not stop playback, such as an
+///   audio session the player could not configure; only logged
 @internal
 const hlsChannelName = 'io.getstream.video.flutter/stream_video_hls';
 
@@ -110,6 +112,9 @@ base class MethodChannelHlsPlayer extends HlsPlayer {
         if (width != null && height != null && width > 0 && height > 0) {
           _videoSize.value = Size(width.toDouble(), height.toDouble());
         }
+      }
+      if (raw['event'] == 'warning') {
+        _logger.w(() => '[events] native warning: ${raw['message']}');
       }
       final event = parseHlsPlayerEvent(raw);
       if (event != null) _events.add(event);
