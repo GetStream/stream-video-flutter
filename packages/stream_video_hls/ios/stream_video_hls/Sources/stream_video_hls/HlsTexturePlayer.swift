@@ -45,6 +45,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var seeking = false
     private var sentFirstFrame = false
     private var didStall = false
+    /// The item that failed while its reload is pending or loading, until a
+    /// newer item plays.
+    private var recoveringFrom: AVPlayerItem?
     private var lastTimeControlStatus: AVPlayer.TimeControlStatus?
     private var reportedState: String?
     private var lastRecoverableError: String?
@@ -231,7 +234,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
                 handle(error)
             } else {
                 reportRecoverable("IO_UNSPECIFIED")
-                scheduleReload(after: backoffDelay, ifNotReady: false)
+                recover(after: backoffDelay)
             }
         default:
             break
@@ -261,7 +264,16 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             return
         }
         reportRecoverable(code)
-        scheduleReload(after: backoffDelay, ifNotReady: false)
+        recover(after: backoffDelay)
+    }
+
+    /// Loads the stream again after [delay], reporting the wait as buffering
+    /// rather than as the pause the failed item leaves the player in.
+    private func recover(after delay: TimeInterval) {
+        guard lifecycle.isPlaying else { return }
+        scheduleReload(after: delay, ifNotReady: false)
+        recoveringFrom = item
+        reportState()
     }
 
     private var backoffDelay: TimeInterval {
@@ -390,6 +402,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         if status == .playing {
             hasPlayed = true
             seeking = false
+            if item !== recoveringFrom { recoveringFrom = nil }
             lastRecoverableError = nil
         }
         guard let state = hlsPlaybackState(
@@ -398,6 +411,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             itemReady: item?.status == .readyToPlay,
             hasPlayed: hasPlayed,
             seeking: seeking,
+            recovering: recoveringFrom != nil,
             userPaused: userPaused
         ), state != reportedState else { return }
         reportedState = state
@@ -571,13 +585,15 @@ enum HlsLifecycle {
 /// The `HlsPlaybackState` name to report, or nil before the start and after
 /// a failure or release. Waiting counts as `loading` before the first play
 /// and as `seeking` right after a seek. A pause the viewer did not ask for
-/// once the item is ready, such as by an interruption, is `paused`.
+/// once the item is ready, such as by an interruption, is `paused`, unless
+/// the player is [recovering] from an error: then it waits like a stall.
 func hlsPlaybackState(
     lifecycle: HlsLifecycle,
     timeControlStatus: AVPlayer.TimeControlStatus,
     itemReady: Bool,
     hasPlayed: Bool,
     seeking: Bool,
+    recovering: Bool,
     userPaused: Bool
 ) -> String? {
     switch lifecycle {
@@ -591,6 +607,7 @@ func hlsPlaybackState(
     case .waitingToPlayAtSpecifiedRate:
         return !hasPlayed ? "loading" : (seeking ? "seeking" : "buffering")
     default:
+        if recovering, !userPaused { return hasPlayed ? "buffering" : "loading" }
         return hasPlayed || userPaused || itemReady ? "paused" : "loading"
     }
 }

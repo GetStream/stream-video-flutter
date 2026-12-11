@@ -66,6 +66,7 @@ final class HlsPlaybackStateTests: XCTestCase {
     itemReady: Bool = false,
     hasPlayed: Bool = false,
     seeking: Bool = false,
+    recovering: Bool = false,
     userPaused: Bool = false
   ) -> String? {
     hlsPlaybackState(
@@ -74,6 +75,7 @@ final class HlsPlaybackStateTests: XCTestCase {
       itemReady: itemReady,
       hasPlayed: hasPlayed,
       seeking: seeking,
+      recovering: recovering,
       userPaused: userPaused
     )
   }
@@ -100,6 +102,16 @@ final class HlsPlaybackStateTests: XCTestCase {
     XCTAssertEqual(state(.paused, itemReady: true), "paused")
     XCTAssertEqual(state(.paused, userPaused: true), "paused")
     XCTAssertEqual(state(.paused, hasPlayed: true), "paused")
+  }
+
+  func testAPauseWhileRecoveringFromAnErrorIsBufferingUnlessTheViewerPaused() {
+    XCTAssertEqual(state(.paused, itemReady: true, hasPlayed: true, recovering: true), "buffering")
+    XCTAssertEqual(state(.paused, recovering: true), "loading")
+    XCTAssertEqual(
+      state(.paused, hasPlayed: true, recovering: true, userPaused: true),
+      "paused"
+    )
+    XCTAssertEqual(state(.playing, hasPlayed: true, recovering: true), "playing")
   }
 }
 
