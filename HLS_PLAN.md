@@ -181,7 +181,7 @@ be built in parallel.
   (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
   `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
   (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
-- [ ] **5. iOS player** (darwin sources). AVPlayer + `AVPlayerItemVideoOutput` texture; reload with
+- [x] **5. iOS player** (darwin sources). #1793 AVPlayer + `AVPlayerItemVideoOutput` texture; reload with
   1/2/4/8 s backoff for recoverable errors, terminal for 401/403/404 and malformed playlists; empty
   master playlist check; live-edge seek on stall recovery and foreground; `.playback` /
   `.moviePlayback` audio session that hands back to WebRTC only while HLS owns it; keep playing in the
@@ -330,3 +330,32 @@ be built in parallel.
   which plays a public HLS stream on a device (first frame, playing, metrics, pause, resume) and
   checks that a 404 playlist fails with `IO_BAD_HTTP_STATUS`. Run locally; CI has no device.
 
+
+### 5. iOS player (#1793)
+
+- `HlsTexturePlayer` (Swift, in the package's `ios/` Swift package; shared with macOS in step 9):
+  `AVPlayer` + `AVPlayerItemVideoOutput` (BGRA) → `FlutterTexture.copyPixelBuffer`, pulled by a
+  `CADisplayLink` that calls `textureFrameAvailable` on each new buffer. The first buffer sends
+  `firstFrame`; `presentationSize` sends `videoSize`.
+- States: `loading` on start; `timeControlStatus` mapped like Android (waiting before the first
+  play is `loading`, after a seek `seeking`, else `buffering`; paused is `paused`), `ended` on
+  `AVPlayerItemDidPlayToEndTime`.
+- Errors: AVFoundation, CoreMedia and URL errors are named with Android's codes
+  (`HlsErrorCodes`, the table of the iOS SDK, except that an HTTP 404 is `IO_BAD_HTTP_STATUS` as on
+  Android) and marked terminal or not. A terminal error fails
+  playback; any other is `recoverableError` and loads the item again after 1, 2, 4, 8 s (8 s max). A
+  load still unknown after 6 s checks the error log for a terminal entry and fetches the playlist:
+  a 200 that is not `#EXTM3U` (an empty master playlist) fails with `PARSING_MANIFEST_MALFORMED`,
+  anything else reloads. The 60 s load timeout stays in Dart.
+- Live edge: after a stall (playing → waiting → playing), on foreground and after an audio
+  interruption that should resume, it seeks to the end of the seekable range minus
+  `recommendedTimeOffsetFromLive` (6 s without one) when behind by more than that; `resume()` always
+  seeks there. A player the viewer paused is not resumed.
+- Audio session: `.playback` / `.moviePlayback` while the player plays; on release the category it
+  found is put back only while the session still has the playback one, so a WebRTC call that
+  configured it meanwhile keeps its own. Mute is `AVPlayer.isMuted`. Background audio needs the
+  app's `audio` background mode.
+- Metrics: the access log's `averageVideoBitrate × durationWatched` and `durationWatched`, dropped
+  frames, the loaded range ahead of the playhead, `presentationSize`, the seekable end, and
+  `currentDate()` for the program date time.
+- `StreamHlsPlayerFactory` supports iOS. The example's integration test runs on the simulator too.
