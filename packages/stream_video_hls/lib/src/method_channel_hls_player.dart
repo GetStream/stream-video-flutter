@@ -102,7 +102,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
   }
 
   void _onNativeEvent(Object? raw) {
-    if (raw is! Map || _events.isClosed) return;
+    if (raw is! Map || _disposed) return;
     try {
       if (raw['event'] == 'videoSize') {
         final width = raw['width'] as num?;
@@ -122,7 +122,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
     _logger.e(
       () => '[events] native event stream failed: $error\n$stackTrace',
     );
-    if (!_events.isClosed) _events.addError(error);
+    if (!_disposed) _events.addError(error, stackTrace);
   }
 
   Future<void> _call(String method, [Map<String, Object?>? arguments]) async {
@@ -146,7 +146,7 @@ class MethodChannelHlsPlayer implements HlsPlayer {
       _logger.e(
         () => '[start] starting the native player failed: $error\n$stackTrace',
       );
-      if (_events.isClosed) return;
+      if (_disposed) return;
       _events.add(
         HlsPlayerFailed(
           HlsPlaybackError(

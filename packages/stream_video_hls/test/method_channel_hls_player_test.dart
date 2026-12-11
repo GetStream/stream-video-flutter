@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +159,29 @@ void main() {
     await player.dispose();
   });
 
+  test('does not report a start that fails while disposing', () async {
+    final startAnswer = Completer<void>();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'create') return {'playerId': 7, 'textureId': 42};
+      if (call.method == 'start') {
+        await startAnswer.future;
+        throw PlatformException(code: 'codec');
+      }
+      return null;
+    });
+    final player = MethodChannelHlsPlayer(playlistUrl: _url);
+    final events = <HlsPlayerEvent>[];
+    player.events.listen(events.add);
+    final starting = player.start();
+    await pumpEventQueue();
+
+    final disposing = player.dispose();
+    startAnswer.complete();
+    await Future.wait([starting, disposing]);
+
+    expect(events, isEmpty);
+  });
+
   test('disposes once, and calls nothing after', () async {
     final player = MethodChannelHlsPlayer(playlistUrl: _url);
     await Future.wait([player.dispose(), player.dispose()]);
@@ -219,6 +244,36 @@ void main() {
 
       expect(received, hasLength(2));
       expect(received.whereType<HlsPlayerEvent>(), isEmpty);
+      await player.dispose();
+    });
+
+    test('drop what arrives while disposing', () async {
+      final (player, received) = await listen();
+
+      final disposing = player.dispose();
+      sink
+        ..success({'event': 'firstFrame'})
+        ..error(code: 'broken');
+      await disposing;
+      await pumpEventQueue();
+
+      expect(received, isEmpty);
+    });
+
+    test('pass on an error with its stack trace', () async {
+      final player = MethodChannelHlsPlayer(playlistUrl: _url);
+      final stackTraces = <StackTrace>[];
+      player.events.listen(
+        null,
+        onError: (Object _, StackTrace stackTrace) =>
+            stackTraces.add(stackTrace),
+      );
+      await pumpEventQueue();
+
+      sink.success({'event': 'failed', 'code': 404});
+      await pumpEventQueue();
+
+      expect(stackTraces.single.toString(), contains('parseHlsPlayerEvent'));
       await player.dispose();
     });
 
