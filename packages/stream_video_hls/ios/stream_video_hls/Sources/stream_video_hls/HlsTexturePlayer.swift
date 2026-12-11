@@ -86,6 +86,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     func pause() {
         userPaused = true
         player.pause()
+        // A player recovering from an error is paused already, so no status
+        // change reports the pause.
+        reportState()
     }
 
     /// Resumes at the live edge. Before the start it only undoes a pause, so

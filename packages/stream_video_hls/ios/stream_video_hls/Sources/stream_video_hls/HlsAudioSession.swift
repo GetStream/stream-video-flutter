@@ -5,7 +5,8 @@ import AVFoundation
 /// done. Main thread only.
 ///
 /// A session the app configured for recording, such as for a WebRTC call,
-/// is left as it is, so its microphone keeps working.
+/// keeps its category, so its microphone keeps working; it is only
+/// activated.
 final class HlsAudioSession {
     static let shared = HlsAudioSession(session: AVAudioSession.sharedInstance())
 
