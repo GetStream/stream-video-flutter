@@ -25,6 +25,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var queuedEvents: [[String: Any?]] = []
 
     private var item: AVPlayerItem?
+    /// The access-log totals of the items replaced by reloads.
+    private var replacedItemTotals = HlsAccessLogTotals()
     /// The observations of the current item, replaced on every reload.
     private var itemObservations: [NSKeyValueObservation] = []
     /// The notifications of the current item, replaced on every reload.
@@ -96,20 +98,16 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     func metrics() -> [String: Any?] {
         guard let item else { return [:] }
-        let events = item.accessLog()?.events ?? []
-        let measured = events.filter { $0.averageVideoBitrate >= 0 && $0.durationWatched > 0 }
-        let playedBits = measured.reduce(0.0) { $0 + $1.averageVideoBitrate * $1.durationWatched }
-        let playedSeconds = measured.reduce(0.0) { $0 + $1.durationWatched }
-        let droppedFrames = events.reduce(0) { $0 + max(0, $1.numberOfDroppedVideoFrames) }
+        let totals = replacedItemTotals + HlsAccessLogTotals(of: item)
         let current = item.currentTime()
         let size = item.presentationSize
         var result: [String: Any?] = [
             "width": Int(size.width),
             "height": Int(size.height),
-            "droppedFrames": droppedFrames,
+            "droppedFrames": totals.droppedFrames,
             "bufferLengthMs": milliseconds(bufferedAhead(of: current, in: item)),
-            "playedBits": Int(playedBits),
-            "playedDurationMs": Int(playedSeconds * 1000),
+            "playedBits": Int(totals.playedBits),
+            "playedDurationMs": Int(totals.playedSeconds * 1000),
         ]
         if let liveEnd = item.seekableTimeRanges.last?.timeRangeValue.end, liveEnd.isNumeric {
             result["liveEdgeOffsetMs"] = max(0, milliseconds(CMTimeGetSeconds(liveEnd - current)))
@@ -310,6 +308,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private func reload() {
         guard lifecycle.isPlaying else { return }
         reloadCount += 1
+        // The new item can start at the first segment too.
+        startedAtLiveEdge = false
+        if let item { replacedItemTotals = replacedItemTotals + HlsAccessLogTotals(of: item) }
         stopObservingItem()
         item?.remove(videoOutput)
         load()
@@ -519,6 +520,40 @@ private final class DisplayLinkTarget {
 
     @objc func tick() {
         player?.onDisplayLink()
+    }
+}
+
+/// What an item's access log adds up to, for the cumulative metrics.
+struct HlsAccessLogTotals: Equatable {
+    var playedBits = 0.0
+    var playedSeconds = 0.0
+    var droppedFrames = 0
+
+    init() {}
+
+    /// Sums [samples]; a sample without a bitrate or watched time adds only
+    /// its dropped frames.
+    init(samples: [(bitrate: Double, watchedSeconds: Double, droppedFrames: Int)]) {
+        for sample in samples {
+            droppedFrames += max(0, sample.droppedFrames)
+            guard sample.bitrate >= 0, sample.watchedSeconds > 0 else { continue }
+            playedBits += sample.bitrate * sample.watchedSeconds
+            playedSeconds += sample.watchedSeconds
+        }
+    }
+
+    init(of item: AVPlayerItem) {
+        self.init(samples: (item.accessLog()?.events ?? []).map {
+            ($0.averageVideoBitrate, $0.durationWatched, $0.numberOfDroppedVideoFrames)
+        })
+    }
+
+    static func + (lhs: HlsAccessLogTotals, rhs: HlsAccessLogTotals) -> HlsAccessLogTotals {
+        var sum = lhs
+        sum.playedBits += rhs.playedBits
+        sum.playedSeconds += rhs.playedSeconds
+        sum.droppedFrames += rhs.droppedFrames
+        return sum
     }
 }
 

@@ -103,6 +103,32 @@ final class HlsPlaybackStateTests: XCTestCase {
   }
 }
 
+final class HlsAccessLogTotalsTests: XCTestCase {
+
+  func testSumsTheWatchedSamplesAndEveryDroppedFrame() {
+    let totals = HlsAccessLogTotals(samples: [
+      (bitrate: 1000, watchedSeconds: 2, droppedFrames: 3),
+      (bitrate: -1, watchedSeconds: 4, droppedFrames: 1),
+      (bitrate: 500, watchedSeconds: 0, droppedFrames: -1),
+    ])
+
+    XCTAssertEqual(totals.playedBits, 2000)
+    XCTAssertEqual(totals.playedSeconds, 2)
+    XCTAssertEqual(totals.droppedFrames, 4)
+  }
+
+  func testAddsTheTotalsOfReplacedItems() {
+    let first = HlsAccessLogTotals(samples: [(bitrate: 1000, watchedSeconds: 2, droppedFrames: 1)])
+    let second = HlsAccessLogTotals(samples: [(bitrate: 2000, watchedSeconds: 1, droppedFrames: 2)])
+
+    let sum = HlsAccessLogTotals() + first + second
+
+    XCTAssertEqual(sum.playedBits, 4000)
+    XCTAssertEqual(sum.playedSeconds, 3)
+    XCTAssertEqual(sum.droppedFrames, 3)
+  }
+}
+
 final class HlsAudioSessionTests: XCTestCase {
 
   func testConfiguresForPlaybackOnceAndRestoresAfterTheLastRelease() {
