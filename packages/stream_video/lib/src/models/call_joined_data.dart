@@ -6,6 +6,7 @@ import 'call_cid.dart';
 import 'call_credentials.dart';
 import 'call_metadata.dart';
 
+@internal
 @immutable
 class CallJoinedData extends Equatable {
   const CallJoinedData({
@@ -41,15 +42,14 @@ class CallJoinedData extends Equatable {
 }
 
 /// Where a joined call's media comes from.
-///
-/// A switch over it is exhaustive: a new transport would be a breaking
-/// change.
+@internal
 @immutable
 sealed class CallJoinTransport extends Equatable {
   const CallJoinTransport();
 }
 
 /// The call connects to the SFU these [credentials] point at.
+@internal
 final class CallJoinTransportSfu extends CallJoinTransport {
   const CallJoinTransportSfu(this.credentials);
 
@@ -63,6 +63,7 @@ final class CallJoinTransportSfu extends CallJoinTransport {
 }
 
 /// The call plays the HLS [playback] the coordinator granted, without an SFU.
+@internal
 final class CallJoinTransportHls extends CallJoinTransport {
   const CallJoinTransportHls(this.playback);
 

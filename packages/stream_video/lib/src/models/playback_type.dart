@@ -7,9 +7,11 @@ import 'package:meta/meta.dart';
 /// `enableHlsPlayback` to allow HLS. The call never switches between WebRTC
 /// and HLS while it is joined.
 ///
-/// A switch over it is exhaustive: a new type would be a breaking change.
+/// A release may add a type, so a `switch` over it needs a wildcard (`_`)
+/// branch.
 @immutable
-sealed class PlaybackType extends Equatable {
+@sealed
+abstract base class PlaybackType extends Equatable {
   const PlaybackType();
 
   /// The call is connected to an SFU over WebRTC. The default.
@@ -68,8 +70,12 @@ final class PlaybackTypeHls extends PlaybackType {
 
 /// Where the HLS player of a call is: not started, playing in some
 /// [HlsPlaybackState], or failed.
+///
+/// A release may add a status, so a `switch` over it needs a wildcard (`_`)
+/// branch.
 @immutable
-sealed class HlsPlaybackStatus extends Equatable {
+@sealed
+abstract base class HlsPlaybackStatus extends Equatable {
   const HlsPlaybackStatus();
 }
 
@@ -113,7 +119,8 @@ final class HlsPlaybackFailed extends HlsPlaybackStatus {
 
 /// What the HLS player of a call is doing.
 ///
-/// A switch over it is exhaustive: a new state would be a breaking change.
+/// A release may add a state, so keep a wildcard (`_`) branch in a `switch`
+/// over it.
 enum HlsPlaybackState {
   /// Loading the stream, before the first frame plays.
   loading,

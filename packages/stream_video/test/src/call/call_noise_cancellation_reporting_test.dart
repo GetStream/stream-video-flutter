@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/debug.dart';
 import 'package:stream_video/src/call/media/call_noise_cancellation.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';
 import 'package:stream_video/stream_video.dart';
 

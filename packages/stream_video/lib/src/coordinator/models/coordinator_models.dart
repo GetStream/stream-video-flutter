@@ -15,6 +15,7 @@ abstract class CoordinatorModel extends Equatable {
   List<Object?> get props => const [];
 }
 
+@internal
 class CoordinatorJoined extends CoordinatorModel {
   const CoordinatorJoined({
     required this.wasCreated,

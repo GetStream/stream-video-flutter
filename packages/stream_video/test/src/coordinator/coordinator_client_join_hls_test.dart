@@ -9,6 +9,7 @@ import 'package:stream_video/src/coordinator/open_api/coordinator_client_open_ap
 import 'package:stream_video/src/latency/latency_service.dart';
 import 'package:stream_video/src/latency/latency_settings.dart';
 import 'package:stream_video/src/location/location_service.dart';
+import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/src/token/token_source.dart';
 import 'package:stream_video/stream_video.dart';
 

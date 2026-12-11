@@ -1,6 +1,7 @@
 import 'package:state_notifier/state_notifier.dart';
 
 import '../../../../stream_video.dart';
+import '../../../models/call_joined_data.dart';
 import '../../../utils/collection_changes.dart';
 
 final _logger = taggedLogger(tag: 'SV:CallState:Lifecycle');

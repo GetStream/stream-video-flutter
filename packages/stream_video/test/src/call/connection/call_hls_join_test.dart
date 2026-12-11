@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/src/call/call.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../logger/impl/test_logger.dart';
