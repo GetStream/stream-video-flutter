@@ -116,15 +116,16 @@ class LivestreamContent extends StatefulWidget {
     this.layoutMode = ParticipantLayoutMode.grid,
     this.screenShareMode = LivestreamScreenShareMode.spotlight,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
-    this.hlsVideoBuilder,
+    this.hls,
   });
 
   /// Represents a call.
   final Call call;
 
-  /// Builds the video while the call plays the livestream over HLS, such as
-  /// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package. On HLS the call has no participants to show.
-  final LivestreamHlsVideoBuilder? hlsVideoBuilder;
+  /// How the livestream is shown while the call plays it over HLS, when the
+  /// call has no participants to show. A call on HLS without it shows that
+  /// the livestream cannot be played, and reports the missing options.
+  final LivestreamHlsOptions? hls;
 
   /// [WidgetBuilder] used to build an action button over the top start
   /// corner.
@@ -282,17 +283,19 @@ class _LivestreamContentState extends State<LivestreamContent> {
             call: call,
             selector: _isHls,
             builder: (context, isHls) {
-              if (isHls) {
-                return LivestreamHlsContent(
+              if (!isHls) {
+                return CallParticipantsBuilder(
                   call: call,
-                  videoBuilder: widget.hlsVideoBuilder,
-                  videoFit: widget.videoFit,
+                  builder: (context, participants) =>
+                      _liveBody(context, status, participants),
                 );
               }
-              return CallParticipantsBuilder(
+              final hls = widget.hls;
+              if (hls == null) return const _HlsWithoutOptions();
+              return LivestreamHlsContent(
                 call: call,
-                builder: (context, participants) =>
-                    _liveBody(context, status, participants),
+                hls: hls,
+                videoFit: widget.videoFit,
               );
             },
           );
@@ -301,7 +304,7 @@ class _LivestreamContentState extends State<LivestreamContent> {
     );
   }
 
-  /// [body] with the back button and the diagnostics over it.
+  /// [body] with the back button and, on WebRTC, the diagnostics over it.
   Widget _framed(BuildContext context, Widget body) {
     final backButtonBuilder = widget.backButtonBuilder;
     return Stack(
@@ -314,7 +317,14 @@ class _LivestreamContentState extends State<LivestreamContent> {
             start: 0,
             child: SafeArea(child: backButtonBuilder(context)),
           ),
-        if (widget.displayDiagnostics) CallDiagnosticsContent(call: call),
+        if (widget.displayDiagnostics)
+          PartialCallStateBuilder(
+            call: call,
+            selector: _isHls,
+            builder: (context, isHls) => isHls
+                ? const SizedBox.shrink()
+                : CallDiagnosticsContent(call: call),
+          ),
       ],
     );
   }
@@ -401,5 +411,43 @@ class _LivestreamContentState extends State<LivestreamContent> {
               ? translations.callConnectionReconnecting
               : translations.callConnectionConnecting,
         );
+  }
+}
+
+/// The body of a call on HLS while the content has no HLS options: says the
+/// livestream cannot be played and reports the missing options once.
+class _HlsWithoutOptions extends StatefulWidget {
+  const _HlsWithoutOptions();
+
+  @override
+  State<_HlsWithoutOptions> createState() => _HlsWithoutOptionsState();
+}
+
+class _HlsWithoutOptionsState extends State<_HlsWithoutOptions> {
+  static const _message =
+      'The call plays the livestream over HLS, but LivestreamContent has no '
+      '`hls` options to show it. Pass LivestreamHlsOptions as '
+      '`LivestreamPlayer.hls` or `LivestreamContent.hls`.';
+
+  @override
+  void initState() {
+    super.initState();
+    streamLog.e('SV:LivestreamContent', () => _message);
+    assert(() {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: FlutterError(_message),
+          library: 'stream_video_flutter',
+        ),
+      );
+      return true;
+    }());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LivestreamStatusCard(
+      title: context.translations.livestreamPlaybackFailed,
+    );
   }
 }

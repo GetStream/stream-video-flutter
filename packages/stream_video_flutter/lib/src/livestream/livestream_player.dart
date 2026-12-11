@@ -558,7 +558,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       layoutMode: widget.layoutMode,
       screenShareMode: widget.screenShareMode,
       pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
-      hlsVideoBuilder: widget.hls?.videoBuilder,
+      hls: widget.hls,
     );
 
     // Wrapped in both modes, so toggling fullscreen keeps the video's
@@ -579,41 +579,51 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       call,
     );
 
-    return GestureDetector(
-      // Only when it toggles something: a double-tap recognizer holds every
-      // single tap, such as tap-to-pause on HLS, for the double-tap timeout.
-      onDoubleTap: widget.allowDiagnostics
-          ? () => setState(() => _isStatsVisible = !_isStatsVisible)
-          : null,
-      child: controls != null
-          // Custom controls take the toolbar's place over the video.
-          ? Stack(
-              children: [
-                SizedBox.expand(child: content),
-                controls,
-              ],
-            )
-          : StreamLivestreamTile(
-              call: call,
-              style: _fullscreen ? _fullscreenTileStyle(context) : null,
-              isFullscreen: _fullscreen,
-              showLiveIndicator: widget.showLiveIndicator,
-              showSpectatorsIndicator: widget.showParticipantCount,
-              includeAnonymousParticipants: widget.includeAnonymousParticipants,
-              showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
-              onFullscreenTapped: () {
-                if (widget.onFullscreenTapped != null) {
-                  widget.onFullscreenTapped?.call();
-                } else {
-                  setState(() {
-                    _fullscreen = !_fullscreen;
-                  });
-                }
-              },
-              child: content,
-            ),
+    final tile = controls != null
+        // Custom controls take the toolbar's place over the video.
+        ? Stack(
+            children: [
+              SizedBox.expand(child: content),
+              controls,
+            ],
+          )
+        : StreamLivestreamTile(
+            call: call,
+            style: _fullscreen ? _fullscreenTileStyle(context) : null,
+            isFullscreen: _fullscreen,
+            showLiveIndicator: widget.showLiveIndicator,
+            showSpectatorsIndicator: widget.showParticipantCount,
+            includeAnonymousParticipants: widget.includeAnonymousParticipants,
+            showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
+            onFullscreenTapped: () {
+              if (widget.onFullscreenTapped != null) {
+                widget.onFullscreenTapped?.call();
+              } else {
+                setState(() {
+                  _fullscreen = !_fullscreen;
+                });
+              }
+            },
+            child: content,
+          );
+
+    // The diagnostics show WebRTC stats, so a call on HLS has none. A
+    // double-tap recognizer holds every single tap, such as tap-to-pause on
+    // HLS, for the double-tap timeout, so it is only there when it toggles
+    // something.
+    return PartialCallStateBuilder(
+      call: call,
+      selector: _isHls,
+      builder: (context, isHls) => GestureDetector(
+        onDoubleTap: widget.allowDiagnostics && !isHls
+            ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+            : null,
+        child: tile,
+      ),
     );
   }
+
+  static bool _isHls(CallState state) => state.playbackType.isHls;
 
   /// Insets the toolbar by `md` at the start and `md - xs` at the end when
   /// the tile fills the screen, unless the theme sets its own padding. The

@@ -12,7 +12,9 @@ typedef LivestreamHlsVideoBuilder =
       LivestreamHlsVideoProperties properties,
     );
 
-/// How `LivestreamPlayer` plays a livestream over HLS.
+/// How the livestream UI shows a livestream the call plays over HLS, as
+/// `LivestreamPlayer.hls`, `LivestreamContent.hls` and
+/// `LivestreamHlsContent.hls`.
 @immutable
 class LivestreamHlsOptions {
   /// Creates HLS options that show the stream with [videoBuilder].
@@ -21,6 +23,14 @@ class LivestreamHlsOptions {
   /// Builds the video while the call plays the livestream over HLS, such as
   /// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package.
   final LivestreamHlsVideoBuilder videoBuilder;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LivestreamHlsOptions && other.videoBuilder == videoBuilder;
+
+  @override
+  int get hashCode => videoBuilder.hashCode;
 }
 
 /// What a [LivestreamHlsVideoBuilder] builds the HLS video of.
@@ -39,9 +49,9 @@ final class LivestreamHlsVideoProperties {
   final VideoFit videoFit;
 }
 
-/// The livestream of a call the backend sent to HLS: the video from
-/// [videoBuilder], a spinner while it loads, a play icon while it is paused,
-/// and a message when it failed or the browser waits for a tap to play.
+/// The livestream of a call the backend sent to HLS: the video from [hls],
+/// a spinner while it loads, a play icon while it is paused, and a message
+/// when it ended, failed or the browser waits for a tap to play.
 ///
 /// Tapping the video pauses and resumes it; resuming jumps to the live edge.
 class LivestreamHlsContent extends StatefulWidget {
@@ -49,16 +59,15 @@ class LivestreamHlsContent extends StatefulWidget {
   const LivestreamHlsContent({
     super.key,
     required this.call,
-    this.videoBuilder,
+    required this.hls,
     this.videoFit = VideoFit.adaptive,
   });
 
   /// The call playing over HLS.
   final Call call;
 
-  /// Builds the HLS video. Without it, the livestream shows that it cannot be
-  /// played.
-  final LivestreamHlsVideoBuilder? videoBuilder;
+  /// How the HLS video is shown.
+  final LivestreamHlsOptions hls;
 
   /// How the video fills its space.
   final VideoFit videoFit;
@@ -68,75 +77,75 @@ class LivestreamHlsContent extends StatefulWidget {
 }
 
 /// What is shown over the HLS video.
-enum _HlsOverlay { none, waiting, paused, blocked, failed }
+enum _HlsOverlay { none, waiting, paused, ended, blocked, failed }
 
 class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
-  @override
-  void initState() {
-    super.initState();
-    _warnWithoutVideoBuilder();
-  }
+  static final _logger = taggedLogger(tag: 'SV:LivestreamHlsContent');
 
-  @override
-  void didUpdateWidget(LivestreamHlsContent oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.videoBuilder != null) _warnWithoutVideoBuilder();
-  }
-
-  void _warnWithoutVideoBuilder() {
-    if (widget.videoBuilder != null) return;
-    streamLog.w(
-      'SV:LivestreamHlsContent',
-      () => 'The call plays over HLS but no hlsVideoBuilder shows it',
-    );
-  }
+  /// Whether a pause or resume is in flight.
+  bool _toggling = false;
 
   static _HlsOverlay _overlay(CallState state) {
     if (state.hlsPlaybackError != null) return _HlsOverlay.failed;
     if (state.isWebAudioPlaybackBlocked) return _HlsOverlay.blocked;
     return switch (state.hlsPlaybackState) {
       HlsPlaybackState.paused => _HlsOverlay.paused,
-      null ||
-      HlsPlaybackState.loading ||
-      HlsPlaybackState.buffering ||
-      HlsPlaybackState.seeking => _HlsOverlay.waiting,
-      _ => _HlsOverlay.none,
+      HlsPlaybackState.ended => _HlsOverlay.ended,
+      HlsPlaybackState.playing => _HlsOverlay.none,
+      _ => _HlsOverlay.waiting,
     };
+  }
+
+  /// Pauses or resumes the stream, one request at a time. A failure leaves
+  /// the overlay as the player reports it.
+  Future<void> _setPaused(bool paused) async {
+    if (_toggling) return;
+    _toggling = true;
+    final result = await widget.call.setHlsPlaybackPaused(paused);
+    _toggling = false;
+    if (result case Failure(:final error)) {
+      _logger.w(
+        () => '[setPaused] could not ${paused ? 'pause' : 'resume'}: $error',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final call = widget.call;
     final translations = context.translations;
-    final video = widget.videoBuilder?.call(
+    final video = widget.hls.videoBuilder(
       context,
       LivestreamHlsVideoProperties(call: call, videoFit: widget.videoFit),
     );
-    if (video == null) {
-      return LivestreamStatusCard(title: translations.livestreamPlaybackFailed);
-    }
 
     return PartialCallStateBuilder(
       call: call,
       selector: _overlay,
       builder: (context, overlay) {
         final paused = overlay == _HlsOverlay.paused;
-        final canToggle =
-            overlay != _HlsOverlay.failed && overlay != _HlsOverlay.blocked;
+        final canToggle = switch (overlay) {
+          _HlsOverlay.none || _HlsOverlay.waiting || _HlsOverlay.paused => true,
+          _HlsOverlay.ended ||
+          _HlsOverlay.blocked ||
+          _HlsOverlay.failed => false,
+        };
 
         return Stack(
           fit: StackFit.expand,
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: canToggle
-                  ? () => call.setHlsPlaybackPaused(!paused)
-                  : null,
+              onTap: canToggle ? () => _setPaused(!paused) : null,
               child: video,
             ),
             switch (overlay) {
               _HlsOverlay.failed => LivestreamStatusCard(
                 title: translations.livestreamPlaybackFailed,
+              ),
+              _HlsOverlay.ended => LivestreamStatusCard(
+                title: translations.livestreamEndedTitle,
+                subtitle: translations.livestreamEndedSubtitle,
               ),
               _HlsOverlay.blocked => LivestreamStatusCard(
                 title: translations.livestreamAutoplayBlocked,
