@@ -434,18 +434,33 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     _video?.muted = muted;
   }
 
+  /// Plays the audio on [deviceId], or the default output when null.
+  /// Before the video exists, the output is kept for it. Throws, keeping the
+  /// previous output, when the browser refuses it.
   @override
   Future<void> setAudioOutput(String? deviceId) async {
-    _audioOutput = deviceId;
     final video = _video;
-    if (video != null) await _setSinkId(video, deviceId ?? '');
+    if (video == null) {
+      if (!_canSetSinkId) throw _sinkIdUnsupported();
+      _audioOutput = deviceId;
+      return;
+    }
+    await _setSinkId(video, deviceId ?? '');
+    _audioOutput = deviceId;
   }
+
+  static bool get _canSetSinkId {
+    final mediaElement = web.window['HTMLMediaElement'] as JSObject?;
+    final prototype = mediaElement?['prototype'] as JSObject?;
+    return prototype?.has('setSinkId') ?? false;
+  }
+
+  static UnsupportedError _sinkIdUnsupported() =>
+      UnsupportedError('This browser cannot choose the audio output.');
 
   /// Plays the audio on [deviceId]. Throws when the browser refuses it.
   Future<void> _setSinkId(web.HTMLVideoElement video, String deviceId) async {
-    if (!(video as JSObject).has('setSinkId')) {
-      throw UnsupportedError('This browser cannot choose the audio output.');
-    }
+    if (!(video as JSObject).has('setSinkId')) throw _sinkIdUnsupported();
     await video.setSinkId(deviceId).toDart;
   }
 

@@ -108,8 +108,14 @@ base class FakeHlsPlayer extends HlsPlayer {
 
   String? audioOutput;
 
+  /// Thrown by [setAudioOutput] when set.
+  Error? audioOutputError;
+
   @override
-  Future<void> setAudioOutput(String? deviceId) async => audioOutput = deviceId;
+  Future<void> setAudioOutput(String? deviceId) async {
+    if (audioOutputError case final error?) throw error;
+    audioOutput = deviceId;
+  }
 
   @override
   Future<HlsPlayerMetrics> metrics() async {

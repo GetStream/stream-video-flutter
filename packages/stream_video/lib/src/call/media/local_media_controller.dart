@@ -34,6 +34,7 @@ import '../../webrtc/rtc_track/rtc_track.dart';
 import '../../webrtc/webrtc_engine.dart';
 import '../call_connect_options.dart';
 import '../call_events.dart';
+import '../hls/call_hls_playback.dart';
 import '../session/call_session.dart';
 import '../state/call_state_notifier.dart';
 import '../stats/sfu_stats_reporter.dart';
@@ -59,6 +60,7 @@ class LocalMediaController {
     required this._onCallEvent,
     required this._logger,
     AudioFilter? Function()? audioProcessorFilter,
+    this._hlsPlayback,
   }) : _audioProcessorFilter = audioProcessorFilter;
 
   final CallStateNotifier _stateManager;
@@ -86,6 +88,9 @@ class LocalMediaController {
   /// The filter of the client's audio processor, run after the app's
   /// microphone filter.
   final AudioFilter? Function()? _audioProcessorFilter;
+
+  /// The HLS playback of a call joined over HLS, which plays its audio.
+  final CallHlsPlayback? Function()? _hlsPlayback;
 
   final _multitaskingCameraLock = Lock();
   final _backgroundLock = Lock();
@@ -1492,11 +1497,12 @@ class LocalMediaController {
     final Result<None> result;
     try {
       final session = _session();
+      final hls = _hlsPlayback?.call();
       result = session != null
           ? await session.setAudioOutputDevice(device)
-          // An HLS call has no session; its player follows the state.
-          : _stateManager.callState.playbackType.isHls
-          ? const Result.success(none)
+          // An HLS call has no session; its player plays the audio.
+          : hls != null
+          ? await _setHlsAudioOutput(hls, device)
           : failureWithError('Session is null');
     } finally {
       _isSettingAudioOutput = false;
@@ -1527,6 +1533,23 @@ class LocalMediaController {
     }
 
     return result;
+  }
+
+  Future<Result<None>> _setHlsAudioOutput(
+    CallHlsPlayback hls,
+    RtcMediaDevice device,
+  ) async {
+    try {
+      await hls.setAudioOutput(device.id);
+      return const Result.success(none);
+    } catch (e, stk) {
+      _logger.w(() => '[setAudioOutputDevice] HLS player failed: $e\n$stk');
+      return failureWithError(
+        'the HLS player did not switch the audio output: $e',
+        cause: e,
+        stackTrace: stk,
+      );
+    }
   }
 
   /// Whether the capture session in use supports camera access while

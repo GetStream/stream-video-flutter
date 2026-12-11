@@ -61,6 +61,33 @@ void main() {
     await pumpEventQueue();
   }
 
+  /// The `<video>` the player plays in.
+  web.HTMLVideoElement video() {
+    final videos = web.document.querySelectorAll('video');
+    return videos.item(videos.length - 1)! as web.HTMLVideoElement;
+  }
+
+  /// Makes [element] report [value] for the property [name].
+  void stubProperty(web.HTMLVideoElement element, String name, JSAny value) {
+    final descriptor = JSObject()
+      ..['configurable'] = true.toJS
+      ..['value'] = value;
+    (globalContext['Object']! as JSObject).callMethod<JSAny?>(
+      'defineProperty'.toJS,
+      element,
+      name.toJS,
+      descriptor,
+    );
+  }
+
+  /// Replaces the method [name] of [element] with [script], a JS function.
+  void stubMethod(web.HTMLVideoElement element, String name, String script) =>
+      stubProperty(
+        element,
+        name,
+        globalContext.callMethod<JSFunction>('eval'.toJS, '($script)'.toJS),
+      );
+
   JSObject errorData({
     required String type,
     required String details,
@@ -198,6 +225,37 @@ void main() {
       }
     },
   );
+
+  group('the audio output', () {
+    test('switches the video to the device', () async {
+      await startPlayer();
+      final calls = <String>[];
+      stubProperty(
+        video(),
+        'setSinkId',
+        ((JSString id) {
+          calls.add(id.toDart);
+          return Future<void>.value().toJS;
+        }).toJS,
+      );
+
+      await player.setAudioOutput('speaker-2');
+      await player.setAudioOutput(null);
+
+      expect(calls, ['speaker-2', '']);
+    });
+
+    test('throws when the browser refuses the device', () async {
+      await startPlayer();
+      stubMethod(
+        video(),
+        'setSinkId',
+        "() => Promise.reject(new DOMException('gone', 'NotFoundError'))",
+      );
+
+      await expectLater(player.setAudioOutput('gone'), throwsA(anything));
+    });
+  });
 
   test('dispose destroys hls.js', () async {
     await startPlayer();
