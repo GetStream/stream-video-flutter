@@ -423,6 +423,230 @@ void main() {
     });
   });
 
+  group('picture in picture', () {
+    /// Records the media session's handlers in `globalThis.pipHandlers`.
+    const recordHandlers = '''
+(() => {
+  globalThis.pipHandlers = {};
+  navigator.mediaSession.setActionHandler = (action, handler) => {
+    globalThis.pipHandlers[action] = handler;
+  };
+})()
+''';
+
+    JSFunction? handler() =>
+        (globalContext['pipHandlers']! as JSObject)['enterpictureinpicture']
+            as JSFunction?;
+
+    int windowRequests() =>
+        (globalContext['pipRequests'] as JSNumber?)?.toDartInt ?? 0;
+
+    /// Gives the video a frame to show and records its window requests.
+    void loadVideo() {
+      final element = video();
+      stubProperty(element, 'readyState', 2.toJS);
+      stubMethod(
+        element,
+        'requestPictureInPicture',
+        'function() { globalThis.pipRequests = (globalThis.pipRequests || 0) '
+            '+ 1; return Promise.resolve({}); }',
+      );
+    }
+
+    setUp(() {
+      globalContext.callMethod<JSAny?>('eval'.toJS, recordHandlers.toJS);
+      globalContext['pipRequests'] = null;
+    });
+
+    tearDown(() {
+      final session = web.window.navigator.mediaSession as JSObject;
+      (globalContext['Reflect']! as JSObject).callMethod<JSAny?>(
+        'deleteProperty'.toJS,
+        session,
+        'setActionHandler'.toJS,
+      );
+      for (final name in [
+        'pictureInPictureEnabled',
+        'pictureInPictureElement',
+        'exitPictureInPicture',
+      ]) {
+        (globalContext['Reflect']! as JSObject).callMethod<JSAny?>(
+          'deleteProperty'.toJS,
+          web.document,
+          name.toJS,
+        );
+      }
+    });
+
+    /// Makes the document report [value] for the property [name].
+    void stubDocument(String name, JSAny? value) {
+      final descriptor = JSObject()
+        ..['configurable'] = true.toJS
+        ..['value'] = value;
+      (globalContext['Object']! as JSObject).callMethod<JSAny?>(
+        'defineProperty'.toJS,
+        web.document,
+        name.toJS,
+        descriptor,
+      );
+    }
+
+    /// Shows the video in a window, which `document.exitPictureInPicture`
+    /// closes as [exit], a JS function, says.
+    void openWindow(String exit) {
+      stubDocument('pictureInPictureElement', video());
+      stubDocument(
+        'exitPictureInPicture',
+        globalContext.callMethod<JSFunction>('eval'.toJS, '($exit)'.toJS),
+      );
+    }
+
+    test('a request lets the browser open the video in a window', () async {
+      await startPlayer();
+      loadVideo();
+
+      await player.addPictureInPictureRequest();
+      handler()!.callAsFunction(null, JSObject());
+      await pumpEventQueue();
+
+      expect(windowRequests(), 1);
+    });
+
+    test('a video without a frame yet opens no window', () async {
+      await startPlayer();
+      stubMethod(
+        video(),
+        'requestPictureInPicture',
+        'function() { globalThis.pipRequests = 1; '
+            'return Promise.resolve({}); }',
+      );
+
+      await player.addPictureInPictureRequest();
+      handler()!.callAsFunction(null, JSObject());
+      await pumpEventQueue();
+
+      expect(windowRequests(), 0);
+    });
+
+    test('the handler stays until the last request is withdrawn', () async {
+      await startPlayer();
+
+      await player.addPictureInPictureRequest();
+      await player.addPictureInPictureRequest();
+      await player.removePictureInPictureRequest();
+      expect(handler(), isNotNull);
+
+      await player.removePictureInPictureRequest();
+      expect(handler(), isNull);
+    });
+
+    test('the video allows a window only while it is requested', () async {
+      await startPlayer();
+      expect(video().disablePictureInPicture, isTrue);
+
+      await player.addPictureInPictureRequest();
+      expect(video().disablePictureInPicture, isFalse);
+
+      await player.removePictureInPictureRequest();
+      expect(video().disablePictureInPicture, isTrue);
+    });
+
+    test('a video created after the request allows a window', () async {
+      player = WebHlsPlayer(
+        _url,
+        loadHlsJs: () async => fakeClass as HlsJsClass,
+      );
+      events = [];
+      await player.addPictureInPictureRequest();
+      await player.start();
+      await pumpEventQueue();
+
+      expect(video().disablePictureInPicture, isFalse);
+    });
+
+    test('dispose clears the handler', () async {
+      await startPlayer();
+      await player.addPictureInPictureRequest();
+
+      await player.dispose();
+
+      expect(handler(), isNull);
+    });
+
+    test('a newer player keeps its handler when an older one stops', () async {
+      await startPlayer();
+      final older = player;
+      await older.addPictureInPictureRequest();
+      await startPlayer();
+      await player.addPictureInPictureRequest();
+
+      await older.dispose();
+
+      expect(handler(), isNotNull);
+    });
+
+    test(
+      'an older player gets the handler back when the newer one stops',
+      () async {
+        await startPlayer();
+        final older = player;
+        await older.addPictureInPictureRequest();
+        await startPlayer();
+        await player.addPictureInPictureRequest();
+
+        await player.dispose();
+        player = older;
+        loadVideo();
+        handler()!.callAsFunction(null, JSObject());
+        await pumpEventQueue();
+
+        expect(windowRequests(), 1);
+      },
+    );
+
+    test('withdrawing the last request closes the window', () async {
+      await startPlayer();
+      await player.addPictureInPictureRequest();
+      openWindow(
+        'function() { globalThis.pipExits = 1; return Promise.resolve(); }',
+      );
+      globalContext['pipExits'] = null;
+
+      await player.removePictureInPictureRequest();
+
+      expect((globalContext['pipExits'] as JSNumber?)?.toDartInt, 1);
+      expect(video().disablePictureInPicture, isTrue);
+    });
+
+    test('a request while the window closes keeps the video allowed', () async {
+      await startPlayer();
+      await player.addPictureInPictureRequest();
+      openWindow(
+        'function() { return new Promise((resolve) => '
+        '{ globalThis.pipCloseWindow = resolve; }); }',
+      );
+
+      final removed = player.removePictureInPictureRequest();
+      await player.addPictureInPictureRequest();
+      (globalContext['pipCloseWindow']! as JSFunction).callAsFunction();
+      await removed;
+
+      expect(video().disablePictureInPicture, isFalse);
+      expect(handler(), isNotNull);
+    });
+
+    test('a browser without picture in picture refuses the request', () async {
+      await startPlayer();
+      stubDocument('pictureInPictureEnabled', false.toJS);
+
+      await expectLater(
+        player.addPictureInPictureRequest(),
+        throwsUnsupportedError,
+      );
+      expect(handler(), isNull);
+    });
+  });
+
   test('dispose while hls.js loads stops the start', () async {
     final loading = Completer<HlsJsClass>();
     player = WebHlsPlayer(_url, loadHlsJs: () => loading.future);

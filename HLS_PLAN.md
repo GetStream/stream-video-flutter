@@ -184,7 +184,9 @@ be built in parallel.
   - iOS: `AVPictureInPictureController.ContentSource(playerLayer:)` with
     `requiresLinearPlayback = true`, on a layer kept in the window hierarchy. An `AVPlayerLayer`
     inside the video-call PiP view stops drawing ~1 s after backgrounding, so prove this first.
-  - Web: not in this release.
+  - Web: the hidden `<video>` opens in a picture-in-picture window when Chromium asks through the
+    media session, gated by `WebPictureInPictureConfiguration.enableAutomaticPictureInPicture`.
+    Stacked on #1763.
 - [x] **9. macOS** (stretch): enable the darwin player on macOS. #1797
 - [x] **10. Dogfooding.** #1819 `stream_video_hls` in dogfooding, the factory registered, the livestream
   viewers opted in. See the step details.

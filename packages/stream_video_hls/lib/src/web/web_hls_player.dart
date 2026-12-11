@@ -82,8 +82,13 @@ const _haveFutureData = 3;
 /// Plays an HLS playlist in a hidden `<video>`, with hls.js where the
 /// browser supports Media Source Extensions and natively otherwise, and
 /// copies its frames into images Flutter paints.
+///
+/// While picture in picture is requested, the browser can move that
+/// `<video>` to a picture-in-picture window: Chromium asks for one through
+/// the page's media session when the user switches tabs.
 @internal
-base class WebHlsPlayer extends StreamHlsPlayer {
+base class WebHlsPlayer extends StreamHlsPlayer
+    implements HlsPictureInPictureControl {
   WebHlsPlayer(
     this.playlistUrl, {
     @visibleForTesting Future<HlsJsClass> Function()? loadHlsJs,
@@ -123,6 +128,14 @@ base class WebHlsPlayer extends StreamHlsPlayer {
   // The mounted views of [buildVideo]. Frames are copied only while there is
   // one to show them.
   int _views = 0;
+
+  /// The requests made with [addPictureInPictureRequest] and not withdrawn.
+  int _pictureInPictureRequests = 0;
+
+  /// The players with picture in picture requested, the latest last. The
+  /// page's media session has one handler, the latest player's; when that
+  /// player releases it, the one before takes it over.
+  static final _pictureInPicturePlayers = <WebHlsPlayer>[];
 
   /// Frame copies that may fail in a row before playback fails.
   static const _maxFrameCopyFailures = 10;
@@ -200,7 +213,9 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     final video = web.HTMLVideoElement()
       ..playsInline = true
       ..muted = _muted
-      ..autoplay = false;
+      ..autoplay = false
+      // Chrome's media controls offer a window for any video that allows it.
+      ..disablePictureInPicture = _pictureInPictureRequests == 0;
     video.style
       ..position = 'fixed'
       ..width = '1px'
@@ -624,6 +639,100 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     }
   }
 
+  // Picture in picture.
+
+  static bool get _isPictureInPictureSupported =>
+      (web.document as JSObject).has('pictureInPictureEnabled') &&
+      web.document.pictureInPictureEnabled;
+
+  /// Lets Chromium open a picture-in-picture window with the video when the
+  /// user switches tabs, and the browser's media controls open one. Without a
+  /// request, the video allows no window. Throws in browsers without picture
+  /// in picture, or whose media session cannot ask for it.
+  @override
+  Future<void> addPictureInPictureRequest() async {
+    if (_disposed) throw StateError('The player is disposed.');
+    if (_pictureInPictureRequests == 0) {
+      if (!_isPictureInPictureSupported) {
+        throw UnsupportedError('This browser has no picture in picture.');
+      }
+      _setEnterPictureInPictureHandler(_onEnterPictureInPicture);
+      _pictureInPicturePlayers.add(this);
+      _video?.disablePictureInPicture = false;
+    }
+    _pictureInPictureRequests++;
+  }
+
+  /// Withdraws a request; with the last one, the window closes and the
+  /// browser no longer opens one.
+  @override
+  Future<void> removePictureInPictureRequest() async {
+    if (_pictureInPictureRequests == 0) return;
+    if (--_pictureInPictureRequests > 0) return;
+    _releasePictureInPicture();
+    final video = _video;
+    if (video == null) return;
+    try {
+      if (web.document.pictureInPictureElement == video) {
+        await web.document.exitPictureInPicture().toDart;
+      }
+    } finally {
+      // Unless a new request came in while the window closed.
+      if (_pictureInPictureRequests == 0) video.disablePictureInPicture = true;
+    }
+  }
+
+  /// The browser places its window itself.
+  @override
+  Future<void> setPictureInPictureFrame(
+    Rect frame, {
+    required bool fill,
+  }) async {}
+
+  /// Sets the media session's `enterpictureinpicture` handler. Throws when
+  /// the browser does not know the action.
+  static void _setEnterPictureInPictureHandler(void Function()? handler) {
+    web.window.navigator.mediaSession.setActionHandler(
+      'enterpictureinpicture',
+      handler == null ? null : ((JSAny? _) => handler()).toJS,
+    );
+  }
+
+  /// Hands the media session's handler, if this player had it, to the
+  /// player that requested picture in picture before it, or clears it.
+  void _releasePictureInPicture() {
+    _pictureInPictureRequests = 0;
+    final players = _pictureInPicturePlayers;
+    final hadHandler = players.isNotEmpty && identical(players.last, this);
+    players.remove(this);
+    if (!hadHandler) return;
+    try {
+      _setEnterPictureInPictureHandler(
+        players.lastOrNull?._onEnterPictureInPicture,
+      );
+    } catch (error) {
+      _logger.w(() => '[pictureInPicture] moving the handler failed: $error');
+    }
+  }
+
+  void _onEnterPictureInPicture() {
+    final video = _video;
+    if (video == null || _stopped || video.readyState < 1) {
+      _logger.d(() => '[pictureInPicture] nothing to show yet');
+      return;
+    }
+    // Asked for at once: the browser allows it only while its request is
+    // being handled.
+    unawaited(
+      video.requestPictureInPicture().toDart.then(
+        (_) {},
+        onError: (Object error) => _logger.w(
+          () => '[pictureInPicture] opening the window failed: $error',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget buildVideo(BoxFit fit) => _WebHlsVideoView(player: this, fit: fit);
 
@@ -641,6 +750,8 @@ base class WebHlsPlayer extends StreamHlsPlayer {
   Future<void> dispose() async {
     if (_disposed) return;
     _lifecycle = _Lifecycle.disposed;
+    // Removing the video closes its window.
+    _releasePictureInPicture();
     final video = _video;
     _hls?.destroy();
     _hls = null;
