@@ -106,18 +106,22 @@ internal class HlsTexturePlayer(
     }
 
     /**
-     * Whether this player takes media audio focus. Only one player should, or each would pause
-     * the other.
+     * Whether this player takes media audio focus while unmuted. Only one player should, or each
+     * would pause the other.
      */
     fun setHandlesAudioFocus(handles: Boolean) {
         if (handles == handlesAudioFocus) return
         handlesAudioFocus = handles
-        player?.setAudioAttributes(MEDIA_AUDIO, handles)
+        player?.let(::applyAudioFocus)
     }
 
+    /** Mutes the player; a muted player gives up audio focus and takes it again on unmute. */
     fun setMuted(muted: Boolean) {
+        if (muted == this.muted) return
         this.muted = muted
-        player?.volume = if (muted) 0f else 1f
+        val player = player ?: return
+        player.volume = if (muted) 0f else 1f
+        applyAudioFocus(player)
     }
 
     fun metrics(): Map<String, Any?> {
@@ -165,10 +169,11 @@ internal class HlsTexturePlayer(
                 DefaultMediaSourceFactory(context)
                     .setLoadErrorHandlingPolicy(loadErrorPolicy),
             )
-            // An HLS viewer has no WebRTC audio, so the stream takes media audio focus: it pauses
-            // for a phone call and resumes after, and pauses when headphones are unplugged.
-            .setAudioAttributes(MEDIA_AUDIO, handlesAudioFocus)
-            .setHandleAudioBecomingNoisy(true)
+            // An HLS viewer has no WebRTC audio, so the unmuted stream takes media audio focus:
+            // it pauses for a phone call and resumes after, and pauses when headphones are
+            // unplugged.
+            .setAudioAttributes(MEDIA_AUDIO, takesAudioFocus)
+            .setHandleAudioBecomingNoisy(!muted)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         try {
@@ -191,6 +196,14 @@ internal class HlsTexturePlayer(
             throw error
         }
         return player
+    }
+
+    private val takesAudioFocus: Boolean
+        get() = handlesAudioFocus && !muted
+
+    private fun applyAudioFocus(player: ExoPlayer) {
+        player.setAudioAttributes(MEDIA_AUDIO, takesAudioFocus)
+        player.setHandleAudioBecomingNoisy(!muted)
     }
 
     /** Reports a load error that is retried, once per code until playback plays again. */
