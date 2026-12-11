@@ -132,10 +132,10 @@ base class WebHlsPlayer extends StreamHlsPlayer
   /// The requests made with [addPictureInPictureRequest] and not withdrawn.
   int _pictureInPictureRequests = 0;
 
-  /// The player whose handler the page's media session calls to open a
-  /// picture-in-picture window. The handler belongs to the page, so only the
-  /// player that set it last clears it.
-  static WebHlsPlayer? _pictureInPictureOwner;
+  /// The players with picture in picture requested, the latest last. The
+  /// page's media session has one handler, the latest player's; when that
+  /// player releases it, the one before takes it over.
+  static final _pictureInPicturePlayers = <WebHlsPlayer>[];
 
   /// Frame copies that may fail in a row before playback fails.
   static const _maxFrameCopyFailures = 10;
@@ -657,7 +657,7 @@ base class WebHlsPlayer extends StreamHlsPlayer
         throw UnsupportedError('This browser has no picture in picture.');
       }
       _setEnterPictureInPictureHandler(_onEnterPictureInPicture);
-      _pictureInPictureOwner = this;
+      _pictureInPicturePlayers.add(this);
       _video?.disablePictureInPicture = false;
     }
     _pictureInPictureRequests++;
@@ -698,15 +698,20 @@ base class WebHlsPlayer extends StreamHlsPlayer
     );
   }
 
-  /// Clears the media session's handler, if this player set it last.
+  /// Hands the media session's handler, if this player had it, to the
+  /// player that requested picture in picture before it, or clears it.
   void _releasePictureInPicture() {
     _pictureInPictureRequests = 0;
-    if (_pictureInPictureOwner != this) return;
-    _pictureInPictureOwner = null;
+    final players = _pictureInPicturePlayers;
+    final hadHandler = players.isNotEmpty && identical(players.last, this);
+    players.remove(this);
+    if (!hadHandler) return;
     try {
-      _setEnterPictureInPictureHandler(null);
+      _setEnterPictureInPictureHandler(
+        players.lastOrNull?._onEnterPictureInPicture,
+      );
     } catch (error) {
-      _logger.w(() => '[pictureInPicture] clearing the handler failed: $error');
+      _logger.w(() => '[pictureInPicture] moving the handler failed: $error');
     }
   }
 
