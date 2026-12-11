@@ -7,33 +7,24 @@ import AVFoundation
 /// A session the app configured for recording, such as for a WebRTC call,
 /// is left as it is, so its microphone keeps working.
 final class HlsAudioSession {
-    static let shared = HlsAudioSession()
+    static let shared = HlsAudioSession(session: AVAudioSession.sharedInstance())
 
+    private let session: HlsAudioSessionControl
     private var users = 0
     private var previous: (category: AVAudioSession.Category, mode: AVAudioSession.Mode,
                            options: AVAudioSession.CategoryOptions)?
 
-    private init() {}
+    init(session: HlsAudioSessionControl) {
+        self.session = session
+    }
 
-    /// Called when a player starts.
-    func acquire() {
+    /// Called when a player starts. Returns what failed while configuring
+    /// the session, if anything; the player still plays.
+    @discardableResult
+    func acquire() -> String? {
         users += 1
-        guard users == 1 else { return }
-        let session = AVAudioSession.sharedInstance()
-        if session.category != .playAndRecord {
-            previous = (session.category, session.mode, session.categoryOptions)
-            do {
-                try session.setCategory(.playback, mode: .moviePlayback, options: [])
-            } catch {
-                previous = nil
-                NSLog("[stream_video_hls] configuring the audio session failed: \(error)")
-            }
-        }
-        do {
-            try session.setActive(true)
-        } catch {
-            NSLog("[stream_video_hls] activating the audio session failed: \(error)")
-        }
+        guard users == 1 else { return nil }
+        return configure(savingPrevious: true)
     }
 
     /// Called when a started player is released.
@@ -42,14 +33,63 @@ final class HlsAudioSession {
         users -= 1
         guard users == 0, let previous else { return }
         self.previous = nil
-        let session = AVAudioSession.sharedInstance()
         // Another owner, such as a WebRTC call, configured it since.
         guard session.category == .playback, session.mode == .moviePlayback else { return }
         do {
             try session.setActive(false, options: .notifyOthersOnDeactivation)
+        } catch {
+            NSLog("[stream_video_hls] deactivating the audio session failed: \(error)")
+        }
+        do {
             try session.setCategory(previous.category, mode: previous.mode, options: previous.options)
         } catch {
             NSLog("[stream_video_hls] restoring the audio session failed: \(error)")
         }
     }
+
+    /// Configures the session again while a player plays, after a reset of
+    /// the media services put it back to its defaults. Returns what failed,
+    /// if anything.
+    @discardableResult
+    func mediaServicesWereReset() -> String? {
+        guard users > 0 else { return nil }
+        return configure(savingPrevious: false)
+    }
+
+    private func configure(savingPrevious: Bool) -> String? {
+        var failure: String?
+        if session.category != .playAndRecord {
+            if savingPrevious {
+                previous = (session.category, session.mode, session.categoryOptions)
+            }
+            do {
+                try session.setCategory(.playback, mode: .moviePlayback, options: [])
+            } catch {
+                if savingPrevious { previous = nil }
+                failure = "configuring the audio session failed: \(error)"
+            }
+        }
+        do {
+            try session.setActive(true, options: [])
+        } catch {
+            failure = failure ?? "activating the audio session failed: \(error)"
+        }
+        if let failure { NSLog("[stream_video_hls] \(failure)") }
+        return failure
+    }
 }
+
+/// The parts of `AVAudioSession` that `HlsAudioSession` uses.
+protocol HlsAudioSessionControl: AnyObject {
+    var category: AVAudioSession.Category { get }
+    var mode: AVAudioSession.Mode { get }
+    var categoryOptions: AVAudioSession.CategoryOptions { get }
+    func setCategory(
+        _ category: AVAudioSession.Category,
+        mode: AVAudioSession.Mode,
+        options: AVAudioSession.CategoryOptions
+    ) throws
+    func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws
+}
+
+extension AVAudioSession: HlsAudioSessionControl {}
