@@ -74,6 +74,7 @@ import 'events/call_reactions.dart';
 import 'events/call_video_moderation.dart';
 import 'hls/call_hls_playback.dart';
 import 'hls/hls_player.dart';
+import 'hls/hls_stats_reporter.dart';
 import 'media/call_audio_interruptions.dart';
 import 'media/call_noise_cancellation.dart';
 import 'media/local_media_controller.dart';

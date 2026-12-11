@@ -1150,7 +1150,10 @@ class CallConnectionCoordinator {
 
           return Result.success(switch (success.data.transport) {
             CallJoinTransportSfu(:final credentials) => _SfuJoin(credentials),
-            CallJoinTransportHls(:final playback) => _HlsGrant(playback),
+            CallJoinTransportHls(:final playback) => _HlsGrant(
+              playback: playback,
+              callSessionId: success.data.metadata.session.id,
+            ),
           });
         },
         failure: (failure) {
@@ -1376,6 +1379,7 @@ class CallConnectionCoordinator {
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
+      createStatsReporter: (source) => _createHlsStatsReporter(grant, source),
     );
     try {
       hls.start();
@@ -1400,6 +1404,35 @@ class CallConnectionCoordinator {
     _setPhase(const ConnectionConnected());
     _publishStatus();
     return const JoinSucceeded();
+  }
+
+  /// The `hls_stats` reporter of [source], or null when the call sends no
+  /// HLS stats.
+  HlsStatsReporter? _createHlsStatsReporter(
+    _HlsGrant grant,
+    HlsStatsSource source,
+  ) {
+    final environment = videoEnvironmentManager.environment;
+    return HlsStatsReporter.create(
+      send: (request) => _call._coordinatorClient.reportHlsStats(
+        callCid: _call.callCid,
+        request: request,
+      ),
+      player: source.player,
+      tracer: source.tracer,
+      statsOptions: _sfuStatsOptions!,
+      statsToken: grant.playback.statsToken,
+      callSessionId: grant.callSessionId,
+      unifiedSessionId: _unifiedSessionId!,
+      client: (
+        sdk: streamSdkName,
+        sdkVersion: environment.sdkVersion,
+        os: environment.osName,
+        osVersion: environment.osVersion,
+        browser: environment.browserName,
+        browserVersion: environment.browserVersion,
+      ),
+    );
   }
 
   /// Makes [session] the call's session; the one it replaces is superseded.
@@ -3061,9 +3094,11 @@ final class _SfuJoin extends _CoordinatorJoinResult {
   final CallCredentials credentials;
 }
 
-/// The HLS playback the coordinator granted at join.
+/// The HLS playback the coordinator granted at join, with the call session
+/// it was granted in.
 final class _HlsGrant extends _CoordinatorJoinResult {
-  const _HlsGrant(this.playback);
+  const _HlsGrant({required this.playback, required this.callSessionId});
 
   final PlaybackResponse playback;
+  final String callSessionId;
 }

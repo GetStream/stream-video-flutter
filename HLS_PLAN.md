@@ -172,7 +172,7 @@ be built in parallel.
   - Apply the coordinator participant-count event while joined over HLS (ignored once joined today).
   - Call-level pause/resume and audio mute that drive the player.
   - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
-- [ ] **3. `hls_stats` reporter** (Dart, in `stream_video`): sessions, cumulative stats, stall
+- [x] **3. `hls_stats` reporter** #1789 (Dart, in `stream_video`): sessions, cumulative stats, stall
   definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
 - [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
@@ -249,4 +249,27 @@ be built in parallel.
 - **Android service**: an HLS call is an active call, so `StreamLivestreamViewerService` (or the
   call service, per the audio policy) already runs for it; nothing to change here.
 - Tests: `call_hls_join_test.dart` (harness, fake player) and `call_hls_playback_test.dart`.
+
+### 3. `hls_stats` reporter (#1789)
+
+- `CoordinatorClient.reportHlsStats(callCid, request)` on the generated `reportHLSStats`.
+- `HlsStatsTracer` (per player): watch time while `playing`; a stall is `playing → buffering` and
+  ends on the next state (buffering after loading, seeking or pausing is not a stall); `stall_start`,
+  `stall_end {duration_ms}`, `first_frame` (from `HlsPlayerFirstFrame`), `error {code}`, not repeated
+  while the code is unchanged, for the new contract event `HlsPlayerRecoverableError`, `stream_ended`. The error code is
+  cleared on `playing`; a terminal failure sets it for `ended`. Events: 100 per report, 1000
+  buffered (oldest dropped), rolled back on a retryable failure.
+- `hlsPlaybackStats()`: bitrate = `playedBits / playedDurationMs` (kbps), latency from
+  `programDateTime` else `liveEdgeOffsetMs`, plus the player's size, dropped frames and buffer.
+- `HlsStatsReporter`: created only with `enable_hls_stats != false`, a `stats_token` and a call
+  session id. Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s, clamped to
+  1–60 s (the server ends a session after twice the interval plus 30 s). `started` on the player's first
+  `loading`, `stats` every interval, `ended` (`left` / `error` + `error_code`) when the player is
+  released, fails or the stream ends. Reports go out one at a time; `started` and `ended` retry at
+  1, 2, 4 s on network/408/429/5xx; 403 stops all reports. One `user_session_id` per player, so a
+  broadcast restart opens a new session. `stop()` returns once the final stats are read (2 s
+  timeout), so the player is released only after that; `ended` goes out afterwards, preceded by
+  extra `stats` reports when more than 100 events wait. A reporter that fails to build is logged
+  and playback goes on without stats.
+- Tests: tracer, reporter (fake async) and the playback integration.
 
