@@ -99,7 +99,7 @@
 - Enabling the microphone fails, and releases it, when the call has no audio publish option.
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
-- `CallJoinedData` and `CoordinatorJoined` are internal.
+- `CallJoinedData` is no longer exported.
 - `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
 
 ### ⚠️ Deprecated
