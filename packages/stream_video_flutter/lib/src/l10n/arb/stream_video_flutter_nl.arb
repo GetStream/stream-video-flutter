@@ -37,6 +37,7 @@
   "livestreamEndedWatchRecordings": "Bekijk de opnames:",
   "livestreamHostNotAvailable": "De video van de host is niet beschikbaar.",
   "livestreamPlaybackFailed": "De livestream kon niet worden afgespeeld.",
+  "livestreamRetry": "Opnieuw proberen",
   "livestreamAutoplayBlocked": "De browser wacht op een tik om de livestream af te spelen.",
   "livestreamTapToPlay": "Tik om af te spelen",
   "livestreamPlay": "Afspelen",

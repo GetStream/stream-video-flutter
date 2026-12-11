@@ -64,7 +64,8 @@ class LivestreamPlayer extends StatefulWidget {
   ///
   /// * [videoRendererBuilder] allows you to build a custom video renderer
   ///
-  /// * [allowDiagnostics] displays call diagnostics when the widget is double-tapped.
+  /// * [allowDiagnostics] displays call diagnostics when the widget is
+  ///   double-tapped, while the call plays over WebRTC.
   const LivestreamPlayer({
     super.key,
     required this.call,
@@ -265,6 +266,8 @@ class LivestreamPlayer extends StatefulWidget {
   final VideoFit fullscreenVideoFit;
 
   /// Boolean to allow a user to double-tap a call to see diagnostic data.
+  /// Diagnostics are only shown over WebRTC: over HLS a double tap does
+  /// nothing.
   ///
   /// Defaults to false.
   final bool allowDiagnostics;

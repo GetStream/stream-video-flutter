@@ -142,6 +142,14 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
             switch (overlay) {
               _HlsOverlay.failed => LivestreamStatusCard(
                 title: translations.livestreamPlaybackFailed,
+                children: [
+                  StreamButton(
+                    type: StreamButtonType.ghost,
+                    size: StreamButtonSize.small,
+                    onPressed: call.retryHlsPlayback,
+                    child: Text(translations.livestreamRetry),
+                  ),
+                ],
               ),
               _HlsOverlay.ended => LivestreamStatusCard(
                 title: translations.livestreamEndedTitle,

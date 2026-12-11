@@ -329,6 +329,12 @@ abstract class StreamVideoFlutterLocalizations {
   /// **'The livestream could not be played.'**
   String get livestreamPlaybackFailed;
 
+  /// Button under a failed livestream that starts its playback again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get livestreamRetry;
+
   /// Shown over a livestream the browser did not let play on its own, above the tap to play button.
   ///
   /// In en, this message translates to:
