@@ -93,7 +93,6 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 
 ### 🐞 Fixed
 
-- `dart fix --apply` migrates the names `stream_video` renamed (`VideoError`, the `Coordinator*Event` classes, `DisconnectReason.callEnded` and related) in a file that imports only `stream_video_flutter`.
 - `StreamVideoTheme.merge` no longer drops `callControlsTheme` and `localVideoTheme`.
 - A long participant name no longer overlaps the connection quality indicator.
 - A participant's video no longer throws when the track changes before its renderer is ready, and keeps its picture when the participant moves between the spotlight and the bar.

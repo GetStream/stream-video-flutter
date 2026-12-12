@@ -15,7 +15,7 @@
 
 ### 🔄 Changed
 
-- The package no longer depends on `stream_video` and requires `stream_webrtc_flutter` `^5.0.0`. Its iOS sources moved from `ios/` to `darwin/`, shared with macOS.
+- The package no longer depends on `stream_video` and requires `stream_webrtc_flutter` `^5.0.0`.
 
 ### 🐞 Fixed
 

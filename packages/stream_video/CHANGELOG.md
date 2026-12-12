@@ -85,7 +85,6 @@
 - [Web] Remote audio on Safari no longer goes silent when another participant joins, and stopping a screen share also stops its tab audio.
 - The participant sort no longer reorders tiles that are visible on screen.
 - `Call.setCameraTargetResolution` is kept across sessions, `Call.update` no longer clears custom data, and the incoming video settings can be set before joining.
-- Cancelling an outgoing call while its camera preview is on no longer crashes on Android.
 
 ## Upcoming (minor)
 
