@@ -202,6 +202,9 @@
 
 ### 🐞 Fixed
 
+- Hanging up on the native call screen after answering, before the call is joined, now rejects the call instead of joining it.
+- A call whose accept from the native call screen fails no longer keeps the caller ringing.
+- Declining on the native call screen rejects the call even when it can't be fetched.
 - A call is left only once, also when the app leaves it after it ended or was rejected.
 - Call telemetry sent while a peer connection is still connecting is no longer rejected.
 - A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
