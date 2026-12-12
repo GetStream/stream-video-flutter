@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:stream_core/stream_core.dart';
+
 import '../../../stream_video.dart';
 import 'error/open_api_error.dart';
 import 'event/event_type.dart';

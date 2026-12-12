@@ -5,7 +5,37 @@
 ///
 library stream_video;
 
-export 'package:stream_core/stream_core.dart' hide LifecycleState, StreamLogger;
+export 'package:stream_core/stream_core.dart'
+    show
+        AuthType,
+        CurrentPlatform,
+        Disposable,
+        Failure,
+        MutableSharedEmitter,
+        MutableSharedEmitterExtension,
+        MutableStateEmitter,
+        MutableStateEmitterExtension,
+        OnTokenUpdated,
+        PlatformType,
+        Result,
+        SharedEmitter,
+        SharedEmitterExtension,
+        StateEmitter,
+        StreamApiError,
+        StreamApiErrorPredicates,
+        StreamApiException,
+        StreamAuthenticationException,
+        StreamClientException,
+        StreamErrorCode,
+        StreamErrorCodePredicates,
+        StreamException,
+        StreamNetworkException,
+        Success,
+        User,
+        UserToken,
+        UserTokenLoader,
+        UserType,
+        WsEvent;
 
 /// End-to-end encryption, backed by the registered `WebRtcEngine`, why an
 /// audio route changed, and the engine itself, for a test to register.
@@ -59,7 +89,16 @@ export 'src/call/viewport_visibility_registry.dart';
 export 'src/call_state.dart';
 export 'src/coordinator/coordinator_client.dart';
 export 'src/coordinator/models/coordinator_events.dart';
+export 'src/core/client_state.dart' show ClientState;
+export 'src/core/connection_state.dart'
+    show
+        StateConnected,
+        StateConnecting,
+        StateDisconnected,
+        StateFailed,
+        StateReconnecting;
 export 'src/errors/stream_video_exception.dart';
+export 'src/latency/latency_settings.dart';
 export 'src/lifecycle/video_lifecycle_state.dart';
 export 'src/logger/impl/console_logger.dart';
 export 'src/logger/impl/file_logger.dart';
@@ -100,3 +139,5 @@ export 'src/webrtc/peer_type.dart';
 export 'src/webrtc/rtc_media_device/rtc_media_device.dart';
 export 'src/webrtc/rtc_media_device/rtc_media_device_notifier.dart';
 export 'src/webrtc/rtc_track/rtc_track.dart';
+export 'src/webrtc/sdp/policy/sdp_policy.dart';
+export 'src/webrtc/sdp/sdp.dart' show SdpLine, SdpType;
