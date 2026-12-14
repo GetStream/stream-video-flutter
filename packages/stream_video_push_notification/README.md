@@ -43,9 +43,10 @@ drops `firebase_messaging` in an update has no registration until the updated ap
 pushes that arrive before the user opens it do not ring.
 
 The plugin's `StreamPushReceiver` gets every Firebase message next to the app's own handling and
-takes only the pushes that ring or end a ring, `call.ring` and `call.missed`. With the app in the
-foreground and unlocked, the push goes to the running client. Otherwise, or when no client is
-running, it goes to a background Flutter engine of the plugin's own, which runs
+takes only the pushes that ring or end a ring, `call.ring` and `call.missed`. While the app is
+running, also in the background or behind the lock screen, the push goes to the running client,
+so one client answers the ring. When no client is running, or the app's activity is gone, it goes
+to a background Flutter engine of the plugin's own, which runs
 `createPushStreamVideo`, checks the call still rings, and disposes the client once the ring is
 over.
 
