@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mocktail/mocktail.dart';
@@ -291,6 +293,52 @@ void main() {
       await call.join();
 
       await call.leave();
+
+      expect(call.state.value.ringId, isNull);
+    });
+
+    test('a leave during the join keeps the ring id cleared', () async {
+      final joined = SampleCallData.coordinatorJoinedSuccess;
+      final requested = Completer<void>();
+      final answer = Completer<Result<CoordinatorJoined>>();
+      when(
+        () => client.joinCall(
+          callCid: any(named: 'callCid'),
+          create: any(named: 'create'),
+          migratingFrom: any(named: 'migratingFrom'),
+          migratingFromList: any(named: 'migratingFromList'),
+          video: any(named: 'video'),
+          membersLimit: any(named: 'membersLimit'),
+          e2ee: any(named: 'e2ee'),
+          ringId: any(named: 'ringId'),
+        ),
+      ).thenAnswer((_) {
+        requested.complete();
+        return answer.future;
+      });
+      final call = buildCall();
+      stateManager.updateRingId('ring-1');
+
+      final joining = call.join();
+      await requested.future;
+      await call.leave();
+      answer.complete(
+        Result.success(
+          CoordinatorJoined(
+            wasCreated: joined.wasCreated,
+            metadata: joined.metadata,
+            credentials: joined.credentials,
+            members: joined.members,
+            users: joined.users,
+            duration: joined.duration,
+            statsOptions: joined.statsOptions,
+            ownCapabilities: joined.ownCapabilities,
+            ringId: 'ring-2',
+          ),
+        ),
+      );
+      await joining;
+      await pumpEventQueue();
 
       expect(call.state.value.ringId, isNull);
     });

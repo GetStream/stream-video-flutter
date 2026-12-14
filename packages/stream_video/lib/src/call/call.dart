@@ -2198,7 +2198,10 @@ class Call {
       return failure;
     }
 
-    _stateManager.updateRingId(joinResult.data.ringId);
+    // A leave during the request has cleared the ring id: keep it cleared.
+    if (!_callLifecycleCompleter.isCompleted) {
+      _stateManager.updateRingId(joinResult.data.ringId);
+    }
 
     // Server call_session_id is now known; stamp it on subsequent stages.
     reporter
