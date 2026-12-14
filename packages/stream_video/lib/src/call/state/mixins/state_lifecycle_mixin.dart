@@ -150,6 +150,15 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
     state = state.copyWithRingId(ringId);
   }
 
+  /// Keeps [ringId] only when the call holds no ring id. For an id from the
+  /// native call screen or a push: Android shows a cid once, so its call keeps
+  /// the first ring's id, while the ring event carries the latest.
+  void fillRingId(String? ringId) {
+    if (ringId == null || state.ringId != null) return;
+    _logWithState('fillRingId', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
   /// Forgets the id of the call's ring, as the call is left.
   void clearRingId() {
     if (state.ringId == null) return;

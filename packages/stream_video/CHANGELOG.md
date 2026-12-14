@@ -104,6 +104,7 @@
 - `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
 - `CoordinatorClient.ringCall` returns a `CoordinatorRingSent`, with the members rung and the ring's id, instead of the list of members; `acceptCall`, `rejectCall` and `joinCall` take an optional `ringId`. A class that implements `CoordinatorClient` has to follow. `Call.ring` still returns the members rung.
 - `PushNotificationManager.showIncomingCall` takes a `ringId`, so a custom implementation has to add it. `handleRingingFlowNotifications` passes the `ring_id` of the ring push.
+- `RingingFlowCoordinator.consumeIncomingCall` takes an optional `ringId`, so a class that implements it has to add it.
 
 ### ⚠️ Deprecated
 

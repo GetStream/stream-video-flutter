@@ -416,7 +416,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     }
 
     try {
-      final accepted = _state.locallyAcceptedCalls[cid]?..updateRingId(ringId);
+      final accepted = _state.locallyAcceptedCalls[cid]?..fillRingId(ringId);
       if (accepted != null) {
         _logger.v(() => '[$tag] already accepted: $cid');
         onCallAccepted?.call(accepted);
@@ -860,7 +860,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     } else if (incomingCall?.callCid.value == cid) {
       final status = incomingCall?.state.value.status;
       if (status is CallStatusIncoming && !status.acceptedByMe) {
-        incomingCall?.updateRingId(event.data.ringId);
+        incomingCall?.fillRingId(event.data.ringId);
         final result = await incomingCall?.reject(
           reason: CallRejectReason.callEnded(),
           initiator: LeaveInitiator.callkit,
@@ -1144,7 +1144,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       if (preferences != null) {
         existingCall.updateCallPreferences(preferences);
       }
-      existingCall.updateRingId(ringId);
+      existingCall.fillRingId(ringId);
       return Result.success(existingCall);
     }
 
@@ -1166,7 +1166,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         if (preferences != null) {
           cached.updateCallPreferences(preferences);
         }
-        cached.updateRingId(ringId);
+        cached.fillRingId(ringId);
         return Result.success(cached);
       }
     }

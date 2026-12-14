@@ -340,5 +340,61 @@ void main() {
         () => fixture.client.acceptCall(cid: callCid, ringId: 'ring-1'),
       ).called(1);
     });
+
+    test(
+      'a newer ring event wins over the push id the native screen keeps',
+      () async {
+        // Android shows a cid once, so its call keeps the first ring's id.
+        ring(ringId: 'ring-1');
+        final call = ring(ringId: 'ring-2');
+        ringing().observeCallAcceptRingingEvent();
+
+        nativeEvents.add(ActionCallAccept(data: nativeCall(ringId: 'ring-1')));
+        await pumpEventQueue();
+
+        expect(call.state.value.ringId, 'ring-2');
+        verify(
+          () => fixture.client.acceptCall(cid: callCid, ringId: 'ring-2'),
+        ).called(1);
+      },
+    );
+
+    test(
+      'a decline on the native call screen sends the newer ring id',
+      () async {
+        ring(ringId: 'ring-1');
+        ring(ringId: 'ring-2');
+        ringing().observeCallDeclinedRingingEvent();
+
+        nativeEvents.add(ActionCallDecline(data: nativeCall(ringId: 'ring-1')));
+        await pumpEventQueue();
+
+        verify(
+          () => fixture.client.rejectCall(
+            cid: callCid,
+            reason: 'decline',
+            ringId: 'ring-2',
+          ),
+        ).called(1);
+      },
+    );
+
+    test('an end on the native call screen sends its ring id', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
+      ring();
+      ringing().observeCallEndedRingingEvent();
+
+      nativeEvents.add(ActionCallEnded(data: nativeCall(ringId: 'ring-1')));
+      await pumpEventQueue();
+
+      verify(
+        () => fixture.client.rejectCall(
+          cid: callCid,
+          reason: CallRejectReason.callEnded().value,
+          ringId: 'ring-1',
+        ),
+      ).called(1);
+    });
   });
 }

@@ -1061,6 +1061,11 @@ class Call {
   @internal
   void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
 
+  /// Keeps [ringId] only when this call holds no ring id, for an id from the
+  /// native call screen or a push, which can be older than the one held.
+  @internal
+  void fillRingId(String? ringId) => _stateManager.fillRingId(ringId);
+
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');
     _stateManager.updateCallPreferences(preferences);
