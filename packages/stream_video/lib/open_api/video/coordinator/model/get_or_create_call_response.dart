@@ -19,6 +19,7 @@ class GetOrCreateCallResponse {
     this.members = const [],
     this.membership,
     this.ownCapabilities = const [],
+    this.ringId,
   });
 
   CallResponse call;
@@ -39,6 +40,15 @@ class GetOrCreateCallResponse {
 
   List<OwnCapability> ownCapabilities;
 
+  /// The id of the ring sent, when the request rang
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? ringId;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -48,7 +58,8 @@ class GetOrCreateCallResponse {
           other.duration == duration &&
           _deepEquality.equals(other.members, members) &&
           other.membership == membership &&
-          _deepEquality.equals(other.ownCapabilities, ownCapabilities);
+          _deepEquality.equals(other.ownCapabilities, ownCapabilities) &&
+          other.ringId == ringId;
 
   @override
   int get hashCode =>
@@ -58,11 +69,12 @@ class GetOrCreateCallResponse {
       (duration.hashCode) +
       (members.hashCode) +
       (membership == null ? 0 : membership!.hashCode) +
-      (ownCapabilities.hashCode);
+      (ownCapabilities.hashCode) +
+      (ringId == null ? 0 : ringId!.hashCode);
 
   @override
   String toString() =>
-      'GetOrCreateCallResponse[call=$call, created=$created, duration=$duration, members=$members, membership=$membership, ownCapabilities=$ownCapabilities]';
+      'GetOrCreateCallResponse[call=$call, created=$created, duration=$duration, members=$members, membership=$membership, ownCapabilities=$ownCapabilities, ringId=$ringId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -76,6 +88,11 @@ class GetOrCreateCallResponse {
       json[r'membership'] = null;
     }
     json[r'own_capabilities'] = this.ownCapabilities;
+    if (this.ringId != null) {
+      json[r'ring_id'] = this.ringId;
+    } else {
+      json[r'ring_id'] = null;
+    }
     return json;
   }
 
@@ -120,6 +137,7 @@ class GetOrCreateCallResponse {
         members: MemberResponse.listFromJson(json[r'members']),
         membership: MemberResponse.fromJson(json[r'membership']),
         ownCapabilities: OwnCapability.listFromJson(json[r'own_capabilities']),
+        ringId: mapValueOfType<String>(json, r'ring_id'),
       );
     }
     return null;

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/open_api/video/coordinator/api.dart' as open;
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
+import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/src/shared_emitter.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -73,7 +74,7 @@ void main() {
 
   void stubRingCall(
     MockCoordinatorClient client, {
-    Result<List<String>>? result,
+    Result<CoordinatorRingSent>? result,
   }) {
     when(
       () => client.ringCall(
@@ -82,7 +83,9 @@ void main() {
         video: any(named: 'video'),
       ),
     ).thenAnswer(
-      (_) async => result ?? const Result.success(['user1']),
+      (_) async =>
+          result ??
+          const Result.success(CoordinatorRingSent(membersIds: ['user1'])),
     );
   }
 
@@ -105,7 +108,9 @@ void main() {
       final setup = await setupOngoingCall();
       stubRingCall(
         setup.coordinatorClient,
-        result: const Result.success(['user1']),
+        result: const Result.success(
+          CoordinatorRingSent(membersIds: ['user1']),
+        ),
       );
 
       final result = await setup.call.ring(userIds: ['user1']);
@@ -128,7 +133,9 @@ void main() {
         final setup = await setupOngoingCall();
         stubRingCall(
           setup.coordinatorClient,
-          result: const Result.success(['user1', 'user2']),
+          result: const Result.success(
+            CoordinatorRingSent(membersIds: ['user1', 'user2']),
+          ),
         );
 
         final result = await setup.call.ring();
@@ -143,6 +150,37 @@ void main() {
         ).called(1);
       },
     );
+
+    test('keeps the ring id the ring response carries', () async {
+      final setup = await setupOngoingCall();
+      stubRingCall(
+        setup.coordinatorClient,
+        result: const Result.success(
+          CoordinatorRingSent(membersIds: ['user1'], ringId: 'ring-1'),
+        ),
+      );
+
+      final result = await setup.call.ring(userIds: ['user1']);
+
+      expect((result as Success<List<String>>).data, equals(['user1']));
+      expect(setup.call.state.value.ringId, 'ring-1');
+    });
+
+    test('a ring response without a ring id keeps the one held', () async {
+      final setup = await setupOngoingCall();
+      stubRingCall(
+        setup.coordinatorClient,
+        result: const Result.success(
+          CoordinatorRingSent(membersIds: ['user1'], ringId: 'ring-1'),
+        ),
+      );
+      await setup.call.ring(userIds: ['user1']);
+
+      stubRingCall(setup.coordinatorClient);
+      await setup.call.ring(userIds: ['user1']);
+
+      expect(setup.call.state.value.ringId, 'ring-1');
+    });
 
     test('forwards the video flag when ringing', () async {
       final setup = await setupOngoingCall();
@@ -210,7 +248,7 @@ void main() {
         stubAddMembers(setup.coordinatorClient);
         stubRingCall(
           setup.coordinatorClient,
-          result: Result.success([newUser.id]),
+          result: Result.success(CoordinatorRingSent(membersIds: [newUser.id])),
         );
 
         // Initially only the current user is a member.

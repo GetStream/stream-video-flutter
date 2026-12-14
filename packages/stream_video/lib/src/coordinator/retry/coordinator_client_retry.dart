@@ -285,6 +285,7 @@ class CoordinatorClientRetry extends CoordinatorClient {
     int? membersLimit,
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
+    String? ringId,
   }) {
     return _retryManager.execute(
       () => _delegate.joinCall(
@@ -296,6 +297,7 @@ class CoordinatorClientRetry extends CoordinatorClient {
         video: video,
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         e2ee: e2ee,
+        ringId: ringId,
       ),
       (error, nextAttemptDelay) async {
         _logRetry('joinCall', error, nextAttemptDelay);
@@ -304,7 +306,7 @@ class CoordinatorClientRetry extends CoordinatorClient {
   }
 
   @override
-  Future<Result<List<String>>> ringCall({
+  Future<Result<CoordinatorRingSent>> ringCall({
     required StreamCallCid callCid,
     List<String> membersIds = const [],
     bool? video,
@@ -322,9 +324,12 @@ class CoordinatorClientRetry extends CoordinatorClient {
   }
 
   @override
-  Future<Result<None>> acceptCall({required StreamCallCid cid}) {
+  Future<Result<None>> acceptCall({
+    required StreamCallCid cid,
+    String? ringId,
+  }) {
     return _retryManager.execute(
-      () => _delegate.acceptCall(cid: cid),
+      () => _delegate.acceptCall(cid: cid, ringId: ringId),
       (error, nextAttemptDelay) async {
         _logRetry('acceptCall', error, nextAttemptDelay);
       },
@@ -335,9 +340,10 @@ class CoordinatorClientRetry extends CoordinatorClient {
   Future<Result<None>> rejectCall({
     required StreamCallCid cid,
     String? reason,
+    String? ringId,
   }) {
     return _retryManager.execute(
-      () => _delegate.rejectCall(cid: cid, reason: reason),
+      () => _delegate.rejectCall(cid: cid, reason: reason, ringId: ringId),
       (error, nextAttemptDelay) async {
         _logRetry('rejectCall', error, nextAttemptDelay);
       },

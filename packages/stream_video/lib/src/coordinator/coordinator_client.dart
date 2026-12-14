@@ -98,17 +98,30 @@ abstract class CoordinatorClient {
     /// The server rejects the join when it does not match the call's
     /// encryption configuration.
     bool? e2ee,
+
+    /// The id of the ring this join answers, sent only when not null.
+    String? ringId,
   });
 
-  Future<Result<List<String>>> ringCall({
+  /// Rings [membersIds]; the result holds the members rung and the id the
+  /// server gave the ring.
+  Future<Result<models.CoordinatorRingSent>> ringCall({
     required StreamCallCid callCid,
     required List<String> membersIds,
     bool? video,
   });
 
-  Future<Result<None>> acceptCall({required StreamCallCid cid});
+  /// Accepts the call; [ringId], the ring it answers, is sent only when not
+  /// null.
+  Future<Result<None>> acceptCall({required StreamCallCid cid, String? ringId});
 
-  Future<Result<None>> rejectCall({required StreamCallCid cid, String? reason});
+  /// Rejects the call; [ringId], the ring it answers, is sent only when not
+  /// null.
+  Future<Result<None>> rejectCall({
+    required StreamCallCid cid,
+    String? reason,
+    String? ringId,
+  });
 
   /// Sends a custom event to the API to notify if we've changed something
   /// in the state of the call.

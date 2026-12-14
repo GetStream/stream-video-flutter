@@ -17,6 +17,7 @@ class CallRingEvent {
     required this.callCid,
     required this.createdAt,
     this.members = const [],
+    this.ringId,
     required this.sessionId,
     this.type = 'call.ring',
     required this.user,
@@ -31,6 +32,15 @@ class CallRingEvent {
 
   /// Call members
   List<MemberResponse> members;
+
+  /// The id of this ring, which the client sends back on the accept, reject and join that answer it
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? ringId;
 
   /// Call session ID
   String sessionId;
@@ -53,7 +63,8 @@ class CallRingEvent {
           other.sessionId == sessionId &&
           other.type == type &&
           other.user == user &&
-          other.video == video;
+          other.video == video &&
+          other.ringId == ringId;
 
   @override
   int get hashCode =>
@@ -65,11 +76,12 @@ class CallRingEvent {
       (sessionId.hashCode) +
       (type.hashCode) +
       (user.hashCode) +
-      (video.hashCode);
+      (video.hashCode) +
+      (ringId == null ? 0 : ringId!.hashCode);
 
   @override
   String toString() =>
-      'CallRingEvent[call=$call, callCid=$callCid, createdAt=$createdAt, members=$members, sessionId=$sessionId, type=$type, user=$user, video=$video]';
+      'CallRingEvent[call=$call, callCid=$callCid, createdAt=$createdAt, members=$members, ringId=$ringId, sessionId=$sessionId, type=$type, user=$user, video=$video]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -77,6 +89,11 @@ class CallRingEvent {
     json[r'call_cid'] = this.callCid;
     json[r'created_at'] = this.createdAt.toUtc().toIso8601String();
     json[r'members'] = this.members;
+    if (this.ringId != null) {
+      json[r'ring_id'] = this.ringId;
+    } else {
+      json[r'ring_id'] = null;
+    }
     json[r'session_id'] = this.sessionId;
     json[r'type'] = this.type;
     json[r'user'] = this.user;
@@ -135,6 +152,7 @@ class CallRingEvent {
         callCid: mapValueOfType<String>(json, r'call_cid')!,
         createdAt: mapDateTime(json, r'created_at', r'')!,
         members: MemberResponse.listFromJson(json[r'members']),
+        ringId: mapValueOfType<String>(json, r'ring_id'),
         sessionId: mapValueOfType<String>(json, r'session_id')!,
         type: mapValueOfType<String>(json, r'type')!,
         user: UserResponse.fromJson(json[r'user'])!,

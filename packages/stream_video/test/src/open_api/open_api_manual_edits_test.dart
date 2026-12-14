@@ -404,6 +404,89 @@ void main() {
   });
 
   // ApiClient: DurationResponse registered in the deserialize type map
+  group('ring_id – left out of a request without one', () {
+    test('an accept without a ring id has no ring_id', () {
+      expect(AcceptCallRequest().toJson(), isEmpty);
+      expect(AcceptCallRequest(ringId: 'ring-1').toJson(), {
+        'ring_id': 'ring-1',
+      });
+    });
+
+    test('a reject without a ring id sends only its reason', () {
+      expect(RejectCallRequest(reason: 'decline').toJson(), {
+        'reason': 'decline',
+      });
+      expect(
+        RejectCallRequest(reason: 'decline', ringId: 'ring-1').toJson(),
+        {'reason': 'decline', 'ring_id': 'ring-1'},
+      );
+    });
+
+    test('a join without a ring id has no ring_id', () {
+      expect(
+        JoinCallRequest(location: 'FRA').toJson(),
+        isNot(contains('ring_id')),
+      );
+      expect(
+        JoinCallRequest(location: 'FRA', ringId: 'ring-1').toJson()['ring_id'],
+        'ring-1',
+      );
+    });
+  });
+
+  group('ring_id – read from what rang', () {
+    test('a ring event carries the ring id', () {
+      final json = {
+        'call': _minimalCallResponseJson(),
+        'call_cid': 'default:abc',
+        'created_at': '2024-05-01T10:00:00.000Z',
+        'members': <dynamic>[],
+        'session_id': 'session-1',
+        'type': 'call.ring',
+        'user': _minimalUserResponseJson(),
+        'video': false,
+      };
+
+      expect(CallRingEvent.fromJson(json)!.ringId, isNull);
+      expect(
+        CallRingEvent.fromJson({...json, 'ring_id': 'ring-1'})!.ringId,
+        'ring-1',
+      );
+    });
+
+    test('a ring response carries the ring id', () {
+      final json = {
+        'duration': '1ms',
+        'members_ids': ['user-1'],
+      };
+
+      expect(RingCallResponse.fromJson(json)!.ringId, isNull);
+      expect(
+        RingCallResponse.fromJson({...json, 'ring_id': 'ring-1'})!.ringId,
+        'ring-1',
+      );
+    });
+
+    test('a get-or-create that rang carries the ring id', () {
+      final json = {
+        'call': _minimalCallResponseJson(),
+        'created': true,
+        'duration': '1ms',
+        'members': <dynamic>[],
+        'own_capabilities': <dynamic>[],
+      };
+
+      expect(GetOrCreateCallResponse.fromJson(json)!.ringId, isNull);
+      expect(
+        GetOrCreateCallResponse.fromJson({
+          ...json,
+          'ring_id': 'ring-1',
+        })!.ringId,
+        'ring-1',
+      );
+    });
+  });
+
   group('ApiClient – DurationResponse registered', () {
     test('ApiClient can deserialize DurationResponse by type name', () {
       final client = ApiClient();

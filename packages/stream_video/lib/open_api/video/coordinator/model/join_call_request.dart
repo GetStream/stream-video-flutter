@@ -23,6 +23,7 @@ class JoinCallRequest {
     this.migratingFromList = const [],
     this.notify,
     this.ring,
+    this.ringId,
     this.video,
   });
 
@@ -101,6 +102,15 @@ class JoinCallRequest {
   ///
   bool? ring;
 
+  /// The id of the ring this join answers, if any
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? ringId;
+
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
   /// does not include a default value (using the "default:" property), however, the generated
@@ -124,7 +134,8 @@ class JoinCallRequest {
           _deepEquality.equals(other.migratingFromList, migratingFromList) &&
           other.notify == notify &&
           other.ring == ring &&
-          other.video == video;
+          other.video == video &&
+          other.ringId == ringId;
 
   @override
   int get hashCode =>
@@ -141,11 +152,12 @@ class JoinCallRequest {
       (migratingFromList.hashCode) +
       (notify == null ? 0 : notify!.hashCode) +
       (ring == null ? 0 : ring!.hashCode) +
-      (video == null ? 0 : video!.hashCode);
+      (video == null ? 0 : video!.hashCode) +
+      (ringId == null ? 0 : ringId!.hashCode);
 
   @override
   String toString() =>
-      'JoinCallRequest[create=$create, data=$data, e2ee=$e2ee, hintHighScaleLivestreamPublisher=$hintHighScaleLivestreamPublisher, location=$location, membersLimit=$membersLimit, migratingFrom=$migratingFrom, migratingFromList=$migratingFromList, notify=$notify, ring=$ring, video=$video]';
+      'JoinCallRequest[create=$create, data=$data, e2ee=$e2ee, hintHighScaleLivestreamPublisher=$hintHighScaleLivestreamPublisher, location=$location, membersLimit=$membersLimit, migratingFrom=$migratingFrom, migratingFromList=$migratingFromList, notify=$notify, ring=$ring, ringId=$ringId, video=$video]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -192,6 +204,10 @@ class JoinCallRequest {
     } else {
       json[r'ring'] = null;
     }
+    // MANUAL_EDIT: left out when null, so a request without a ring id is sent as before.
+    if (this.ringId != null) {
+      json[r'ring_id'] = this.ringId;
+    }
     if (this.video != null) {
       json[r'video'] = this.video;
     } else {
@@ -234,6 +250,7 @@ class JoinCallRequest {
             : const [],
         notify: mapValueOfType<bool>(json, r'notify'),
         ring: mapValueOfType<bool>(json, r'ring'),
+        ringId: mapValueOfType<String>(json, r'ring_id'),
         video: mapValueOfType<bool>(json, r'video'),
       );
     }

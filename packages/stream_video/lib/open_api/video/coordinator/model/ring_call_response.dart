@@ -15,6 +15,7 @@ class RingCallResponse {
   RingCallResponse({
     required this.duration,
     this.membersIds = const [],
+    this.ringId,
   });
 
   String duration;
@@ -22,26 +23,42 @@ class RingCallResponse {
   /// List of members ringing notification was sent to
   List<String> membersIds;
 
+  /// The id of the ring sent
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? ringId;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is RingCallResponse &&
           other.duration == duration &&
-          _deepEquality.equals(other.membersIds, membersIds);
+          _deepEquality.equals(other.membersIds, membersIds) &&
+          other.ringId == ringId;
 
   @override
   int get hashCode =>
       // ignore: unnecessary_parenthesis
-      (duration.hashCode) + (membersIds.hashCode);
+      (duration.hashCode) + (membersIds.hashCode) +
+      (ringId == null ? 0 : ringId!.hashCode);
 
   @override
   String toString() =>
-      'RingCallResponse[duration=$duration, membersIds=$membersIds]';
+      'RingCallResponse[duration=$duration, membersIds=$membersIds, ringId=$ringId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json[r'duration'] = this.duration;
     json[r'members_ids'] = this.membersIds;
+    if (this.ringId != null) {
+      json[r'ring_id'] = this.ringId;
+    } else {
+      json[r'ring_id'] = null;
+    }
     return json;
   }
 
@@ -74,6 +91,7 @@ class RingCallResponse {
                 .cast<String>()
                 .toList(growable: false)
             : const [],
+        ringId: mapValueOfType<String>(json, r'ring_id'),
       );
     }
     return null;

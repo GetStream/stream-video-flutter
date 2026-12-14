@@ -127,6 +127,9 @@ class CoordinatorCallRingingEvent extends CoordinatorCallEvent {
 
   bool get ringing => data.ringing;
 
+  /// The id the server gave this ring, or null when it sent none.
+  String? get ringId => data.ringId;
+
   @override
   StreamCallCid get callCid => data.callCid;
 

@@ -495,6 +495,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
       return Result.success(
         CallReceivedOrCreatedData(
           wasCreated: result.created,
+          ringId: result.ringId,
           data: CallCreatedData(
             callCid: callCid,
             metadata: result.call.toCallMetadata(
@@ -524,13 +525,14 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     int? membersLimit,
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
+    String? ringId,
   }) async {
     try {
       _logger.d(
         () =>
             '[joinCall] cid: $callCid'
             ', ringing: $ringing, create: $create , migratingFrom: $migratingFrom'
-            ', video: $video',
+            ', video: $video, ringId: $ringId',
       );
       final connectionResult = await _waitUntilConnected();
       if (connectionResult is Failure) {
@@ -552,6 +554,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           video: video,
           hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
           e2ee: e2ee,
+          ringId: ringId,
         ),
       );
       _logger.v(() => '[joinCall] completed: $result');
@@ -577,6 +580,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
                 (it) => CallPermission.fromAlias(it.value),
               )
               .toList(),
+          ringId: result.ringId,
         ),
       );
     } catch (e, stk) {
@@ -586,7 +590,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   }
 
   @override
-  Future<Result<List<String>>> ringCall({
+  Future<Result<CoordinatorRingSent>> ringCall({
     required StreamCallCid callCid,
     required List<String> membersIds,
     bool? video,
@@ -617,7 +621,12 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
         return Result.error('ringCall result is null');
       }
 
-      return Result.success(result.membersIds);
+      return Result.success(
+        CoordinatorRingSent(
+          membersIds: result.membersIds,
+          ringId: result.ringId,
+        ),
+      );
     } catch (e, stk) {
       _logger.e(() => '[ringCall] failed: $e; $stk');
       return Result.failure(VideoErrors.compose(e, stk));
@@ -1535,9 +1544,18 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   @override
   Future<Result<None>> acceptCall({
     required StreamCallCid cid,
+    String? ringId,
   }) async {
     try {
-      await _defaultApi.acceptCall(cid.type.value, cid.id);
+      _logger.d(() => '[acceptCall] cid: $cid, ringId: $ringId');
+      await _defaultApi.acceptCall(
+        cid.type.value,
+        cid.id,
+        // No body without a ring id, so the accept is sent as before.
+        acceptCallRequest: ringId == null
+            ? null
+            : open.AcceptCallRequest(ringId: ringId),
+      );
       return const Result.success(none);
     } catch (e) {
       return Result.failure(VideoErrors.compose(e));
@@ -1551,13 +1569,18 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   Future<Result<None>> rejectCall({
     required StreamCallCid cid,
     String? reason,
+    String? ringId,
   }) async {
     try {
+      _logger.d(
+        () => '[rejectCall] cid: $cid, reason: $reason, ringId: $ringId',
+      );
       await _defaultApi.rejectCall(
         cid.type.value,
         cid.id,
         open.RejectCallRequest(
           reason: reason,
+          ringId: ringId,
         ),
       );
       return const Result.success(none);

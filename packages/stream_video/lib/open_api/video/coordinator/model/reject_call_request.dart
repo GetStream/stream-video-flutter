@@ -14,6 +14,7 @@ class RejectCallRequest {
   /// Returns a new [RejectCallRequest] instance.
   RejectCallRequest({
     this.reason,
+    this.ringId,
   });
 
   /// Reason for rejecting the call
@@ -25,18 +26,29 @@ class RejectCallRequest {
   ///
   String? reason;
 
+  /// The id of the ring this reject answers, if any
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? ringId;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is RejectCallRequest && other.reason == reason;
+      other is RejectCallRequest && other.reason == reason &&
+          other.ringId == ringId;
 
   @override
   int get hashCode =>
       // ignore: unnecessary_parenthesis
-      (reason == null ? 0 : reason!.hashCode);
+      (reason == null ? 0 : reason!.hashCode) +
+      (ringId == null ? 0 : ringId!.hashCode);
 
   @override
-  String toString() => 'RejectCallRequest[reason=$reason]';
+  String toString() => 'RejectCallRequest[reason=$reason, ringId=$ringId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -44,6 +56,10 @@ class RejectCallRequest {
       json[r'reason'] = this.reason;
     } else {
       json[r'reason'] = null;
+    }
+    // MANUAL_EDIT: left out when null, so a request without a ring id is sent as before.
+    if (this.ringId != null) {
+      json[r'ring_id'] = this.ringId;
     }
     return json;
   }
@@ -64,6 +80,7 @@ class RejectCallRequest {
 
       return RejectCallRequest(
         reason: mapValueOfType<String>(json, r'reason'),
+        ringId: mapValueOfType<String>(json, r'ring_id'),
       );
     }
     return null;

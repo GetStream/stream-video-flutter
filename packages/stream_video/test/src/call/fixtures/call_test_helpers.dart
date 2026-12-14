@@ -232,6 +232,7 @@ MockCoordinatorClient setupMockCoordinatorClient({
       video: any(named: 'video'),
       membersLimit: any(named: 'membersLimit'),
       e2ee: any(named: 'e2ee'),
+      ringId: any(named: 'ringId'),
     ),
   ).thenAnswer(
     (_) => Future.value(

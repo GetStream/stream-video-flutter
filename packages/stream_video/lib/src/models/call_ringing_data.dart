@@ -10,18 +10,23 @@ class CallRingingData extends Equatable {
     required this.callCid,
     required this.ringing,
     required this.metadata,
+    this.ringId,
   });
 
   final StreamCallCid callCid;
   final bool ringing;
   final CallMetadata metadata;
 
+  /// The id the server gave this ring, or null when the source of the ring
+  /// carried none.
+  final String? ringId;
+
   @override
-  List<Object?> get props => [callCid, ringing, metadata];
+  List<Object?> get props => [callCid, ringing, metadata, ringId];
 
   @override
   String toString() {
     return 'CallRingingData{callCid: $callCid, ringing: $ringing, '
-        'metadata: $metadata}';
+        'ringId: $ringId, metadata: $metadata}';
   }
 }
