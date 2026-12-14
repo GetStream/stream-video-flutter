@@ -38,7 +38,8 @@ class RejectCallRequest {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is RejectCallRequest && other.reason == reason &&
+      other is RejectCallRequest &&
+          other.reason == reason &&
           other.ringId == ringId;
 
   @override

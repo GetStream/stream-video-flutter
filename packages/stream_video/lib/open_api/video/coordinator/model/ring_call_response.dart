@@ -43,7 +43,8 @@ class RingCallResponse {
   @override
   int get hashCode =>
       // ignore: unnecessary_parenthesis
-      (duration.hashCode) + (membersIds.hashCode) +
+      (duration.hashCode) +
+      (membersIds.hashCode) +
       (ringId == null ? 0 : ringId!.hashCode);
 
   @override
