@@ -207,24 +207,19 @@ class _StreamPictureInPictureUiKitViewState
     if (!_isViewCreated || participant == null) return;
     _pendingParticipant = null;
 
-    final call = widget.call;
+    // Recorded before the reply, so a participant that comes back while this
+    // one is in flight is compared against this one, not the one before.
+    _lastSentParticipant = participant;
     try {
       await _channel.invokeMethod('updateParticipant', participant.arguments);
-    } on Exception catch (e) {
-      // Left unrecorded, so the next emission sends it again.
-      _logger.w(() => '[updateParticipant] failed: $e');
-      return;
+    } on Exception catch (e, stk) {
+      // Forgotten, so the next emission sends it again, unless something
+      // newer was recorded meanwhile.
+      if (identical(_lastSentParticipant, participant)) {
+        _lastSentParticipant = null;
+      }
+      _logger.w(() => '[updateParticipant] failed: $e\n$stk');
     }
-
-    // Recorded only once delivered: one recorded before would not be sent
-    // again until it changed, leaving the window without a participant.
-    // Not once the call has ended meanwhile: the native side let go of it.
-    if (!mounted ||
-        call != widget.call ||
-        call.state.value.status is CallStatusDisconnected) {
-      return;
-    }
-    _lastSentParticipant = participant;
   }
 
   void _onPlatformViewCreated(int id) {
@@ -237,8 +232,8 @@ class _StreamPictureInPictureUiKitViewState
     if (!_isViewCreated) return;
     try {
       await _channel.invokeMethod('callEnded');
-    } on Exception catch (e) {
-      _logger.w(() => '[callEnded] failed: $e');
+    } on Exception catch (e, stk) {
+      _logger.w(() => '[callEnded] failed: $e\n$stk');
     }
   }
 

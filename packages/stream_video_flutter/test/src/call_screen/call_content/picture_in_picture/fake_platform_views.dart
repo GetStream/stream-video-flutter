@@ -20,13 +20,25 @@ class FakePlatformViews {
         });
   }
 
+  /// Leaves a held creation unfinished: the test that held it is over, and
+  /// its view is never created.
   void uninstall() {
     _creation = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform_views, null);
   }
 
+  /// Holds back the creation of the next view. Call it before pumping the
+  /// widget that creates it.
   void holdCreation() => _creation = Completer<void>();
 
-  void finishCreation() => _creation!.complete();
+  /// Lets a creation held by [holdCreation] finish.
+  void finishCreation() {
+    final creation = _creation;
+    assert(
+      creation != null && !creation.isCompleted,
+      'finishCreation() needs one holdCreation() before it',
+    );
+    creation!.complete();
+  }
 }
