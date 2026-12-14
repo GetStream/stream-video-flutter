@@ -731,6 +731,84 @@ void main() {
         },
       );
 
+      // A ringing screen writes the options back with one field changed, and
+      // the call's default output along with them, here while the join has
+      // yet to start its session.
+      Future<Call> joinRinging(
+        CallConnectOptions Function(CallConnectOptions options) update,
+      ) async {
+        final started = Completer<void>();
+        when(
+          () => callSession.start(
+            reconnectDetails: any(named: 'reconnectDetails'),
+            onRtcManagerCreatedCallback: any(
+              named: 'onRtcManagerCreatedCallback',
+            ),
+            isAnonymousUser: any(named: 'isAnonymousUser'),
+            capabilities: any(named: 'capabilities'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
+            clientEventRetryCount: any(named: 'clientEventRetryCount'),
+          ),
+        ).thenAnswer((invocation) async {
+          await started.future;
+          final onCreated =
+              invocation.namedArguments[const Symbol(
+                    'onRtcManagerCreatedCallback',
+                  )]
+                  as FutureOr<void> Function(RtcManager)?;
+          await onCreated?.call(_MockRtcManager());
+          return Result.success((
+            callState: createTestSfuCallState(),
+            fastReconnectDeadline: Duration.zero,
+          ));
+        });
+        final call = createTestCall(
+          permissionManager: permissionManager,
+          sessionFactory: setupMockSessionFactory(callSession: callSession),
+          rtcMediaDeviceNotifier: notifier,
+        );
+        addTearDown(call.dispose);
+
+        final joining = call.join(connectOptions: const CallConnectOptions());
+        await pumpEventQueue();
+        expect(call.connectOptions.audioOutputDevice, speaker);
+        expect(
+          call.setConnectOptions(update(call.connectOptions)).isSuccess,
+          isTrue,
+        );
+        started.complete();
+        expect((await joining).isSuccess, isTrue);
+        await pumpEventQueue();
+        return call;
+      }
+
+      test('a headset connected while ringing takes over the default output '
+          'the ringing screen wrote back', () async {
+        final call = await joinRinging(
+          (options) =>
+              options.copyWith(cameraFacingMode: FacingMode.environment),
+        );
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verify(() => callSession.setAudioOutputDevice(bluetooth)).called(1);
+        expect(call.state.value.audioOutputDevice, bluetooth);
+      });
+
+      test('an output the app set while ringing stays over a headset that '
+          'connected meanwhile', () async {
+        final call = await joinRinging(
+          (options) => options.copyWith(audioOutputDevice: earpiece),
+        );
+        clearInteractions(callSession);
+
+        await list([speaker, earpiece, bluetooth]);
+
+        verifyNever(() => callSession.setAudioOutputDevice(any()));
+        expect(call.state.value.audioOutputDevice, earpiece);
+      });
+
       test('not for a call the system routes', () async {
         final call = await join();
         await call.followSystemAudioOutput(speaker);

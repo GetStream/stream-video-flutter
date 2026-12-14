@@ -14,6 +14,7 @@ import '../state/call_state_notifier.dart';
 /// Switches WebRTC to an audio output and, with `routeSystem`, asks the
 /// system route to follow. With `selectedByUser` false, the call records it
 /// as an output the user did not choose.
+@internal
 typedef SetAudioOutput =
     Future<Result<None>> Function(
       RtcMediaDevice device, {
@@ -35,7 +36,7 @@ abstract interface class AudioOutputFollower {
     required void Function(RtcMediaDevice device) nameOutput,
     required RtcMediaDevice? Function(List<RtcMediaDevice> outputs)
     defaultOutputOf,
-    required bool Function() isSettingOutput,
+    required Future<void> Function() outputSet,
     required TaggedLogger logger,
   }) {
     if (!CurrentPlatform.isAndroid) return const _NoAudioOutputFollower();
@@ -45,7 +46,7 @@ abstract interface class AudioOutputFollower {
       setOutput: setOutput,
       nameOutput: nameOutput,
       defaultOutputOf: defaultOutputOf,
-      isSettingOutput: isSettingOutput,
+      outputSet: outputSet,
       logger: logger,
     );
   }
@@ -87,8 +88,7 @@ class _NoAudioOutputFollower implements AudioOutputFollower {
 /// also while a headset connects. So the call moves the output itself, as
 /// each list WebRTC gives says:
 ///
-/// * A headset that connects takes over, also from an output the user chose,
-///   as iOS and the other Stream SDKs do.
+/// * A headset that connects takes over, also from an output the user chose.
 /// * Otherwise an output the user chose stays while it is listed.
 /// * Any other output follows the call's default, so once a headset
 ///   disconnects the call goes back to the output its settings ask for.
@@ -98,7 +98,9 @@ class _NoAudioOutputFollower implements AudioOutputFollower {
 /// WebRTC could not make.
 ///
 /// Reports and lists are followed one after the other, and of those that
-/// arrive meanwhile, only the last report and the last list.
+/// arrive meanwhile, only the last report and the last list. A list waits
+/// for an output being set to be set first.
+@internal
 @visibleForTesting
 class AndroidAudioOutputFollower implements AudioOutputFollower {
   AndroidAudioOutputFollower({
@@ -107,7 +109,7 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
     required this._setOutput,
     required this._nameOutput,
     required this._defaultOutputOf,
-    required this._isSettingOutput,
+    required this._outputSet,
     required this._logger,
   });
 
@@ -120,8 +122,9 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
   final void Function(RtcMediaDevice device) _nameOutput;
   final RtcMediaDevice? Function(List<RtcMediaDevice> outputs) _defaultOutputOf;
 
-  /// Whether an output is being set, which is newer than a list.
-  final bool Function() _isSettingOutput;
+  /// Completes once the output being set, if any, is set: it is newer than
+  /// a list.
+  final Future<void> Function() _outputSet;
   final TaggedLogger _logger;
 
   StreamSubscription<List<RtcMediaDevice>>? _listedOutputs;
@@ -165,8 +168,10 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
     });
   }
 
-  /// Ignored until [start]: until then the system's route is its default,
-  /// which the join is about to replace.
+  /// From the first report on, also one before [start], the system routes
+  /// the call, and the call follows its reports instead of the lists. The
+  /// report itself is ignored until [start]: until then the system's route
+  /// is its default, which the join is about to replace.
   @override
   Future<void> followSystemOutput(RtcMediaDevice device) {
     _routedBySystem = true;
@@ -205,6 +210,7 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
   /// WebRTC tries again on the system's next report of it, or once it lists
   /// it.
   Future<void> _followReport(RtcMediaDevice device) async {
+    if (_stopped) return;
     final selected = _stateManager.callState.audioOutputDevice;
     final unswitched = _unswitchedOutput;
     final retry = unswitched != null && _isSameOutput(unswitched, device);
@@ -220,6 +226,7 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
       routeSystem: false,
       selectedByUser: true,
     );
+    if (_stopped) return;
     if (result is Failure) {
       _logger.w(
         () =>
@@ -234,8 +241,9 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
   }
 
   Future<void> _followList(List<RtcMediaDevice> outputs) async {
+    await _outputSet();
+    if (_stopped) return;
     if (_routedBySystem) return _retryUnswitched(outputs);
-    if (_isSettingOutput()) return;
 
     final before = _followedOutputs;
     _followedOutputs = outputs;
@@ -247,8 +255,7 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
 
     final current = _stateManager.callState.audioOutputDevice;
     final currentListed =
-        current != null &&
-        outputs.any((it) => it.id.equalsIgnoreCase(current.id));
+        current != null && outputs.any((it) => _isSameOutput(it, current));
     if (connected == null &&
         currentListed &&
         _stateManager.audioOutputSelectedByUser) {
@@ -273,6 +280,9 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
             '[followListedOutputs] not switched to ${output.id}: '
             '${result.error}',
       );
+      // So the next list, such as the one a new session replays, still
+      // finds a headset that connected here new.
+      _followedOutputs = before;
     }
   }
 
@@ -289,7 +299,7 @@ class AndroidAudioOutputFollower implements AudioOutputFollower {
       return;
     }
 
-    if (outputs.any((it) => it.id.equalsIgnoreCase(unswitched.id))) {
+    if (outputs.any((it) => _isSameOutput(it, unswitched))) {
       await _followReport(unswitched);
     }
   }

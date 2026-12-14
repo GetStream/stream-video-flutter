@@ -134,6 +134,10 @@ class LocalMediaController {
   /// over the call settings, until a session applies the options.
   CallConnectOptions? _connectOptionsOverride;
 
+  /// Whether the override names an output the app chose, rather than one it
+  /// copied from [connectOptions] along with the fields it changed.
+  bool _overrideChoosesOutput = false;
+
   /// The camera resolution [setCameraTargetResolution] asked for. It wins
   /// over the call settings each time they are applied.
   StreamTargetResolution? _requestedTargetResolution;
@@ -243,12 +247,17 @@ class LocalMediaController {
     }
 
     _logger.d(() => '[setConnectOptions] connectOptions: $connectOptions');
+    // Options read from the call and written back with another field changed
+    // carry its default output along, which is no choice of the app's.
+    final output = connectOptions.audioOutputDevice;
+    final changesOutput =
+        output != null && output != this.connectOptions.audioOutputDevice;
+    _overrideChoosesOutput =
+        output != null && (changesOutput || _overrideChoosesOutput);
     _connectOptionsOverride = connectOptions;
     if (_joinSettingsApplied) {
       _connectOptions = _connectOptions.merge(connectOptions);
-      if (connectOptions.audioOutputDevice != null) {
-        _stateManager.audioOutputSelectedByUser = true;
-      }
+      if (changesOutput) _stateManager.audioOutputSelectedByUser = true;
     }
     return const Result.success(none);
   }
@@ -275,8 +284,7 @@ class LocalMediaController {
     // An output the app joins with is its choice, which stays as the user's
     // would, also when it is the one the settings ask for.
     _stateManager.audioOutputSelectedByUser =
-        joinOptions?.audioOutputDevice != null ||
-        _connectOptionsOverride?.audioOutputDevice != null;
+        joinOptions?.audioOutputDevice != null || _overrideChoosesOutput;
     _joinSettingsApplied = true;
   }
 
@@ -412,6 +420,7 @@ class LocalMediaController {
   }) async {
     _optionsAppliedBy = session;
     _connectOptionsOverride = null;
+    _overrideChoosesOutput = false;
     _broadcast.adoptRunningBroadcast();
     _logger.d(
       () =>
@@ -549,6 +558,7 @@ class LocalMediaController {
       await _setAudioOutputDevice(
         _connectOptions.audioOutputDevice!,
         routeSystem: false,
+        selectedByUser: true,
       );
     }
 
@@ -929,23 +939,13 @@ class LocalMediaController {
           outputs,
           speakerPreferred: _speakerPreferredBySettings,
         ),
-        isSettingOutput: () => _isSettingAudioOutput,
+        outputSet: () => _audioOutputSet,
         logger: _logger,
       );
 
   /// Follows [device], the output the system routed the call to on Android,
-  /// such as one the user picked in Telecom's output switcher or a headset
-  /// that connected: WebRTC switches to it, and the call's output and connect
-  /// options name it, without asking the system to route the call again.
-  /// When WebRTC cannot switch, such as to a headset it does not list yet,
-  /// the output and options name it all the same, so a rejoin applies it,
-  /// and WebRTC tries again on the system's next report of it, or once WebRTC
-  /// lists it.
-  ///
-  /// Ignored until a session has applied the connect options' output: until
-  /// then the system's route is its default, which the join is about to
-  /// replace. Reports that arrive while a follow runs are followed after it,
-  /// only the last of them.
+  /// such as one the user picked in Telecom's output switcher. See
+  /// [AudioOutputFollower.followSystemOutput].
   Future<void> followSystemAudioOutput(RtcMediaDevice device) =>
       _outputFollower.followSystemOutput(device);
 
@@ -1429,15 +1429,32 @@ class LocalMediaController {
   }
 
   Future<Result<None>> setAudioOutputDevice(RtcMediaDevice device) =>
-      _setAudioOutputDevice(device, routeSystem: true);
+      _setAudioOutputDevice(device, routeSystem: true, selectedByUser: true);
+
+  /// Completes once the output set last is set, whether that worked or not.
+  Future<void> _audioOutputSet = Future.value();
 
   /// Switches WebRTC to [device] and, with [routeSystem], asks the system
-  /// route to follow. Unless [selectedByUser] is false, the call takes it for
-  /// an output the user chose.
+  /// route to follow. With [selectedByUser], the call takes it for an output
+  /// the user chose.
   Future<Result<None>> _setAudioOutputDevice(
     RtcMediaDevice device, {
     required bool routeSystem,
-    bool selectedByUser = true,
+    required bool selectedByUser,
+  }) {
+    final set = _switchAudioOutputDevice(
+      device,
+      routeSystem: routeSystem,
+      selectedByUser: selectedByUser,
+    );
+    _audioOutputSet = set.then<void>((_) {}, onError: (Object _) {});
+    return set;
+  }
+
+  Future<Result<None>> _switchAudioOutputDevice(
+    RtcMediaDevice device, {
+    required bool routeSystem,
+    required bool selectedByUser,
   }) async {
     _isSettingAudioOutput = true;
     final Result<None> result;
