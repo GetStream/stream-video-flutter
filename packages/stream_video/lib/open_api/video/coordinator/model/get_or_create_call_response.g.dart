@@ -21,6 +21,7 @@ GetOrCreateCallResponse _$GetOrCreateCallResponseFromJson(
   ownCapabilities: (json['own_capabilities'] as List<dynamic>)
       .map((e) => e as OwnCapability)
       .toList(),
+  ringId: json['ring_id'] as String?,
 );
 
 Map<String, dynamic> _$GetOrCreateCallResponseToJson(
@@ -32,4 +33,5 @@ Map<String, dynamic> _$GetOrCreateCallResponseToJson(
   'members': instance.members.map((e) => e.toJson()).toList(),
   'membership': instance.membership?.toJson(),
   'own_capabilities': instance.ownCapabilities,
+  'ring_id': instance.ringId,
 };

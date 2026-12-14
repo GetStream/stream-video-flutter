@@ -33,6 +33,7 @@ abstract interface class DefaultApi {
   Future<Result<AcceptCallResponse>> acceptCall({
     @Path('type') required String type,
     @Path('id') required String id,
+    @Body() AcceptCallRequest? acceptCallRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)

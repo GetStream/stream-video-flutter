@@ -26,6 +26,7 @@ JoinCallResponse _$JoinCallResponseFromJson(Map<String, dynamic> json) =>
       playback: json['playback'] == null
           ? null
           : PlaybackResponse.fromJson(json['playback'] as Map<String, dynamic>),
+      ringId: json['ring_id'] as String?,
       statsOptions: StatsOptions.fromJson(
         json['stats_options'] as Map<String, dynamic>,
       ),
@@ -41,5 +42,6 @@ Map<String, dynamic> _$JoinCallResponseToJson(JoinCallResponse instance) =>
       'membership': instance.membership?.toJson(),
       'own_capabilities': instance.ownCapabilities,
       'playback': instance.playback?.toJson(),
+      'ring_id': instance.ringId,
       'stats_options': instance.statsOptions.toJson(),
     };

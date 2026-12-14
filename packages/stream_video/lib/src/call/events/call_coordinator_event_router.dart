@@ -138,6 +138,7 @@ class CallCoordinatorEventRouter {
       case StreamCallLiveStartedEvent _:
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallRingingEvent _:
+        _stateManager.updateRingId(event.ringId);
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallMissedEvent _:
         _onRingActivity();

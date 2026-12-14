@@ -102,6 +102,8 @@
 - `CallJoinedData` is no longer exported.
 - `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
 - `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
+- `CoordinatorClient.ringCall` returns a `CoordinatorRingSent`, with the members rung and the ring's id, instead of the list of members; `acceptCall`, `rejectCall` and `joinCall` take an optional `ringId`. A class that implements `CoordinatorClient` has to follow. `Call.ring` still returns the members rung.
+- `PushNotificationManager.showIncomingCall` takes a `ringId`, so a custom implementation has to add it. `handleRingingFlowNotifications` passes the `ring_id` of the ring push.
 
 ### ⚠️ Deprecated
 
@@ -176,6 +178,7 @@
 - Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
 - HLS playback sends its playback stats to the backend.
 - HLS playback works on the web.
+- `CallState.ringId` holds the id of the call's latest ring, from the `call.ring` event, the ring push and the responses to `Call.ring` and `Call.getOrCreate(ringing: true)`. The call sends it on its accept, reject and join, so the server knows which ring they answer, and forgets it once the call is left. A call that knows of no ring sends no ring id; its accept now has an empty JSON body. `CallData.ringId` reads it from a native call's `extra`.
 
 ### 🔄 Changed
 

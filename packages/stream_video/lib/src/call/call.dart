@@ -1056,6 +1056,11 @@ class Call {
     _session?.trace(tag, data);
   }
 
+  /// Keeps [ringId] as the id of this call's latest ring, as
+  /// [CallState.ringId]; a null [ringId] keeps the one held.
+  @internal
+  void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
+
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');
     _stateManager.updateCallPreferences(preferences);
@@ -1663,12 +1668,14 @@ class Call {
         custom: custom,
       ),
       onSuccess: (data) {
-        _stateManager.updateFromCallCreatedData(
-          data.data,
-          ringing: ringing,
-          video: video,
-          callConnectOptions: connectOptions,
-        );
+        _stateManager
+          ..updateFromCallCreatedData(
+            data.data,
+            ringing: ringing,
+            video: video,
+            callConnectOptions: connectOptions,
+          )
+          ..updateRingId(data.ringId);
 
         _ringing.startRingStatePollingIfNeeded(data.data.metadata);
         return data.data.metadata;
@@ -1685,12 +1692,17 @@ class Call {
   Future<Result<List<String>>> ring({
     List<String> userIds = const [],
     bool video = false,
-  }) {
-    return _coordinatorClient.ringCall(
+  }) async {
+    final result = await _coordinatorClient.ringCall(
       callCid: callCid,
       membersIds: userIds,
       video: video,
     );
+    if (result case Success(:final data)) {
+      _stateManager.updateRingId(data.ringId);
+      return Result.success(data.membersIds);
+    }
+    return result as Failure;
   }
 
   /// Whether the client was given an audio processor, without which

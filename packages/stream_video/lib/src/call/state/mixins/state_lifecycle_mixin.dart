@@ -126,7 +126,10 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
   ) {
     _logWithState('lifecycleCallRinging');
 
-    final newState = state.copyFromMetadata(data.metadata);
+    final ringId = data.ringId;
+    final newState = ringId == null
+        ? state.copyFromMetadata(data.metadata)
+        : state.copyWithRingId(ringId).copyFromMetadata(data.metadata);
 
     state = newState.copyWith(
       status: data.toCallStatus(state: newState),
@@ -137,6 +140,21 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       ),
       callParticipants: data.metadata.toCallParticipants(newState),
     );
+  }
+
+  /// Keeps [ringId] as the id of the call's latest ring, replacing the one
+  /// held. A null [ringId], from a source that carried none, keeps it.
+  void updateRingId(String? ringId) {
+    if (ringId == null || ringId == state.ringId) return;
+    _logWithState('updateRingId', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
+  /// Forgets the id of the call's ring, as the call is left.
+  void clearRingId() {
+    if (state.ringId == null) return;
+    _logWithState('clearRingId');
+    state = state.copyWithRingId(null);
   }
 
   void lifecycleCallJoining() {

@@ -98,6 +98,7 @@ public class VoIPPushRegistryHandler: NSObject, PKPushRegistryDelegate {
         let defaultCallText = "Unknown Caller"
 
         let callCid = streamDict?["call_cid"] as? String ?? ""
+        let ringId = streamDict?["ring_id"] as? String
         let createdByName = streamDict?["created_by_display_name"] as? String
         let callDisplayName = streamDict?["call_display_name"] as? String
         let createdById = streamDict?["created_by_id"] as? String
@@ -121,7 +122,12 @@ public class VoIPPushRegistryHandler: NSObject, PKPushRegistryDelegate {
         data.handle = createdById ?? defaultCallText
 
         data.type = videoData
-        data.extra = ["callCid": callCid]
+        var extra: [String: Any] = ["callCid": callCid]
+        // Reported back to Dart with the call's events, which send it on the accept or decline.
+        if let ringId = nonEmptyString(ringId) {
+            extra["ringId"] = ringId
+        }
+        data.extra = extra as NSDictionary
         data.iconName = persistedIconName ?? configuration?.iconName ?? data.iconName
 
         return data

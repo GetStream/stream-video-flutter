@@ -39,6 +39,7 @@ class JoinCallRequest with _$JoinCallRequest {
     this.playbackCapabilities,
     this.prefer,
     this.ring,
+    this.ringId,
     this.unifiedSessionId,
     this.video,
   });
@@ -78,6 +79,9 @@ class JoinCallRequest with _$JoinCallRequest {
 
   @JsonKey(name: 'ring')
   final bool? ring;
+
+  @JsonKey(name: 'ring_id', includeIfNull: false)
+  final String? ringId;
 
   @JsonKey(name: 'unified_session_id')
   final String? unifiedSessionId;

@@ -22,11 +22,14 @@ class _DefaultApi extends DefaultApi {
   Future<AcceptCallResponse> _acceptCall({
     required String type,
     required String id,
+    AcceptCallRequest? acceptCallRequest,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(acceptCallRequest?.toJson() ?? <String, dynamic>{});
     final _options = _setStreamType<Result<AcceptCallResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -52,9 +55,11 @@ class _DefaultApi extends DefaultApi {
   Future<Result<AcceptCallResponse>> acceptCall({
     required String type,
     required String id,
+    AcceptCallRequest? acceptCallRequest,
   }) {
     return _ResultCallAdapter<AcceptCallResponse>().adapt(
-      () => _acceptCall(type: type, id: id),
+      () =>
+          _acceptCall(type: type, id: id, acceptCallRequest: acceptCallRequest),
     );
   }
 

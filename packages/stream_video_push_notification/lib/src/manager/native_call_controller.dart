@@ -76,6 +76,7 @@ class NativeCallController {
     String? callerName,
     bool hasVideo = true,
     Duration? ringTimeout,
+    String? ringId,
   }) {
     final params = StreamVideoPushParams.forCall(
       configuration,
@@ -86,6 +87,7 @@ class NativeCallController {
       callerName: callerName,
       hasVideo: hasVideo,
       ringTimeout: ringTimeout,
+      ringId: ringId,
     );
 
     return _resolvedPlatform.showIncomingCall(params);

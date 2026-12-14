@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video/stream_video.dart' show CallData;
 import 'package:stream_video_push_notification/stream_video_push_notification.dart';
 
 // Pins `StreamVideoPushParams.forCall`, the one place the manager builds the
@@ -43,6 +44,21 @@ void main() {
     expect(params.ios?.iconName, 'CallIcon');
     expect(params.ios?.supportsHolding, isFalse);
     expect(params.ios?.ringtonePath, 'ring.caf');
+  });
+
+  test('the ring id lands in extra next to the cid', () {
+    final params = StreamVideoPushParams.forCall(
+      configuration,
+      uuid: 'call-uuid',
+      callCid: 'default:ada',
+      ringId: 'ring-1',
+    );
+
+    expect(params.extra, {'callCid': 'default:ada', 'ringId': 'ring-1'});
+    expect(
+      CallData.fromJson({'id': 'call-uuid', 'extra': params.extra}).ringId,
+      'ring-1',
+    );
   });
 
   test('the avatar lands in the Android params', () {

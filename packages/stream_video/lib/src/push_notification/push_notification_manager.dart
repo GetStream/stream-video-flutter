@@ -45,6 +45,8 @@ abstract class PushNotificationManager {
   /// [hasVideo] indicates whether the call has video (default is true).
   /// [ringTimeout] is how long the call rings before it times out, the call's
   /// `autoRejectTimeout`; the platform's default when null.
+  /// [ringId] is the id of the ring, which the native call keeps and reports
+  /// back as [CallData.ringId].
   Future<void> showIncomingCall({
     required String uuid,
     required String callCid,
@@ -53,6 +55,7 @@ abstract class PushNotificationManager {
     String? callerName,
     bool hasVideo = true,
     Duration? ringTimeout,
+    String? ringId,
   });
 
   /// Displays a missed call notification.

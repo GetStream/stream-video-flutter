@@ -16,6 +16,9 @@ class StreamPushPayload {
   /// The call the push is about, as `<type>:<id>`.
   static const callCidKey = 'call_cid';
 
+  /// The id the server gave the ring a ringing push is for.
+  static const ringIdKey = 'ring_id';
+
   /// Who started the call.
   static const createdByIdKey = 'created_by_id';
 
@@ -47,6 +50,12 @@ class StreamPushPayload {
   /// The call [payload] is about, or null when it names none.
   static String? callCidOf(Map<String, dynamic> payload) =>
       payload[callCidKey] as String?;
+
+  /// The ring [payload] is for, or null when it names none.
+  static String? ringIdOf(Map<String, dynamic> payload) {
+    final ringId = payload[ringIdKey];
+    return ringId is String && ringId.isNotEmpty ? ringId : null;
+  }
 
   /// The call a ringing push is for, or null when [payload] is not one.
   ///

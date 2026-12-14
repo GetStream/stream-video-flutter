@@ -398,6 +398,13 @@ class CallData extends Equatable {
   /// Extra data associated with the call.
   final Map<String, Object?>? extraData;
 
+  /// The key [ringId] is kept under in [extraData], next to `callCid`.
+  static const ringIdExtraKey = 'ringId';
+
+  /// The id of the ring the native call UI shows, from the ring push, or
+  /// null when the push carried none. It travels inside `extra`.
+  String? get ringId => extraData?[ringIdExtraKey] as String?;
+
   /// Whether the user has accepted this call via the native notification UI.
   final bool isAccepted;
 

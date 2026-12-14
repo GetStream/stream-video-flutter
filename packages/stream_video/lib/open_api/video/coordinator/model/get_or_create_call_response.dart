@@ -24,6 +24,7 @@ class GetOrCreateCallResponse with _$GetOrCreateCallResponse {
     required this.members,
     this.membership,
     required this.ownCapabilities,
+    this.ringId,
   });
 
   @JsonKey(name: 'call')
@@ -43,6 +44,9 @@ class GetOrCreateCallResponse with _$GetOrCreateCallResponse {
 
   @JsonKey(name: 'own_capabilities')
   final List<OwnCapability> ownCapabilities;
+
+  @JsonKey(name: 'ring_id')
+  final String? ringId;
 
   Map<String, dynamic> toJson() => _$GetOrCreateCallResponseToJson(this);
 

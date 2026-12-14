@@ -4,6 +4,7 @@ export 'package:stream_core/stream_core.dart'
     show StreamApiError, StreamDateTimeConverter;
 
 export 'model/absent_metric.dart';
+export 'model/accept_call_request.dart';
 export 'model/accept_call_response.dart';
 export 'model/action.dart';
 export 'model/add_user_group_members_request.dart';

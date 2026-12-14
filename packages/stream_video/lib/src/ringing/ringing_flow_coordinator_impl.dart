@@ -135,7 +135,8 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     // In a edge case where call with the same CID as the incoming call is also an outgoing call
     // we want to use the same Call instance.
     if (_state.outgoingCall.value?.callCid.value == cid) {
-      _state.incomingCall.value = _state.outgoingCall.value;
+      _state.incomingCall.value = _state.outgoingCall.value
+        ?..updateRingId(event.ringId);
       return;
     }
 
@@ -151,7 +152,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       _logger.v(
         () => '[onCoordinatorEvent] reusing consumed call: $event',
       );
-      _state.incomingCall.value = consumedCall;
+      _state.incomingCall.value = consumedCall..updateRingId(event.ringId);
       return;
     }
 
@@ -160,6 +161,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         callCid: event.callCid,
         ringing: event.ringing,
         metadata: event.metadata,
+        ringId: event.ringId,
       ),
     );
     _state.ringingCalls[cid] = call;
@@ -272,6 +274,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       'consumeAndAcceptActiveCall',
       uuid: uuid,
       cid: cid,
+      ringId: calls.first.ringId,
       onCallAccepted: onCallAccepted,
       callPreferences: callPreferences,
       // During cold start, autoConnect may still be in progress so we need to
@@ -371,6 +374,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       'acceptIncomingCall',
       uuid: uuid,
       cid: cid,
+      ringId: event.data.ringId,
       onCallAccepted: onCallAccepted,
       callPreferences: callPreferences,
       connectFirst: false,
@@ -395,6 +399,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     String tag, {
     required String uuid,
     required String cid,
+    required String? ringId,
     required bool connectFirst,
     required bool joinAfter,
     void Function(Call)? onCallAccepted,
@@ -411,7 +416,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     }
 
     try {
-      final accepted = _state.locallyAcceptedCalls[cid];
+      final accepted = _state.locallyAcceptedCalls[cid]?..updateRingId(ringId);
       if (accepted != null) {
         _logger.v(() => '[$tag] already accepted: $cid');
         onCallAccepted?.call(accepted);
@@ -438,6 +443,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         uuid: uuid,
         cid: cid,
         preferences: callPreferences,
+        ringId: ringId,
       );
 
       if (consumeResult.isFailure) {
@@ -503,7 +509,11 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     final cid = event.data.callCid;
     if (uuid == null || cid == null) return;
 
-    return _handleIncomingCall(uuid: uuid, cid: cid);
+    return _handleIncomingCall(
+      uuid: uuid,
+      cid: cid,
+      ringId: event.data.ringId,
+    );
   }
 
   @override
@@ -528,13 +538,18 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         await _acceptDisplayedIncomingCall(
           uuid: uuid,
           cid: cid,
+          ringId: displayedCall.ringId,
           onCallAccepted: onCallAccepted,
           callPreferences: acceptCallPreferences,
         );
         continue;
       }
 
-      await _handleIncomingCall(uuid: uuid, cid: cid);
+      await _handleIncomingCall(
+        uuid: uuid,
+        cid: cid,
+        ringId: displayedCall.ringId,
+      );
     }
   }
 
@@ -543,6 +558,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   Future<void> _acceptDisplayedIncomingCall({
     required String uuid,
     required String cid,
+    required String? ringId,
     void Function(Call)? onCallAccepted,
     CallPreferences? callPreferences,
   }) async {
@@ -568,6 +584,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       'acceptIncomingCall',
       uuid: uuid,
       cid: cid,
+      ringId: ringId,
       onCallAccepted: onCallAccepted,
       callPreferences: callPreferences,
       connectFirst: false,
@@ -578,6 +595,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   Future<void> _handleIncomingCall({
     required String uuid,
     required String cid,
+    required String? ringId,
   }) async {
     // The same call can be reported by the incoming call event and by the
     // displayed calls verification at the same time.
@@ -587,7 +605,11 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     }
 
     try {
-      await _verifyAndConsumeIncomingCall(uuid: uuid, cid: cid);
+      await _verifyAndConsumeIncomingCall(
+        uuid: uuid,
+        cid: cid,
+        ringId: ringId,
+      );
     } finally {
       _handledIncomingCallCids.remove(cid);
     }
@@ -596,6 +618,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   Future<void> _verifyAndConsumeIncomingCall({
     required String uuid,
     required String cid,
+    required String? ringId,
   }) async {
     // The incoming call UI is already on screen at this point on iOS where the OS
     // requires the CallKit call to be reported as soon as the VoIP push is
@@ -645,6 +668,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       uuid: uuid,
       cid: cid,
       metadata: metadata,
+      ringId: ringId,
     );
 
     final incomingCall = consumeResult.getDataOrNull();
@@ -788,6 +812,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       uuid: uuid,
       cid: cid,
       metadata: metadata,
+      ringId: event.data.ringId,
     );
     final callToReject = call.getDataOrNull();
     if (callToReject == null) return;
@@ -835,6 +860,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     } else if (incomingCall?.callCid.value == cid) {
       final status = incomingCall?.state.value.status;
       if (status is CallStatusIncoming && !status.acceptedByMe) {
+        incomingCall?.updateRingId(event.data.ringId);
         final result = await incomingCall?.reject(
           reason: CallRejectReason.callEnded(),
           initiator: LeaveInitiator.callkit,
@@ -996,6 +1022,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
             callCid: callCid,
             hasVideo: hasVideo != 'false',
             ringTimeout: ringTimeout,
+            ringId: StreamPushPayload.ringIdOf(payload),
           ),
         );
         return true;
@@ -1097,8 +1124,11 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     required String cid,
     CallPreferences? preferences,
     CallMetadata? metadata,
+    String? ringId,
   }) async {
-    _logger.d(() => '[consumeIncomingCall] uuid: $uuid, cid: $cid');
+    _logger.d(
+      () => '[consumeIncomingCall] uuid: $uuid, cid: $cid, ringId: $ringId',
+    );
     final manager = _pushNotificationManager();
     if (manager == null) {
       return const Result.failure(
@@ -1114,6 +1144,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       if (preferences != null) {
         existingCall.updateCallPreferences(preferences);
       }
+      existingCall.updateRingId(ringId);
       return Result.success(existingCall);
     }
 
@@ -1135,6 +1166,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         if (preferences != null) {
           cached.updateCallPreferences(preferences);
         }
+        cached.updateRingId(ringId);
         return Result.success(cached);
       }
     }
@@ -1144,6 +1176,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         callCid: callCid,
         ringing: true,
         metadata: callMetadata,
+        ringId: ringId,
       ),
       preferences: preferences ?? _options.defaultCallPreferences,
     );

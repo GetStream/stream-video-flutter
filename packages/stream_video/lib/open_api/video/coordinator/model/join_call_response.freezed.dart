@@ -39,6 +39,8 @@ mixin _$JoinCallResponse {
             ) &&
             (identical(other.playback, _this.playback) ||
                 other.playback == _this.playback) &&
+            (identical(other.ringId, _this.ringId) ||
+                other.ringId == _this.ringId) &&
             (identical(other.statsOptions, _this.statsOptions) ||
                 other.statsOptions == _this.statsOptions));
   }
@@ -56,6 +58,7 @@ mixin _$JoinCallResponse {
       _this.membership,
       const DeepCollectionEquality().hash(_this.ownCapabilities),
       _this.playback,
+      _this.ringId,
       _this.statsOptions,
     );
   }
@@ -63,6 +66,6 @@ mixin _$JoinCallResponse {
   @override
   String toString() {
     final _this = this as JoinCallResponse;
-    return 'JoinCallResponse(call: ${_this.call}, created: ${_this.created}, credentials: ${_this.credentials}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities}, playback: ${_this.playback}, statsOptions: ${_this.statsOptions})';
+    return 'JoinCallResponse(call: ${_this.call}, created: ${_this.created}, credentials: ${_this.credentials}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities}, playback: ${_this.playback}, ringId: ${_this.ringId}, statsOptions: ${_this.statsOptions})';
   }
 }

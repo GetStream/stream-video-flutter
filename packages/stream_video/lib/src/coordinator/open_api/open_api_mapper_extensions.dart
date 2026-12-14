@@ -57,6 +57,7 @@ StreamVideoEvent? coordinatorEventFromJson(
         video: event.video,
         sessionId: event.sessionId,
         createdAt: event.createdAt,
+        ringId: event.ringId,
       );
     case EventType.callAccepted:
       final event = open.CallAcceptedEvent.fromJson(json);

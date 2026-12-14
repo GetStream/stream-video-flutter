@@ -29,6 +29,7 @@ class _AppManager extends PushNotificationManager {
     String? callerName,
     bool hasVideo = true,
     Duration? ringTimeout,
+    String? ringId,
   }) async {}
 
   @override
