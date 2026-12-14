@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 // ignore: implementation_imports
-import 'package:stream_video/src/core/client_state.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_video_push_notification/src/manager/native_call_controller.dart';
 import 'package:stream_video_push_notification/src/manager/ringing_event_broadcaster.dart';
