@@ -16,22 +16,17 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
   /// Buffers the track [trackIdPrefix]:[trackType] as published. A track
   /// whose media arrived first keeps what that recorded, such as being
   /// received, as for a participant already known.
-  void addPendingTrack(
-    String trackIdPrefix,
-    SfuTrackType trackType, {
-    bool muted = false,
-  }) {
+  void addPendingTrack(String trackIdPrefix, SfuTrackType trackType) {
     final pendingForPrefix = _pendingRemoteTracks.putIfAbsent(
       trackIdPrefix,
       () => {},
     );
     pendingForPrefix[trackType] =
-        pendingForPrefix[trackType]?.copyWith(muted: muted) ??
-        TrackState.remote(muted: muted) as RemoteTrackState;
+        pendingForPrefix[trackType]?.copyWith(muted: false) ??
+        (TrackState.remote() as RemoteTrackState);
 
     _logger.d(
-      () =>
-          '[addPendingTrack] Buffered: $trackIdPrefix:$trackType (muted: $muted)',
+      () => '[addPendingTrack] Buffered: $trackIdPrefix:$trackType',
     );
   }
 
