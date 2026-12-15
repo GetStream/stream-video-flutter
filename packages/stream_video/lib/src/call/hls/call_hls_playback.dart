@@ -183,8 +183,12 @@ class CallHlsPlayback {
 
   /// Plays the audio on the output device [deviceId], or the default one
   /// when null; a later player plays on it too. Throws, and keeps the
-  /// previous output, when the player fails to switch.
+  /// previous output, when the player fails to switch, and throws
+  /// [UnsupportedError] when the players follow the system's route.
   Future<void> setAudioOutput(String? deviceId) async {
+    if (!_playerFactory.choosesAudioOutput) {
+      throw UnsupportedError('the HLS player follows the system audio route');
+    }
     final previous = _audioOutputId;
     _audioOutputId = deviceId;
     final player = this.player;
@@ -232,7 +236,8 @@ class CallHlsPlayback {
         _fail(session, _playerError(error));
       },
     );
-    if (_audioOutputId case final deviceId?) {
+    if (_audioOutputId case final deviceId?
+        when _playerFactory.choosesAudioOutput) {
       _run('audioOutput', player.setAudioOutput(deviceId));
     }
     if (_muted) _run('mute', player.setMuted(true));
@@ -390,7 +395,9 @@ class CallHlsPlayback {
   }
 
   void _followAudioOutput(String? deviceId) {
-    if (deviceId == _audioOutputId) return;
+    if (!_playerFactory.choosesAudioOutput || deviceId == _audioOutputId) {
+      return;
+    }
     _audioOutputId = deviceId;
     final player = this.player;
     if (player != null) _run('audioOutput', player.setAudioOutput(deviceId));

@@ -36,6 +36,11 @@ final class StreamHlsPlayerFactory extends HlsPlayerFactory {
       ? isWebHlsSupported
       : _supportedPlatforms.contains(defaultTargetPlatform);
 
+  /// Only the web player chooses its audio output; the native players follow
+  /// the system's route.
+  @override
+  bool get choosesAudioOutput => kIsWeb;
+
   @override
   StreamHlsPlayer create({required String playlistUrl}) {
     if (kIsWeb) return createWebHlsPlayer(playlistUrl);

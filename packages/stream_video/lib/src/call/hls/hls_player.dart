@@ -20,6 +20,10 @@ abstract base class HlsPlayerFactory {
   /// asks for HLS.
   bool get isSupported;
 
+  /// Whether its players play on the audio output the call chooses, through
+  /// [HlsPlayer.setAudioOutput]. The others follow the system's route.
+  bool get choosesAudioOutput => false;
+
   /// Creates a player for [playlistUrl]. It does not load anything until
   /// [HlsPlayer.start] is called.
   HlsPlayer create({required String playlistUrl});
@@ -63,9 +67,10 @@ abstract base class HlsPlayer {
   Future<void> setMuted(bool muted);
 
   /// Plays the audio on the output device [deviceId], or the default one
-  /// when null. Only the web player chooses its output; the native players
-  /// follow the system's route.
-  Future<void> setAudioOutput(String? deviceId);
+  /// when null. Throws [UnsupportedError] unless the factory
+  /// [HlsPlayerFactory.choosesAudioOutput].
+  Future<void> setAudioOutput(String? deviceId) async =>
+      throw UnsupportedError('this HLS player follows the system audio route');
 
   /// The numbers for the playback stats, as they are now.
   Future<HlsPlayerMetrics> metrics();

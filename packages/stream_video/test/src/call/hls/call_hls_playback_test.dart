@@ -993,6 +993,17 @@ void main() {
       );
       expect(playerFactory.last.audioOutput, 'speaker-1');
     });
+
+    test('throws when the players follow the system route', () async {
+      playerFactory = FakeHlsPlayerFactory(choosesAudioOutput: false);
+      final playback = createPlayback()..start();
+
+      await expectLater(
+        playback.setAudioOutput('speaker-2'),
+        throwsUnsupportedError,
+      );
+      expect(playerFactory.last.audioOutput, isNull);
+    });
   });
 
   test('isHttpsUrl accepts only absolute https URLs', () {

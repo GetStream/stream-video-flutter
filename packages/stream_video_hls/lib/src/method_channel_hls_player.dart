@@ -176,10 +176,6 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
   @override
   Future<void> setMuted(bool muted) => _call('setMuted', {'muted': muted});
 
-  /// The native players follow the system's audio route.
-  @override
-  Future<void> setAudioOutput(String? deviceId) async {}
-
   @override
   Widget buildVideo(BoxFit fit) {
     return ValueListenableBuilder<int?>(

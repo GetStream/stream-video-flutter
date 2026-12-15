@@ -738,6 +738,26 @@ void main() {
       expect(player.audioOutput, 'speaker-2');
     });
 
+    test('choosing an audio output fails where the player follows the '
+        'system route', () async {
+      useFactory(
+        playerFactory = FakeHlsPlayerFactory(choosesAudioOutput: false),
+      );
+      final call = harness.buildCall();
+      await call.join(enableHlsPlayback: true);
+      const speaker = RtcMediaDevice(
+        id: 'speaker-2',
+        label: 'Speaker 2',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+
+      final result = await call.setAudioOutputDevice(speaker);
+
+      expect(result.isFailure, isTrue);
+      expect(call.state.value.audioOutputDevice, isNot(speaker));
+      expect(playerFactory.last.audioOutput, isNull);
+    });
+
     test('the coordinator participant count is applied', () async {
       harness.coordinatorEvents.emit(
         StreamCallSessionParticipantCountUpdatedEvent(
