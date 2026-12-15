@@ -178,9 +178,11 @@ void main() {
     });
 
     test('a connect while disconnect is closing keeps its socket', () async {
+      final closes = <int?>[];
       webSocket = TestWebSocket(
         'ws://<local-ip>:8800',
         webSocketChannelConnector: newChannelProvider,
+        onCloseCallback: (code, _) => closes.add(code),
       );
       await webSocket.connect();
       final closing = Completer<void>();
@@ -190,12 +192,22 @@ void main() {
 
       final disconnecting = webSocket.disconnect();
       await webSocket.connect();
+      // The old socket finishes closing after the new one is open, and
+      // doesn't report to it.
+      await servers[0].close();
+      await Future<void>.delayed(Duration.zero);
       closing.complete();
       await disconnecting;
+      expect(closes, isEmpty);
 
       verifyNever(() => sinks[1].close(any(), any()));
       webSocket.send('still here');
       verify(() => sinks[1].add('still here')).called(1);
+
+      // The current socket closing still does.
+      await servers[1].close();
+      await Future<void>.delayed(Duration.zero);
+      expect(closes, [1006]);
     });
   });
 }

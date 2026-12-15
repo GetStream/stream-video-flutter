@@ -142,8 +142,13 @@ abstract class StreamWebSocket with ConnectionStateMixin {
       _wsSubscription = ws.stream.listen(
         onMessage,
         onError: onError,
-        // The socket that closed, which may no longer be the current one.
-        onDone: () => onClose(ws.closeCode, ws.closeReason),
+        onDone: () {
+          // A socket that [disconnect] was still closing when a newer
+          // [connect] started has nothing to report to the new connection.
+          if (identical(_ws, ws) || !_socketWanted) {
+            onClose(ws.closeCode, ws.closeReason);
+          }
+        },
       );
       return const Result.success(none);
     } catch (error, stackTrace) {
