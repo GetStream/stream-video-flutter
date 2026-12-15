@@ -253,6 +253,8 @@ internal class HlsTexturePlayer(
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
             if (videoSize.width <= 0 || videoSize.height <= 0) return
+            // Decodes into buffers of the stream's size rather than the producer's default.
+            surfaceProducer.setSize(videoSize.width, videoSize.height)
             val width = (videoSize.width * videoSize.pixelWidthHeightRatio).roundToInt()
             events.success(
                 mapOf("event" to "videoSize", "width" to width, "height" to videoSize.height),

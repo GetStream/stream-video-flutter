@@ -51,7 +51,14 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "start" -> player.start()
             "pause" -> player.pause()
             "resume" -> player.resume()
-            "setMuted" -> player.setMuted(call.argument<Boolean>("muted") == true)
+            "setMuted" -> {
+                val muted = call.argument<Boolean>("muted")
+                if (muted == null) {
+                    result.error("bad_arguments", "No muted flag", null)
+                    return
+                }
+                player.setMuted(muted)
+            }
             "metrics" -> {
                 result.success(player.metrics())
                 return
