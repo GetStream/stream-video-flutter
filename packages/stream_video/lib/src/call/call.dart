@@ -2729,6 +2729,25 @@ class Call {
             return;
           }
 
+          // The network wait outlasted the fast-reconnect deadline, so the
+          // SFU has dropped this session and a fast reconnect can only time
+          // out. Rejoin instead, starting over so the rejoin waits for a
+          // stable network first. The deadline runs from when the reconnect
+          // started; a zero deadline means the SFU never sent one.
+          final elapsed = DateTime.now().difference(reconnectStartTime);
+          if (_reconnectStrategy == SfuReconnectionStrategy.fast &&
+              _fastReconnectDeadline > Duration.zero &&
+              elapsed > _fastReconnectDeadline) {
+            _logger.i(
+              () =>
+                  '[reconnect] past the fast-reconnect deadline '
+                  '(elapsed: $elapsed, deadline: $_fastReconnectDeadline), '
+                  'rejoining',
+            );
+            _reconnectStrategy = SfuReconnectionStrategy.rejoin;
+            continue;
+          }
+
           unawaited(_sfuStatsReporter?.sendSfuStats());
 
           final joinReason = triggeredByNetwork
