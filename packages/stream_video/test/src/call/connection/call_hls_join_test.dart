@@ -416,6 +416,17 @@ void main() {
       expect(call.state.value.playbackType, const PlaybackType.webRtc());
     });
 
+    test('a player that cannot be created leaves the playlist URL out of '
+        'the join failure', () async {
+      playerFactory.createError = StateError('no player for $_playlistUrl');
+      final call = harness.buildCall();
+
+      final result = await call.join(enableHlsPlayback: true);
+
+      expect('$result', contains('no player for <url>'));
+      expect('$result', isNot(contains(_playlistUrl)));
+    });
+
     test('answering a join that a leave overtook plays nothing', () async {
       answerGate = Completer<void>();
       final call = harness.buildCall();

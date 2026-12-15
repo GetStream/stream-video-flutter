@@ -1400,13 +1400,9 @@ class CallConnectionCoordinator {
       _hls = null;
       unawaited(hls.dispose());
       // The grant comes without SFU credentials, so there is nothing to
-      // retry with.
+      // retry with. No cause: the error itself may print the playlist URL.
       return JoinGiveUp(
-        StreamVideoExceptionWithCause(
-          message: message,
-          cause: error,
-          stackTrace: stackTrace,
-        ),
+        StreamVideoException(message: message, stackTrace: stackTrace),
         stackTrace,
       );
     }
