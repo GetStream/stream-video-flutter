@@ -738,6 +738,27 @@ void main() {
       expect(player.audioOutput, 'speaker-2');
     });
 
+    test(
+      'an audio output from the connect options reaches the player',
+      () async {
+        const speaker = RtcMediaDevice(
+          id: 'speaker-3',
+          label: 'Speaker 3',
+          kind: RtcMediaDeviceKind.audioOutput,
+        );
+        final call = harness.buildCall();
+
+        await call.join(
+          enableHlsPlayback: true,
+          connectOptions: const CallConnectOptions(audioOutputDevice: speaker),
+        );
+        await pumpEventQueue();
+
+        expect(call.state.value.audioOutputDevice, speaker);
+        expect(playerFactory.last.audioOutput, 'speaker-3');
+      },
+    );
+
     test('choosing an audio output fails where the player follows the '
         'system route', () async {
       useFactory(

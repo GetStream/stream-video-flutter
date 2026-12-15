@@ -386,7 +386,15 @@ class CallHlsPlayback {
   Future<void> _resumeBlocked() async {
     final session = _session;
     if (_disposed || session == null || _paused) return;
-    await session.player.resume();
+    try {
+      await session.player.resume();
+    } catch (error, stackTrace) {
+      // Other blocked sources resume from the same gesture.
+      _logger.e(
+        () => '[resumeBlocked] resuming the player failed: $error\n$stackTrace',
+      );
+      return;
+    }
     // The call left, or the player was replaced, while it resumed.
     if (_disposed || !identical(session, _session)) return;
     // The player reports a new block when the browser still refuses.

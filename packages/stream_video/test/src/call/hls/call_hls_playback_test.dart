@@ -865,6 +865,18 @@ void main() {
       expect(blocked, hasLength(2));
     });
 
+    test('a resume that throws stays blocked and does not throw', () async {
+      createWithBlocked().start();
+      final player = playerFactory.last;
+      await player.start();
+      player.emit(const HlsPlayerAutoplayBlocked());
+
+      player.controlError = StateError('no resume');
+      await blocked.single!();
+
+      expect(blocked, hasLength(1));
+    });
+
     test('a resume that outlives the call leaves the state alone', () async {
       final playback = createWithBlocked()..start();
       final player = playerFactory.last;

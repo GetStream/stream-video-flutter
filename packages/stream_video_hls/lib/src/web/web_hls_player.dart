@@ -636,21 +636,30 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     if (_disposed) return;
     _lifecycle = _Lifecycle.disposed;
     final video = _video;
-    _hls?.destroy();
+    final hls = _hls;
     _hls = null;
-    if (video != null) {
-      _cancelFrame(video);
-      for (final (type, function) in _listeners) {
-        video.removeEventListener(type, function);
-      }
-      video
-        ..pause()
-        ..removeAttribute('src')
-        ..load()
-        ..remove();
-    }
-    _listeners.clear();
     _video = null;
+    try {
+      hls?.destroy();
+      if (video != null) {
+        _cancelFrame(video);
+        for (final (type, function) in _listeners) {
+          video.removeEventListener(type, function);
+        }
+        video
+          ..pause()
+          ..removeAttribute('src')
+          ..load();
+      }
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[dispose] tearing down the player failed: $error\n$stackTrace',
+      );
+    } finally {
+      // The hidden element leaves the page even when a step above threw.
+      video?.remove();
+      _listeners.clear();
+    }
     await _events.close();
     final frame = _frame.value;
     _frame.value = null;
