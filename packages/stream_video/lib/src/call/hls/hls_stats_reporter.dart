@@ -240,7 +240,8 @@ class HlsStatsReporter {
     _sampling = true;
     final HLSPlaybackStats stats;
     try {
-      stats = await _sample();
+      // A failed read repeats the last metrics rather than reporting zeros.
+      stats = await _sample(fallback: _lastMetrics);
     } finally {
       _sampling = false;
     }

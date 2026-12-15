@@ -268,6 +268,28 @@ void main() {
     });
   });
 
+  test('a stats report repeats the last metrics when a read fails', () {
+    fakeAsync((async) {
+      player.nextMetrics = const HlsPlayerMetrics(width: 640, height: 360);
+      create(
+        options: const StatsOptions(
+          enableRtcStats: false,
+          reportingIntervalMs: 5000,
+          enableHlsStats: true,
+          reportingHlsIntervalMs: 1000,
+        ),
+      ).start();
+      async.elapse(const Duration(seconds: 1));
+      expect(sent.last.stats?.width, 640);
+
+      player.onMetrics = () => throw StateError('gone');
+      async.elapse(const Duration(seconds: 1));
+
+      expect(sent.last.type, ReportHLSStatsRequestType.stats);
+      expect(sent.last.stats?.width, 640);
+    });
+  });
+
   test('a slow metrics read skips the ticks that come meanwhile', () {
     fakeAsync((async) {
       var reads = 0;
