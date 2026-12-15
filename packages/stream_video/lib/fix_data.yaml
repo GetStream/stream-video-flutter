@@ -836,3 +836,29 @@ transforms:
     changes:
       - kind: "rename"
         newName: "DisconnectReasonNativeCallEnded"
+
+  - title: "replace NoiseCancellationSettingsMode with FeatureActivationMode"
+    date: "2026-12-11"
+    element:
+      uris:
+        [
+          "package:stream_video/src/models/call_settings.dart",
+          "package:stream_video/stream_video.dart",
+        ]
+      typedef: "NoiseCancellationSettingsMode"
+    changes:
+      - kind: "rename"
+        newName: "FeatureActivationMode"
+
+  - title: "replace NoiceCancellationSettingsMode with FeatureActivationMode"
+    date: "2026-12-11"
+    element:
+      uris:
+        [
+          "package:stream_video/src/models/call_settings.dart",
+          "package:stream_video/stream_video.dart",
+        ]
+      typedef: "NoiceCancellationSettingsMode"
+    changes:
+      - kind: "rename"
+        newName: "FeatureActivationMode"
