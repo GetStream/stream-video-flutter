@@ -50,8 +50,9 @@ class StreamHlsVideoRenderer extends StatelessWidget {
   final VideoFit videoFit;
 
   /// Whether iOS moves the video to a picture-in-picture window when the app
-  /// goes to the background. The app needs the `audio` background mode. On
-  /// Android, the livestream UI shows the video in its own window.
+  /// goes to the background, for which the app needs the `audio` background
+  /// mode, and whether Chrome and Edge open one when the user switches tabs.
+  /// On Android, the livestream UI shows the video in its own window.
   final bool enablePictureInPicture;
 
   static PlaybackType _playbackType(CallState state) => state.playbackType;
