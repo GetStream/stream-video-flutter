@@ -296,6 +296,8 @@ class _LivestreamContentState extends State<LivestreamContent> {
                 call: call,
                 hls: hls,
                 videoFit: widget.videoFit,
+                pictureInPictureConfiguration:
+                    widget.pictureInPictureConfiguration,
               );
             },
           );

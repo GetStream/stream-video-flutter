@@ -468,3 +468,60 @@ private final class FakeBinaryMessenger: NSObject, FlutterBinaryMessenger {
   ) -> FlutterBinaryMessengerConnection { 0 }
   func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
 }
+
+final class HlsUserPausedTests: XCTestCase {
+
+  func testThePictureInPictureWindowsButtonsPauseAndPlayForTheViewer() {
+    XCTAssertTrue(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: true, recovering: false, interrupted: false)
+    )
+    XCTAssertFalse(
+      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: true, recovering: false, interrupted: false)
+    )
+    XCTAssertTrue(
+      hlsUserPaused(
+        true,
+        timeControlStatus: .waitingToPlayAtSpecifiedRate,
+        itemReady: true,
+        pictureInPictureActive: true,
+        recovering: false,
+        interrupted: false
+      )
+    )
+  }
+
+  func testAPauseWhileRecoveringOrInterruptedIsNotTheViewers() {
+    XCTAssertFalse(
+      hlsUserPaused(
+        false,
+        timeControlStatus: .paused,
+        itemReady: true,
+        pictureInPictureActive: true,
+        recovering: true,
+        interrupted: false
+      )
+    )
+    XCTAssertFalse(
+      hlsUserPaused(
+        false,
+        timeControlStatus: .paused,
+        itemReady: true,
+        pictureInPictureActive: true,
+        recovering: false,
+        interrupted: true
+      )
+    )
+  }
+
+  func testOtherPausesAreNotTheViewers() {
+    XCTAssertFalse(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: false, recovering: false, interrupted: false)
+    )
+    XCTAssertFalse(
+      hlsUserPaused(false, timeControlStatus: .paused, itemReady: false, pictureInPictureActive: true, recovering: false, interrupted: false)
+    )
+    XCTAssertTrue(
+      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: false, recovering: false, interrupted: false)
+    )
+  }
+}
