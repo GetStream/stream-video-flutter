@@ -93,6 +93,7 @@ void main() {
       statsReporter: () => null,
       tracer: tracer,
       logTag: 'test',
+      isLeavingOrClosed: () => false,
     );
   });
 

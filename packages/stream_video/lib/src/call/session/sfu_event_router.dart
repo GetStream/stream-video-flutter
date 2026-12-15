@@ -33,11 +33,8 @@ class SfuEventRouter {
     required this._statsReporter,
     required this._tracer,
     required String logTag,
-    bool Function()? isLeavingOrClosed,
-  }) : _isLeavingOrClosed = isLeavingOrClosed ?? _never,
-       _logger = taggedLogger(tag: logTag);
-
-  static bool _never() => false;
+    required this._isLeavingOrClosed,
+  }) : _logger = taggedLogger(tag: logTag);
 
   final CallStateNotifier _stateManager;
   final RtcManager? Function() _rtcManager;
