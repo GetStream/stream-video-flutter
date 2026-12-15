@@ -333,6 +333,23 @@ void main() {
       );
     });
 
+    test('leaves URLs out of a failure message', () {
+      expect(
+        parseHlsPlayerEvent({
+          'event': 'failed',
+          'code': 'IO_BAD_HTTP_STATUS',
+          'message': 'HTTP 404 for https://cdn.example.com/live.m3u8?sig=abc',
+        }),
+        const HlsPlayerFailed(
+          HlsPlaybackError(
+            reason: HlsPlaybackErrorReason.source,
+            code: 'IO_BAD_HTTP_STATUS',
+            message: 'HTTP 404 for <url>',
+          ),
+        ),
+      );
+    });
+
     test('fills in a failure without its details', () {
       expect(
         parseHlsPlayerEvent({'event': 'failed'}),

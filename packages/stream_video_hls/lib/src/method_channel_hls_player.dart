@@ -93,7 +93,7 @@ base class MethodChannelHlsPlayer extends HlsPlayer {
           HlsPlaybackError(
             reason: HlsPlaybackErrorReason.other,
             code: 'player_unavailable',
-            message: '$error',
+            message: _redactUrls(error),
           ),
         ),
       );
@@ -152,7 +152,7 @@ base class MethodChannelHlsPlayer extends HlsPlayer {
           HlsPlaybackError(
             reason: HlsPlaybackErrorReason.other,
             code: 'player_error',
-            message: '$error',
+            message: _redactUrls(error),
           ),
         ),
       );
@@ -241,7 +241,10 @@ HlsPlayerEvent? parseHlsPlayerEvent(Map<Object?, Object?> raw) {
         HlsPlaybackError(
           reason: hlsErrorReasonOf(code),
           code: code,
-          message: raw['message'] as String?,
+          message: switch (raw['message']) {
+            final String message => _redactUrls(message),
+            _ => null,
+          },
         ),
       );
     case final event:
@@ -299,3 +302,9 @@ HlsPlayerMetrics parseHlsPlayerMetrics(Map<String, Object?> raw) {
         : DateTime.fromMillisecondsSinceEpoch(programDateTimeMs),
   );
 }
+
+/// [error] as text, with every URL replaced by `<url>`: a playlist URL may
+/// carry a signature, and [HlsPlayerFailed] messages reach call state.
+String _redactUrls(Object error) => '$error'.replaceAll(_url, '<url>');
+
+final _url = RegExp(r'\b[a-z][a-z0-9+.-]*://\S+', caseSensitive: false);
