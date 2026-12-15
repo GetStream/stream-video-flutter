@@ -250,6 +250,7 @@ void main() {
           ..rtcUpdateSubscriberTrack(
             trackIdPrefix: 'remote-track-123',
             trackType: SfuTrackType.video,
+            receivedMediaId: 'stream-1/track-1',
           )
           ..sfuTrackPublished(
             SfuTrackPublishedEvent(
@@ -275,6 +276,7 @@ void main() {
                 as RemoteTrackState;
         expect(videoTrack.subscribed, isTrue);
         expect(videoTrack.received, isTrue);
+        expect(videoTrack.receivedMediaId, 'stream-1/track-1');
         expect(videoTrack.muted, isFalse);
       },
     );
