@@ -17,6 +17,16 @@ dependencies:
 
 On Android the package needs `minSdk` 23 or higher.
 
+On iOS, add the `audio` background mode to `Info.plist` to keep the livestream's audio playing
+while the app is in the background:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
 Register the player when you create the client:
 
 ```dart
@@ -29,6 +39,24 @@ StreamVideo(
 );
 ```
 
+## Usage
+
+### With `LivestreamPlayer`
+
+Pass `hls` to `LivestreamPlayer`. It joins with HLS playback enabled, and shows the HLS video when
+the backend sends the viewer to HLS, or the WebRTC video otherwise:
+
+```dart
+LivestreamPlayer(
+  call: call,
+  hls: const LivestreamHlsOptions(
+    videoBuilder: StreamHlsVideoRenderer.builder,
+  ),
+);
+```
+
+### In a custom UI
+
 Join with HLS playback enabled:
 
 ```dart
@@ -38,4 +66,4 @@ await call.join(enableHlsPlayback: true);
 `call.state.value.playbackType` tells whether the viewer got WebRTC or HLS. On HLS, show the
 stream with `StreamHlsVideoRenderer(call: call)`; the call has no participants to render.
 
-Without this package, or without `enableHlsPlayback`, the call always joins over WebRTC.
+Without this package, or without `hls` or `enableHlsPlayback`, the call always joins over WebRTC.
