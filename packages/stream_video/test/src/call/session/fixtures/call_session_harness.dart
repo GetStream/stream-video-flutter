@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/protobuf/video/sfu/event/events.pb.dart'
     as sfu_events;
 import 'package:stream_video/protobuf/video/sfu/models/models.pb.dart'

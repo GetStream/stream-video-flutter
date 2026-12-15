@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/webrtc/e2ee/call_e2ee.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';

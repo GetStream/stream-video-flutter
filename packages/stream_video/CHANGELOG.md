@@ -5,7 +5,6 @@
 ### ⚠️ Breaking
 
 - **Pure Dart.** `stream_video` no longer depends on Flutter or `stream_webrtc_flutter`. Flutter apps depend on `stream_video_flutter`, which registers the `WebRtcEngine` and `StreamVideoPlatform` this package needs. A test that creates calls has to set `WebRtcEngine.instance` itself.
-- **Exports.** The barrel re-exports `stream_core`, `dio` and the generated API models, so generic names such as `Response`, `Filter` or `Sort` can clash with an app's own or another package's. Hide the ones that clash.
 - **Users.** `User` comes from `stream_core`: `UserInfo` is no longer wrapped (`user.info` is gone, fields are flat), `extraData` is `custom`, `name` is non-null and falls back to the id, `User.regular` is removed, `User.guest` takes the id positionally and `UserType.authenticated` is `UserType.regular`.
 - **Tokens.** `UserToken.jwt(...)` is `UserToken(...)` and always validates the `user_id` claim. `TokenProvider.from` is removed: pass `userToken`, `tokenLoader` and `onTokenUpdated` to `StreamVideo`. `onTokenUpdated` is no longer awaited, and for a static token it runs on first use and after every refresh.
 - **Connection.** A coordinator connection whose token cannot be loaded, or whose token or API key the server refuses, is closed as an authentication failure instead of being retried forever. The error is on `CoordinatorDisconnectedEvent.apiError`.
@@ -56,6 +55,7 @@
 - `sortParticipants`, `byPriority` and a `…Priority` for every sorting criterion: participants on screen keep their place, and one who is off screen takes the tile with the least claim to it.
 - The caller of a ringing call polls the ring state when the accept or reject event does not arrive (`StreamVideoOptions.ringStatePolling`).
 - `Call.dispose()`, `Call.currentUser`, `Call.liveDurationStream`, `Call.isAudioProcessorConfigured` and `CallState.isRingingWithVideo`.
+- Types that public members already used are exported: `ClientState` and its connection states (`StateConnected`, `StateFailed` and related), `LatencySettings`, `SdpPolicy` with `SdpMunging`, `SdpType` and `SdpLine`, and `CallParticipantPin`.
 - `RetryConfig.rpcTimeout`: coordinator requests time out, after 10 seconds by default.
 - `StreamCallScreenShareFailedEvent`, `StreamCallStatsReportReadyEvent`, `CallPermission.sendData`, `AudioRouteChangedEvent.reason` and `ScreenShareConstraints.systemPickerSourceId`.
 
