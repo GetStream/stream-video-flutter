@@ -2,19 +2,19 @@
 
 ### ⚠️ Breaking
 
-- [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
-- [Android] An app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the Android WebRTC build is only published to that repository.
-- [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
-- `NoiseCancellationAudioProcessor.isEnabled` and `deviceSupportsAdvancedAudioProcessing` throw on a native error, and `setEnabled(true)` throws where noise cancellation is not supported.
-- `NoiseCancellationAudioProcessor` is a `final class`.
+- **Android WebRTC classes.** They moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
+- **Android artifact.** The plugin uses `io.getstream:stream-video-android-noise-cancellation:3.0.1` instead of `stream-video-android-noise-cancellation-libwebrtc`; remove any Gradle dependency or exclusion that names the old one.
+- **Android Maven repository.** An app that declares its repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the Android WebRTC build is only published to that repository.
+- **iOS build.** CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
+- **`NoiseCancellationAudioProcessor`.** It is a `final class`, so it cannot be subclassed or mocked. Its methods return plain values instead of a `Result` and throw on a native error, and `setEnabled(true)` throws `UnsupportedError` where noise cancellation is not supported. Passing it to `StreamVideoOptions(audioProcessor:)` is unchanged.
+
+### 🔄 Changed
+
+- The package no longer depends on `stream_video`, and requires `stream_webrtc_flutter` `^5.0.0`.
 
 ### 🐞 Fixed
 
 - [iOS] Added the missing `FlutterFramework` dependency to the Swift package.
-
-### 🔄 Changed
-
-- The package no longer depends on `stream_video`.
 
 ## 1.8.0
 

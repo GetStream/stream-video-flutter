@@ -13,7 +13,7 @@
 * **Breaking:** [iOS/macOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 * Added `NativeWebRtcEngine`, the `WebRtcEngine` of the native platforms.
 * The end-to-end encryption types moved to `stream_webrtc_interface`; this package still exports them.
-* **Breaking:** `EncryptionManager.create` needs a registered `WebRtcEngine` and throws `UnsupportedError` on web; `isSupported` is false without one.
+* **Breaking:** `EncryptionManager.create` needs a registered `WebRtcEngine`; `isSupported` is false without one. On web it throws `UnsupportedError` only in a browser without encoded transforms.
 * The native engine's audio renderers do nothing; the platform plays remote audio.
 * Added `platformEvents.createSpeechActivityDetector`, which detects speech while the microphone is muted on Android, iOS, macOS and the browser.
 * The README lists the native audio and video processing hooks as public API.
