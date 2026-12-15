@@ -10,6 +10,7 @@ import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 import 'package:web/web.dart' as web;
 
+import '../redact_urls.dart';
 import '../stream_hls_player.dart';
 import 'hls_js.dart';
 
@@ -402,7 +403,11 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     _hls?.stopLoad();
     _add(
       HlsPlayerFailed(
-        HlsPlaybackError(reason: reason, code: code, message: message),
+        HlsPlaybackError(
+          reason: reason,
+          code: code,
+          message: message == null ? null : redactUrls(message),
+        ),
       ),
     );
   }

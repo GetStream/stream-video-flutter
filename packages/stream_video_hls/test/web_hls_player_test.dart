@@ -187,6 +187,24 @@ void main() {
     expect(failed.error.reason, HlsPlaybackErrorReason.decoder);
   });
 
+  test('a failure message leaves URLs out', () async {
+    final throwingClass = globalContext.callMethod<JSFunction>(
+      'eval'.toJS,
+      '''
+(class {
+  static isSupported() { return true; }
+  constructor() { throw new Error('no playlist at $_url?sig=1'); }
+})'''
+          .toJS,
+    );
+    await startPlayer(loadHlsJs: () async => throwingClass as HlsJsClass);
+
+    final failed = events.whereType<HlsPlayerFailed>().single;
+    expect(failed.error.code, 'startFailed');
+    expect(failed.error.message, contains('no playlist at <url>'));
+    expect(failed.error.message, isNot(contains('sig=1')));
+  });
+
   test('a missing playlist fails as a source error', () async {
     await startPlayer();
     final hls = lastHls();

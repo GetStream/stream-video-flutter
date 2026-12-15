@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/stream_video.dart';
 
+import 'redact_urls.dart';
 import 'stream_hls_player.dart';
 
 /// The channel of the native HLS players.
@@ -98,7 +99,7 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
           HlsPlaybackError(
             reason: HlsPlaybackErrorReason.other,
             code: 'player_unavailable',
-            message: _redactUrls(error),
+            message: redactUrls(error),
           ),
         ),
       );
@@ -160,7 +161,7 @@ base class MethodChannelHlsPlayer extends StreamHlsPlayer {
           HlsPlaybackError(
             reason: HlsPlaybackErrorReason.other,
             code: 'player_error',
-            message: _redactUrls(error),
+            message: redactUrls(error),
           ),
         ),
       );
@@ -277,7 +278,7 @@ HlsPlayerEvent? parseHlsPlayerEvent(Map<Object?, Object?> raw) {
           reason: hlsErrorReasonOf(code),
           code: code,
           message: switch (raw['message']) {
-            final String message => _redactUrls(message),
+            final String message => redactUrls(message),
             _ => null,
           },
         ),
@@ -337,9 +338,3 @@ HlsPlayerMetrics parseHlsPlayerMetrics(Map<String, Object?> raw) {
         : DateTime.fromMillisecondsSinceEpoch(programDateTimeMs),
   );
 }
-
-/// [error] as text, with every URL replaced by `<url>`: a playlist URL may
-/// carry a signature, and [HlsPlayerFailed] messages reach call state.
-String _redactUrls(Object error) => '$error'.replaceAll(_url, '<url>');
-
-final _url = RegExp(r'\b[a-z][a-z0-9+.-]*://\S+', caseSensitive: false);
