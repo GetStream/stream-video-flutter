@@ -41,9 +41,9 @@ class CallHlsPlayback {
   /// the timer; resuming starts it over.
   static const defaultStallTimeout = Duration(seconds: 30);
 
-  /// How much further behind the live edge than where it started playback
-  /// may fall, such as after a stall or an interruption, before it jumps
-  /// back to the live edge.
+  /// How much further behind the live edge than the closest it played to it
+  /// playback may fall, such as after a stall or an interruption, before it
+  /// jumps back to the live edge.
   static const liveEdgeTolerance = Duration(seconds: 6);
 
   final Duration loadTimeout;
@@ -267,8 +267,8 @@ class CallHlsPlayback {
     }
   }
 
-  /// Jumps back to the live edge when [session] plays further behind it
-  /// than [liveEdgeTolerance] past where it first played.
+  /// Jumps back to the live edge when [session] plays more than
+  /// [liveEdgeTolerance] further behind it than the closest it played.
   Future<void> _catchUpIfBehind(_HlsPlayerSession session) async {
     final HlsPlayerMetrics metrics;
     try {
@@ -284,12 +284,16 @@ class CallHlsPlayback {
     }
     final offsetMs = metrics.liveEdgeOffsetMs;
     if (offsetMs == null) return;
-    final startMs = session.liveEdgeStartOffsetMs ??= offsetMs;
-    if (offsetMs - startMs <= liveEdgeTolerance.inMilliseconds) return;
+    final closestMs = session.closestLiveEdgeOffsetMs;
+    if (closestMs == null || offsetMs < closestMs) {
+      session.closestLiveEdgeOffsetMs = offsetMs;
+      return;
+    }
+    if (offsetMs - closestMs <= liveEdgeTolerance.inMilliseconds) return;
     _logger.i(() => '[catchUp] ${offsetMs}ms behind the live edge, jumping');
-    // The next play measures from the live edge again: the offset the jump
-    // lands at varies with the playlist's segment length.
-    session.liveEdgeStartOffsetMs = null;
+    // The next play measures from where the jump lands: the offset it lands
+    // at varies with the playlist's segment length.
+    session.closestLiveEdgeOffsetMs = null;
     _run('catchUp', session.player.resume());
   }
 
@@ -488,9 +492,9 @@ class _HlsPlayerSession {
   /// The state the player last reported.
   HlsPlaybackState? state;
 
-  /// How far behind the live edge the player first played, the reference
-  /// for falling behind.
-  int? liveEdgeStartOffsetMs;
+  /// The closest to the live edge the player played, the reference for
+  /// falling behind. A player can start far behind it, and seek closer.
+  int? closestLiveEdgeOffsetMs;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions

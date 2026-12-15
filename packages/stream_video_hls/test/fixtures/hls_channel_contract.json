@@ -31,7 +31,8 @@
     "firstFrame": [],
     "videoSize": ["width", "height"],
     "recoverableError": ["code"],
-    "failed": ["code", "message"]
+    "failed": ["code", "message"],
+    "warning": ["message"]
   },
   "states": ["loading", "playing", "buffering", "seeking", "paused", "ended"]
 }
