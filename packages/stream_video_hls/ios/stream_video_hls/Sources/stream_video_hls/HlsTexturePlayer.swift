@@ -552,6 +552,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
 
     private func didChangeTimeControlStatus() {
         guard lifecycle != .released else { return }
+        // iOS does not always send the end of an interruption; playing again
+        // means it is over.
+        if player.timeControlStatus == .playing { interrupted = false }
         userPaused = hlsUserPaused(
             userPaused,
             timeControlStatus: player.timeControlStatus,
