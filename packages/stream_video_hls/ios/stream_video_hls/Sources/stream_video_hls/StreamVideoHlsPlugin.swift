@@ -37,7 +37,7 @@ public class StreamVideoHlsPlugin: NSObject, FlutterPlugin {
             return
         }
         if call.method == "isPictureInPictureSupported" {
-            result(AVPictureInPictureController.isPictureInPictureSupported())
+            result(HlsTexturePlayer.supportsPictureInPicture)
             return
         }
         guard let playerId = (arguments?["playerId"] as? NSNumber)?.int64Value,

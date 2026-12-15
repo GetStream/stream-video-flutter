@@ -134,12 +134,20 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     /// on the same player, kept at a 1-point size in the key window's root
     /// view, as the controller needs a layer on screen. Without a key window
     /// yet, it is set up once a window becomes key.
+    /// Whether this device can show the picture-in-picture window. The
+    /// window only starts automatically from iOS 14.2, and nothing else starts
+    /// it, so earlier versions count as unsupported.
+    static var supportsPictureInPicture: Bool {
+        guard #available(iOS 14.2, *) else { return false }
+        return AVPictureInPictureController.isPictureInPictureSupported()
+    }
+
     func setPictureInPictureEnabled(_ enabled: Bool) throws {
         guard enabled else {
             stopPictureInPicture()
             return
         }
-        guard AVPictureInPictureController.isPictureInPictureSupported() else {
+        guard Self.supportsPictureInPicture else {
             throw PictureInPictureError.unsupported
         }
         guard setUpPictureInPicture() else {
