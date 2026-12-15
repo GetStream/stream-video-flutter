@@ -202,11 +202,11 @@ void main() {
       expect(stateManager.callState.ringId, 'ring-2');
     });
 
-    test('a ring without a ring id keeps the one held', () async {
+    test('a newer ring without a ring id clears the one held', () async {
       await router.route(ring(ringId: 'ring-1'));
       await router.route(ring());
 
-      expect(stateManager.callState.ringId, 'ring-1');
+      expect(stateManager.callState.ringId, isNull);
     });
   });
 }

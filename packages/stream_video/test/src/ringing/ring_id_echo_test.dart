@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_video/src/core/client_state.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../test_helpers.dart';
@@ -222,6 +223,16 @@ void main() {
       ).called(1);
     });
 
+    test('a newer ring without a ring id clears it', () async {
+      ring(ringId: 'ring-1');
+      final call = ring();
+
+      expect(call.state.value.ringId, isNull);
+      await call.accept();
+
+      verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+    });
+
     test('leaving the call forgets the ring id', () async {
       final call = ring(ringId: 'ring-1');
 
@@ -328,18 +339,35 @@ void main() {
       ).called(1);
     });
 
-    test('the push names the ring of a call the ring event built', () async {
-      final call = ring();
-      ringing().observeCallAcceptRingingEvent();
-
-      nativeEvents.add(ActionCallAccept(data: nativeCall(ringId: 'ring-1')));
-      await pumpEventQueue();
+    test('the push names the ring of a call only the push built', () async {
+      when(push.activeCalls).thenAnswer(
+        (_) async => [nativeCall(ringId: 'ring-1')],
+      );
+      final call = (await ringing().consumeIncomingCall(
+        uuid: uuid,
+        cid: cid,
+        ringId: 'ring-1',
+      )).getDataOrNull()!;
 
       expect(call.state.value.ringId, 'ring-1');
-      verify(
-        () => fixture.client.acceptCall(cid: callCid, ringId: 'ring-1'),
-      ).called(1);
     });
+
+    test(
+      'an id-less ring event is not refilled from the native screen',
+      () async {
+        // A newer ring without an id cleared it; the native call still holds
+        // the older ring's id, which must not be sent.
+        ring(ringId: 'ring-1');
+        final call = ring();
+        ringing().observeCallAcceptRingingEvent();
+
+        nativeEvents.add(ActionCallAccept(data: nativeCall(ringId: 'ring-1')));
+        await pumpEventQueue();
+
+        expect(call.state.value.ringId, isNull);
+        verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+      },
+    );
 
     test(
       'a newer ring event wins over the push id the native screen keeps',
@@ -382,7 +410,13 @@ void main() {
     test('an end on the native call screen sends its ring id', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
       addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
-      ring();
+      // A call the push built, before any ring event names its ring.
+      final call = (await ringing().consumeIncomingCall(
+        uuid: uuid,
+        cid: cid,
+      )).getDataOrNull()!;
+      (fixture.streamVideo.state as MutableClientState).incomingCall.value =
+          call;
       ringing().observeCallEndedRingingEvent();
 
       nativeEvents.add(ActionCallEnded(data: nativeCall(ringId: 'ring-1')));

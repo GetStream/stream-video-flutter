@@ -136,7 +136,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     // we want to use the same Call instance.
     if (_state.outgoingCall.value?.callCid.value == cid) {
       _state.incomingCall.value = _state.outgoingCall.value
-        ?..updateRingId(event.ringId);
+        ?..updateRingIdFromRing(event.ringId);
       return;
     }
 
@@ -152,7 +152,8 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       _logger.v(
         () => '[onCoordinatorEvent] reusing consumed call: $event',
       );
-      _state.incomingCall.value = consumedCall..updateRingId(event.ringId);
+      _state.incomingCall.value = consumedCall
+        ..updateRingIdFromRing(event.ringId);
       return;
     }
 
@@ -163,7 +164,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         metadata: event.metadata,
         ringId: event.ringId,
       ),
-    );
+    )..updateRingIdFromRing(event.ringId);
     _state.ringingCalls[cid] = call;
     _state.incomingCall.value = call;
   }

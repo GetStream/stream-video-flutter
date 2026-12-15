@@ -1061,6 +1061,12 @@ class Call {
   @internal
   void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
 
+  /// Takes the id of a newer ring of this call from a ring event; a ring
+  /// without one clears the id held.
+  @internal
+  void updateRingIdFromRing(String? ringId) =>
+      _stateManager.updateRingIdFromRing(ringId);
+
   /// Keeps [ringId] only when this call holds no ring id, for an id from the
   /// native call screen or a push, which can be older than the one held.
   @internal
