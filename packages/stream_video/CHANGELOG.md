@@ -99,6 +99,9 @@
 - Enabling the microphone fails, and releases it, when the call has no audio publish option.
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
+- `CallJoinedData` is no longer exported.
+- `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
+- `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
 
 ### ⚠️ Deprecated
 
@@ -168,6 +171,11 @@
 - Added `CallPreferences.audioInterruptionReaction` and `AudioInterruptionReaction`, what a call does while its audio is interrupted: nothing (the default), or turn the microphone off and back on when the interruption ends, unless the app changed it meanwhile.
 - Added `StreamCallScreenShareFailedEvent` with a `ScreenShareFailureReason`, delivered on `Call.callEvents` when an iOS broadcast that started could not be shared.
 - Added `Call.liveDurationStream`, how long the call has been live.
+- Added HLS playback for livestream viewers: `Call.join(enableHlsPlayback: true)` with a `StreamVideoOptions.hlsPlayerFactory` lets the backend send the viewer to HLS, reported in `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError`.
+- Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
+- Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
+- HLS playback sends its playback stats to the backend.
+- HLS playback works on the web.
 
 ### 🔄 Changed
 
@@ -203,6 +211,8 @@
 ### 🐞 Fixed
 
 - [Android] A headset that connects during a call now takes over its audio, as on iOS, and the call goes back to its default output once the headset disconnects.
+- [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
+- Joining a call that is already joined and leaving a call no longer log warnings, and closing the web screen share picker logs a warning instead of an error.
 - A call is left only once, also when the app leaves it after it ended or was rejected.
 - Call telemetry sent while a peer connection is still connecting is no longer rejected.
 - A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
@@ -289,6 +299,8 @@
 - A ringing call with `CallPreferences.dropIfAloneInRingingFlow` on no longer ends when the other participant rejoins or migrates.
 - An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
 - `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
+- Closing a call's subscriber no longer logs `#onTrackEnded` for every remote track it received during the call, including those of participants who had already left.
+- A remote video received again under the same track, such as a screen share after its publisher moved to another SFU, now shows the new video instead of freezing on the ended one.
 
 ## Upcoming (minor)
 

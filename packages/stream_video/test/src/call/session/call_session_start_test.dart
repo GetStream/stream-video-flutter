@@ -103,6 +103,9 @@ void main() {
       final track = MockRtcRemoteTrack();
       when(() => track.trackIdPrefix).thenReturn('alice-prefix');
       when(() => track.trackType).thenReturn(SfuTrackType.video);
+      when(
+        () => track.receivedMediaId,
+      ).thenReturn('alice-prefix-stream/${SfuTrackType.video}');
       when(() => track.isAudioTrack).thenReturn(false);
       when(track.start).thenAnswer((_) async {});
       // ignore: avoid_dynamic_calls
@@ -112,6 +115,7 @@ void main() {
         () => harness.stateManager.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'alice-prefix',
           trackType: SfuTrackType.video,
+          receivedMediaId: any(named: 'receivedMediaId'),
         ),
       ).called(1);
     });

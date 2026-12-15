@@ -2,6 +2,11 @@
 
 ### ✅ Added
 
+- Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
+- Added `livestreamPlaybackFailed`, `livestreamRetry`, `livestreamAutoplayBlocked`, `livestreamTapToPlay` and `livestreamPlay` to the localizations, in English and Dutch.
+- On HLS, the livestream UI's picture-in-picture window shows the HLS video in the stream's shape.
+- On the web, Chrome and Edge open an HLS livestream in a picture-in-picture window when the viewer switches tabs.
+- Added `copyWith` to `PictureInPictureConfiguration` and `AndroidPictureInPictureConfiguration`.
 - Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
 - Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
 - Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.
@@ -12,6 +17,10 @@
 - Added `callControlsRaiseHand` to the localizations, in English and Dutch.
 - Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
 - Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
+- Added picture-in-picture on the web, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
+- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`, to open and close the window from the call screen.
+- Added `pictureInPictureOpen` and `pictureInPictureClose` to the localizations, in English and Dutch.
+- Added `context.streamVideoTranslations`, the SDK's strings with an English fallback.
 - Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
 - Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
 - Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.
@@ -220,6 +229,7 @@
 
 ### 🔄 Changed
 
+- Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
 - The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
@@ -254,6 +264,8 @@
 
 ### 🐞 Fixed
 
+- [Android] Turning the lobby camera off with a background blur or image applied no longer logs a filter error.
+- `StreamIncomingVideoQualityButton` and `StreamDeviceSettings` no longer log an error when the quality cannot be sent while the call reconnects.
 - On web, the reported browser name and version are the browser's own, such as `Google Chrome` `158.0.8127.108`.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
@@ -314,6 +326,7 @@
 - The lobby no longer adds and drops people on another call's events.
 - [iOS] Picture-in-picture now opens in the video's aspect ratio and shows rotated video, such as the local camera, upright.
 - [iOS] A participant's video no longer stays black after returning from picture-in-picture.
+- [iOS] The picture-in-picture window no longer opens without a participant when the call has just been joined.
 - [Android] The picture-in-picture window now takes the aspect ratio of the video it shows, within Android's 2.39:1 limit, and reshapes when that video's size or orientation changes. It used to be 9:16 or 16:9 depending on how the phone was held. It still falls back to that when the video's size isn't known yet or a custom `callPictureInPictureWidgetBuilder` is set.
 - [Android] The picture-in-picture window animates in from the tile of the participant it shows, instead of showing the app's icon until the app draws in the small window.
 - The incoming call screen shows the microphone and camera as on when the call settings turn them on, as the call then joins. It used to show them off. Toggling the microphone there no longer makes the join turn the camera off and switch it to the front camera.

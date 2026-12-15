@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DailyAggregateCallsPerDayReportResponse {
-  /// Create a copy of DailyAggregateCallsPerDayReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DailyAggregateCallsPerDayReportResponseCopyWith<
-    DailyAggregateCallsPerDayReportResponse
-  >
-  get copyWith =>
-      _$DailyAggregateCallsPerDayReportResponseCopyWithImpl<
-        DailyAggregateCallsPerDayReportResponse
-      >(this as DailyAggregateCallsPerDayReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as DailyAggregateCallsPerDayReportResponse;
@@ -47,43 +35,5 @@ mixin _$DailyAggregateCallsPerDayReportResponse {
   String toString() {
     final _this = this as DailyAggregateCallsPerDayReportResponse;
     return 'DailyAggregateCallsPerDayReportResponse(date: ${_this.date}, report: ${_this.report})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DailyAggregateCallsPerDayReportResponseCopyWith<$Res> {
-  factory $DailyAggregateCallsPerDayReportResponseCopyWith(
-    DailyAggregateCallsPerDayReportResponse value,
-    $Res Function(DailyAggregateCallsPerDayReportResponse) _then,
-  ) = _$DailyAggregateCallsPerDayReportResponseCopyWithImpl;
-  @useResult
-  $Res call({String date, CallsPerDayReport report});
-}
-
-/// @nodoc
-class _$DailyAggregateCallsPerDayReportResponseCopyWithImpl<$Res>
-    implements $DailyAggregateCallsPerDayReportResponseCopyWith<$Res> {
-  _$DailyAggregateCallsPerDayReportResponseCopyWithImpl(this._self, this._then);
-
-  final DailyAggregateCallsPerDayReportResponse _self;
-  final $Res Function(DailyAggregateCallsPerDayReportResponse) _then;
-
-  /// Create a copy of DailyAggregateCallsPerDayReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? date = null, Object? report = null}) {
-    return _then(
-      DailyAggregateCallsPerDayReportResponse(
-        date: null == date
-            ? _self.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        report: null == report
-            ? _self.report
-            : report // ignore: cast_nullable_to_non_nullable
-                  as CallsPerDayReport,
-      ),
-    );
   }
 }

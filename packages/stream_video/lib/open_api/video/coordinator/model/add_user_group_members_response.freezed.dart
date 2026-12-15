@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AddUserGroupMembersResponse {
-  /// Create a copy of AddUserGroupMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AddUserGroupMembersResponseCopyWith<AddUserGroupMembersResponse>
-  get copyWith =>
-      _$AddUserGroupMembersResponseCopyWithImpl<AddUserGroupMembersResponse>(
-        this as AddUserGroupMembersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as AddUserGroupMembersResponse;
@@ -47,43 +36,5 @@ mixin _$AddUserGroupMembersResponse {
   String toString() {
     final _this = this as AddUserGroupMembersResponse;
     return 'AddUserGroupMembersResponse(duration: ${_this.duration}, userGroup: ${_this.userGroup})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AddUserGroupMembersResponseCopyWith<$Res> {
-  factory $AddUserGroupMembersResponseCopyWith(
-    AddUserGroupMembersResponse value,
-    $Res Function(AddUserGroupMembersResponse) _then,
-  ) = _$AddUserGroupMembersResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, UserGroupResponse? userGroup});
-}
-
-/// @nodoc
-class _$AddUserGroupMembersResponseCopyWithImpl<$Res>
-    implements $AddUserGroupMembersResponseCopyWith<$Res> {
-  _$AddUserGroupMembersResponseCopyWithImpl(this._self, this._then);
-
-  final AddUserGroupMembersResponse _self;
-  final $Res Function(AddUserGroupMembersResponse) _then;
-
-  /// Create a copy of AddUserGroupMembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? userGroup = freezed}) {
-    return _then(
-      AddUserGroupMembersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userGroup: freezed == userGroup
-            ? _self.userGroup
-            : userGroup // ignore: cast_nullable_to_non_nullable
-                  as UserGroupResponse?,
-      ),
-    );
   }
 }

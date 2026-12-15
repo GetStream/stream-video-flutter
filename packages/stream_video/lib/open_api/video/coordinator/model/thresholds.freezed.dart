@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Thresholds {
-  /// Create a copy of Thresholds
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ThresholdsCopyWith<Thresholds> get copyWith =>
-      _$ThresholdsCopyWithImpl<Thresholds>(this as Thresholds, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Thresholds;
@@ -44,54 +37,5 @@ mixin _$Thresholds {
   String toString() {
     final _this = this as Thresholds;
     return 'Thresholds(explicit: ${_this.explicit}, spam: ${_this.spam}, toxic: ${_this.toxic})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ThresholdsCopyWith<$Res> {
-  factory $ThresholdsCopyWith(
-    Thresholds value,
-    $Res Function(Thresholds) _then,
-  ) = _$ThresholdsCopyWithImpl;
-  @useResult
-  $Res call({
-    LabelThresholds? explicit,
-    LabelThresholds? spam,
-    LabelThresholds? toxic,
-  });
-}
-
-/// @nodoc
-class _$ThresholdsCopyWithImpl<$Res> implements $ThresholdsCopyWith<$Res> {
-  _$ThresholdsCopyWithImpl(this._self, this._then);
-
-  final Thresholds _self;
-  final $Res Function(Thresholds) _then;
-
-  /// Create a copy of Thresholds
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? explicit = freezed,
-    Object? spam = freezed,
-    Object? toxic = freezed,
-  }) {
-    return _then(
-      Thresholds(
-        explicit: freezed == explicit
-            ? _self.explicit
-            : explicit // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-        spam: freezed == spam
-            ? _self.spam
-            : spam // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-        toxic: freezed == toxic
-            ? _self.toxic
-            : toxic // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallsResponse {
-  /// Create a copy of QueryCallsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallsResponseCopyWith<QueryCallsResponse> get copyWith =>
-      _$QueryCallsResponseCopyWithImpl<QueryCallsResponse>(
-        this as QueryCallsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallsResponse;
@@ -53,61 +43,5 @@ mixin _$QueryCallsResponse {
   String toString() {
     final _this = this as QueryCallsResponse;
     return 'QueryCallsResponse(calls: ${_this.calls}, duration: ${_this.duration}, next: ${_this.next}, prev: ${_this.prev})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallsResponseCopyWith<$Res> {
-  factory $QueryCallsResponseCopyWith(
-    QueryCallsResponse value,
-    $Res Function(QueryCallsResponse) _then,
-  ) = _$QueryCallsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<CallStateResponseFields> calls,
-    String duration,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryCallsResponseCopyWithImpl<$Res>
-    implements $QueryCallsResponseCopyWith<$Res> {
-  _$QueryCallsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryCallsResponse _self;
-  final $Res Function(QueryCallsResponse) _then;
-
-  /// Create a copy of QueryCallsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? calls = null,
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryCallsResponse(
-        calls: null == calls
-            ? _self.calls
-            : calls // ignore: cast_nullable_to_non_nullable
-                  as List<CallStateResponseFields>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

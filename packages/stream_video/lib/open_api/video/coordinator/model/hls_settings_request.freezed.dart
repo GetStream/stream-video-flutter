@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$HLSSettingsRequest {
-  /// Create a copy of HLSSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HLSSettingsRequestCopyWith<HLSSettingsRequest> get copyWith =>
-      _$HLSSettingsRequestCopyWithImpl<HLSSettingsRequest>(
-        this as HLSSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as HLSSettingsRequest;
@@ -55,55 +45,5 @@ mixin _$HLSSettingsRequest {
   String toString() {
     final _this = this as HLSSettingsRequest;
     return 'HLSSettingsRequest(autoOn: ${_this.autoOn}, enabled: ${_this.enabled}, qualityTracks: ${_this.qualityTracks})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HLSSettingsRequestCopyWith<$Res> {
-  factory $HLSSettingsRequestCopyWith(
-    HLSSettingsRequest value,
-    $Res Function(HLSSettingsRequest) _then,
-  ) = _$HLSSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? autoOn,
-    bool? enabled,
-    List<HLSSettingsRequestQualityTracks> qualityTracks,
-  });
-}
-
-/// @nodoc
-class _$HLSSettingsRequestCopyWithImpl<$Res>
-    implements $HLSSettingsRequestCopyWith<$Res> {
-  _$HLSSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final HLSSettingsRequest _self;
-  final $Res Function(HLSSettingsRequest) _then;
-
-  /// Create a copy of HLSSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? autoOn = freezed,
-    Object? enabled = freezed,
-    Object? qualityTracks = null,
-  }) {
-    return _then(
-      HLSSettingsRequest(
-        autoOn: freezed == autoOn
-            ? _self.autoOn
-            : autoOn // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        qualityTracks: null == qualityTracks
-            ? _self.qualityTracks
-            : qualityTracks // ignore: cast_nullable_to_non_nullable
-                  as List<HLSSettingsRequestQualityTracks>,
-      ),
-    );
   }
 }

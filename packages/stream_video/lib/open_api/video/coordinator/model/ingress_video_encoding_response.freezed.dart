@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressVideoEncodingResponse {
-  /// Create a copy of IngressVideoEncodingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressVideoEncodingResponseCopyWith<IngressVideoEncodingResponse>
-  get copyWith =>
-      _$IngressVideoEncodingResponseCopyWithImpl<IngressVideoEncodingResponse>(
-        this as IngressVideoEncodingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressVideoEncodingResponse;
@@ -50,46 +39,5 @@ mixin _$IngressVideoEncodingResponse {
   String toString() {
     final _this = this as IngressVideoEncodingResponse;
     return 'IngressVideoEncodingResponse(layers: ${_this.layers}, source: ${_this.source})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressVideoEncodingResponseCopyWith<$Res> {
-  factory $IngressVideoEncodingResponseCopyWith(
-    IngressVideoEncodingResponse value,
-    $Res Function(IngressVideoEncodingResponse) _then,
-  ) = _$IngressVideoEncodingResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<IngressVideoLayerResponse> layers,
-    IngressSourceResponse source,
-  });
-}
-
-/// @nodoc
-class _$IngressVideoEncodingResponseCopyWithImpl<$Res>
-    implements $IngressVideoEncodingResponseCopyWith<$Res> {
-  _$IngressVideoEncodingResponseCopyWithImpl(this._self, this._then);
-
-  final IngressVideoEncodingResponse _self;
-  final $Res Function(IngressVideoEncodingResponse) _then;
-
-  /// Create a copy of IngressVideoEncodingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? layers = null, Object? source = null}) {
-    return _then(
-      IngressVideoEncodingResponse(
-        layers: null == layers
-            ? _self.layers
-            : layers // ignore: cast_nullable_to_non_nullable
-                  as List<IngressVideoLayerResponse>,
-        source: null == source
-            ? _self.source
-            : source // ignore: cast_nullable_to_non_nullable
-                  as IngressSourceResponse,
-      ),
-    );
   }
 }

@@ -37,6 +37,7 @@ void main() {
         stateNotifier.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'remote-track-123',
           trackType: SfuTrackType.video,
+          receivedMediaId: 'stream-1/track-1',
         );
 
         // Assert - Still no participants (track should be buffered)
@@ -84,6 +85,7 @@ void main() {
         expect(videoTrack.subscribed, true);
         expect(videoTrack.received, true);
         expect(videoTrack.muted, false);
+        expect(videoTrack.receivedMediaId, 'stream-1/track-1');
       },
     );
 
@@ -187,6 +189,7 @@ void main() {
         stateNotifier.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'remote-track-123',
           trackType: SfuTrackType.video,
+          receivedMediaId: 'stream-1/track-1',
         );
 
         // Assert - Still no participants (both events should be buffered)
@@ -215,6 +218,7 @@ void main() {
         expect(videoTrack.subscribed, true);
         expect(videoTrack.received, true);
         expect(videoTrack.muted, false);
+        expect(videoTrack.receivedMediaId, 'stream-1/track-1');
       },
     );
 
@@ -246,6 +250,7 @@ void main() {
         stateNotifier.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'remote-track-123',
           trackType: SfuTrackType.video,
+          receivedMediaId: 'stream-1/track-1',
         );
 
         stateNotifier.sfuTrackPublished(
@@ -260,6 +265,7 @@ void main() {
         stateNotifier.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'remote-track-123',
           trackType: SfuTrackType.screenShare,
+          receivedMediaId: 'stream-1/track-1',
         );
 
         // Assert - Still no participants
@@ -336,6 +342,7 @@ void main() {
         stateNotifier.rtcUpdateSubscriberTrack(
           trackIdPrefix: 'remote-track-123',
           trackType: SfuTrackType.video,
+          receivedMediaId: 'stream-1/track-1',
         );
 
         // Act - Participant left event (they never actually joined in our state)
@@ -708,6 +715,86 @@ void main() {
       expect(localTrackAfter.muted, localTrackBefore.muted);
       expect(localTrackAfter.sourceDevice, localTrackBefore.sourceDevice);
       expect(localTrackAfter.cameraPosition, localTrackBefore.cameraPosition);
+    });
+  });
+
+  group('a remote track received again under the same id', () {
+    late CallStateNotifier stateNotifier;
+
+    setUp(() {
+      stateNotifier = CallStateNotifier(
+        CallState(
+          callCid: StreamCallCid.from(
+            type: StreamCallType.defaultType(),
+            id: 'test-call',
+          ),
+          currentUserId: 'current-user',
+          preferences: DefaultCallPreferences(),
+        ),
+      );
+      final participant = SfuParticipant(
+        userId: 'remote-user',
+        userName: 'Remote User',
+        userImage: '',
+        sessionId: 'remote-session',
+        custom: const {},
+        customData: const {},
+        publishedTracks: [SfuTrackType.screenShare],
+        joinedAt: DateTime.now(),
+        trackLookupPrefix: 'remote-prefix',
+        connectionQuality: SfuConnectionQuality.excellent,
+        isSpeaking: false,
+        isDominantSpeaker: false,
+        audioLevel: 0,
+        roles: const [],
+        participantSource: SfuParticipantSource.webrtc,
+      );
+      stateNotifier
+        ..sfuParticipantJoined(
+          SfuParticipantJoinedEvent(
+            callCid: 'default:test-call',
+            participant: participant,
+          ),
+        )
+        ..sfuTrackPublished(
+          SfuTrackPublishedEvent(
+            userId: 'remote-user',
+            sessionId: 'remote-session',
+            trackType: SfuTrackType.screenShare,
+            participant: participant,
+          ),
+        );
+    });
+
+    tearDown(() => stateNotifier.dispose());
+
+    CallParticipantState receive(String receivedMediaId) {
+      stateNotifier.rtcUpdateSubscriberTrack(
+        trackIdPrefix: 'remote-prefix',
+        trackType: SfuTrackType.screenShare,
+        receivedMediaId: receivedMediaId,
+      );
+      return stateNotifier.state.callParticipants.single;
+    }
+
+    test('with new media changes the participant', () {
+      final first = receive('stream-1/track-1');
+      // The publisher migrated: same track, published in a new stream.
+      final second = receive('stream-2/track-1');
+
+      expect(second, isNot(first));
+      expect(
+        (second.publishedTracks[SfuTrackType.screenShare]! as RemoteTrackState)
+            .receivedMediaId,
+        'stream-2/track-1',
+      );
+    });
+
+    test('with the same media leaves the participant as it was', () {
+      final first = receive('stream-1/track-1');
+      final second = receive('stream-1/track-1');
+
+      expect(second, first);
     });
   });
 }

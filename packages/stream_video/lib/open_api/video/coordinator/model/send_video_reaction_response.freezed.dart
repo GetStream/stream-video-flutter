@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SendVideoReactionResponse {
-  /// Create a copy of SendVideoReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SendVideoReactionResponseCopyWith<SendVideoReactionResponse> get copyWith =>
-      _$SendVideoReactionResponseCopyWithImpl<SendVideoReactionResponse>(
-        this as SendVideoReactionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SendVideoReactionResponse;
@@ -46,43 +36,5 @@ mixin _$SendVideoReactionResponse {
   String toString() {
     final _this = this as SendVideoReactionResponse;
     return 'SendVideoReactionResponse(duration: ${_this.duration}, reaction: ${_this.reaction})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SendVideoReactionResponseCopyWith<$Res> {
-  factory $SendVideoReactionResponseCopyWith(
-    SendVideoReactionResponse value,
-    $Res Function(SendVideoReactionResponse) _then,
-  ) = _$SendVideoReactionResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, VideoReactionResponse reaction});
-}
-
-/// @nodoc
-class _$SendVideoReactionResponseCopyWithImpl<$Res>
-    implements $SendVideoReactionResponseCopyWith<$Res> {
-  _$SendVideoReactionResponseCopyWithImpl(this._self, this._then);
-
-  final SendVideoReactionResponse _self;
-  final $Res Function(SendVideoReactionResponse) _then;
-
-  /// Create a copy of SendVideoReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? reaction = null}) {
-    return _then(
-      SendVideoReactionResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        reaction: null == reaction
-            ? _self.reaction
-            : reaction // ignore: cast_nullable_to_non_nullable
-                  as VideoReactionResponse,
-      ),
-    );
   }
 }

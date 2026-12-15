@@ -5,7 +5,7 @@ inputs:
   flutter-version:
     description: "The Flutter version to install. Leave empty to use the latest for the channel."
     required: false
-    default: "3.47.8"
+    default: "3.50.3"
   flutter-channel:
     description: "The Flutter channel to install."
     required: false
@@ -70,6 +70,16 @@ runs:
         path: ${{ steps.flutter.outputs.PUB-CACHE-PATH }}
         key: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
         restore-keys: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-
+
+    # flutter-action unpacks the SDK with unzip, which Windows runner images
+    # from 20261207 no longer ship.
+    - name: 📦 Install unzip
+      if: ${{ runner.os == 'Windows' && steps.sdk-cache.outputs.cache-hit != 'true' }}
+      shell: pwsh
+      run: |
+        if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+          choco install unzip --yes --no-progress
+        }
 
     # Skips the download when the SDK was restored.
     - name: 🐦 Install Flutter
