@@ -200,7 +200,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         itemNotificationTokens.append(center.addObserver(
             forName: .AVPlayerItemNewErrorLogEntry, object: item, queue: .main
         ) { [weak self] _ in
-            guard let self, let entry = self.latestLoggedError(of: item) else { return }
+            guard let self, item === self.item, let entry = self.latestLoggedError(of: item) else { return }
             switch hlsLoggedErrorAction(
                 isTerminal: entry.isTerminal,
                 notFound: entry.notFound,
@@ -210,8 +210,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             case .fail:
                 self.fail(code: entry.name, message: entry.comment)
             case .reload:
-                self.reportRecoverable(entry.name)
-                self.recover(after: self.backoffDelay)
+                self.recoverFromError(entry.name)
             case .report:
                 self.reportRecoverable(entry.name)
             }
@@ -238,8 +237,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             if let error = item.error {
                 handle(error)
             } else {
-                reportRecoverable("IO_UNSPECIFIED")
-                recover(after: backoffDelay)
+                recoverFromError("IO_UNSPECIFIED")
             }
         default:
             break
@@ -271,6 +269,14 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             fail(code: code, message: error.localizedDescription)
             return
         }
+        recoverFromError(code)
+    }
+
+    /// Reports the error [code] and loads the stream again after the backoff,
+    /// once per item: a logged error and the item's failure can both report
+    /// the same one.
+    private func recoverFromError(_ code: String) {
+        guard recoveringFrom !== item else { return }
         reportRecoverable(code)
         recover(after: backoffDelay)
     }
