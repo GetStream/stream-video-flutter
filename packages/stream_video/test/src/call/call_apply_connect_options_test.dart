@@ -713,7 +713,7 @@ void main() {
               duration: joined.duration,
               statsOptions: joined.statsOptions,
               ownCapabilities: joined.ownCapabilities,
-              credentials: joined.credentials,
+              transport: joined.transport,
               metadata: CallMetadata(
                 cid: joined.metadata.cid,
                 details: joined.metadata.details,

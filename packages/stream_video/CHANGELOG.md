@@ -100,6 +100,9 @@
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
 - `ifInvisibleBy` takes a `ParticipantPriority` — a priority for one participant, higher first — instead of a `Comparator`, so passing it a comparator no longer compiles. Pass the priority of the same name: `ifInvisibleBy(dominantSpeakerPriority)` where you passed `ifInvisibleBy(dominantSpeaker)`, and likewise `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority(type)`, `byParticipantSourcePriority(sources)`, `byVideoIngressSourcePriority()` and `byRolePriority(roles)`. A comparator of your own has to be rewritten as a priority. There is no `dart fix` for it: the error is a wrong argument type, which `dart fix` does not act on.
+- `CallJoinedData` is no longer exported.
+- `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
+- `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
 
 ### ⚠️ Deprecated
 
@@ -169,6 +172,11 @@
 - Added `CallPreferences.audioInterruptionReaction` and `AudioInterruptionReaction`, what a call does while its audio is interrupted: nothing (the default), or turn the microphone off and back on when the interruption ends, unless the app changed it meanwhile.
 - Added `StreamCallScreenShareFailedEvent` with a `ScreenShareFailureReason`, delivered on `Call.callEvents` when an iOS broadcast that started could not be shared.
 - Added `Call.liveDurationStream`, how long the call has been live.
+- Added HLS playback for livestream viewers: `Call.join(enableHlsPlayback: true)` with a `StreamVideoOptions.hlsPlayerFactory` lets the backend send the viewer to HLS, reported in `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError`.
+- Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
+- Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
+- HLS playback sends its playback stats to the backend.
+- HLS playback works on the web.
 
 ### 🔄 Changed
 
@@ -203,6 +211,8 @@
 
 ### 🐞 Fixed
 
+- [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
+- Joining a call that is already joined and leaving a call no longer log warnings, and closing the web screen share picker logs a warning instead of an error.
 - A call is left only once, also when the app leaves it after it ended or was rejected.
 - Call telemetry sent while a peer connection is still connecting is no longer rejected.
 - A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.

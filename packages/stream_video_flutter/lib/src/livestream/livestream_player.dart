@@ -64,7 +64,8 @@ class LivestreamPlayer extends StatefulWidget {
   ///
   /// * [videoRendererBuilder] allows you to build a custom video renderer
   ///
-  /// * [allowDiagnostics] displays call diagnostics when the widget is double-tapped.
+  /// * [allowDiagnostics] displays call diagnostics when the widget is
+  ///   double-tapped, while the call plays over WebRTC.
   const LivestreamPlayer({
     super.key,
     required this.call,
@@ -97,6 +98,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.videoFit = VideoFit.adaptive,
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hls,
     this.leaveCallOnDispose = true,
   });
 
@@ -264,12 +266,21 @@ class LivestreamPlayer extends StatefulWidget {
   final VideoFit fullscreenVideoFit;
 
   /// Boolean to allow a user to double-tap a call to see diagnostic data.
+  /// Diagnostics are only shown over WebRTC: over HLS a double tap does
+  /// nothing.
   ///
   /// Defaults to false.
   final bool allowDiagnostics;
 
   /// Configuration for picture-in-picture mode.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
+
+  /// How the player shows a livestream the call plays over HLS. When set,
+  /// the backend may also send this viewer to HLS instead of WebRTC when the
+  /// player joins the call; that takes effect only with a
+  /// `StreamVideoOptions.hlsPlayerFactory`, such as `StreamHlsPlayerFactory`
+  /// from the `stream_video_hls` package.
+  final LivestreamHlsOptions? hls;
 
   @override
   State<LivestreamPlayer> createState() => _LivestreamPlayerState();
@@ -550,6 +561,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       layoutMode: widget.layoutMode,
       screenShareMode: widget.screenShareMode,
       pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
+      hls: widget.hls,
     );
 
     // Wrapped in both modes, so toggling fullscreen keeps the video's
@@ -570,43 +582,51 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       call,
     );
 
-    return GestureDetector(
-      onDoubleTap: () {
-        if (widget.allowDiagnostics) {
-          setState(() {
-            _isStatsVisible = !_isStatsVisible;
-          });
-        }
-      },
-      child: controls != null
-          // Custom controls take the toolbar's place over the video.
-          ? Stack(
-              children: [
-                SizedBox.expand(child: content),
-                controls,
-              ],
-            )
-          : StreamLivestreamTile(
-              call: call,
-              style: _fullscreen ? _fullscreenTileStyle(context) : null,
-              isFullscreen: _fullscreen,
-              showLiveIndicator: widget.showLiveIndicator,
-              showSpectatorsIndicator: widget.showParticipantCount,
-              includeAnonymousParticipants: widget.includeAnonymousParticipants,
-              showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
-              onFullscreenTapped: () {
-                if (widget.onFullscreenTapped != null) {
-                  widget.onFullscreenTapped?.call();
-                } else {
-                  setState(() {
-                    _fullscreen = !_fullscreen;
-                  });
-                }
-              },
-              child: content,
-            ),
+    final tile = controls != null
+        // Custom controls take the toolbar's place over the video.
+        ? Stack(
+            children: [
+              SizedBox.expand(child: content),
+              controls,
+            ],
+          )
+        : StreamLivestreamTile(
+            call: call,
+            style: _fullscreen ? _fullscreenTileStyle(context) : null,
+            isFullscreen: _fullscreen,
+            showLiveIndicator: widget.showLiveIndicator,
+            showSpectatorsIndicator: widget.showParticipantCount,
+            includeAnonymousParticipants: widget.includeAnonymousParticipants,
+            showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
+            onFullscreenTapped: () {
+              if (widget.onFullscreenTapped != null) {
+                widget.onFullscreenTapped?.call();
+              } else {
+                setState(() {
+                  _fullscreen = !_fullscreen;
+                });
+              }
+            },
+            child: content,
+          );
+
+    // The diagnostics show WebRTC stats, so a call on HLS has none. A
+    // double-tap recognizer holds every single tap, such as tap-to-pause on
+    // HLS, for the double-tap timeout, so it is only there when it toggles
+    // something.
+    return PartialCallStateBuilder(
+      call: call,
+      selector: _isHls,
+      builder: (context, isHls) => GestureDetector(
+        onDoubleTap: widget.allowDiagnostics && !isHls
+            ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+            : null,
+        child: tile,
+      ),
     );
   }
+
+  static bool _isHls(CallState state) => state.playbackType.isHls;
 
   /// Insets the toolbar by `md` at the start and `md - xs` at the end when
   /// the tile fills the screen, unless the theme sets its own padding. The
@@ -709,7 +729,10 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
           );
 
       _joinedCall = call;
-      final result = await call.join(connectOptions: connectOptions);
+      final result = await call.join(
+        connectOptions: connectOptions,
+        enableHlsPlayback: widget.hls != null,
+      );
       if (result case Failure(:final error)) {
         _logger.w(() => '[connect] failed: $error');
       } else {

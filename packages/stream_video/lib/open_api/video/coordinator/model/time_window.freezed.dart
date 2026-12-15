@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$TimeWindow {
-  /// Create a copy of TimeWindow
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TimeWindowCopyWith<TimeWindow> get copyWith =>
-      _$TimeWindowCopyWithImpl<TimeWindow>(this as TimeWindow, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as TimeWindow;
@@ -41,42 +34,5 @@ mixin _$TimeWindow {
   String toString() {
     final _this = this as TimeWindow;
     return 'TimeWindow(from: ${_this.from}, to: ${_this.to})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TimeWindowCopyWith<$Res> {
-  factory $TimeWindowCopyWith(
-    TimeWindow value,
-    $Res Function(TimeWindow) _then,
-  ) = _$TimeWindowCopyWithImpl;
-  @useResult
-  $Res call({String from, String to});
-}
-
-/// @nodoc
-class _$TimeWindowCopyWithImpl<$Res> implements $TimeWindowCopyWith<$Res> {
-  _$TimeWindowCopyWithImpl(this._self, this._then);
-
-  final TimeWindow _self;
-  final $Res Function(TimeWindow) _then;
-
-  /// Create a copy of TimeWindow
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? from = null, Object? to = null}) {
-    return _then(
-      TimeWindow(
-        from: null == from
-            ? _self.from
-            : from // ignore: cast_nullable_to_non_nullable
-                  as String,
-        to: null == to
-            ? _self.to
-            : to // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

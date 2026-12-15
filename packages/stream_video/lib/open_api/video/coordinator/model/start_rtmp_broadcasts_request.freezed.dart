@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartRTMPBroadcastsRequest {
-  /// Create a copy of StartRTMPBroadcastsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartRTMPBroadcastsRequestCopyWith<StartRTMPBroadcastsRequest>
-  get copyWith =>
-      _$StartRTMPBroadcastsRequestCopyWithImpl<StartRTMPBroadcastsRequest>(
-        this as StartRTMPBroadcastsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartRTMPBroadcastsRequest;
@@ -50,39 +39,5 @@ mixin _$StartRTMPBroadcastsRequest {
   String toString() {
     final _this = this as StartRTMPBroadcastsRequest;
     return 'StartRTMPBroadcastsRequest(broadcasts: ${_this.broadcasts})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartRTMPBroadcastsRequestCopyWith<$Res> {
-  factory $StartRTMPBroadcastsRequestCopyWith(
-    StartRTMPBroadcastsRequest value,
-    $Res Function(StartRTMPBroadcastsRequest) _then,
-  ) = _$StartRTMPBroadcastsRequestCopyWithImpl;
-  @useResult
-  $Res call({List<RTMPBroadcastRequest> broadcasts});
-}
-
-/// @nodoc
-class _$StartRTMPBroadcastsRequestCopyWithImpl<$Res>
-    implements $StartRTMPBroadcastsRequestCopyWith<$Res> {
-  _$StartRTMPBroadcastsRequestCopyWithImpl(this._self, this._then);
-
-  final StartRTMPBroadcastsRequest _self;
-  final $Res Function(StartRTMPBroadcastsRequest) _then;
-
-  /// Create a copy of StartRTMPBroadcastsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? broadcasts = null}) {
-    return _then(
-      StartRTMPBroadcastsRequest(
-        broadcasts: null == broadcasts
-            ? _self.broadcasts
-            : broadcasts // ignore: cast_nullable_to_non_nullable
-                  as List<RTMPBroadcastRequest>,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$TypingIndicatorsResponse {
-  /// Create a copy of TypingIndicatorsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TypingIndicatorsResponseCopyWith<TypingIndicatorsResponse> get copyWith =>
-      _$TypingIndicatorsResponseCopyWithImpl<TypingIndicatorsResponse>(
-        this as TypingIndicatorsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as TypingIndicatorsResponse;
@@ -44,39 +34,5 @@ mixin _$TypingIndicatorsResponse {
   String toString() {
     final _this = this as TypingIndicatorsResponse;
     return 'TypingIndicatorsResponse(enabled: ${_this.enabled})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TypingIndicatorsResponseCopyWith<$Res> {
-  factory $TypingIndicatorsResponseCopyWith(
-    TypingIndicatorsResponse value,
-    $Res Function(TypingIndicatorsResponse) _then,
-  ) = _$TypingIndicatorsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool enabled});
-}
-
-/// @nodoc
-class _$TypingIndicatorsResponseCopyWithImpl<$Res>
-    implements $TypingIndicatorsResponseCopyWith<$Res> {
-  _$TypingIndicatorsResponseCopyWithImpl(this._self, this._then);
-
-  final TypingIndicatorsResponse _self;
-  final $Res Function(TypingIndicatorsResponse) _then;
-
-  /// Create a copy of TypingIndicatorsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = null}) {
-    return _then(
-      TypingIndicatorsResponse(
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
   }
 }

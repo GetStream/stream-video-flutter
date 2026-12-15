@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$LocationResponse {
-  /// Create a copy of LocationResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $LocationResponseCopyWith<LocationResponse> get copyWith =>
-      _$LocationResponseCopyWithImpl<LocationResponse>(
-        this as LocationResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as LocationResponse;
@@ -53,55 +43,5 @@ mixin _$LocationResponse {
   String toString() {
     final _this = this as LocationResponse;
     return 'LocationResponse(continentCode: ${_this.continentCode}, countryIsoCode: ${_this.countryIsoCode}, subdivisionIsoCode: ${_this.subdivisionIsoCode})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $LocationResponseCopyWith<$Res> {
-  factory $LocationResponseCopyWith(
-    LocationResponse value,
-    $Res Function(LocationResponse) _then,
-  ) = _$LocationResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String continentCode,
-    String countryIsoCode,
-    String subdivisionIsoCode,
-  });
-}
-
-/// @nodoc
-class _$LocationResponseCopyWithImpl<$Res>
-    implements $LocationResponseCopyWith<$Res> {
-  _$LocationResponseCopyWithImpl(this._self, this._then);
-
-  final LocationResponse _self;
-  final $Res Function(LocationResponse) _then;
-
-  /// Create a copy of LocationResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? continentCode = null,
-    Object? countryIsoCode = null,
-    Object? subdivisionIsoCode = null,
-  }) {
-    return _then(
-      LocationResponse(
-        continentCode: null == continentCode
-            ? _self.continentCode
-            : continentCode // ignore: cast_nullable_to_non_nullable
-                  as String,
-        countryIsoCode: null == countryIsoCode
-            ? _self.countryIsoCode
-            : countryIsoCode // ignore: cast_nullable_to_non_nullable
-                  as String,
-        subdivisionIsoCode: null == subdivisionIsoCode
-            ? _self.subdivisionIsoCode
-            : subdivisionIsoCode // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

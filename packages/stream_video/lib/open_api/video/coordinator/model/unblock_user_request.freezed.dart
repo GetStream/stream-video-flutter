@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UnblockUserRequest {
-  /// Create a copy of UnblockUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnblockUserRequestCopyWith<UnblockUserRequest> get copyWith =>
-      _$UnblockUserRequestCopyWithImpl<UnblockUserRequest>(
-        this as UnblockUserRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UnblockUserRequest;
@@ -44,39 +34,5 @@ mixin _$UnblockUserRequest {
   String toString() {
     final _this = this as UnblockUserRequest;
     return 'UnblockUserRequest(userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnblockUserRequestCopyWith<$Res> {
-  factory $UnblockUserRequestCopyWith(
-    UnblockUserRequest value,
-    $Res Function(UnblockUserRequest) _then,
-  ) = _$UnblockUserRequestCopyWithImpl;
-  @useResult
-  $Res call({String userId});
-}
-
-/// @nodoc
-class _$UnblockUserRequestCopyWithImpl<$Res>
-    implements $UnblockUserRequestCopyWith<$Res> {
-  _$UnblockUserRequestCopyWithImpl(this._self, this._then);
-
-  final UnblockUserRequest _self;
-  final $Res Function(UnblockUserRequest) _then;
-
-  /// Create a copy of UnblockUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? userId = null}) {
-    return _then(
-      UnblockUserRequest(
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

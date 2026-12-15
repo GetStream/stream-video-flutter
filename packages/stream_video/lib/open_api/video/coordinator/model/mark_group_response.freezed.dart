@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MarkGroupResponse {
-  /// Create a copy of MarkGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MarkGroupResponseCopyWith<MarkGroupResponse> get copyWith =>
-      _$MarkGroupResponseCopyWithImpl<MarkGroupResponse>(
-        this as MarkGroupResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MarkGroupResponse;
@@ -52,43 +42,5 @@ mixin _$MarkGroupResponse {
   String toString() {
     final _this = this as MarkGroupResponse;
     return 'MarkGroupResponse(count: ${_this.count}, latestBy: ${_this.latestBy})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MarkGroupResponseCopyWith<$Res> {
-  factory $MarkGroupResponseCopyWith(
-    MarkGroupResponse value,
-    $Res Function(MarkGroupResponse) _then,
-  ) = _$MarkGroupResponseCopyWithImpl;
-  @useResult
-  $Res call({int count, List<MessageMarkerResponse> latestBy});
-}
-
-/// @nodoc
-class _$MarkGroupResponseCopyWithImpl<$Res>
-    implements $MarkGroupResponseCopyWith<$Res> {
-  _$MarkGroupResponseCopyWithImpl(this._self, this._then);
-
-  final MarkGroupResponse _self;
-  final $Res Function(MarkGroupResponse) _then;
-
-  /// Create a copy of MarkGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? count = null, Object? latestBy = null}) {
-    return _then(
-      MarkGroupResponse(
-        count: null == count
-            ? _self.count
-            : count // ignore: cast_nullable_to_non_nullable
-                  as int,
-        latestBy: null == latestBy
-            ? _self.latestBy
-            : latestBy // ignore: cast_nullable_to_non_nullable
-                  as List<MessageMarkerResponse>,
-      ),
-    );
   }
 }

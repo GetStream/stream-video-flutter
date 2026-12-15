@@ -40,10 +40,6 @@ class TelecomIntegrationTest {
     private val registeredCalls = mutableListOf<List<String>>()
 
     private val listener = object : TelecomIntegration.Listener {
-        override fun onIncomingCallRegistered() {
-            reported += "incoming registered"
-        }
-
         override fun onAnsweredBySystem(call: RingingCall) {
             reported += "answered ${call.id}"
         }
@@ -286,7 +282,7 @@ class TelecomIntegrationTest {
         repository.answer(CALL_ID, TelecomEventSource.APP)
         repository.answer(CALL_ID, TelecomEventSource.SYS)
 
-        assertEquals(listOf("incoming registered", "answered $CALL_ID"), reported)
+        assertEquals(listOf("answered $CALL_ID"), reported)
     }
 
     @Test
@@ -362,7 +358,7 @@ class TelecomIntegrationTest {
         repository.disconnect(CALL_ID, TelecomEventSource.APP)
         telecom.releaseIfIdle()
 
-        assertEquals(listOf("incoming registered"), reported)
+        assertEquals(emptyList<String>(), reported)
         assertTrue(repository.released)
     }
 
@@ -376,19 +372,6 @@ class TelecomIntegrationTest {
         telecom.answer(CALL_ID)
 
         assertEquals(emptyList<TelecomCallAction>(), repository.actions(CALL_ID))
-    }
-
-    @Test
-    fun `an incoming call is reported once it is registered, an outgoing one is not`() {
-        val telecom = integration().apply { init(enabled()) }
-        telecom.registerIncomingCall(call)
-        telecom.registerOutgoingCall(call.copy(id = "outgoing"))
-        assertEquals(emptyList<String>(), reported)
-
-        repository.completeRegistration(CALL_ID)
-        repository.completeRegistration("outgoing")
-
-        assertEquals(listOf("incoming registered"), reported)
     }
 
     // Queries and teardown.

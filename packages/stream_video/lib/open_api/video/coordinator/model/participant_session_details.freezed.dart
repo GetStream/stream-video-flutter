@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantSessionDetails {
-  /// Create a copy of ParticipantSessionDetails
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ParticipantSessionDetailsCopyWith<ParticipantSessionDetails> get copyWith =>
-      _$ParticipantSessionDetailsCopyWithImpl<ParticipantSessionDetails>(
-        this as ParticipantSessionDetails,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ParticipantSessionDetails;
@@ -64,79 +54,5 @@ mixin _$ParticipantSessionDetails {
   String toString() {
     final _this = this as ParticipantSessionDetails;
     return 'ParticipantSessionDetails(durationInSeconds: ${_this.durationInSeconds}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt}, publisherType: ${_this.publisherType}, roles: ${_this.roles}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ParticipantSessionDetailsCopyWith<$Res> {
-  factory $ParticipantSessionDetailsCopyWith(
-    ParticipantSessionDetails value,
-    $Res Function(ParticipantSessionDetails) _then,
-  ) = _$ParticipantSessionDetailsCopyWithImpl;
-  @useResult
-  $Res call({
-    int? durationInSeconds,
-    DateTime? joinedAt,
-    DateTime? leftAt,
-    String publisherType,
-    List<String> roles,
-    String userId,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$ParticipantSessionDetailsCopyWithImpl<$Res>
-    implements $ParticipantSessionDetailsCopyWith<$Res> {
-  _$ParticipantSessionDetailsCopyWithImpl(this._self, this._then);
-
-  final ParticipantSessionDetails _self;
-  final $Res Function(ParticipantSessionDetails) _then;
-
-  /// Create a copy of ParticipantSessionDetails
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? durationInSeconds = freezed,
-    Object? joinedAt = freezed,
-    Object? leftAt = freezed,
-    Object? publisherType = null,
-    Object? roles = null,
-    Object? userId = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      ParticipantSessionDetails(
-        durationInSeconds: freezed == durationInSeconds
-            ? _self.durationInSeconds
-            : durationInSeconds // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        joinedAt: freezed == joinedAt
-            ? _self.joinedAt
-            : joinedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        leftAt: freezed == leftAt
-            ? _self.leftAt
-            : leftAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        publisherType: null == publisherType
-            ? _self.publisherType
-            : publisherType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        roles: null == roles
-            ? _self.roles
-            : roles // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }
