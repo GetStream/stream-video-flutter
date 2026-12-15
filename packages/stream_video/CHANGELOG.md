@@ -211,6 +211,7 @@
 ### 🐞 Fixed
 
 - A participant's video no longer shows a placeholder when its media arrived before the participant and its track were known.
+- [Android] A headset that connects during a call now takes over its audio, as on iOS, and the call goes back to its default output once the headset disconnects.
 - [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
 - Joining a call that is already joined and leaving a call no longer log warnings, and closing the web screen share picker logs a warning instead of an error.
 - A call is left only once, also when the app leaves it after it ended or was rejected.
