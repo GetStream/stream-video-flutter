@@ -43,6 +43,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
 
     private var lifecycle = HlsLifecycle.created
     private var userPaused = false
+    /// Whether an audio interruption, such as a phone call, is in progress.
+    private var interrupted = false
     private var hasPlayed = false
     private var seeking = false
     private var sentFirstFrame = false
@@ -554,7 +556,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
             userPaused,
             timeControlStatus: player.timeControlStatus,
             itemReady: item?.status == .readyToPlay,
-            pictureInPictureActive: isPictureInPictureActive
+            pictureInPictureActive: isPictureInPictureActive,
+            recovering: recoveringFrom != nil,
+            interrupted: interrupted
         )
         reportState()
     }
@@ -635,6 +639,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
                 .flatMap(AVAudioSession.InterruptionType.init)
             let options = (info?[AVAudioSessionInterruptionOptionKey] as? UInt)
                 .map(AVAudioSession.InterruptionOptions.init)
+            self?.interrupted = type == .began
             guard type == .ended, options?.contains(.shouldResume) == true else { return }
             self?.resumeAfterSystemPause()
         })
@@ -759,14 +764,17 @@ enum HlsLifecycle {
 /// Whether the viewer paused the stream, once the player's time control
 /// status changed. While the picture-in-picture window is open, a pause or a
 /// play of a ready item comes from the window's buttons, so it is the
-/// viewer's.
+/// viewer's, unless the player is [recovering] from an error or an audio
+/// interruption is in progress: then the system paused it.
 func hlsUserPaused(
     _ userPaused: Bool,
     timeControlStatus: AVPlayer.TimeControlStatus,
     itemReady: Bool,
-    pictureInPictureActive: Bool
+    pictureInPictureActive: Bool,
+    recovering: Bool,
+    interrupted: Bool
 ) -> Bool {
-    guard pictureInPictureActive, itemReady else { return userPaused }
+    guard pictureInPictureActive, itemReady, !recovering, !interrupted else { return userPaused }
     switch timeControlStatus {
     case .paused: return true
     case .playing: return false
