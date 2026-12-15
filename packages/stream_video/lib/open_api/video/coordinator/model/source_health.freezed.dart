@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SourceHealth {
-  /// Create a copy of SourceHealth
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SourceHealthCopyWith<SourceHealth> get copyWith =>
-      _$SourceHealthCopyWithImpl<SourceHealth>(
-        this as SourceHealth,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SourceHealth;
@@ -60,60 +50,5 @@ mixin _$SourceHealth {
   String toString() {
     final _this = this as SourceHealth;
     return 'SourceHealth(coHostPeak: ${_this.coHostPeak}, deadAirS: ${_this.deadAirS}, interruptions: ${_this.interruptions}, publisherSessions: ${_this.publisherSessions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SourceHealthCopyWith<$Res> {
-  factory $SourceHealthCopyWith(
-    SourceHealth value,
-    $Res Function(SourceHealth) _then,
-  ) = _$SourceHealthCopyWithImpl;
-  @useResult
-  $Res call({
-    int coHostPeak,
-    int deadAirS,
-    List<SourceInterruption> interruptions,
-    List<PublisherSession> publisherSessions,
-  });
-}
-
-/// @nodoc
-class _$SourceHealthCopyWithImpl<$Res> implements $SourceHealthCopyWith<$Res> {
-  _$SourceHealthCopyWithImpl(this._self, this._then);
-
-  final SourceHealth _self;
-  final $Res Function(SourceHealth) _then;
-
-  /// Create a copy of SourceHealth
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? coHostPeak = null,
-    Object? deadAirS = null,
-    Object? interruptions = null,
-    Object? publisherSessions = null,
-  }) {
-    return _then(
-      SourceHealth(
-        coHostPeak: null == coHostPeak
-            ? _self.coHostPeak
-            : coHostPeak // ignore: cast_nullable_to_non_nullable
-                  as int,
-        deadAirS: null == deadAirS
-            ? _self.deadAirS
-            : deadAirS // ignore: cast_nullable_to_non_nullable
-                  as int,
-        interruptions: null == interruptions
-            ? _self.interruptions
-            : interruptions // ignore: cast_nullable_to_non_nullable
-                  as List<SourceInterruption>,
-        publisherSessions: null == publisherSessions
-            ? _self.publisherSessions
-            : publisherSessions // ignore: cast_nullable_to_non_nullable
-                  as List<PublisherSession>,
-      ),
-    );
   }
 }

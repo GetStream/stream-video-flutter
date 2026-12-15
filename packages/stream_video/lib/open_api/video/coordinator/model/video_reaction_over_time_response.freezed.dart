@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$VideoReactionOverTimeResponse {
-  /// Create a copy of VideoReactionOverTimeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoReactionOverTimeResponseCopyWith<VideoReactionOverTimeResponse>
-  get copyWith =>
-      _$VideoReactionOverTimeResponseCopyWithImpl<
-        VideoReactionOverTimeResponse
-      >(this as VideoReactionOverTimeResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as VideoReactionOverTimeResponse;
@@ -49,39 +39,5 @@ mixin _$VideoReactionOverTimeResponse {
   String toString() {
     final _this = this as VideoReactionOverTimeResponse;
     return 'VideoReactionOverTimeResponse(byMinute: ${_this.byMinute})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoReactionOverTimeResponseCopyWith<$Res> {
-  factory $VideoReactionOverTimeResponseCopyWith(
-    VideoReactionOverTimeResponse value,
-    $Res Function(VideoReactionOverTimeResponse) _then,
-  ) = _$VideoReactionOverTimeResponseCopyWithImpl;
-  @useResult
-  $Res call({List<CountByMinuteResponse>? byMinute});
-}
-
-/// @nodoc
-class _$VideoReactionOverTimeResponseCopyWithImpl<$Res>
-    implements $VideoReactionOverTimeResponseCopyWith<$Res> {
-  _$VideoReactionOverTimeResponseCopyWithImpl(this._self, this._then);
-
-  final VideoReactionOverTimeResponse _self;
-  final $Res Function(VideoReactionOverTimeResponse) _then;
-
-  /// Create a copy of VideoReactionOverTimeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? byMinute = freezed}) {
-    return _then(
-      VideoReactionOverTimeResponse(
-        byMinute: freezed == byMinute
-            ? _self.byMinute
-            : byMinute // ignore: cast_nullable_to_non_nullable
-                  as List<CountByMinuteResponse>?,
-      ),
-    );
   }
 }

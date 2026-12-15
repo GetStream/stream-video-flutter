@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DailyAggregateSDKUsageReportResponse {
-  /// Create a copy of DailyAggregateSDKUsageReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DailyAggregateSDKUsageReportResponseCopyWith<
-    DailyAggregateSDKUsageReportResponse
-  >
-  get copyWith =>
-      _$DailyAggregateSDKUsageReportResponseCopyWithImpl<
-        DailyAggregateSDKUsageReportResponse
-      >(this as DailyAggregateSDKUsageReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as DailyAggregateSDKUsageReportResponse;
@@ -47,43 +35,5 @@ mixin _$DailyAggregateSDKUsageReportResponse {
   String toString() {
     final _this = this as DailyAggregateSDKUsageReportResponse;
     return 'DailyAggregateSDKUsageReportResponse(date: ${_this.date}, report: ${_this.report})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DailyAggregateSDKUsageReportResponseCopyWith<$Res> {
-  factory $DailyAggregateSDKUsageReportResponseCopyWith(
-    DailyAggregateSDKUsageReportResponse value,
-    $Res Function(DailyAggregateSDKUsageReportResponse) _then,
-  ) = _$DailyAggregateSDKUsageReportResponseCopyWithImpl;
-  @useResult
-  $Res call({String date, SDKUsageReport report});
-}
-
-/// @nodoc
-class _$DailyAggregateSDKUsageReportResponseCopyWithImpl<$Res>
-    implements $DailyAggregateSDKUsageReportResponseCopyWith<$Res> {
-  _$DailyAggregateSDKUsageReportResponseCopyWithImpl(this._self, this._then);
-
-  final DailyAggregateSDKUsageReportResponse _self;
-  final $Res Function(DailyAggregateSDKUsageReportResponse) _then;
-
-  /// Create a copy of DailyAggregateSDKUsageReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? date = null, Object? report = null}) {
-    return _then(
-      DailyAggregateSDKUsageReportResponse(
-        date: null == date
-            ? _self.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        report: null == report
-            ? _self.report
-            : report // ignore: cast_nullable_to_non_nullable
-                  as SDKUsageReport,
-      ),
-    );
   }
 }

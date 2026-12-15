@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ThumbnailResponse {
-  /// Create a copy of ThumbnailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ThumbnailResponseCopyWith<ThumbnailResponse> get copyWith =>
-      _$ThumbnailResponseCopyWithImpl<ThumbnailResponse>(
-        this as ThumbnailResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ThumbnailResponse;
@@ -44,39 +34,5 @@ mixin _$ThumbnailResponse {
   String toString() {
     final _this = this as ThumbnailResponse;
     return 'ThumbnailResponse(imageUrl: ${_this.imageUrl})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ThumbnailResponseCopyWith<$Res> {
-  factory $ThumbnailResponseCopyWith(
-    ThumbnailResponse value,
-    $Res Function(ThumbnailResponse) _then,
-  ) = _$ThumbnailResponseCopyWithImpl;
-  @useResult
-  $Res call({String imageUrl});
-}
-
-/// @nodoc
-class _$ThumbnailResponseCopyWithImpl<$Res>
-    implements $ThumbnailResponseCopyWith<$Res> {
-  _$ThumbnailResponseCopyWithImpl(this._self, this._then);
-
-  final ThumbnailResponse _self;
-  final $Res Function(ThumbnailResponse) _then;
-
-  /// Create a copy of ThumbnailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? imageUrl = null}) {
-    return _then(
-      ThumbnailResponse(
-        imageUrl: null == imageUrl
-            ? _self.imageUrl
-            : imageUrl // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -56,6 +56,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - [Android] Accepting or declining from the notification after the app was killed dismisses the incoming call UI, and accepting no longer starts a background service Android refuses.
 - [Android] Two calls ringing at once keep their own notification and avatar, and the full-screen screen acts on the call it shows.
 - [Android] `Call.setAudioOutputDevice` also moves the audio route of a call Telecom holds; picking the speaker used to leave it on the earpiece.
+- [Android 17+] The incoming call heads-up no longer blinks as a ring starts, and a ring accepted, declined or cancelled before its ringing service started no longer crashes the app.
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
 

@@ -172,6 +172,7 @@ class CallSession extends Disposable with _CallSessionMedia {
     statsReporter: () => statsReporter,
     tracer: _tracer,
     logTag: '$_tag-$sessionSeq',
+    isLeavingOrClosed: () => _isLeavingOrClosed,
   );
 
   late final _joinRequestBuilder = SfuJoinRequestBuilder(

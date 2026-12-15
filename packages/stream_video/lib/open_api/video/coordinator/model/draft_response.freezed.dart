@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DraftResponse {
-  /// Create a copy of DraftResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DraftResponseCopyWith<DraftResponse> get copyWith =>
-      _$DraftResponseCopyWithImpl<DraftResponse>(
-        this as DraftResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as DraftResponse;
@@ -65,79 +55,5 @@ mixin _$DraftResponse {
   String toString() {
     final _this = this as DraftResponse;
     return 'DraftResponse(channel: ${_this.channel}, channelCid: ${_this.channelCid}, createdAt: ${_this.createdAt}, message: ${_this.message}, parentId: ${_this.parentId}, parentMessage: ${_this.parentMessage}, quotedMessage: ${_this.quotedMessage})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DraftResponseCopyWith<$Res> {
-  factory $DraftResponseCopyWith(
-    DraftResponse value,
-    $Res Function(DraftResponse) _then,
-  ) = _$DraftResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    String channelCid,
-    DateTime createdAt,
-    DraftPayloadResponse message,
-    String? parentId,
-    MessageResponse? parentMessage,
-    MessageResponse? quotedMessage,
-  });
-}
-
-/// @nodoc
-class _$DraftResponseCopyWithImpl<$Res>
-    implements $DraftResponseCopyWith<$Res> {
-  _$DraftResponseCopyWithImpl(this._self, this._then);
-
-  final DraftResponse _self;
-  final $Res Function(DraftResponse) _then;
-
-  /// Create a copy of DraftResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? channelCid = null,
-    Object? createdAt = null,
-    Object? message = null,
-    Object? parentId = freezed,
-    Object? parentMessage = freezed,
-    Object? quotedMessage = freezed,
-  }) {
-    return _then(
-      DraftResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        channelCid: null == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        message: null == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as DraftPayloadResponse,
-        parentId: freezed == parentId
-            ? _self.parentId
-            : parentId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        parentMessage: freezed == parentMessage
-            ? _self.parentMessage
-            : parentMessage // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-        quotedMessage: freezed == quotedMessage
-            ? _self.quotedMessage
-            : quotedMessage // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-      ),
-    );
   }
 }

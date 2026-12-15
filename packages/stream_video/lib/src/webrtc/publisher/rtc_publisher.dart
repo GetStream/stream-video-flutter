@@ -1487,7 +1487,8 @@ class RtcPublisher {
   ) async {
     final track = getPublisherTrackByType(SfuTrackType.video);
     if (track == null) {
-      _logger.w(() => '[setVideoInputDevice] rejected (track is null)');
+      // Expected while the camera is off.
+      _logger.d(() => '[setVideoInputDevice] rejected (track is null)');
       return failureWithError('Track is null');
     }
 
