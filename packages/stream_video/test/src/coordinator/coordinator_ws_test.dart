@@ -60,8 +60,9 @@ String _connectedFrame(int connection) {
 /// with a [refusalCode] token error and closes the socket. It accepts the
 /// rest with a connected event, and then closes the connections listed in
 /// [droppedConnections] without an error. Opening a connection listed in
-/// [failingConnections] throws, as a network failure would. Connections
-/// are numbered from 1.
+/// [failingConnections] throws, as a network failure would. Connections in
+/// [brokenConnections] report an error and then close once connected, as a
+/// socket broken by the network does. Connections are numbered from 1.
 class _FakeCoordinator {
   int connections = 0;
   final sentTokens = <String?>[];
@@ -69,15 +70,24 @@ class _FakeCoordinator {
   int refusalCode = OpenApiErrorCode.tokenExpired;
   final droppedConnections = <int>{};
   final failingConnections = <int>{};
+  final brokenConnections = <int>{};
+
+  /// Opening a connection listed here waits until it is completed.
+  final pendingConnections = <int, Completer<void>>{};
+
+  /// The connections still open: neither closed by the socket nor dropped.
+  final openConnections = <int>{};
 
   Future<WebSocketChannel> connect(
     Uri uri, {
     Iterable<String>? protocols,
   }) async {
     final number = ++connections;
+    await pendingConnections[number]?.future;
     if (failingConnections.contains(number)) {
       throw const SocketException('network is down');
     }
+    openConnections.add(number);
     final controller = StreamController<String>();
     final channel = MockWebSocketChannel();
     final sink = MockWebSocketSink();
@@ -86,6 +96,7 @@ class _FakeCoordinator {
     when(() => channel.closeCode).thenReturn(null);
     when(() => channel.closeReason).thenReturn(null);
     when(() => sink.close(any(), any())).thenAnswer((_) async {
+      openConnections.remove(number);
       if (!controller.isClosed) await controller.close();
     });
     when(() => sink.add(any<dynamic>())).thenAnswer((invocation) {
@@ -100,11 +111,20 @@ class _FakeCoordinator {
         if (controller.isClosed) return;
         if (refuse) {
           controller.add(_tokenErrorFrame(refusalCode));
+          openConnections.remove(number);
           await controller.close();
           return;
         }
         controller.add(_connectedFrame(number));
-        if (droppedConnections.contains(number)) await controller.close();
+        if (brokenConnections.contains(number)) {
+          // The server side is gone, but the client socket is not closed:
+          // the SDK still has to close it.
+          controller.addError(const SocketException('Connection reset'));
+          await controller.close();
+        } else if (droppedConnections.contains(number)) {
+          openConnections.remove(number);
+          await controller.close();
+        }
       });
     });
     return channel;
@@ -125,7 +145,7 @@ void main() {
     tokenManager = TokenManager();
   });
 
-  Future<void> createSocket() async {
+  Future<void> createSocket({Duration backoff = Duration.zero}) async {
     final networkMonitor = MockInternetConnection();
     when(
       () => networkMonitor.onStatusChange,
@@ -136,7 +156,7 @@ void main() {
       apiKey: 'key',
       userInfo: const UserInfo(id: _userId),
       tokenManager: tokenManager,
-      retryPolicy: RetryPolicy(backoff: (_, __) => Duration.zero),
+      retryPolicy: RetryPolicy(backoff: (_, __) => backoff),
       networkMonitor: networkMonitor,
       webSocketChannelConnector: server.connect,
     );
@@ -229,6 +249,77 @@ void main() {
 
       expect(server.connections, 2);
       expect(server.sentTokens, [_jwt(1), _jwt(1)]);
+      expect(ws.connectionState, ConnectionState.connected);
+    });
+  });
+
+  group('socket broken by the network', () {
+    setUp(() async {
+      await tokenManager.setTokenProvider(
+        _userId,
+        tokenProvider: TokenProvider.static(UserToken.jwt(_jwt(1))),
+      );
+      server.tokensToRefuse = 0;
+    });
+
+    test('an error followed by a close reconnects once', () async {
+      await createSocket();
+      server.brokenConnections.add(1);
+      await ws.connect();
+      await _settle();
+
+      expect(server.connections, 2);
+      expect(server.openConnections, {2});
+      expect(ws.connectionState, ConnectionState.connected);
+    });
+
+    test('disconnect cancels a scheduled reconnect', () async {
+      await createSocket(backoff: const Duration(milliseconds: 100));
+      server.brokenConnections.add(1);
+      await ws.connect();
+      await _settle();
+      expect(server.connections, 1);
+
+      await ws.disconnect();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(server.connections, 1);
+      expect(server.openConnections, isEmpty);
+    });
+
+    test('a stale pong timeout leaves the reconnect alone', () async {
+      await createSocket();
+      final opening = Completer<void>();
+      server
+        ..brokenConnections.add(1)
+        ..pendingConnections[2] = opening;
+      await ws.connect();
+      await _settle();
+      expect(server.connections, 2);
+
+      // The pong timer of the broken socket fires while the reconnect is
+      // still opening its socket.
+      await ws.onPongTimeout(const Duration(seconds: 1));
+      opening.complete();
+      await _settle();
+
+      expect(server.connections, 2);
+      expect(server.openConnections, {2});
+      expect(ws.connectionState, ConnectionState.connected);
+    });
+
+    test('a connect after disconnect reconnects after a drop', () async {
+      await createSocket();
+      await ws.connect();
+      await _settle();
+      await ws.disconnect();
+
+      server.droppedConnections.add(2);
+      await ws.connect();
+      await _settle();
+
+      expect(server.connections, 3);
+      expect(server.openConnections, {3});
       expect(ws.connectionState, ConnectionState.connected);
     });
   });

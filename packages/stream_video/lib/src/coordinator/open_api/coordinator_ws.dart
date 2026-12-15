@@ -173,6 +173,8 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     // A refusal on this attempt sets it again in `_handleApiError`, which
     // runs before the socket's close reaches `_reconnect`.
     _staticTokenRefused = false;
+    _manuallyClosed = false;
+    _cancelPendingReconnect();
     connectionState = ConnectionState.connecting;
     healthMonitor.start();
     return super.connect();
@@ -194,6 +196,7 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     healthMonitor.stop();
 
     _manuallyClosed = true;
+    _cancelPendingReconnect();
 
     return super.disconnect(closeCode, closeReason);
   }
@@ -203,7 +206,7 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
 
     final tokenResult = await tokenManager.getToken(refresh: _refreshToken);
     if (tokenResult.isFailure) {
-      unawaited(_reconnect());
+      _reconnect();
       return;
     }
 
@@ -341,8 +344,8 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     _staticTokenRefused = false;
     connectionState = ConnectionState.connected;
     healthMonitor.onPongReceived();
-    userId ??= event.me.id;
-    connectionId ??= event.connectionId;
+    userId = event.me.id;
+    connectionId = event.connectionId;
   }
 
   void _handleHealthCheckEvent(open.HealthCheckEvent event) {
@@ -375,7 +378,16 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
 
   int _reconnectAttempt = 0;
 
-  Future<void> _reconnect() async {
+  /// The one reconnect waiting out its backoff, if any.
+  Timer? _reconnectTimer;
+
+  /// Schedules a reconnect after the retry policy's backoff, unless one is
+  /// already scheduled or under way.
+  ///
+  /// A broken socket reports an error and then closes, and both call this:
+  /// the second call must not schedule a second reconnect, or each opens its
+  /// own socket.
+  void _reconnect() {
     // A static provider can only return the token the server just refused,
     // so reconnecting would be refused again, forever. Stay disconnected
     // until the next explicit connect.
@@ -385,7 +397,11 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
       connectionState = ConnectionState.disconnected;
       return;
     }
-    if (isConnecting || isReconnecting) {
+    if (_manuallyClosed) {
+      _logger.w(() => '[reconnect] rejected (disconnected)');
+      return;
+    }
+    if (isConnecting || isReconnecting || _reconnectTimer != null) {
       _logger.w(() => '[reconnect] rejected(already reconnecting/connecting)');
       return;
     }
@@ -401,7 +417,8 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
 
     _logger.v(() => '[reconnect] delay: $delay ms');
 
-    await Future.delayed(delay, () async {
+    _reconnectTimer = Timer(delay, () async {
+      _reconnectTimer = null;
       _logger.v(() => '[reconnect] triggered');
       connectionState = ConnectionState.reconnecting;
       await super.connect();
@@ -409,12 +426,23 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
     });
   }
 
+  void _cancelPendingReconnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+  }
+
   @override
   Future<void> onPongTimeout(Duration timeout) async {
     _logger.d(() => '[onPongTimeout] timeout: $timeout');
+    // The pong timer outlives a socket that closed or failed, which has
+    // already scheduled its own reconnect.
+    if (!isConnected) {
+      _logger.d(() => '[onPongTimeout] rejected (not connected)');
+      return;
+    }
 
     await super.disconnect();
-    unawaited(_reconnect());
+    _reconnect();
   }
 
   @override
