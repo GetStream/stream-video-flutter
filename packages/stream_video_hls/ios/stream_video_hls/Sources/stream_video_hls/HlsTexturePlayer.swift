@@ -229,6 +229,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         switch item.status {
         case .readyToPlay:
             reloadWork?.cancel()
+            recoveringFrom = nil
             reloadCount = 0
             // AVPlayer can start an event playlist at its first segment, far
             // behind the live edge. Later, the call catches up.
@@ -308,6 +309,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         reloadCount += 1
         if let item { replacedItemTotals = replacedItemTotals + HlsAccessLogTotals(of: item) }
         stopObservingItem()
+        // Replacing the item cancels a pending seek without completing it.
+        seeking = false
         item?.remove(videoOutput)
         load()
         if !userPaused { player.play() }
