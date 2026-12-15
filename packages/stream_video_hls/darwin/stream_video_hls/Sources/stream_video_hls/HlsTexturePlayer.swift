@@ -3,6 +3,7 @@ import AVFoundation
 import Flutter
 import UIKit
 #else
+import AppKit
 import FlutterMacOS
 #endif
 
@@ -170,7 +171,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         playerObservation = nil
         playerStatusObservation?.invalidate()
         playerStatusObservation = nil
-        notificationTokens.forEach(NotificationCenter.default.removeObserver)
+        notificationTokens.forEach(Self.observedCenter.removeObserver)
         notificationTokens.removeAll()
         #if os(iOS)
         try? pictureInPicture.setEnabled(false)
@@ -483,7 +484,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     /// iOS pauses the player in the background and after an audio
     /// interruption, and nothing resumes it. Resumes it unless the viewer
-    /// paused it. macOS does neither.
+    /// paused it. On macOS, sleep pauses it, and waking resumes it.
     private func observeApp() {
         #if os(iOS)
         let center = NotificationCenter.default
@@ -502,6 +503,21 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             guard type == .ended, options?.contains(.shouldResume) == true else { return }
             self?.resumeAfterSystemPause()
         })
+        #else
+        // macOS pauses the player while the Mac sleeps, and nothing resumes it.
+        notificationTokens.append(Self.observedCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.resumeAfterSystemPause() })
+        #endif
+    }
+
+    /// Where the app notifications are posted: the workspace's center on
+    /// macOS.
+    private static var observedCenter: NotificationCenter {
+        #if os(iOS)
+        NotificationCenter.default
+        #else
+        NSWorkspace.shared.notificationCenter
         #endif
     }
 

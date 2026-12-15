@@ -88,13 +88,7 @@ final class HlsPictureInPicture: NSObject, AVPictureInPictureControllerDelegate 
         stopWaitingForKeyWindow()
         state = .disabled
 
-        let layer = AVPlayerLayer(player: player)
-        // Inside the root view controller's view: iOS does not start the
-        // window automatically for a layer hosted by the window itself.
-        let host = window.rootViewController?.view ?? window
-        layer.frame = Self.hiddenLayerFrame
-        layer.videoGravity = .resizeAspect
-        host.layer.addSublayer(layer)
+        let layer = Self.hostLayer(for: player, in: window)
 
         guard let controller = AVPictureInPictureController(playerLayer: layer) else {
             NSLog("[stream_video_hls] the picture-in-picture controller could not be created")
@@ -108,6 +102,18 @@ final class HlsPictureInPicture: NSObject, AVPictureInPictureControllerDelegate 
         }
         state = .ready(layer: layer, controller: controller)
         return true
+    }
+
+    /// Adds a player layer for [player] to [window], at the hidden size.
+    static func hostLayer(for player: AVPlayer, in window: UIWindow) -> AVPlayerLayer {
+        let layer = AVPlayerLayer(player: player)
+        // Inside the root view controller's view: iOS does not start the
+        // window automatically for a layer hosted by the window itself.
+        let host = window.rootViewController?.view ?? window
+        layer.frame = hiddenLayerFrame
+        layer.videoGravity = .resizeAspect
+        host.layer.addSublayer(layer)
+        return layer
     }
 
     private func tearDown() {

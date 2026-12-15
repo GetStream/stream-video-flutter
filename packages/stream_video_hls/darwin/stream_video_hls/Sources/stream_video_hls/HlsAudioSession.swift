@@ -116,8 +116,7 @@ final class HlsAudioSession {
 
     private init() {}
 
-    @discardableResult
-    func acquire() -> String? { nil }
+    func acquire(onFailure: @escaping (String) -> Void = { _ in }) {}
     func release() {}
 }
 #endif
