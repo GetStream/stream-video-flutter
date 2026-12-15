@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BroadcastSettingsRequest {
-  /// Create a copy of BroadcastSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BroadcastSettingsRequestCopyWith<BroadcastSettingsRequest> get copyWith =>
-      _$BroadcastSettingsRequestCopyWithImpl<BroadcastSettingsRequest>(
-        this as BroadcastSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BroadcastSettingsRequest;
@@ -46,55 +36,5 @@ mixin _$BroadcastSettingsRequest {
   String toString() {
     final _this = this as BroadcastSettingsRequest;
     return 'BroadcastSettingsRequest(enabled: ${_this.enabled}, hls: ${_this.hls}, rtmp: ${_this.rtmp})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BroadcastSettingsRequestCopyWith<$Res> {
-  factory $BroadcastSettingsRequestCopyWith(
-    BroadcastSettingsRequest value,
-    $Res Function(BroadcastSettingsRequest) _then,
-  ) = _$BroadcastSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? enabled,
-    HLSSettingsRequest? hls,
-    RTMPSettingsRequest? rtmp,
-  });
-}
-
-/// @nodoc
-class _$BroadcastSettingsRequestCopyWithImpl<$Res>
-    implements $BroadcastSettingsRequestCopyWith<$Res> {
-  _$BroadcastSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final BroadcastSettingsRequest _self;
-  final $Res Function(BroadcastSettingsRequest) _then;
-
-  /// Create a copy of BroadcastSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? enabled = freezed,
-    Object? hls = freezed,
-    Object? rtmp = freezed,
-  }) {
-    return _then(
-      BroadcastSettingsRequest(
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        hls: freezed == hls
-            ? _self.hls
-            : hls // ignore: cast_nullable_to_non_nullable
-                  as HLSSettingsRequest?,
-        rtmp: freezed == rtmp
-            ? _self.rtmp
-            : rtmp // ignore: cast_nullable_to_non_nullable
-                  as RTMPSettingsRequest?,
-      ),
-    );
   }
 }

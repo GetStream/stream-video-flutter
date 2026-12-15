@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPDirectRoutingRuleCallConfigsResponse {
-  /// Create a copy of SIPDirectRoutingRuleCallConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPDirectRoutingRuleCallConfigsResponseCopyWith<
-    SIPDirectRoutingRuleCallConfigsResponse
-  >
-  get copyWith =>
-      _$SIPDirectRoutingRuleCallConfigsResponseCopyWithImpl<
-        SIPDirectRoutingRuleCallConfigsResponse
-      >(this as SIPDirectRoutingRuleCallConfigsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPDirectRoutingRuleCallConfigsResponse;
@@ -48,43 +36,5 @@ mixin _$SIPDirectRoutingRuleCallConfigsResponse {
   String toString() {
     final _this = this as SIPDirectRoutingRuleCallConfigsResponse;
     return 'SIPDirectRoutingRuleCallConfigsResponse(callId: ${_this.callId}, callType: ${_this.callType})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPDirectRoutingRuleCallConfigsResponseCopyWith<$Res> {
-  factory $SIPDirectRoutingRuleCallConfigsResponseCopyWith(
-    SIPDirectRoutingRuleCallConfigsResponse value,
-    $Res Function(SIPDirectRoutingRuleCallConfigsResponse) _then,
-  ) = _$SIPDirectRoutingRuleCallConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({String callId, String callType});
-}
-
-/// @nodoc
-class _$SIPDirectRoutingRuleCallConfigsResponseCopyWithImpl<$Res>
-    implements $SIPDirectRoutingRuleCallConfigsResponseCopyWith<$Res> {
-  _$SIPDirectRoutingRuleCallConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final SIPDirectRoutingRuleCallConfigsResponse _self;
-  final $Res Function(SIPDirectRoutingRuleCallConfigsResponse) _then;
-
-  /// Create a copy of SIPDirectRoutingRuleCallConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? callId = null, Object? callType = null}) {
-    return _then(
-      SIPDirectRoutingRuleCallConfigsResponse(
-        callId: null == callId
-            ? _self.callId
-            : callId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

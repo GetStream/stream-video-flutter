@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SendVideoReactionRequest {
-  /// Create a copy of SendVideoReactionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SendVideoReactionRequestCopyWith<SendVideoReactionRequest> get copyWith =>
-      _$SendVideoReactionRequestCopyWithImpl<SendVideoReactionRequest>(
-        this as SendVideoReactionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SendVideoReactionRequest;
@@ -51,51 +41,5 @@ mixin _$SendVideoReactionRequest {
   String toString() {
     final _this = this as SendVideoReactionRequest;
     return 'SendVideoReactionRequest(custom: ${_this.custom}, emojiCode: ${_this.emojiCode}, type: ${_this.type})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SendVideoReactionRequestCopyWith<$Res> {
-  factory $SendVideoReactionRequestCopyWith(
-    SendVideoReactionRequest value,
-    $Res Function(SendVideoReactionRequest) _then,
-  ) = _$SendVideoReactionRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String? emojiCode, String type});
-}
-
-/// @nodoc
-class _$SendVideoReactionRequestCopyWithImpl<$Res>
-    implements $SendVideoReactionRequestCopyWith<$Res> {
-  _$SendVideoReactionRequestCopyWithImpl(this._self, this._then);
-
-  final SendVideoReactionRequest _self;
-  final $Res Function(SendVideoReactionRequest) _then;
-
-  /// Create a copy of SendVideoReactionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? emojiCode = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      SendVideoReactionRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        emojiCode: freezed == emojiCode
-            ? _self.emojiCode
-            : emojiCode // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

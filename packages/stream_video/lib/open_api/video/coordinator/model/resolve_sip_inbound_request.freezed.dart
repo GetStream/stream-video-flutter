@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipInboundRequest {
-  /// Create a copy of ResolveSipInboundRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ResolveSipInboundRequestCopyWith<ResolveSipInboundRequest> get copyWith =>
-      _$ResolveSipInboundRequestCopyWithImpl<ResolveSipInboundRequest>(
-        this as ResolveSipInboundRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ResolveSipInboundRequest;
@@ -64,73 +54,5 @@ mixin _$ResolveSipInboundRequest {
   String toString() {
     final _this = this as ResolveSipInboundRequest;
     return 'ResolveSipInboundRequest(challenge: ${_this.challenge}, routingNumber: ${_this.routingNumber}, sipCallerNumber: ${_this.sipCallerNumber}, sipHeaders: ${_this.sipHeaders}, sipTrunkNumber: ${_this.sipTrunkNumber}, trunkId: ${_this.trunkId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ResolveSipInboundRequestCopyWith<$Res> {
-  factory $ResolveSipInboundRequestCopyWith(
-    ResolveSipInboundRequest value,
-    $Res Function(ResolveSipInboundRequest) _then,
-  ) = _$ResolveSipInboundRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    SIPChallengeRequest? challenge,
-    String? routingNumber,
-    String sipCallerNumber,
-    Map<String, String>? sipHeaders,
-    String sipTrunkNumber,
-    String? trunkId,
-  });
-}
-
-/// @nodoc
-class _$ResolveSipInboundRequestCopyWithImpl<$Res>
-    implements $ResolveSipInboundRequestCopyWith<$Res> {
-  _$ResolveSipInboundRequestCopyWithImpl(this._self, this._then);
-
-  final ResolveSipInboundRequest _self;
-  final $Res Function(ResolveSipInboundRequest) _then;
-
-  /// Create a copy of ResolveSipInboundRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? challenge = freezed,
-    Object? routingNumber = freezed,
-    Object? sipCallerNumber = null,
-    Object? sipHeaders = freezed,
-    Object? sipTrunkNumber = null,
-    Object? trunkId = freezed,
-  }) {
-    return _then(
-      ResolveSipInboundRequest(
-        challenge: freezed == challenge
-            ? _self.challenge
-            : challenge // ignore: cast_nullable_to_non_nullable
-                  as SIPChallengeRequest?,
-        routingNumber: freezed == routingNumber
-            ? _self.routingNumber
-            : routingNumber // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sipCallerNumber: null == sipCallerNumber
-            ? _self.sipCallerNumber
-            : sipCallerNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sipHeaders: freezed == sipHeaders
-            ? _self.sipHeaders
-            : sipHeaders // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>?,
-        sipTrunkNumber: null == sipTrunkNumber
-            ? _self.sipTrunkNumber
-            : sipTrunkNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
-        trunkId: freezed == trunkId
-            ? _self.trunkId
-            : trunkId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

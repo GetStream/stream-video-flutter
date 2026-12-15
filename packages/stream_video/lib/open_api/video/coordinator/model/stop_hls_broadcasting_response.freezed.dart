@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StopHLSBroadcastingResponse {
-  /// Create a copy of StopHLSBroadcastingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StopHLSBroadcastingResponseCopyWith<StopHLSBroadcastingResponse>
-  get copyWith =>
-      _$StopHLSBroadcastingResponseCopyWithImpl<StopHLSBroadcastingResponse>(
-        this as StopHLSBroadcastingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StopHLSBroadcastingResponse;
@@ -45,39 +34,5 @@ mixin _$StopHLSBroadcastingResponse {
   String toString() {
     final _this = this as StopHLSBroadcastingResponse;
     return 'StopHLSBroadcastingResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StopHLSBroadcastingResponseCopyWith<$Res> {
-  factory $StopHLSBroadcastingResponseCopyWith(
-    StopHLSBroadcastingResponse value,
-    $Res Function(StopHLSBroadcastingResponse) _then,
-  ) = _$StopHLSBroadcastingResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$StopHLSBroadcastingResponseCopyWithImpl<$Res>
-    implements $StopHLSBroadcastingResponseCopyWith<$Res> {
-  _$StopHLSBroadcastingResponseCopyWithImpl(this._self, this._then);
-
-  final StopHLSBroadcastingResponse _self;
-  final $Res Function(StopHLSBroadcastingResponse) _then;
-
-  /// Create a copy of StopHLSBroadcastingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      StopHLSBroadcastingResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

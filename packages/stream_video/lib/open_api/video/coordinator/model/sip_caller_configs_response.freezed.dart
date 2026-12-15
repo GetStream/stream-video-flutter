@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPCallerConfigsResponse {
-  /// Create a copy of SIPCallerConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPCallerConfigsResponseCopyWith<SIPCallerConfigsResponse> get copyWith =>
-      _$SIPCallerConfigsResponseCopyWithImpl<SIPCallerConfigsResponse>(
-        this as SIPCallerConfigsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPCallerConfigsResponse;
@@ -51,43 +41,5 @@ mixin _$SIPCallerConfigsResponse {
   String toString() {
     final _this = this as SIPCallerConfigsResponse;
     return 'SIPCallerConfigsResponse(customData: ${_this.customData}, id: ${_this.id})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPCallerConfigsResponseCopyWith<$Res> {
-  factory $SIPCallerConfigsResponseCopyWith(
-    SIPCallerConfigsResponse value,
-    $Res Function(SIPCallerConfigsResponse) _then,
-  ) = _$SIPCallerConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?> customData, String id});
-}
-
-/// @nodoc
-class _$SIPCallerConfigsResponseCopyWithImpl<$Res>
-    implements $SIPCallerConfigsResponseCopyWith<$Res> {
-  _$SIPCallerConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final SIPCallerConfigsResponse _self;
-  final $Res Function(SIPCallerConfigsResponse) _then;
-
-  /// Create a copy of SIPCallerConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? customData = null, Object? id = null}) {
-    return _then(
-      SIPCallerConfigsResponse(
-        customData: null == customData
-            ? _self.customData
-            : customData // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

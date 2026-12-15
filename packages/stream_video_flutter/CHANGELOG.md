@@ -264,6 +264,8 @@
 
 ### 🐞 Fixed
 
+- [Android] Turning the lobby camera off with a background blur or image applied no longer logs a filter error.
+- `StreamIncomingVideoQualityButton` and `StreamDeviceSettings` no longer log an error when the quality cannot be sent while the call reconnects.
 - On web, the reported browser name and version are the browser's own, such as `Google Chrome` `158.0.8127.108`.
 - `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
 - Every call control button shows a tooltip.
@@ -324,6 +326,7 @@
 - The lobby no longer adds and drops people on another call's events.
 - [iOS] Picture-in-picture now opens in the video's aspect ratio and shows rotated video, such as the local camera, upright.
 - [iOS] A participant's video no longer stays black after returning from picture-in-picture.
+- [iOS] The picture-in-picture window no longer opens without a participant when the call has just been joined.
 - [Android] The picture-in-picture window now takes the aspect ratio of the video it shows, within Android's 2.39:1 limit, and reshapes when that video's size or orientation changes. It used to be 9:16 or 16:9 depending on how the phone was held. It still falls back to that when the video's size isn't known yet or a custom `callPictureInPictureWidgetBuilder` is set.
 - [Android] The picture-in-picture window animates in from the tile of the participant it shows, instead of showing the app's icon until the app draws in the small window.
 - The incoming call screen shows the microphone and camera as on when the call settings turn them on, as the call then joins. It used to show them off. Toggling the microphone there no longer makes the join turn the camera off and switch it to the front camera.

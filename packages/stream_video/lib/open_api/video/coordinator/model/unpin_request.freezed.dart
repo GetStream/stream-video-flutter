@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UnpinRequest {
-  /// Create a copy of UnpinRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnpinRequestCopyWith<UnpinRequest> get copyWith =>
-      _$UnpinRequestCopyWithImpl<UnpinRequest>(
-        this as UnpinRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UnpinRequest;
@@ -46,42 +36,5 @@ mixin _$UnpinRequest {
   String toString() {
     final _this = this as UnpinRequest;
     return 'UnpinRequest(sessionId: ${_this.sessionId}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnpinRequestCopyWith<$Res> {
-  factory $UnpinRequestCopyWith(
-    UnpinRequest value,
-    $Res Function(UnpinRequest) _then,
-  ) = _$UnpinRequestCopyWithImpl;
-  @useResult
-  $Res call({String sessionId, String userId});
-}
-
-/// @nodoc
-class _$UnpinRequestCopyWithImpl<$Res> implements $UnpinRequestCopyWith<$Res> {
-  _$UnpinRequestCopyWithImpl(this._self, this._then);
-
-  final UnpinRequest _self;
-  final $Res Function(UnpinRequest) _then;
-
-  /// Create a copy of UnpinRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? sessionId = null, Object? userId = null}) {
-    return _then(
-      UnpinRequest(
-        sessionId: null == sessionId
-            ? _self.sessionId
-            : sessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

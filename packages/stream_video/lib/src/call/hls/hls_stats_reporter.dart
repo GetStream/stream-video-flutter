@@ -298,7 +298,17 @@ class HlsStatsReporter {
 
       final events = _tracer.take();
       final result = await _sendRequest(
-        _request.copyWith(
+        ReportHLSStatsRequest(
+          statsToken: _request.statsToken,
+          callSessionId: _request.callSessionId,
+          unifiedSessionId: _request.unifiedSessionId,
+          userSessionId: _request.userSessionId,
+          sdk: _request.sdk,
+          sdkVersion: _request.sdkVersion,
+          os: _request.os,
+          osVersion: _request.osVersion,
+          browser: _request.browser,
+          browserVersion: _request.browserVersion,
           type: type,
           stats: stats,
           events: events,
