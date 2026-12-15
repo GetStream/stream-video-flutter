@@ -129,11 +129,6 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
     /// The player layer's frame while the app shows the video itself.
     private static let hiddenLayerFrame = CGRect(x: 0, y: 0, width: 1, height: 1)
 
-    /// Lets the video move to a picture-in-picture window when the app goes
-    /// to the background, or stops that. The window plays from a player layer
-    /// on the same player, kept at a 1-point size in the key window's root
-    /// view, as the controller needs a layer on screen. Without a key window
-    /// yet, it is set up once a window becomes key.
     /// Whether this device can show the picture-in-picture window. The
     /// window only starts automatically from iOS 14.2, and nothing else starts
     /// it, so earlier versions count as unsupported.
@@ -142,6 +137,11 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler,
         return AVPictureInPictureController.isPictureInPictureSupported()
     }
 
+    /// Lets the video move to a picture-in-picture window when the app goes
+    /// to the background, or stops that. The window plays from a player layer
+    /// on the same player, kept at a 1-point size in the key window's root
+    /// view, as the controller needs a layer on screen. Without a key window
+    /// yet, it is set up once a window becomes key.
     func setPictureInPictureEnabled(_ enabled: Bool) throws {
         guard enabled else {
             stopPictureInPicture()
