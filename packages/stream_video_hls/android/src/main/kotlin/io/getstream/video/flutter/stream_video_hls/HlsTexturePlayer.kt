@@ -380,7 +380,6 @@ internal fun hlsPlaybackStateOf(
     else -> "paused"
 }
 
-/** The code of a playback error: ExoPlayer's error name without its `ERROR_CODE_` prefix. */
 /**
  * Whether a player error is recovered from by playing from the live edge again, rather than
  * reported as `failed`: the live window moved past the playback position.
@@ -388,6 +387,7 @@ internal fun hlsPlaybackStateOf(
 internal fun recoversFromPlayerError(errorCode: Int): Boolean =
     errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
 
+/** The code of a playback error: ExoPlayer's error name without its `ERROR_CODE_` prefix. */
 internal fun hlsErrorCodeOf(error: PlaybackException): String = errorCodeName(error.errorCode)
 
 /** The code of a load error, named as the playback error it would become. */
