@@ -37,8 +37,9 @@ What all three agree on, and what we copy:
 - **Ending.** Leave when `session.ended_at` is set. When the live goes back to backstage, leave if the
   user lacks `join-backstage`. `call.hls_broadcasting_started` (or a running egress) with a new URL
   restarts the player and its stats session.
-- **Live edge.** On resume after a stall, pause or background, jump to the live edge when behind by
-  more than the playlist hold-back (6 s fallback). Resume after a user pause seeks to live.
+- **Live edge.** Each time playback plays again, such as after a stall or an interruption, the call
+  reads the player's live edge offset and calls `resume()` when it is more than 6 s behind the
+  offset it first played at. Resume after a user pause seeks to live.
 - **Telemetry.** `POST /video/call/{type}/{id}/hls_stats` with `stats_token` (from `playback`),
   `unified_session_id` and a per-player `user_session_id`. Gated on `enable_hls_stats` and a token.
   Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s. `started` at player start
@@ -177,7 +178,7 @@ be built in parallel.
 - [x] **3b. `stream_video_hls` package skeleton.** #1790 Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
-- [ ] **4. Android player.** ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
+- [x] **4. Android player.** #1791 ExoPlayer + exoplayer-hls into a `SurfaceProducer`; load-error policy
   (4xx terminal, rest retried); live-edge jump on resume and `BEHIND_LIVE_WINDOW`; audio focus and
   `USAGE_MEDIA`; raw metrics from `onLoadCompleted` and `currentLiveOffset`. Pick the Media3 version
   (Android pinned 1.6.1; `video_player` pulls newer, Gradle resolves to the highest).
@@ -299,3 +300,32 @@ be built in parallel.
   `stream_core` is a git dependency), and an SDK size variant `stream_video_hls`, whose size minus
   `stream_video_flutter` is the HLS cost.
 - Native CI filters (`android_*` / `ios_*`) come with the first native tests in steps 4 and 5.
+
+### 4. Android player (#1791)
+
+- `HlsTexturePlayer` (Kotlin): ExoPlayer + exoplayer-hls 1.9.2; an app gets the highest Media3
+  version any of its dependencies asks for (Android pinned 1.6.1). It renders into a
+  `SurfaceProducer`, sets the surface again in `onSurfaceAvailable`, and drops it in
+  `onSurfaceCleanup` (background), so the audio keeps playing. Main thread only.
+- States: `loading` on `start`, then ExoPlayer's state mapped as the Android SDK does (buffering
+  before the first play is `loading`, after a seek `seeking`, ready but not playing is `paused`).
+- Errors: `HlsLoadErrorHandlingPolicy` retries every load with ExoPlayer's 1–5 s backoff, except
+  what ExoPlayer never retries (such as a malformed playlist), and, until playback first plays, a
+  4xx other than 408/429: those fail at once. Only the loads the policy retries go out as `recoverableError` (once per code until
+  playback plays). Codes are ExoPlayer's error names without `ERROR_CODE_` (`IO_BAD_HTTP_STATUS`,
+  `PARSING_MANIFEST_MALFORMED`), the same names the iOS player uses. `BEHIND_LIVE_WINDOW` seeks to
+  the live position and prepares again, reported as `recoverableError`, up to 3 times before
+  playback plays again. The 60 s load timeout is the Dart one from step 2. After the first frame an
+  outage is retried without a limit, as on the native SDKs: the player recovers when the network
+  returns.
+- minSdk 23, as Media3 1.9.2 requires.
+- Live edge: `resume()` seeks to the live position; the call decides when playback fell behind.
+- Audio: `USAGE_MEDIA` / movie content with audio focus, pause on becoming noisy, network wake
+  lock. Mute is the player volume; a muted player gives up audio focus until unmuted.
+- Metrics: played bits and duration from `onLoadCompleted` of video media segments, dropped
+  frames, `totalBufferedDuration`, the window edge offset, and the program date time from
+  `currentLiveOffset`.
+- `example/` is now a full app (workspace member) with `integration_test/hls_player_test.dart`,
+  which plays a public HLS stream on a device (first frame, playing, metrics, pause, resume) and
+  checks that a 404 playlist fails with `IO_BAD_HTTP_STATUS`. Run locally; CI has no device.
+
