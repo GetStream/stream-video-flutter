@@ -73,7 +73,8 @@ class HlsChannelContractTest {
     fun `the player sends every event of the contract`() {
         val sent = Regex(""""event" to "(\w+)"""").allIn(player) + "state"
 
-        assertEquals(events.keyNames(), sent)
+        // Only iOS sends warnings.
+        assertEquals(events.keyNames() - "warning", sent)
     }
 
     @Test

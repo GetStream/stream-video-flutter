@@ -6,7 +6,6 @@ import UIKit
 /// what happens on its event channel. Main thread only, except
 /// `copyPixelBuffer`, which Flutter calls on its raster thread.
 final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
-    private static let reloadTimeout: TimeInterval = 6
     private static let maxReloadDelay: TimeInterval = 8
     private static let defaultHoldBack: TimeInterval = 6
 
@@ -42,16 +41,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     private var lifecycle = HlsLifecycle.created
     private var userPaused = false
     private var hasPlayed = false
-    private var startedAtLiveEdge = false
     private var seeking = false
     private var sentFirstFrame = false
-    private var didStall = false
     /// The item that failed while its reload is pending or loading, until a
     /// newer item plays.
     private var recoveringFrom: AVPlayerItem?
-    private var lastTimeControlStatus: AVPlayer.TimeControlStatus?
     private var reportedState: String?
-    private var lastRecoverableError: String?
     private var reloadCount = 0
     private var reloadWork: DispatchWorkItem?
     private var lastVideoSize: CGSize = .zero
@@ -72,10 +67,9 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     func start() {
         guard lifecycle == .created else { return }
         lifecycle = .started
-        let audioSessionFailure = HlsAudioSession.shared.acquire()
         reportedState = "loading"
         send(["event": "state", "state": "loading"])
-        audioSessionFailure.map(sendWarning)
+        HlsAudioSession.shared.acquire { [weak self] failure in self?.sendWarning(failure) }
         observePlayer()
         observeApp()
         startDisplayLink()
@@ -179,7 +173,6 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         observe(item)
         self.item = item
         player.replaceCurrentItem(with: item)
-        scheduleReload(after: Self.reloadTimeout, ifNotReady: true)
     }
 
     private func observe(_ item: AVPlayerItem) {
@@ -231,11 +224,8 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             reloadWork?.cancel()
             reloadCount = 0
             // AVPlayer can start an event playlist at its first segment, far
-            // behind the live edge.
-            if !startedAtLiveEdge {
-                startedAtLiveEdge = true
-                seekToLiveEdgeIfBehind()
-            }
+            // behind the live edge. Later, the call catches up.
+            if !hasPlayed { seekToLiveEdgeIfBehind() }
         case .failed:
             if let error = item.error {
                 handle(error)
@@ -262,11 +252,14 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         guard lifecycle.isPlaying else { return }
         let entry = HlsErrorCodes.entry(for: error)
         if entry == nil {
-            let nsError = error as NSError
-            NSLog("[stream_video_hls] unmapped playback error \(nsError.domain) \(nsError.code): \(nsError)")
+            // Only the codes: the error's user info can hold the playlist URL.
+            NSLog("[stream_video_hls] unmapped playback error \(HlsErrorCodes.describe(error))")
         }
         let code = entry?.name ?? "IO_UNSPECIFIED"
-        if entry?.isTerminal == true {
+        // Once the stream played, a 404 is retried: a CDN can answer one for
+        // a playlist refresh or a segment it does not have yet.
+        let retried = hasPlayed && HlsErrorCodes.isNotFound(error)
+        if entry?.isTerminal == true, !retried {
             fail(code: code, message: error.localizedDescription)
             return
         }
@@ -278,7 +271,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     /// rather than as the pause the failed item leaves the player in.
     private func recover(after delay: TimeInterval) {
         guard lifecycle.isPlaying else { return }
-        scheduleReload(after: delay, ifNotReady: false)
+        scheduleReload(after: delay)
         recoveringFrom = item
         reportState()
     }
@@ -287,67 +280,23 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         min(pow(2, Double(reloadCount)), Self.maxReloadDelay)
     }
 
-    /// Loads the stream again after [delay]: after a load timeout only when
-    /// the item is still not ready ([ifNotReady]), after an error always.
-    private func scheduleReload(after delay: TimeInterval, ifNotReady: Bool) {
+    /// Loads the stream again after [delay].
+    private func scheduleReload(after delay: TimeInterval) {
         guard lifecycle.isPlaying else { return }
         reloadWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            if ifNotReady { self?.reloadIfNotReady() } else { self?.reload() }
-        }
+        let work = DispatchWorkItem { [weak self] in self?.reload() }
         reloadWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
-    }
-
-    private func reloadIfNotReady() {
-        guard lifecycle.isPlaying, let item, item.status != .readyToPlay else { return }
-        // A hanging load may have a terminal error in its log, or a playlist
-        // AVFoundation reports nothing for, such as an empty one.
-        if item.status == .unknown {
-            if let entry = latestLoggedError(of: item), entry.isTerminal {
-                fail(code: entry.name, message: entry.comment)
-                return
-            }
-            inspectPlaylist { [weak self] malformed in
-                // The item may have become ready, or been released, meanwhile.
-                guard let self, item === self.item, self.lifecycle.isPlaying,
-                      item.status != .readyToPlay
-                else { return }
-                if malformed {
-                    self.fail(code: HlsErrorCodes.malformedPlaylist, message: "not a playlist")
-                } else {
-                    self.reload()
-                }
-            }
-            return
-        }
-        reload()
     }
 
     private func reload() {
         guard lifecycle.isPlaying else { return }
         reloadCount += 1
-        // The new item can start at the first segment too.
-        startedAtLiveEdge = false
         if let item { replacedItemTotals = replacedItemTotals + HlsAccessLogTotals(of: item) }
         stopObservingItem()
         item?.remove(videoOutput)
         load()
         if !userPaused { player.play() }
-    }
-
-    private func inspectPlaylist(completion: @escaping (Bool) -> Void) {
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 5
-        URLSession.shared.dataTask(with: request) { data, response, _ in
-            let malformed: Bool
-            if let response = response as? HTTPURLResponse, response.statusCode == 200, let data {
-                malformed = !data.starts(with: Data("#EXTM3U".utf8))
-            } else {
-                malformed = false
-            }
-            DispatchQueue.main.async { completion(malformed) }
-        }.resume()
     }
 
     private func latestLoggedError(
@@ -372,8 +321,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
     }
 
     private func reportRecoverable(_ code: String) {
-        guard lifecycle.isPlaying, code != lastRecoverableError else { return }
-        lastRecoverableError = code
+        guard lifecycle.isPlaying else { return }
         send(["event": "recoverableError", "code": code])
     }
 
@@ -400,20 +348,6 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     private func didChangeTimeControlStatus() {
         guard lifecycle != .released else { return }
-        let status = player.timeControlStatus
-        defer { lastTimeControlStatus = status }
-        switch status {
-        case .waitingToPlayAtSpecifiedRate:
-            if lastTimeControlStatus == .playing { didStall = true }
-        case .playing:
-            // A stalled stream resumes where it stalled; the live edge moved on.
-            if didStall {
-                didStall = false
-                seekToLiveEdgeIfBehind()
-            }
-        default:
-            didStall = false
-        }
         reportState()
     }
 
@@ -421,9 +355,7 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         let status = player.timeControlStatus
         if status == .playing {
             hasPlayed = true
-            seeking = false
             if item !== recoveringFrom { recoveringFrom = nil }
-            lastRecoverableError = nil
         }
         guard let state = hlsPlaybackState(
             lifecycle: lifecycle,
@@ -454,10 +386,19 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
         return recommended.isFinite && recommended > 0 ? recommended : Self.defaultHoldBack
     }
 
+    /// Seeks to the live position; the rebuffer until the seek completes is
+    /// reported as `seeking`.
     private func seekToLiveEdge() {
         guard let target = liveEdge() else { return }
         seeking = true
-        player.seek(to: target)
+        player.seek(to: target) { [weak self] finished in
+            // A newer seek interrupted it, and clears the flag itself.
+            guard finished else { return }
+            DispatchQueue.main.async {
+                self?.seeking = false
+                self?.reportState()
+            }
+        }
     }
 
     /// Seeks to the live position when playback is behind it by more than
@@ -489,22 +430,11 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             guard type == .ended, options?.contains(.shouldResume) == true else { return }
             self?.resumeAfterSystemPause()
         })
-        notificationTokens.append(center.addObserver(
-            forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.mediaServicesWereReset() })
     }
 
-    /// A reset of the media services drops the audio session's configuration
-    /// and the item's decoding: configures the one and loads the other again.
-    private func mediaServicesWereReset() {
-        guard lifecycle.isPlaying else { return }
-        HlsAudioSession.shared.mediaServicesWereReset().map(sendWarning)
-        recover(after: 0)
-    }
-
+    /// Plays again; the call catches up with the live edge once it plays.
     private func resumeAfterSystemPause() {
         guard lifecycle == .started, !userPaused else { return }
-        seekToLiveEdgeIfBehind()
         if player.rate == 0 { player.play() }
     }
 

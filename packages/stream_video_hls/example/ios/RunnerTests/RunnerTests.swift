@@ -39,6 +39,30 @@ final class HlsErrorCodesTests: XCTestCase {
     XCTAssertNil(HlsErrorCodes.entry(domain: NSURLErrorDomain, code: 1))
     XCTAssertNil(HlsErrorCodes.entry(for: NSError(domain: "Unknown", code: 1)))
   }
+
+  func testTellsA404FromOtherClientErrors() {
+    let wrapped = NSError(
+      domain: "Unknown",
+      code: 1,
+      userInfo: [NSUnderlyingErrorKey: NSError(domain: NSOSStatusErrorDomain, code: -12938)]
+    )
+    XCTAssertTrue(HlsErrorCodes.isNotFound(wrapped))
+    XCTAssertTrue(HlsErrorCodes.isNotFound(NSError(domain: NSURLErrorDomain, code: -1100)))
+    XCTAssertFalse(HlsErrorCodes.isNotFound(NSError(domain: NSURLErrorDomain, code: -1102)))
+  }
+
+  func testDescribesAnErrorWithoutItsUserInfo() {
+    let error = NSError(
+      domain: "Outer",
+      code: 1,
+      userInfo: [
+        NSURLErrorFailingURLStringErrorKey: "https://example.com/live.m3u8?sig=secret",
+        NSUnderlyingErrorKey: NSError(domain: "Inner", code: 2),
+      ]
+    )
+
+    XCTAssertEqual(HlsErrorCodes.describe(error), "Outer 1 <- Inner 2")
+  }
 }
 
 final class HlsLifecycleTests: XCTestCase {
@@ -148,18 +172,21 @@ final class HlsAudioSessionTests: XCTestCase {
     let fake = FakeAudioSession(category: .ambient, mode: .default)
     let session = HlsAudioSession(session: fake)
 
-    XCTAssertNil(session.acquire())
     session.acquire()
+    session.acquire()
+    session.waitForQueuedCalls()
     XCTAssertEqual(fake.categoryChanges, 1)
     XCTAssertEqual(fake.category, .playback)
     XCTAssertEqual(fake.mode, .moviePlayback)
     XCTAssertEqual(fake.active, true)
 
     session.release()
+    session.waitForQueuedCalls()
     XCTAssertEqual(fake.category, .playback)
     XCTAssertEqual(fake.active, true)
 
     session.release()
+    session.waitForQueuedCalls()
     XCTAssertEqual(fake.category, .ambient)
     XCTAssertEqual(fake.mode, .default)
     XCTAssertEqual(fake.active, false)
@@ -171,6 +198,7 @@ final class HlsAudioSessionTests: XCTestCase {
 
     session.acquire()
     session.release()
+    session.waitForQueuedCalls()
 
     XCTAssertEqual(fake.categoryChanges, 0)
     XCTAssertEqual(fake.category, .playAndRecord)
@@ -184,6 +212,7 @@ final class HlsAudioSessionTests: XCTestCase {
 
       session.acquire()
       session.release()
+      session.waitForQueuedCalls()
 
       XCTAssertEqual(fake.categoryChanges, 0)
       XCTAssertEqual(fake.category, category)
@@ -195,12 +224,30 @@ final class HlsAudioSessionTests: XCTestCase {
     let session = HlsAudioSession(session: fake)
 
     session.acquire()
+    session.waitForQueuedCalls()
     try? fake.setCategory(.playAndRecord, mode: .voiceChat, options: [])
     session.release()
+    session.waitForQueuedCalls()
 
     XCTAssertEqual(fake.category, .playAndRecord)
     XCTAssertEqual(fake.mode, .voiceChat)
     XCTAssertEqual(fake.active, true)
+  }
+
+  func testKeepsWhatAnotherOwnerSetWhileDeactivating() {
+    let fake = FakeAudioSession(category: .ambient, mode: .default)
+    let session = HlsAudioSession(session: fake)
+
+    session.acquire()
+    session.waitForQueuedCalls()
+    fake.onDeactivate = {
+      try? fake.setCategory(.playAndRecord, mode: .voiceChat, options: [])
+    }
+    session.release()
+    session.waitForQueuedCalls()
+
+    XCTAssertEqual(fake.category, .playAndRecord)
+    XCTAssertEqual(fake.mode, .voiceChat)
   }
 
   func testRestoresTheCategoryWhenDeactivatingFails() {
@@ -208,8 +255,10 @@ final class HlsAudioSessionTests: XCTestCase {
     let session = HlsAudioSession(session: fake)
 
     session.acquire()
+    session.waitForQueuedCalls()
     fake.failsToDeactivate = true
     session.release()
+    session.waitForQueuedCalls()
 
     XCTAssertEqual(fake.category, .ambient)
     XCTAssertEqual(fake.mode, .default)
@@ -221,37 +270,25 @@ final class HlsAudioSessionTests: XCTestCase {
 
     session.release()
     session.acquire()
+    session.waitForQueuedCalls()
 
     XCTAssertEqual(fake.category, .playback)
   }
 
-  func testReportsAFailedConfiguration() {
+  func testReportsAFailedConfigurationOnTheMainThread() {
     let fake = FakeAudioSession(category: .ambient, mode: .default)
     fake.failsToSetCategory = true
     let session = HlsAudioSession(session: fake)
+    let reported = expectation(description: "failure reported")
 
-    XCTAssertNotNil(session.acquire())
+    session.acquire { _ in
+      XCTAssertTrue(Thread.isMainThread)
+      reported.fulfill()
+    }
+    wait(for: [reported], timeout: 2)
     session.release()
+    session.waitForQueuedCalls()
 
-    XCTAssertEqual(fake.category, .ambient)
-  }
-
-  func testConfiguresAgainAfterAMediaServicesResetWhileAPlayerPlays() {
-    let fake = FakeAudioSession(category: .ambient, mode: .default)
-    let session = HlsAudioSession(session: fake)
-
-    XCTAssertNil(session.mediaServicesWereReset())
-    XCTAssertEqual(fake.category, .ambient)
-
-    session.acquire()
-    fake.category = .soloAmbient
-    fake.mode = .default
-    fake.active = false
-    XCTAssertNil(session.mediaServicesWereReset())
-    XCTAssertEqual(fake.category, .playback)
-    XCTAssertEqual(fake.active, true)
-
-    session.release()
     XCTAssertEqual(fake.category, .ambient)
   }
 }
@@ -264,6 +301,7 @@ private final class FakeAudioSession: HlsAudioSessionControl {
   var categoryChanges = 0
   var failsToSetCategory = false
   var failsToDeactivate = false
+  var onDeactivate: (() -> Void)?
 
   init(category: AVAudioSession.Category, mode: AVAudioSession.Mode) {
     self.category = category
@@ -285,18 +323,28 @@ private final class FakeAudioSession: HlsAudioSessionControl {
   func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws {
     if !active && failsToDeactivate { throw NSError(domain: "test", code: 2) }
     self.active = active
+    if !active { onDeactivate?() }
   }
 }
 
-/// Mirrors what the Dart side of the channel reads, in
-/// `method_channel_hls_player.dart` and `HlsPlaybackState`.
+/// Checks the channel against `test/fixtures/hls_channel_contract.json`,
+/// which the Dart player is tested against too.
 final class HlsChannelContractTests: XCTestCase {
-  private static let dartStates: Set<String> = [
-    "loading", "playing", "buffering", "seeking", "paused", "ended",
-  ]
-  private static let dartMetricKeys: Set<String> = [
-    "width", "height", "droppedFrames", "bufferLengthMs", "playedBits", "playedDurationMs",
-  ]
+  /// The simulator reads the package's sources from the host.
+  private static let contract: [String: Any] = {
+    let url = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .appendingPathComponent("../../../test/fixtures/hls_channel_contract.json")
+      .standardized
+    let data = try! Data(contentsOf: url)
+    return try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+  }()
+  private static let dartStates = Set(contract["states"] as! [String])
+  private static let dartMetricKeys: Set<String> = {
+    let methods = contract["methods"] as! [String: [String: [String]]]
+    return Set(methods["metrics"]!["result"]!)
+  }()
+  private static let events = contract["events"] as! [String: [String]]
   /// The codes `hlsErrorReasonOf` maps to a reason other than `other`.
   private static let dartReasonCodes: Set<String> = [
     "TIMEOUT", "IO_UNSPECIFIED", "IO_NETWORK_CONNECTION_FAILED",
@@ -331,12 +379,20 @@ final class HlsChannelContractTests: XCTestCase {
   }
 
   func testEveryErrorCodeHasADartReason() {
-    var names: Set<String> = [HlsErrorCodes.malformedPlaylist]
+    var names: Set<String> = []
     for codes in HlsErrorCodes.known.values {
       names.formUnion(codes.values.map(\.name))
     }
     XCTAssertEqual(names.subtracting(Self.dartReasonCodes), [])
     XCTAssertFalse(Self.dartReasonCodes.contains(HlsErrorCodes.unspecified))
+  }
+
+  func testUsesTheChannelNamesOfTheContract() {
+    XCTAssertEqual(StreamVideoHlsPlugin.channelName, Self.contract["channel"] as? String)
+    XCTAssertEqual(
+      "\(StreamVideoHlsPlugin.channelName)/events/",
+      Self.contract["eventChannelPrefix"] as? String
+    )
   }
 
   func testReportsLoadingFirstAndTheMetricsDartReads() {
@@ -356,8 +412,16 @@ final class HlsChannelContractTests: XCTestCase {
 
     XCTAssertEqual(events.first?["event"] as? String, "state")
     XCTAssertEqual(events.first?["state"] as? String, "loading")
+    for event in events {
+      let name = event["event"] as? String ?? ""
+      XCTAssertNotNil(Self.events[name], name)
+      XCTAssertEqual(Set(event.keys), Set(Self.events[name] ?? []).union(["event"]), name)
+    }
     let keys = Set(player.metrics().keys)
-    XCTAssertTrue(Self.dartMetricKeys.isSubset(of: keys), "\(keys)")
+    // The live edge offset and the program date time need a loaded item.
+    let required = Self.dartMetricKeys.subtracting(["liveEdgeOffsetMs", "programDateTimeMs"])
+    XCTAssertTrue(required.isSubset(of: keys), "\(keys)")
+    XCTAssertTrue(keys.isSubset(of: Self.dartMetricKeys), "\(keys)")
   }
 }
 

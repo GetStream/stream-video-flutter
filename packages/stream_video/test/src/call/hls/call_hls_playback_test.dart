@@ -364,6 +364,23 @@ void main() {
       expect(player.resumed, 0);
     });
 
+    test('measures from the closest playback got to the live '
+        'edge', () async {
+      createPlayback().start();
+      final player = playerFactory.last;
+      await player.start();
+      // Starts far behind, then plays close to the live edge.
+      for (final offsetMs in [60000, 18000, 30000]) {
+        player
+          ..nextMetrics = HlsPlayerMetrics(liveEdgeOffsetMs: offsetMs)
+          ..emitState(HlsPlaybackState.playing);
+        await pumpEventQueue();
+        player.emitState(HlsPlaybackState.buffering);
+      }
+
+      expect(player.resumed, 1);
+    });
+
     test('does not jump while the app paused playback', () async {
       final playback = createPlayback()..start();
       final player = playerFactory.last;

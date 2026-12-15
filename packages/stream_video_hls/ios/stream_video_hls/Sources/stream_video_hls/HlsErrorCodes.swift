@@ -4,7 +4,6 @@ import Foundation
 /// to a failure reason, and tells whether loading the stream again can fix
 /// them.
 enum HlsErrorCodes {
-    static let malformedPlaylist = "PARSING_MANIFEST_MALFORMED"
     static let unspecified = "UNSPECIFIED"
 
     static let known: [String: [Int: (name: String, isTerminal: Bool)]] = [
@@ -62,20 +61,45 @@ enum HlsErrorCodes {
         ],
     ]
 
+    /// The HTTP 404 answers, retried once the stream has played.
+    static let notFound: [String: Set<Int>] = [
+        NSURLErrorDomain: [-1100],
+        "CoreMediaErrorDomain": [-12938],
+    ]
+
     /// The code and whether it is terminal for an error in [domain].
     static func entry(domain: String, code: Int) -> (name: String, isTerminal: Bool)? {
-        let domain = domain == NSOSStatusErrorDomain ? "CoreMediaErrorDomain" : domain
-        return known[domain]?[code]
+        known[normalized(domain)]?[code]
+    }
+
+    /// Whether [error] or one of its underlying errors is an HTTP 404.
+    static func isNotFound(_ error: Error) -> Bool {
+        chain(of: error).contains { notFound[normalized($0.domain)]?.contains($0.code) == true }
+    }
+
+    /// The domains and codes of [error] and its underlying errors, without
+    /// their user info, which can hold the playlist URL.
+    static func describe(_ error: Error) -> String {
+        chain(of: error).map { "\($0.domain) \($0.code)" }.joined(separator: " <- ")
+    }
+
+    private static func chain(of error: Error) -> [NSError] {
+        var errors: [NSError] = []
+        var current: NSError? = error as NSError
+        while let error = current {
+            errors.append(error)
+            current = error.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return errors
+    }
+
+    private static func normalized(_ domain: String) -> String {
+        domain == NSOSStatusErrorDomain ? "CoreMediaErrorDomain" : domain
     }
 
     /// The known error behind [error], following its underlying errors.
     static func entry(for error: Error) -> (name: String, isTerminal: Bool)? {
-        var current: NSError? = error as NSError
-        while let error = current {
-            if let entry = entry(domain: error.domain, code: error.code) { return entry }
-            current = error.userInfo[NSUnderlyingErrorKey] as? NSError
-        }
-        return nil
+        chain(of: error).lazy.compactMap { entry(domain: $0.domain, code: $0.code) }.first
     }
 }
 

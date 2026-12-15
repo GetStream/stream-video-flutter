@@ -126,6 +126,8 @@ void main() {
       'videoSize',
       'recoverableError',
       'failed',
+      // Logged, not passed on.
+      'warning',
     ]);
     for (final MapEntry(key: name, value: keys) in events.entries) {
       sink.success({
