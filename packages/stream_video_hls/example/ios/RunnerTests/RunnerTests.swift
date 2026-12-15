@@ -473,10 +473,24 @@ final class HlsUserPausedTests: XCTestCase {
 
   func testThePictureInPictureWindowsButtonsPauseAndPlayForTheViewer() {
     XCTAssertTrue(
-      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: true, recovering: false, interrupted: false)
+      hlsUserPaused(
+        false,
+        timeControlStatus: .paused,
+        itemReady: true,
+        pictureInPictureActive: true,
+        recovering: false,
+        interrupted: false
+      )
     )
     XCTAssertFalse(
-      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: true, recovering: false, interrupted: false)
+      hlsUserPaused(
+        true,
+        timeControlStatus: .playing,
+        itemReady: true,
+        pictureInPictureActive: true,
+        recovering: false,
+        interrupted: false
+      )
     )
     XCTAssertTrue(
       hlsUserPaused(
@@ -515,13 +529,106 @@ final class HlsUserPausedTests: XCTestCase {
 
   func testOtherPausesAreNotTheViewers() {
     XCTAssertFalse(
-      hlsUserPaused(false, timeControlStatus: .paused, itemReady: true, pictureInPictureActive: false, recovering: false, interrupted: false)
+      hlsUserPaused(
+        false,
+        timeControlStatus: .paused,
+        itemReady: true,
+        pictureInPictureActive: false,
+        recovering: false,
+        interrupted: false
+      )
     )
     XCTAssertFalse(
-      hlsUserPaused(false, timeControlStatus: .paused, itemReady: false, pictureInPictureActive: true, recovering: false, interrupted: false)
+      hlsUserPaused(
+        false,
+        timeControlStatus: .paused,
+        itemReady: false,
+        pictureInPictureActive: true,
+        recovering: false,
+        interrupted: false
+      )
     )
     XCTAssertTrue(
-      hlsUserPaused(true, timeControlStatus: .playing, itemReady: true, pictureInPictureActive: false, recovering: false, interrupted: false)
+      hlsUserPaused(
+        true,
+        timeControlStatus: .playing,
+        itemReady: true,
+        pictureInPictureActive: false,
+        recovering: false,
+        interrupted: false
+      )
     )
+  }
+}
+
+final class HlsPictureInPictureTests: XCTestCase {
+
+  private func keyWindow() throws -> UIWindow {
+    try XCTUnwrap(
+      UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+        .flatMap(\.windows)
+        .first(where: \.isKeyWindow),
+      "The example app has no key window"
+    )
+  }
+
+  private func rootLayer() throws -> CALayer {
+    try XCTUnwrap(keyWindow().rootViewController?.view.layer)
+  }
+
+  /// Runs on every simulator, unlike the tests that need picture in picture.
+  func testHostsThePlayerLayerInTheRootViewAtTheHiddenSize() throws {
+    let player = AVPlayer()
+
+    let layer = HlsPictureInPicture.hostLayer(for: player, in: try keyWindow())
+    defer { layer.removeFromSuperlayer() }
+
+    XCTAssertEqual(playerLayers(on: player, in: try rootLayer()), [layer])
+    XCTAssertEqual(layer.frame, CGRect(x: 0, y: 0, width: 1, height: 1))
+    XCTAssertEqual(layer.videoGravity, .resizeAspect)
+  }
+
+  private func playerLayers(on player: AVPlayer, in layer: CALayer) -> [AVPlayerLayer] {
+    (layer.sublayers ?? []).compactMap { $0 as? AVPlayerLayer }.filter { $0.player === player }
+  }
+
+  func testIsNotPossibleWhileDisabled() throws {
+    let pictureInPicture = HlsPictureInPicture(player: AVPlayer())
+    XCTAssertFalse(pictureInPicture.isPossible)
+
+    try pictureInPicture.setEnabled(false)
+    XCTAssertFalse(pictureInPicture.isPossible)
+  }
+
+  func testRefusesToEnableWithoutPictureInPicture() throws {
+    try XCTSkipIf(HlsPictureInPicture.isSupported, "Picture in picture is supported here")
+    let root = try rootLayer()
+    let player = AVPlayer()
+    let pictureInPicture = HlsPictureInPicture(player: player)
+
+    XCTAssertThrowsError(try pictureInPicture.setEnabled(true)) { error in
+      guard case HlsPictureInPicture.SetupError.unsupported = error else {
+        return XCTFail("\(error)")
+      }
+    }
+    XCTAssertTrue(playerLayers(on: player, in: root).isEmpty)
+    XCTAssertFalse(pictureInPicture.isPossible)
+  }
+
+  func testHostsAPlayerLayerInTheRootViewWhileEnabled() throws {
+    try XCTSkipUnless(HlsPictureInPicture.isSupported, "No picture in picture here")
+    let root = try rootLayer()
+    let player = AVPlayer()
+    let pictureInPicture = HlsPictureInPicture(player: player)
+
+    try pictureInPicture.setEnabled(true)
+    try pictureInPicture.setEnabled(true)
+    let layers = playerLayers(on: player, in: root)
+    XCTAssertEqual(layers.count, 1)
+    XCTAssertEqual(layers.first?.frame, CGRect(x: 0, y: 0, width: 1, height: 1))
+
+    try pictureInPicture.setEnabled(false)
+    XCTAssertTrue(playerLayers(on: player, in: root).isEmpty)
   }
 }

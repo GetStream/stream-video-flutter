@@ -36,6 +36,7 @@ jobs:
       # native code its example app builds against; see "Detect Native Changes".
       android_test_packages: ${{ steps.native_tests.outputs.android }}
       ios_test_packages: ${{ steps.native_tests.outputs.ios }}
+      macos_test_packages: ${{ steps.native_tests.outputs.macos }}
       web_filters: ${{ steps.filter.outputs.web_filters }}
       web_hls: ${{ steps.filter.outputs.web_hls }}
     steps:
@@ -80,8 +81,8 @@ jobs:
       # One filter per package and platform, named <platform>_<package>, over
       # the native code its tests build: the package's own, its example app's,
       # and the native code of the packages that example also builds. An iOS
-      # package is listed only when its example has RunnerTests, since each one
-      # takes a macOS runner.
+      # or macOS package is listed only when its example has RunnerTests, since
+      # each one takes a macOS runner.
       - name: 🔍 Detect Native Changes
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: native
@@ -107,10 +108,14 @@ jobs:
               - 'packages/stream_video_push_notification/android/**'
               - 'packages/stream_video_push_notification/example/android/**'
             ios_stream_video_hls:
-              - 'packages/stream_video_hls/ios/**'
+              - 'packages/stream_video_hls/darwin/**'
               - 'packages/stream_video_hls/example/ios/**'
               - 'packages/stream_video_flutter/ios/**'
               - 'webrtc/stream_webrtc_flutter/ios/**'
+            macos_stream_video_hls:
+              - 'packages/stream_video_hls/darwin/**'
+              - 'packages/stream_video_hls/example/macos/**'
+              - 'webrtc/stream_webrtc_flutter/macos/**'
             ios_stream_video_noise_cancellation:
               - 'packages/stream_video_noise_cancellation/ios/**'
               - 'packages/stream_video_noise_cancellation/example/ios/**'
@@ -130,7 +135,7 @@ jobs:
           if [[ "$DRAFT" == "true" ]]; then
             CHANGES='[]'
           fi
-          for platform in android ios; do
+          for platform in android ios macos; do
             packages=$(jq -c --arg prefix "${platform}_" \
               'map(select(startswith($prefix)) | ltrimstr($prefix))' <<< "$CHANGES")
             echo "$platform=$packages" >> "$GITHUB_OUTPUT"
@@ -457,6 +462,38 @@ jobs:
           PACKAGE: ${{ matrix.package }}
         run: .github/workflows/scripts/native-tests.sh ios "packages/$PACKAGE"
 
+  # The macOS unit tests of each package, run through its example app's
+  # RunnerTests target.
+  macos-unit-tests:
+    needs: gate
+    if: needs.gate.outputs.macos_test_packages != '[]'
+    name: macOS unit tests (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.gate.outputs.macos_test_packages) }}
+    timeout-minutes: 45
+    runs-on: xcode-27
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/select-xcode
+
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 🧩 Setup Melos
+        uses: ./.github/actions/setup-melos
+
+      - name: 🧪 macOS Unit Tests
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: .github/workflows/scripts/native-tests.sh macos "packages/$PACKAGE"
+
   # Reports the coverage of the lines a PR changes, and of the whole branch
   # against the target branch, as a PR comment. Fails when the changed lines
   # are covered less than the target branch. Codecov only stores the uploads.
@@ -595,7 +632,7 @@ jobs:
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters, web_hls, flutter-free]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, macos-unit-tests, web_filters, web_hls, flutter-free]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

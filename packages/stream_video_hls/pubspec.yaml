@@ -31,6 +31,7 @@ dev_dependencies:
 platforms:
   android:
   ios:
+  macos:
   web:
 
 flutter:
@@ -41,6 +42,10 @@ flutter:
         pluginClass: StreamVideoHlsPlugin
       ios:
         pluginClass: StreamVideoHlsPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: StreamVideoHlsPlugin
+        sharedDarwinSource: true
       web:
         pluginClass: StreamVideoHlsWeb
         fileName: src/web/stream_video_hls_web.dart
