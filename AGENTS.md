@@ -383,5 +383,5 @@ over. `legacy_version_analyze` gates on stream-core-flutter's reusable `detect_c
 keep `dorny/paths-filter`, with `token: ''` so it diffs with git, because they emit per-package and per-platform lists.
 When a gate fails, the main and `webrtc` workflows' final checks (`sdk-verified`, `webrtc-verified`) fail too, while
 `legacy_version_analyze`'s job still runs, since a skipped required check passes. `update_goldens` commits through
-stream-core-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which
+stream-core-flutter's `commit_artifact.yml`. Every action except stream-core-flutter's own (called at `@main`) is pinned to a commit SHA with its version in a comment, which
 Dependabot keeps current on `main` and `v2`.
