@@ -132,13 +132,6 @@ class RtcSubscriber {
     }
     _logger.v(() => '[onRemoteTrack] stream.id: ${stream.id}');
 
-    event.track.onEnded = () {
-      _logger.w(() => '[onRemoteTrack] #onTrackEnded; no args');
-    };
-    stream.onRemoveTrack = (_) {
-      _logger.w(() => '[onRemoteTrack] #onRemoveTrack; no args');
-    };
-
     final track = event.track;
     final transceiver = event.transceiver;
 
@@ -154,6 +147,15 @@ class RtcSubscriber {
       transceiver: transceiver,
     );
 
+    // A track received again under the same id, as after its publisher
+    // migrated, replaces the one held.
+    final replaced = tracks[remoteTrack.trackId];
+    if (replaced != null) _detachListeners(replaced);
+
+    track.onEnded = () {
+      _logger.w(() => '[onRemoteTrack] #onTrackEnded: ${remoteTrack.trackId}');
+    };
+
     unawaited(_attachDecryptor(remoteTrack));
 
     onRemoteTrackReceived?.call(pc, remoteTrack);
@@ -161,6 +163,12 @@ class RtcSubscriber {
     _logger.v(() => '[onRemoteTrack] published: ${remoteTrack.trackId}');
 
     _onTrackAdded?.call(remoteTrack);
+  }
+
+  /// Stops [track]'s media from calling back into this subscriber. Closing the
+  /// peer connection ends every track it received, removed or not.
+  void _detachListeners(RtcRemoteTrack track) {
+    track.mediaTrack.onEnded = null;
   }
 
   /// The subscriber receiver carrying [track].
@@ -265,6 +273,7 @@ class RtcSubscriber {
     final track = tracks.remove(trackId);
     if (track == null) return false;
 
+    _detachListeners(track);
     await track.stop();
     return true;
   }

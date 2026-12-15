@@ -86,6 +86,14 @@ class FakeMediaStreamTrack extends Fake implements rtc.MediaStreamTrack {
   @override
   bool enabled = true;
 
+  rtc.StreamTrackCallback? _onEnded;
+
+  @override
+  rtc.StreamTrackCallback? get onEnded => _onEnded;
+
+  @override
+  set onEnded(rtc.StreamTrackCallback? callback) => _onEnded = callback;
+
   int stopCount = 0;
   bool get stopped => stopCount > 0;
 

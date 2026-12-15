@@ -52,7 +52,7 @@ extension CodecX on sfu_models.Codec {
 /// track is still arriving on the subscriber peer connection it arrived on
 /// before. A rejoin builds a new one, so the media has to land on it before the
 /// track counts as received; a fast reconnect keeps it, and the media on it
-/// never stopped.
+/// never stopped. [RemoteTrackState.receivedMediaId] follows the same rule.
 TrackState _restoredTrackState(
   TrackState? previous, {
   required bool isLocal,
@@ -66,6 +66,9 @@ TrackState _restoredTrackState(
     subscribed: previous.subscribed,
     videoDimension: previous.videoDimension,
     received: subscriberReused && previous.received,
+    // The media received on a reused subscriber is still the same, so the
+    // participant stays equal and its video is not rebuilt for nothing.
+    receivedMediaId: subscriberReused ? previous.receivedMediaId : null,
   );
 }
 

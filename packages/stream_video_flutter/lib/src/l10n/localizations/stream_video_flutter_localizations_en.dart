@@ -132,6 +132,22 @@ class StreamVideoFlutterLocalizationsEn
       'The host\'s video is not available.';
 
   @override
+  String get livestreamPlaybackFailed => 'The livestream could not be played.';
+
+  @override
+  String get livestreamRetry => 'Try again';
+
+  @override
+  String get livestreamAutoplayBlocked =>
+      'The browser waits for a tap to play the livestream.';
+
+  @override
+  String get livestreamTapToPlay => 'Tap to play';
+
+  @override
+  String get livestreamPlay => 'Play';
+
+  @override
   String get livestreamBackstage => 'Backstage';
 
   @override
@@ -577,4 +593,10 @@ class StreamVideoFlutterLocalizationsEn
     );
     return '$_temp0';
   }
+
+  @override
+  String get pictureInPictureOpen => 'Picture-in-picture';
+
+  @override
+  String get pictureInPictureClose => 'Close picture-in-picture';
 }

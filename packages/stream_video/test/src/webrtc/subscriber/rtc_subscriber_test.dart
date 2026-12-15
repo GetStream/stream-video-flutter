@@ -28,18 +28,18 @@ class _FakeRemoteStream extends Fake implements rtc.MediaStream {
 
   @override
   final String id;
-
-  @override
-  // ignore: avoid_setters_without_getters
-  set onRemoveTrack(void Function(rtc.MediaStreamTrack track)? callback) {}
 }
 
 class _FakeRemoteMediaTrack extends FakeMediaStreamTrack {
   _FakeRemoteMediaTrack(super.id, {required super.kind});
 
+  rtc.StreamTrackCallback? _onEnded;
+
   @override
-  // ignore: avoid_setters_without_getters
-  set onEnded(rtc.StreamTrackCallback? callback) {}
+  rtc.StreamTrackCallback? get onEnded => _onEnded;
+
+  @override
+  set onEnded(rtc.StreamTrackCallback? callback) => _onEnded = callback;
 }
 
 class _FakeReceiver extends Fake implements rtc.RTCRtpReceiver {
@@ -96,12 +96,17 @@ void main() {
 
   /// Delivers a remote track of [kind] in a stream named [streamId], as the
   /// peer connection does.
-  RtcRemoteTrack deliver(String streamId, {String kind = 'audio'}) {
+  RtcRemoteTrack deliver(
+    String streamId, {
+    String kind = 'audio',
+    String? mediaTrackId,
+  }) {
     onTrack(
       pc,
-      _FakeTrackEvent(_FakeRemoteMediaTrack('$streamId-track', kind: kind), [
-        _FakeRemoteStream(streamId),
-      ]),
+      _FakeTrackEvent(
+        _FakeRemoteMediaTrack(mediaTrackId ?? '$streamId-track', kind: kind),
+        [_FakeRemoteStream(streamId)],
+      ),
     );
     return subscriber.tracks.values.last;
   }
@@ -159,6 +164,36 @@ void main() {
       expect(subscriber.tracks, isEmpty);
       expect(track.mediaTrack.enabled, isFalse);
       expect(await subscriber.removeTrack(track.trackId), isFalse);
+    });
+
+    test('reports its end until it is removed', () async {
+      final track = deliver('alice:TRACK_TYPE_AUDIO');
+      expect(track.mediaTrack.onEnded, isNotNull);
+
+      await subscriber.removeTrack(track.trackId);
+
+      expect(track.mediaTrack.onEnded, isNull);
+    });
+
+    test('received again under its id replaces the one held', () {
+      // A republished track comes in a new stream, here with the same media
+      // track id; only the prefix and the type in the stream id are read.
+      final first = deliver(
+        'alice:TRACK_TYPE_SCREEN_SHARE:a',
+        kind: 'video',
+        mediaTrackId: 'screen',
+      );
+      final second = deliver(
+        'alice:TRACK_TYPE_SCREEN_SHARE:b',
+        kind: 'video',
+        mediaTrackId: 'screen',
+      );
+
+      expect(subscriber.tracks.values.single, same(second));
+      expect(second.trackId, first.trackId);
+      expect(second.receivedMediaId, isNot(first.receivedMediaId));
+      expect(first.mediaTrack.onEnded, isNull);
+      expect(second.mediaTrack.onEnded, isNotNull);
     });
   });
 
