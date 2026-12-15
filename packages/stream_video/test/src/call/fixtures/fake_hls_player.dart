@@ -14,7 +14,10 @@ void setRunningEgress(CallStateNotifier stateManager, String url) {
 /// An [HlsPlayerFactory] that hands out [FakeHlsPlayer]s and keeps them.
 // ignore: subtype_of_sealed_class
 base class FakeHlsPlayerFactory extends HlsPlayerFactory {
-  FakeHlsPlayerFactory({this.isSupported = true});
+  FakeHlsPlayerFactory({
+    this.isSupported = true,
+    this.choosesAudioOutput = true,
+  });
 
   /// Thrown by [create] when set.
   Error? createError;
@@ -25,6 +28,9 @@ base class FakeHlsPlayerFactory extends HlsPlayerFactory {
 
   @override
   final bool isSupported;
+
+  @override
+  final bool choosesAudioOutput;
 
   final players = <FakeHlsPlayer>[];
 
@@ -59,7 +65,10 @@ base class FakeHlsPlayer extends HlsPlayer {
   Object? startError;
 
   /// Thrown by [pause] and [resume] when set.
-  Object? controlError;
+  Error? controlError;
+
+  /// Holds [resume] until it completes.
+  Completer<void>? resumeGate;
 
   /// Holds [dispose] until it completes, so the events stay open.
   Completer<void>? disposeGate;
@@ -97,10 +106,22 @@ base class FakeHlsPlayer extends HlsPlayer {
     if (controlError case final error?) throw error;
     paused = false;
     resumed++;
+    await resumeGate?.future;
   }
 
   @override
   Future<void> setMuted(bool muted) async => this.muted = muted;
+
+  String? audioOutput;
+
+  /// Thrown by [setAudioOutput] when set.
+  Error? audioOutputError;
+
+  @override
+  Future<void> setAudioOutput(String? deviceId) async {
+    if (audioOutputError case final error?) throw error;
+    audioOutput = deviceId;
+  }
 
   @override
   Future<HlsPlayerMetrics> metrics() async {

@@ -20,6 +20,10 @@ abstract base class HlsPlayerFactory {
   /// asks for HLS.
   bool get isSupported;
 
+  /// Whether its players play on the audio output the call chooses, through
+  /// [HlsPlayer.setAudioOutput]. The others follow the system's route.
+  bool get choosesAudioOutput => false;
+
   /// Creates a player for [playlistUrl]. It does not load anything until
   /// [HlsPlayer.start] is called.
   HlsPlayer create({required String playlistUrl});
@@ -61,6 +65,12 @@ abstract base class HlsPlayer {
 
   /// Mutes or unmutes the player's audio. May be called before [start].
   Future<void> setMuted(bool muted);
+
+  /// Plays the audio on the output device [deviceId], or the default one
+  /// when null. Throws [UnsupportedError] unless the factory
+  /// [HlsPlayerFactory.choosesAudioOutput].
+  Future<void> setAudioOutput(String? deviceId) async =>
+      throw UnsupportedError('this HLS player follows the system audio route');
 
   /// The numbers for the playback stats, as they are now.
   Future<HlsPlayerMetrics> metrics();
@@ -113,6 +123,19 @@ final class HlsPlayerRecoverableError extends HlsPlayerEvent {
 
   @override
   String toString() => 'HlsPlayerRecoverableError($code)';
+}
+
+/// The platform did not let playback start without a user gesture, such as
+/// a browser's autoplay policy. The player reports `paused`, and plays once
+/// [HlsPlayer.resume] is called from a gesture.
+final class HlsPlayerAutoplayBlocked extends HlsPlayerEvent {
+  const HlsPlayerAutoplayBlocked();
+
+  @override
+  List<Object?> get props => const [];
+
+  @override
+  String toString() => 'HlsPlayerAutoplayBlocked()';
 }
 
 /// Playback failed, and the player stopped retrying.

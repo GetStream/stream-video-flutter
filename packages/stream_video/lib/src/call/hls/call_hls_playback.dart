@@ -27,6 +27,7 @@ class CallHlsPlayback {
     required this._callEvents,
     required this._audioPlayoutPaused,
     this._createStatsReporter,
+    this._setPlaybackBlocked,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
     @visibleForTesting this.stallTimeout = defaultStallTimeout,
   });
@@ -55,6 +56,11 @@ class CallHlsPlayback {
   final Stream<bool> _audioPlayoutPaused;
 
   final HlsStatsReporterFactory? _createStatsReporter;
+
+  /// Reports whether the autoplay policy blocks the player, with what resumes
+  /// it from a gesture, or null once it no longer does.
+  final void Function(Future<void> Function()? resume)? _setPlaybackBlocked;
+  String? _audioOutputId;
   final _logger = taggedLogger(tag: 'SV:CallHlsPlayback');
 
   String _playlistUrl;
@@ -111,6 +117,7 @@ class CallHlsPlayback {
             if (_disposed) return;
             if (backToBackstage) _onBackToBackstage();
             _followEgress(state.egress);
+            _followAudioOutput(state.audioOutputDevice?.id);
           });
         }),
       )
@@ -174,6 +181,26 @@ class CallHlsPlayback {
     await _restart(++_generation);
   }
 
+  /// Plays the audio on the output device [deviceId], or the default one
+  /// when null; a later player plays on it too. Throws, and keeps the
+  /// previous output, when the player fails to switch, and throws
+  /// [UnsupportedError] when the players follow the system's route.
+  Future<void> setAudioOutput(String? deviceId) async {
+    if (!_playerFactory.choosesAudioOutput) {
+      throw UnsupportedError('the HLS player follows the system audio route');
+    }
+    final previous = _audioOutputId;
+    _audioOutputId = deviceId;
+    final player = this.player;
+    if (player == null) return;
+    try {
+      await player.setAudioOutput(deviceId);
+    } catch (_) {
+      if (_audioOutputId == deviceId) _audioOutputId = previous;
+      rethrow;
+    }
+  }
+
   /// Stops playback and puts the call state back to WebRTC.
   Future<void> dispose() async {
     if (_disposed) return;
@@ -209,6 +236,10 @@ class CallHlsPlayback {
         _fail(session, _playerError(error));
       },
     );
+    if (_audioOutputId case final deviceId?
+        when _playerFactory.choosesAudioOutput) {
+      _run('audioOutput', player.setAudioOutput(deviceId));
+    }
     if (_muted) _run('mute', player.setMuted(true));
   }
 
@@ -217,6 +248,7 @@ class CallHlsPlayback {
   Future<void> _releaseSession() {
     final session = _session;
     _session = null;
+    if (session != null) _setBlocked(session, false);
     // Events the player reports while it stops are dropped: the session is
     // released.
     final release = session?.release(
@@ -228,7 +260,7 @@ class CallHlsPlayback {
   }
 
   void _onPlayerEvent(_HlsPlayerSession session, HlsPlayerEvent event) {
-    _logger.v(() => '[onPlayerEvent] $event');
+    _logger.d(() => '[onPlayerEvent] $event');
 
     if (event case HlsPlayerStateChanged(:final state)) {
       session.state = state;
@@ -245,6 +277,7 @@ class CallHlsPlayback {
         if (_paused) _run('pause', session.player.pause());
       case HlsPlayerStateChanged(state: HlsPlaybackState.playing):
         session.stage = _HlsLoadStage.loaded;
+        _setBlocked(session, false);
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
         unawaited(_catchUpIfBehind(session));
@@ -262,6 +295,9 @@ class CallHlsPlayback {
         session.tracer.onFirstFrame();
       case HlsPlayerRecoverableError(:final code):
         session.tracer.onError(code);
+      case HlsPlayerAutoplayBlocked():
+        _setBlocked(session, true);
+        _updateLoadTimer(session);
       case HlsPlayerFailed(:final error):
         _fail(session, error);
     }
@@ -298,11 +334,15 @@ class CallHlsPlayback {
   }
 
   /// Runs the load timer of [session] while neither the app nor the player
-  /// is paused and it makes no progress: before its first frame, and while
-  /// it waits for data after it.
+  /// is paused, it does not wait for a gesture and it makes no progress:
+  /// before its first frame, and while it waits for data after it.
   void _updateLoadTimer(_HlsPlayerSession session) {
     final stall = switch (session.stage) {
-      _ when _paused || session.state == HlsPlaybackState.paused => null,
+      _
+          when _paused ||
+              session.blocked ||
+              session.state == HlsPlaybackState.paused =>
+        null,
       _HlsLoadStage.created => null,
       _HlsLoadStage.loading => _HlsStall.load,
       _HlsLoadStage.loaded => session.isWaitingForData ? _HlsStall.data : null,
@@ -333,6 +373,42 @@ class CallHlsPlayback {
             : '$message; last error: $lastError',
       ),
     );
+  }
+
+  /// Reports whether the player of [session] waits for a gesture to play.
+  void _setBlocked(_HlsPlayerSession session, bool blocked) {
+    if (blocked == session.blocked) return;
+    session.blocked = blocked;
+    _setPlaybackBlocked?.call(blocked ? _resumeBlocked : null);
+  }
+
+  /// Plays the player the autoplay policy blocked, from a user gesture.
+  Future<void> _resumeBlocked() async {
+    final session = _session;
+    if (_disposed || session == null || _paused) return;
+    try {
+      await session.player.resume();
+    } catch (error, stackTrace) {
+      // Other blocked sources resume from the same gesture.
+      _logger.e(
+        () => '[resumeBlocked] resuming the player failed: $error\n$stackTrace',
+      );
+      return;
+    }
+    // The call left, or the player was replaced, while it resumed.
+    if (_disposed || !identical(session, _session)) return;
+    // The player reports a new block when the browser still refuses.
+    _setBlocked(session, false);
+    _updateLoadTimer(session);
+  }
+
+  void _followAudioOutput(String? deviceId) {
+    if (!_playerFactory.choosesAudioOutput || deviceId == _audioOutputId) {
+      return;
+    }
+    _audioOutputId = deviceId;
+    final player = this.player;
+    if (player != null) _run('audioOutput', player.setAudioOutput(deviceId));
   }
 
   void _setStatus(HlsPlaybackStatus status) {
@@ -495,6 +571,10 @@ class _HlsPlayerSession {
   /// The closest to the live edge the player played, the reference for
   /// falling behind. A player can start far behind it, and seek closer.
   int? closestLiveEdgeOffsetMs;
+
+  /// Whether the autoplay policy keeps the player from playing until a
+  /// gesture.
+  bool blocked = false;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions

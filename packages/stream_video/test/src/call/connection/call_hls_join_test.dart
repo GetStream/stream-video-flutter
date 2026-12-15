@@ -723,6 +723,62 @@ void main() {
       expect(playerFactory.players, hasLength(1));
     });
 
+    test('choosing an audio output records it for the player', () async {
+      const speaker = RtcMediaDevice(
+        id: 'speaker-2',
+        label: 'Speaker 2',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+
+      final result = await call.setAudioOutputDevice(speaker);
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isTrue);
+      expect(call.state.value.audioOutputDevice, speaker);
+      expect(player.audioOutput, 'speaker-2');
+    });
+
+    test(
+      'an audio output from the connect options reaches the player',
+      () async {
+        const speaker = RtcMediaDevice(
+          id: 'speaker-3',
+          label: 'Speaker 3',
+          kind: RtcMediaDeviceKind.audioOutput,
+        );
+        final call = harness.buildCall();
+
+        await call.join(
+          enableHlsPlayback: true,
+          connectOptions: const CallConnectOptions(audioOutputDevice: speaker),
+        );
+        await pumpEventQueue();
+
+        expect(call.state.value.audioOutputDevice, speaker);
+        expect(playerFactory.last.audioOutput, 'speaker-3');
+      },
+    );
+
+    test('choosing an audio output fails where the player follows the '
+        'system route', () async {
+      useFactory(
+        playerFactory = FakeHlsPlayerFactory(choosesAudioOutput: false),
+      );
+      final call = harness.buildCall();
+      await call.join(enableHlsPlayback: true);
+      const speaker = RtcMediaDevice(
+        id: 'speaker-2',
+        label: 'Speaker 2',
+        kind: RtcMediaDeviceKind.audioOutput,
+      );
+
+      final result = await call.setAudioOutputDevice(speaker);
+
+      expect(result.isFailure, isTrue);
+      expect(call.state.value.audioOutputDevice, isNot(speaker));
+      expect(playerFactory.last.audioOutput, isNull);
+    });
+
     test('the coordinator participant count is applied', () async {
       harness.coordinatorEvents.emit(
         StreamCallSessionParticipantCountUpdatedEvent(
