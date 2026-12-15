@@ -1,0 +1,37 @@
+{
+  "channel": "io.getstream.video.flutter/stream_video_hls",
+  "eventChannelPrefix": "io.getstream.video.flutter/stream_video_hls/events/",
+  "methods": {
+    "create": {
+      "arguments": ["url", "isolate"],
+      "result": ["playerId", "textureId"]
+    },
+    "start": { "arguments": ["playerId"] },
+    "pause": { "arguments": ["playerId"] },
+    "resume": { "arguments": ["playerId"] },
+    "dispose": { "arguments": ["playerId"] },
+    "setMuted": { "arguments": ["playerId", "muted"] },
+    "metrics": {
+      "arguments": ["playerId"],
+      "result": [
+        "width",
+        "height",
+        "droppedFrames",
+        "bufferLengthMs",
+        "playedBits",
+        "playedDurationMs",
+        "liveEdgeOffsetMs",
+        "programDateTimeMs"
+      ]
+    }
+  },
+  "eventKey": "event",
+  "events": {
+    "state": ["state"],
+    "firstFrame": [],
+    "videoSize": ["width", "height"],
+    "recoverableError": ["code"],
+    "failed": ["code", "message"]
+  },
+  "states": ["loading", "playing", "buffering", "seeking", "paused", "ended"]
+}

@@ -11,6 +11,7 @@ workspace:
   - packages/stream_video_filters
   - packages/stream_video_flutter
   - packages/stream_video_flutter/example
+  - packages/stream_video_hls
   - packages/stream_video_noise_cancellation
   - packages/stream_video_noise_cancellation/example
   - packages/stream_video_push_notification
@@ -61,6 +62,7 @@ melos:
         stream_video: ^2.0.0-alpha
         stream_video_filters: ^2.0.0-alpha
         stream_video_flutter: ^2.0.0-alpha
+        stream_video_hls: ^2.0.0-alpha
         stream_video_noise_cancellation: ^2.0.0-alpha
         stream_video_push_notification: ^2.0.0-alpha
         stream_video_screen_sharing: ^2.0.0-alpha
@@ -151,23 +153,27 @@ melos:
 
     lint:pub:
       # release_publish.yml scopes this to the packages of one tag with
-      # MELOS_PACKAGES. stream_dart_webrtc and stream_webrtc_interface are skipped
-      # until their first version is published by hand; include them after that,
+      # MELOS_PACKAGES. stream_dart_webrtc, stream_webrtc_interface and
+      # stream_video_hls are skipped until their first version is published by
+      # hand; include them after that,
       # here, in release:pub and in release_tag.yml.
       run: |
         melos exec -c 1 --no-published --no-private --order-dependents \
-          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface -- \
+          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface \
+          --ignore=stream_video_hls -- \
               "flutter pub publish -n"
       description: Dry-run `pub publish` for every unpublished package (pre-publish gate).
 
     release:pub:
       # release_publish.yml scopes this to the packages of one tag with
-      # MELOS_PACKAGES. stream_dart_webrtc and stream_webrtc_interface are skipped
-      # until their first version is published by hand; include them after that,
+      # MELOS_PACKAGES. stream_dart_webrtc, stream_webrtc_interface and
+      # stream_video_hls are skipped until their first version is published by
+      # hand; include them after that,
       # here, in lint:pub and in release_tag.yml.
       run: |
         melos exec -c 1 --no-published --no-private --order-dependents \
-          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface -- \
+          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface \
+          --ignore=stream_video_hls -- \
               "flutter pub publish -f"
       description: Publish every unpublished package to pub.dev, in dependency order.
 

@@ -102,6 +102,26 @@ jobs:
           # no entry of its own. Restore to 140 after the 2.0.0 release.
           min_score: 135
 
+  stream_video_hls:
+    name: Pana stream_video_hls
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 📊 Verify Pana Score
+        uses: ./.github/actions/pana
+        with:
+          working_directory: packages/stream_video_hls
+          # Low while stream_core is pinned to a git ref via
+          # dependency_overrides, as for stream_video_push_notification, and
+          # while the 2.0.0-alpha CHANGELOG has no entry of its own. Raise it
+          # once stream_core is published and 2.0.0 is released.
+          min_score: 50
+
   stream_video_noise_cancellation:
     name: Pana stream_video_noise_cancellation
     runs-on: ubuntu-latest
