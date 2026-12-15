@@ -10,8 +10,10 @@
 // covers the current API.
 //
 // The app tears off every public constructor, static member and top-level
-// function, and reads every public instance member by name from a `dynamic`
-// value. Tree shaking cannot prove any of them unused, so it keeps them all.
+// function, and reads every public instance member of every exported type from
+// a value of that type. Tree shaking cannot prove any of them unused, so it
+// keeps them all. The reads are typed, so they keep the SDK's members only, not
+// Flutter's members of the same name.
 // The SDK is imported as `sv`, because some of its names clash with Flutter's.
 import 'dart:io';
 
@@ -63,28 +65,34 @@ Future<void> main() async {
           .toList()
         ..sort((a, b) => a.name!.compareTo(b.name!));
 
+  final exportedNames = {for (final element in exported) element.name};
   final roots = <String>{};
-  final getters = <String>{};
-  final setters = <String>{};
-  final operators = <String>{};
+  // The statements that read each exported type's instance members, by type.
+  final instanceMembers = <String, Set<String>>{};
   final extensionMembers = <String>{};
 
-  void addInstanceMembers(InstanceElement element) {
+  void addInstanceMembers(String type, InstanceElement element) {
+    final lines = instanceMembers.putIfAbsent(type, () => {});
     for (final getter in element.getters) {
-      if (_keeps(getter) && !getter.isStatic) getters.add(getter.name!);
+      if (_keeps(getter) && !getter.isStatic) lines.add('o.${getter.name};');
     }
     for (final setter in element.setters) {
-      if (_keeps(setter) && !setter.isStatic) setters.add(setter.name!);
+      if (_keeps(setter) && !setter.isStatic) {
+        lines.add('o.${setter.name} = d;');
+      }
     }
     for (final method in element.methods) {
       if (method.isStatic) continue;
       final name = method.name!;
       if (method.isOperator) {
-        operators.add(name);
+        lines.add(_operator(name));
       } else if (_keeps(method)) {
-        getters.add(name);
+        lines.add('o.$name;');
       }
     }
+    lines.removeWhere(
+      (it) => it.isEmpty || _objectMembers.any((m) => it == 'o.$m;'),
+    );
   }
 
   void addStaticMembers(InstanceElement element, String prefix) {
@@ -107,7 +115,7 @@ Future<void> main() async {
       case EnumElement():
         roots.add('$name.values');
         addStaticMembers(element, name);
-        addInstanceMembers(element);
+        addInstanceMembers(name, element);
       case InterfaceElement():
         final constructable =
             element is ClassElement && !element.isAbstract && !element.isSealed;
@@ -122,9 +130,15 @@ Future<void> main() async {
           );
         }
         addStaticMembers(element, name);
-        for (final type in [element.thisType, ...element.allSupertypes]) {
-          if (type.element.library.uri.toString().startsWith(_packagePrefix)) {
-            addInstanceMembers(type.element);
+        addInstanceMembers(name, element);
+        // Members a supertype declares are read on that supertype, unless it
+        // is not exported.
+        for (final type in element.allSupertypes) {
+          final supertype = type.element;
+          final library = supertype.library.uri.toString();
+          if (library.startsWith(_packagePrefix) &&
+              !exportedNames.contains(supertype.name)) {
+            addInstanceMembers(name, supertype);
           }
         }
       case ExtensionElement():
@@ -152,9 +166,7 @@ Future<void> main() async {
   _output.writeAsStringSync(
     _render(
       roots: roots,
-      getters: getters.difference(_objectMembers),
-      setters: setters,
-      operators: operators,
+      instanceMembers: instanceMembers,
       extensionMembers: extensionMembers,
     ),
   );
@@ -169,7 +181,8 @@ Future<void> main() async {
   }
   stdout.writeln(
     'Wrote ${_output.path}: ${roots.length} roots, '
-    '${getters.length + setters.length + operators.length} instance members, '
+    '${instanceMembers.values.fold(0, (sum, it) => sum + it.length)} '
+    'instance members, '
     '${extensionMembers.length} extension members.',
   );
 }
@@ -178,22 +191,21 @@ bool _keeps(Element element) {
   return element.name != null && !element.isPrivate;
 }
 
+/// Uses operator [name] on `o`, with the untyped `d` as its operand.
+String _operator(String name) => switch (name) {
+  '[]' => 'o[d];',
+  '[]=' => 'o[d] = d;',
+  'unary-' => '-o;',
+  '~' => '~o;',
+  _ when _binaryOperators.contains(name) => 'o $name d;',
+  _ => '',
+};
+
 String _render({
   required Set<String> roots,
-  required Set<String> getters,
-  required Set<String> setters,
-  required Set<String> operators,
+  required Map<String, Set<String>> instanceMembers,
   required Set<String> extensionMembers,
 }) {
-  String operator(String name) => switch (name) {
-    '[]' => 'o[o];',
-    '[]=' => 'o[o] = o;',
-    'unary-' => '-o;',
-    '~' => '~o;',
-    _ when _binaryOperators.contains(name) => 'o $name o;',
-    _ => '',
-  };
-
   final buffer = StringBuffer()
     ..writeln('// GENERATED by metrics/sdk_size/tool/generate_all_code.dart.')
     ..writeln('// Do not edit by hand; run the tool again instead.')
@@ -201,10 +213,10 @@ String _render({
     ..writeln('// Keeps every public declaration of stream_video_flutter, so')
     ..writeln('// the build is an upper bound of what the SDK adds.')
     ..writeln(
-      '// ignore_for_file: avoid_dynamic_calls, deprecated_member_use, '
+      '// ignore_for_file: deprecated_member_use, '
       'experimental_member_use, invalid_use_of_internal_member, '
       'invalid_use_of_visible_for_testing_member, '
-      'invalid_use_of_protected_member, unnecessary_statements',
+      'invalid_use_of_protected_member, unnecessary_statements, unused_result',
     )
     ..writeln()
     ..writeln("import 'package:flutter/material.dart';")
@@ -228,18 +240,18 @@ String _render({
     ..writeln('void _keepAll() {')
     ..writeln('  for (final root in _roots) {')
     ..writeln(
-      '    final dynamic o = root is Function '
+      '    final dynamic d = root is Function '
       '? Function.apply(root, const []) : root;',
-    );
-  for (final name in getters.toList()..sort()) {
-    buffer.writeln('    o.$name;');
-  }
-  for (final name in setters.toList()..sort()) {
-    buffer.writeln('    o.$name = o;');
-  }
-  for (final name in operators.toList()..sort()) {
-    final line = operator(name);
-    if (line.isNotEmpty) buffer.writeln('    $line');
+    )
+    ..writeln('    final dynamic o = d;');
+  for (final type in instanceMembers.keys.toList()..sort()) {
+    final lines = instanceMembers[type]!.toList()..sort();
+    if (lines.isEmpty) continue;
+    buffer.writeln('    if (o is sv.$type) {');
+    for (final line in lines) {
+      buffer.writeln('      $line');
+    }
+    buffer.writeln('    }');
   }
   for (final line in extensionMembers.toList()..sort()) {
     buffer.writeln('    sv.$line');

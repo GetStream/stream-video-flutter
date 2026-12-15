@@ -3,7 +3,7 @@
 //
 // Keeps every public declaration of stream_video_flutter, so
 // the build is an upper bound of what the SDK adds.
-// ignore_for_file: avoid_dynamic_calls, deprecated_member_use, experimental_member_use, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member, unnecessary_statements
+// ignore_for_file: deprecated_member_use, experimental_member_use, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member, unnecessary_statements, unused_result
 
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' as sv;
@@ -3833,3114 +3833,11777 @@ final _roots = <Object?>[
 
 void _keepAll() {
   for (final root in _roots) {
-    final dynamic o = root is Function ? Function.apply(root, const []) : root;
-    o.a1;
-    o.absent;
-    o.accentError;
-    o.accentErrorSubtle;
-    o.accentInfo;
-    o.accentNeutral;
-    o.accentPrimary;
-    o.accentPrimarySubtle;
-    o.accentSuccess;
-    o.accentSuccessSubtle;
-    o.accentWarning;
-    o.accentWarningSubtle;
-    o.accept;
-    o.acceptCall;
-    o.acceptInProgress;
-    o.acceptedBy;
-    o.acceptedByCallee;
-    o.acceptedByMe;
-    o.acceptedByUserId;
-    o.accessRequestEnabled;
-    o.accessToken;
-    o.account;
-    o.accuracyRadiusMeters;
-    o.action;
-    o.actionSpacing;
-    o.actionStyle;
-    o.actions;
-    o.actionsBuilder;
-    o.actionsSpacing;
-    o.active;
-    o.activeCall;
-    o.activeCalls;
-    o.activeLiveLocations;
-    o.activeMemberCount;
-    o.activeSpeakers;
-    o.activeThumbBorderColor;
-    o.activeThumbColor;
-    o.adaptiveMenuAnchor;
-    o.adaptiveMenuAnchorTheme;
-    o.add;
-    o.addDevice;
-    o.addIfAbsent;
-    o.addMembers;
-    o.addOnPictureInPictureModeChangedListener;
-    o.addTrack;
-    o.addUserGroupMembers;
-    o.address;
-    o.algorithm;
-    o.alias;
-    o.alignment;
-    o.alignmentOffset;
-    o.allIcons;
-    o.allSvgIcons;
-    o.allowAnswers;
-    o.allowDiagnostics;
-    o.allowMultipleActiveCalls;
-    o.allowUserSuggestedOptions;
-    o.allowedFileExtensions;
-    o.allowedFlagReasons;
-    o.allowedIps;
-    o.allowedMimeTypes;
-    o.anchorPoint;
-    o.androidCallServiceKind;
-    o.androidConfiguration;
-    o.androidPiPConfiguration;
-    o.anonymousCount;
-    o.anonymousParticipantCount;
-    o.answerText;
-    o.answerTextI18n;
-    o.answersCount;
-    o.apiError;
-    o.apiKey;
-    o.app;
-    o.appBar;
-    o.appBarStyle;
-    o.appBarSurfaceStyle;
-    o.appBarTheme;
-    o.appBg;
-    o.appId;
-    o.appLifecycleState;
-    o.appLifecycleStates;
-    o.appName;
-    o.appPk;
-    o.appVersion;
-    o.appleConfiguration;
-    o.apply;
-    o.applyLocalFilters;
-    o.applyParentData;
-    o.applyPlatform;
-    o.applyTrackSubscriptions;
-    o.archive;
-    o.archivedAt;
-    o.area;
-    o.args;
-    o.arrowDown;
-    o.arrowDownCircle;
-    o.arrowLeft;
-    o.arrowRight;
-    o.arrowUp;
-    o.arrowUpRight;
-    o.asAdmin;
-    o.assertiveness;
-    o.assetUrl;
-    o.asyncUrlEnrichEnabled;
-    o.atOffsetMin;
-    o.attach;
-    o.attachment;
-    o.attachments;
-    o.attempt;
-    o.audience;
-    o.audio;
-    o.audioBitrateProfile;
-    o.audioConfigurationPolicy;
-    o.audioEncodingOptions;
-    o.audioFilter;
-    o.audioIndicatorBackgroundColor;
-    o.audioIndicatorBorderRadius;
-    o.audioIndicatorIconSize;
-    o.audioIndicatorSize;
-    o.audioInputDevice;
-    o.audioInputs;
-    o.audioInterruptionReaction;
-    o.audioInterruptions;
-    o.audioLevel;
-    o.audioLevelIndicatorColor;
-    o.audioLevels;
-    o.audioOnly;
-    o.audioOutputDevice;
-    o.audioOutputs;
-    o.audioPlayoutPausedChanges;
-    o.audioProcessor;
-    o.audioSinkDevice;
-    o.audioSinkId;
-    o.audioTrack;
-    o.audioWaveformTheme;
-    o.authResult;
-    o.authType;
-    o.authorIcon;
-    o.authorLink;
-    o.authorName;
-    o.autoCancelTimeout;
-    o.autoCancelTimeoutMs;
-    o.autoConnect;
-    o.autoGainControl;
-    o.autoOn;
-    o.autoRejectTimeout;
-    o.autoTranslation;
-    o.autoTranslationEnabled;
-    o.autoTranslationLanguage;
-    o.autocorrect;
-    o.autofocus;
-    o.automaticallyImplyLeading;
-    o.automod;
-    o.automodBehavior;
-    o.automodThresholds;
-    o.availableIncomingBitrate;
-    o.availableOutgoingBitrate;
-    o.avatar;
-    o.avatarGroup;
-    o.avatarGroupSize;
-    o.avatarPalette;
-    o.avatarStack;
-    o.avatarTheme;
-    o.average;
-    o.averageConnectionTime;
-    o.averageJitter;
-    o.averageJitterMs;
-    o.averageLatency;
-    o.averageLatencyMs;
-    o.averageTimeToReconnect;
-    o.avgConcurrentViewers;
-    o.avgJitterMs;
-    o.avgQualityScore;
-    o.avgResponseTime;
-    o.avgSendKbps;
-    o.avgUserRating;
-    o.avoidFold;
-    o.axis;
-    o.backButtonBuilder;
-    o.backCameraIcon;
-    o.backgroundApp;
-    o.backgroundColor;
-    o.backgroundDisabled;
-    o.backgroundElevation0;
-    o.backgroundElevation1;
-    o.backgroundElevation2;
-    o.backgroundElevation3;
-    o.backgroundErrorSubtle;
-    o.backgroundHighlight;
-    o.backgroundHover;
-    o.backgroundInfoSubtle;
-    o.backgroundInverse;
-    o.backgroundOffline;
-    o.backgroundOnAccent;
-    o.backgroundOnElevation;
-    o.backgroundOnline;
-    o.backgroundOverlayDark;
-    o.backgroundOverlayDarkStrong;
-    o.backgroundOverlayLight;
-    o.backgroundPressed;
-    o.backgroundScrim;
-    o.backgroundSelected;
-    o.backgroundSuccessSubtle;
-    o.backgroundSurface;
-    o.backgroundSurfaceCard;
-    o.backgroundSurfaceStrong;
-    o.backgroundSurfaceSubtle;
-    o.backgroundWarningSubtle;
-    o.backgrounds;
-    o.backoff;
-    o.backstage;
-    o.backstageBackgroundColor;
-    o.backstageButtonColor;
-    o.backstageCounterTextStyle;
-    o.backstageForegroundColor;
-    o.backstageParticipantsTextStyle;
-    o.backstageTextStyle;
-    o.badge;
-    o.badgeCount;
-    o.badgeCountTheme;
-    o.badgeNotification;
-    o.badgeNotificationTheme;
-    o.badgeStyle;
-    o.banExpires;
-    o.banFromFutureChannels;
-    o.banned;
-    o.banner;
-    o.bannerTheme;
-    o.barAlignment;
-    o.barTileSize;
-    o.barrierBlurSigma;
-    o.barrierColor;
-    o.barrierDismissible;
-    o.barrierLabel;
-    o.barrierOnTapHint;
-    o.barsBg;
-    o.baseColor;
-    o.basePolicy;
-    o.batteryLevel;
-    o.batteryLevelHistory;
-    o.behavior;
-    o.bell;
-    o.bellOff;
-    o.bgGradient;
-    o.bitrate;
-    o.bitrateKbps;
-    o.block;
-    o.blockUser;
-    o.blockUsers;
-    o.blocked;
-    o.blockedByUser;
-    o.blockedByUserId;
-    o.blockedFileExtensions;
-    o.blockedMimeTypes;
-    o.blockedUser;
-    o.blockedUserId;
-    o.blockedUserIds;
-    o.blocklist;
-    o.blocklistBehavior;
-    o.blocklistMatched;
-    o.blocklists;
-    o.blocklistsMatched;
-    o.blocks;
-    o.blur;
-    o.blurFill;
-    o.blurOffFill;
-    o.blurSigma;
-    o.body;
-    o.bodyBold;
-    o.bodyItalic;
-    o.bold;
-    o.bolt;
-    o.boltFill;
-    o.border;
-    o.borderActive;
-    o.borderBottom;
-    o.borderColor;
-    o.borderDefault;
-    o.borderDisabled;
-    o.borderDisabledOnSurface;
-    o.borderError;
-    o.borderFocus;
-    o.borderHover;
-    o.borderOnAccent;
-    o.borderOnElevation;
-    o.borderOnInverse;
-    o.borderOnSurface;
-    o.borderOpacityStrong;
-    o.borderOpacitySubtle;
-    o.borderPressed;
-    o.borderRadius;
-    o.borderSelected;
-    o.borderStrong;
-    o.borderSubtle;
-    o.borderSuccess;
-    o.borderTop;
-    o.borderWarning;
-    o.borderWidth;
-    o.borders;
-    o.bottom;
-    o.bottomAccessory;
-    o.bottomAppBar;
-    o.bottomAppBarStyle;
-    o.bottomAppBarTheme;
-    o.bottomNavBar;
-    o.bottomNavBarTheme;
-    o.bottomSurfaceStyle;
-    o.bounceRatePct;
-    o.bounds;
-    o.box;
-    o.boxShadow;
-    o.brand;
-    o.brightness;
-    o.broadcast;
-    o.broadcasting;
-    o.broadcasts;
-    o.browser;
-    o.browserName;
-    o.browserVersion;
-    o.bucketMinutes;
-    o.bufferLengthMs;
-    o.build;
-    o.buildModalBarrier;
-    o.buildPage;
-    o.buildTransitions;
-    o.builder;
-    o.builders;
-    o.button;
-    o.buttonSize;
-    o.buttonStyle;
-    o.buttonTheme;
-    o.byBrowser;
-    o.byCountry;
-    o.byCountryReason;
-    o.byDeliveryZone;
-    o.byDevice;
-    o.byMinute;
-    o.byOperatingSystem;
-    o.byOs;
-    o.bySdk;
-    o.byTrack;
-    o.byUserId;
-    o.byVersion;
-    o.bypassVoiceProcessing;
-    o.bytes;
-    o.bytesDiscardedOnSend;
-    o.bytesReceived;
-    o.bytesSent;
-    o.cacheHeight;
-    o.cacheKey;
-    o.cacheWidth;
-    o.calendar;
-    o.call;
-    o.callAcceptedAt;
-    o.callAppBarTheme;
-    o.callAppBarWidgetBuilder;
-    o.callBackgroundWidgetBuilder;
-    o.callBadgeTheme;
-    o.callButtonBadgeTheme;
-    o.callCid;
-    o.callConfigs;
-    o.callConnectOptions;
-    o.callConnectionBannerBuilder;
-    o.callContentBackgroundColor;
-    o.callContentTheme;
-    o.callContentWidgetBuilder;
-    o.callControlBarTheme;
-    o.callControlsTheme;
-    o.callControlsWidgetBuilder;
-    o.callCustomData;
-    o.callDurationBadgeTheme;
-    o.callDurationReport;
-    o.callDurationSeconds;
-    o.callDurationStream;
-    o.callEndedAt;
-    o.callEventCount;
-    o.callEvents;
-    o.callId;
-    o.callLatencyBadgeTheme;
-    o.callLevel;
-    o.callMembers;
-    o.callNotConnectedBuilder;
-    o.callParticipantBuilder;
-    o.callParticipantCountReport;
-    o.callParticipantTheme;
-    o.callParticipants;
-    o.callParticipantsBadgeTheme;
-    o.callParticipantsGridTheme;
-    o.callParticipantsSpotlightTheme;
-    o.callParticipantsWidgetBuilder;
-    o.callPictureInPictureWidgetBuilder;
-    o.callReactions;
-    o.callRecording;
-    o.callRejectedAt;
-    o.callSession;
-    o.callSessionId;
-    o.callStartedAt;
-    o.callStateButtonTextStyle;
-    o.callStats;
-    o.callStatsReportingInterval;
-    o.callStatus;
-    o.callTranscription;
-    o.callType;
-    o.callUser;
-    o.calledNumbers;
-    o.callerConfigs;
-    o.callerName;
-    o.callerNumbers;
-    o.callingLabelTextStyle;
-    o.calls;
-    o.callsPerDayReport;
-    o.camera;
-    o.cameraDefaultOn;
-    o.cameraEnabled;
-    o.cameraError;
-    o.cameraFacing;
-    o.cameraFacingMode;
-    o.cameraFlipFill;
-    o.cameraLarge;
-    o.cameraMissing;
-    o.cameraPermissionStatus;
-    o.cameraPosition;
-    o.cameraTrack;
-    o.cameraUnavailable;
-    o.canBeReconnected;
-    o.canMerge;
-    o.canTransitionTo;
-    o.cancel;
-    o.cancelAll;
-    o.cancelled;
-    o.candidateType;
-    o.capabilities;
-    o.capabilitiesByRole;
-    o.captionBold;
-    o.captionFill;
-    o.captioning;
-    o.captureIntervalInSeconds;
-    o.captureScreenAudio;
-    o.captureScreenshot;
-    o.capturedAt;
-    o.capturedStream;
-    o.capturedThemes;
-    o.capturedTrack;
-    o.caretDown;
-    o.caretUp;
-    o.carriesTopToolbar;
-    o.category;
-    o.cause;
-    o.center;
-    o.centerOnFold;
-    o.challenge;
-    o.channel;
-    o.channelCid;
-    o.channelCount;
-    o.channelCustom;
-    o.channelId;
-    o.channelMemberCount;
-    o.channelMentions;
-    o.channelMessageCount;
-    o.channelMutes;
-    o.channelRole;
-    o.channelType;
-    o.channels;
-    o.charset;
-    o.chatActivity;
-    o.chatLevel;
-    o.chatPreferences;
-    o.checkColor;
-    o.checkIfAudioOutputChangeSupported;
-    o.checkInterval;
-    o.checkSize;
-    o.checkbox;
-    o.checkboxTheme;
-    o.checkmark;
-    o.checks;
-    o.chevronDown;
-    o.chevronLeft;
-    o.chevronRight;
-    o.chevronUp;
-    o.child;
-    o.childFocusNode;
-    o.children;
-    o.choosesAudioOutput;
-    o.chrome;
-    o.chromeAnimationDuration;
-    o.chromePolicy;
-    o.cid;
-    o.city;
-    o.clear;
-    o.clearE2EEManager;
-    o.clearModerationBlur;
-    o.clearParticipantSortingCache;
-    o.clearPictureInPictureParams;
-    o.clearSnackbars;
-    o.clearance;
-    o.client;
-    o.clientEnvironment;
-    o.clientEventReporter;
-    o.clientEventsReportingEnabled;
-    o.clientId;
-    o.clientIp;
-    o.clientName;
-    o.clientPublishOptions;
-    o.clipBehavior;
-    o.clock;
-    o.clockFill;
-    o.clockRate;
-    o.clone;
-    o.clonedTracks;
-    o.close;
-    o.closeCode;
-    o.closeConnection;
-    o.closeOnActivate;
-    o.closeReason;
-    o.closed;
-    o.closedCaption;
-    o.closedCaptionMode;
-    o.closedCaptions;
-    o.closedCaptionsVisibilityDurationMs;
-    o.closedCaptionsVisibleCaptions;
-    o.cnonce;
-    o.coHostPeak;
-    o.code;
-    o.codec;
-    o.codecId;
-    o.collapsed;
-    o.collapsible;
-    o.collectUserFeedback;
-    o.collectionEquality;
-    o.color;
-    o.colorBlendMode;
-    o.colorScheme;
-    o.colorTheme;
-    o.columnResolver;
-    o.columns;
-    o.command;
-    o.commandChip;
-    o.commandChipTheme;
-    o.commands;
-    o.compact;
-    o.compactPageSize;
-    o.compactPreviewAspectRatio;
-    o.comparator;
-    o.compare;
-    o.compareTo;
-    o.compositeRecording;
-    o.compositeRecordingStatus;
-    o.concealedSamples;
-    o.concealmentEvents;
-    o.concurrencyByMinute;
-    o.concurrencyMaxBy5min;
-    o.config;
-    o.configuration;
-    o.configureDefaultFactory;
-    o.connect;
-    o.connectEvents;
-    o.connectOptions;
-    o.connectTimeout;
-    o.connectUser;
-    o.connectionAvgJitterMs;
-    o.connectionAvgLatencyMs;
-    o.connectionDurationP50S;
-    o.connectionId;
-    o.connectionLevelActiveColor;
-    o.connectionLevelAlignment;
-    o.connectionLevelInactiveColor;
-    o.connectionQuality;
-    o.connectionQualityIndicatorStyle;
-    o.connectionQualityIndicatorTheme;
-    o.connectionQualityUpdates;
-    o.connectionState;
-    o.connectionsPerViewerMean;
-    o.connectionsUnder30sPct;
-    o.connectivityChanges;
-    o.consecutiveFailuresCount;
-    o.consentRequestsSent;
-    o.console;
-    o.constraints;
-    o.consumeAndAcceptActiveCall;
-    o.consumeIncomingCall;
-    o.consumeOutsideTap;
-    o.contains;
-    o.content;
-    o.contentHeight;
-    o.contentPadding;
-    o.contentSpacing;
-    o.contextMenuAction;
-    o.contextMenuActionTheme;
-    o.contextMenuAnchor;
-    o.contextMenuAnchorTheme;
-    o.contextMenuHeading;
-    o.contextMenuHeadingTheme;
-    o.contextMenuTheme;
-    o.continent;
-    o.continentCode;
-    o.continueClosedCaption;
-    o.continueCompositeRecording;
-    o.continueHls;
-    o.continueIndividualRecording;
-    o.continueRawRecording;
-    o.continueRecording;
-    o.continueRtmpBroadcasts;
-    o.continueTranscription;
-    o.contractIconTheme;
-    o.controlSpacing;
-    o.controller;
-    o.controls;
-    o.controlsPadding;
-    o.controlsSpacing;
-    o.cooldown;
-    o.coordinates;
-    o.coordinatorConnectId;
-    o.coordinatorRpcUrl;
-    o.coordinatorWsUrl;
-    o.copiedMessageCount;
-    o.copy;
-    o.copyFill;
-    o.copyFromMetadata;
-    o.copyWith;
-    o.copyWithPin;
-    o.copyWithReaction;
-    o.copyWithSessionTimes;
-    o.copyWithUpdatedAudioLevels;
-    o.count;
-    o.countByRating;
-    o.countMessages;
-    o.countOverTime;
-    o.country;
-    o.countryIsoCode;
-    o.counts;
-    o.coverage;
-    o.cqScore;
-    o.create;
-    o.createAudioRenderer;
-    o.createBlockList;
-    o.createDevice;
-    o.createEncryptionManager;
-    o.createGuest;
-    o.createPeerConnection;
-    o.createPeerConnectionFactory;
-    o.createPoll;
-    o.createPollOption;
-    o.createRenderObject;
-    o.createSpeechActivityDetector;
-    o.createState;
-    o.createUserGroup;
-    o.created;
-    o.createdAt;
-    o.createdBy;
-    o.createdByDeviceId;
-    o.createdById;
-    o.createdByMe;
-    o.createdByUser;
-    o.createdByUserId;
-    o.creatorId;
-    o.creators;
-    o.credential;
-    o.credentials;
-    o.crop;
-    o.crossAxisAlignment;
-    o.crossAxisCount;
-    o.crossAxisSpacing;
-    o.currentController;
-    o.currentGrants;
-    o.currentIndex;
-    o.currentIp;
-    o.currentRoundTripTime;
-    o.currentSessionId;
-    o.currentSfu;
-    o.currentSnackbar;
-    o.currentUser;
-    o.currentUserId;
-    o.currentUserType;
-    o.cursorColor;
-    o.cursorErrorColor;
-    o.cursorHeight;
-    o.cursorRadius;
-    o.cursorWidth;
-    o.custom;
-    o.customBuilder;
-    o.customData;
-    o.customEndpoints;
-    o.customEvents;
-    o.customWebhookUrl;
-    o.d;
-    o.daily;
-    o.darkMode;
-    o.data;
-    o.dataPoints;
-    o.dataSource;
-    o.datacenter;
-    o.date;
-    o.days;
-    o.deactivatedAt;
-    o.deadAirS;
-    o.debounceDuration;
-    o.debugFillProperties;
-    o.debugHandleCoordinatorEvent;
-    o.debugResetPictureInPictureParams;
-    o.debugTypicalAncestorWidgetClass;
-    o.decode;
-    o.decoderImplementation;
-    o.decoration;
-    o.decrypt;
-    o.defaultCallPreferences;
-    o.defaultDevice;
-    o.defaultPin;
-    o.defaultPreference;
-    o.defaultsToSpeaker;
-    o.delayedPacketOutageSamples;
-    o.delete;
-    o.deleteBlockList;
-    o.deleteCall;
-    o.deleteConversation;
-    o.deleteConversationChannels;
-    o.deleteDevice;
-    o.deleteFile;
-    o.deleteImage;
-    o.deleteMessages;
-    o.deletePoll;
-    o.deletePollOption;
-    o.deleteRecording;
-    o.deleteTranscription;
-    o.deleteUser;
-    o.deleteUserGroup;
-    o.deletedAt;
-    o.deletedForMe;
-    o.deletedMessages;
-    o.deletedReplyCount;
-    o.delivery;
-    o.deliveryEvents;
-    o.deliveryIncidentWindows;
-    o.deliveryReceipts;
-    o.deliveryZone;
-    o.description;
-    o.descriptionColor;
-    o.descriptionI18n;
-    o.descriptionTextStyle;
-    o.desktopScreenPickerType;
-    o.desktopScreenSelectorBuilder;
-    o.desktopScreenShareSelectorTheme;
-    o.destructive;
-    o.detachSession;
-    o.detached;
-    o.details;
-    o.detectMemberLanguages;
-    o.detectOrientation;
-    o.device;
-    o.deviceId;
-    o.deviceInfo;
-    o.deviceLatency;
-    o.deviceModel;
-    o.deviceSupportsAdvancedAudioProcessing;
-    o.deviceVersion;
-    o.devices;
-    o.diameter;
-    o.digest;
-    o.digit;
-    o.digits;
-    o.dimension;
-    o.directMentions;
-    o.directRoutingConfigs;
-    o.direction;
-    o.disable;
-    o.disableClientCapabilities;
-    o.disablePictureInPictureWhenScreenSharing;
-    o.disabled;
-    o.disabledBackgroundColor;
-    o.disabledCameraIcon;
-    o.disabledClosedCaptionIcon;
-    o.disabledIconColor;
-    o.disabledMicrophoneColor;
-    o.disabledMicrophoneIcon;
-    o.disabledReason;
-    o.disabledRecordingIcon;
-    o.disabledScreenShareIcon;
-    o.disabledSpeakerphoneIcon;
-    o.disabledSpeakerphoneIconTheme;
-    o.disabledUntil;
-    o.disconnect;
-    o.disconnectIfNeeded;
-    o.disconnectReasons;
-    o.disconnectUser;
-    o.dismissDirection;
-    o.displayDiagnostics;
-    o.dispose;
-    o.disposeAfterResolvingRinging;
-    o.distance;
-    o.distanceTo;
-    o.distanceToSfuKilometers;
-    o.distinctChannelMessages;
-    o.dividerColor;
-    o.dividerHeight;
-    o.domain;
-    o.dotSize;
-    o.download;
-    o.draft;
-    o.dragHandleColor;
-    o.dragHandleSize;
-    o.drawer;
-    o.drawerBarrierDismissible;
-    o.drawerDragStartBehavior;
-    o.drawerEdgeDragWidth;
-    o.drawerEnableOpenDragGesture;
-    o.drawerScrimColor;
-    o.dropIfAloneInRingingFlow;
-    o.droppedFrames;
-    o.duration;
-    o.durationFormat;
-    o.durationInSeconds;
-    o.durationMin;
-    o.durationMs;
-    o.durationSeconds;
-    o.durationTextStyle;
-    o.dynascaleManager;
-    o.e;
-    o.e2ee;
-    o.e2eeManager;
-    o.echoCancellation;
-    o.echoReturnLoss;
-    o.echoReturnLossEnhancement;
-    o.edge;
-    o.edgeName;
-    o.edgeOutlierZones;
-    o.edges;
-    o.edit;
-    o.egress;
-    o.egressId;
-    o.elapsedTextColor;
-    o.elapsedTime;
-    o.elevation;
-    o.elevation1;
-    o.elevation2;
-    o.elevation3;
-    o.elevation4;
-    o.emit;
-    o.emoji;
-    o.emojiAdd;
-    o.emojiAddFill;
-    o.emojiButton;
-    o.emojiButtonSize;
-    o.emojiButtonTheme;
-    o.emojiChip;
-    o.emojiChipBar;
-    o.emojiChipTheme;
-    o.emojiCode;
-    o.emojiSize;
-    o.emojis;
-    o.emptyState;
-    o.emptyStateTheme;
-    o.enable;
-    o.enableAutomaticPictureInPicture;
-    o.enableClientCapabilities;
-    o.enableClosedCaptions;
-    o.enableDrag;
-    o.enableDtx;
-    o.enableFloatingSelfView;
-    o.enableHlsStats;
-    o.enablePerformanceReporting;
-    o.enablePictureInPicture;
-    o.enableRtcStats;
-    o.enableSnapping;
-    o.enableSnappingBehavior;
-    o.enableTranscription;
-    o.enabled;
-    o.enabledCameraIcon;
-    o.enabledClosedCaptionIcon;
-    o.enabledMicrophoneColor;
-    o.enabledMicrophoneIcon;
-    o.enabledRecordingIcon;
-    o.enabledScreenShareIcon;
-    o.enabledSpeakerphoneIcon;
-    o.enabledSpeakerphoneIconTheme;
-    o.encode;
-    o.encoderImpl;
-    o.encoderImplementation;
-    o.encoding;
-    o.encrypt;
-    o.encryptedColor;
-    o.encryption;
-    o.encryptionKeyResolver;
-    o.end;
-    o.endAt;
-    o.endCall;
-    o.endDrawer;
-    o.endDrawerEnableOpenDragGesture;
-    o.endReason;
-    o.endSize;
-    o.endTime;
-    o.ended;
-    o.endedAt;
-    o.endedBy;
-    o.endedBySystem;
-    o.endedByUserId;
-    o.enforceUniqueVote;
-    o.ensureNativeFactory;
-    o.entries;
-    o.enumerateDevices;
-    o.enumerateDevicesFor;
-    o.enumerationError;
-    o.environment;
-    o.error;
-    o.errorBackgroundColor;
-    o.errorBadge;
-    o.errorBadgeTheme;
-    o.errorBorder;
-    o.errorBuilder;
-    o.errorCode;
-    o.errorForegroundColor;
-    o.eventName;
-    o.eventProtocol;
-    o.eventType;
-    o.events;
-    o.exception;
-    o.exceptionFields;
-    o.exclamationCircle;
-    o.exclamationCircleFill;
-    o.exclamationMarkFill;
-    o.exclamationTriangleFill;
-    o.excludeFromSemantics;
-    o.excludeHeaderSemantics;
-    o.exists;
-    o.expandActions;
-    o.expandIconTheme;
-    o.expandedPreviewSize;
-    o.expiration;
-    o.expireToken;
-    o.expires;
-    o.expiresAt;
-    o.explicit;
-    o.export;
-    o.extendBody;
-    o.extension;
-    o.extensions;
-    o.extent;
-    o.externalAppUrl;
-    o.externalCssUrl;
-    o.externalMessenger;
-    o.externalStorage;
-    o.extraData;
-    o.extraOpts;
-    o.eyeFill;
-    o.facingMode;
-    o.failed;
-    o.failedReason;
-    o.failedUploadId;
-    o.failureStages;
-    o.fairColor;
-    o.fairFrom;
-    o.fallback;
-    o.fecPacketsDiscarded;
-    o.fecPacketsReceived;
-    o.fetchError;
-    o.field;
-    o.fields;
-    o.file;
-    o.fileTypeIcon;
-    o.fileUploadConfig;
-    o.fileUrl;
-    o.filename;
-    o.filesDir;
-    o.fillColor;
-    o.filter;
-    o.filterConditions;
-    o.filterQuality;
-    o.filterTags;
-    o.filters;
-    o.find;
-    o.fingerprint;
-    o.finished;
-    o.firCount;
-    o.first;
-    o.firstReactionAt;
-    o.firstStatsTime;
-    o.fit;
-    o.fixedHeight;
-    o.fixedHeightDownsampled;
-    o.fixedHeightStill;
-    o.fixedSize;
-    o.fixedWidth;
-    o.fixedWidthDownsampled;
-    o.fixedWidthStill;
-    o.flag;
-    o.flip;
-    o.flipCamera;
-    o.floatingBackgroundColor;
-    o.floatingElevation;
-    o.floatingParticipantTileTheme;
-    o.floatingSelfViewBuilder;
-    o.floatingView;
-    o.floatingViewAlignment;
-    o.floatingViewHeight;
-    o.floatingViewPadding;
-    o.floatingViewWidth;
-    o.flutterAppProperty;
-    o.fmtpLine;
-    o.focus;
-    o.focusBorder;
-    o.focusNode;
-    o.focusRing;
-    o.fold;
-    o.foldBounds;
-    o.foldGap;
-    o.foldPlaceholderBuilder;
-    o.foldSplitResolver;
-    o.foldStyle;
-    o.folder;
-    o.folderLarge;
-    o.followSystemAudioOutput;
-    o.fontSize;
-    o.fontWeight;
-    o.footer;
-    o.footerIcon;
-    o.footerStyle;
-    o.footnote;
-    o.footnoteBold;
-    o.footnoteItalic;
-    o.foregroundColor;
-    o.fork;
-    o.fps;
-    o.fpsP10;
-    o.fpsP50;
-    o.fraction;
-    o.fractionLost;
-    o.frameHeight;
-    o.frameRateLimit;
-    o.frameRecording;
-    o.frameRecordingStatus;
-    o.frameWidth;
-    o.framerate;
-    o.frames;
-    o.framesDecoded;
-    o.framesDropped;
-    o.framesEncoded;
-    o.framesPerSecond;
-    o.framesReceived;
-    o.framesSent;
-    o.freezeCount;
-    o.freezes;
-    o.freezesDurationMs;
-    o.from;
-    o.fromHost;
-    o.fromJson;
-    o.fromUserId;
-    o.frontCameraIcon;
-    o.frozen;
-    o.fullBlurFill;
-    o.fullscreen;
-    o.fullscreenExit;
-    o.fullscreenFill;
-    o.fullscreenVideoFit;
-    o.futureChannelBanExpires;
-    o.gallery;
-    o.gap;
-    o.generatedAt;
-    o.geo;
-    o.geofencing;
-    o.get;
-    o.getAndroidConfiguration;
-    o.getApp;
-    o.getAppleConfiguration;
-    o.getAudioTracks;
-    o.getBlockedUsers;
-    o.getCall;
-    o.getCallParticipantSessionMetrics;
-    o.getCallReport;
-    o.getCallRingState;
-    o.getCallRingingState;
-    o.getCallSessionParticipantStatsDetails;
-    o.getCallSessionParticipantStatsTimeline;
-    o.getCallStatsMap;
-    o.getCurrentReactions;
-    o.getDevices;
-    o.getEdges;
-    o.getEffectiveTextDirection;
-    o.getHookEvents;
-    o.getMediaTracks;
-    o.getNextRetryDelay;
-    o.getOG;
-    o.getOrCreate;
-    o.getOrCreateCall;
-    o.getPoll;
-    o.getPollOption;
-    o.getSubscriptions;
-    o.getToken;
-    o.getTrace;
-    o.getTrack;
-    o.getTrackById;
-    o.getTrackSubscriptions;
-    o.getTracks;
-    o.getUserGroup;
-    o.getUserLiveLocations;
-    o.getVideoTracks;
-    o.getstatsSnapshots;
-    o.ghost;
-    o.giphy;
-    o.global;
-    o.globalMeta;
-    o.globalMetricsOrder;
-    o.globalThresholds;
-    o.goLive;
-    o.good;
-    o.grantPermissions;
-    o.grants;
-    o.greatColor;
-    o.green;
-    o.gridDefaultFill;
-    o.gridFill;
-    o.gridPixelFill;
-    o.groupId;
-    o.groupMentions;
-    o.gutter;
-    o.handOverTracks;
-    o.handle;
-    o.handleRingingFlowNotifications;
-    o.handler;
-    o.hard;
-    o.hardDelete;
-    o.hardwareEncode;
-    o.hardwareId;
-    o.hasEnumerated;
-    o.hasListener;
-    o.hasOpenedCamera;
-    o.hasOpenedMicrophone;
-    o.hasThumbnail;
-    o.hasVideo;
-    o.header;
-    o.headerBytesReceived;
-    o.headerBytesSent;
-    o.headerValue;
-    o.headers;
-    o.heading;
-    o.headingStyle;
-    o.healthCheck;
-    o.healthCheckInfo;
-    o.healthyPct;
-    o.healthyViewers;
-    o.height;
-    o.heightScale;
-    o.helperAffinity;
-    o.helperErrorStyle;
-    o.helperIconSize;
-    o.helperInfoStyle;
-    o.helperMaxLines;
-    o.helperPadding;
-    o.helperState;
-    o.helperSuccessStyle;
-    o.helperText;
-    o.hereMentions;
-    o.hidden;
-    o.hideCurrent;
-    o.hideMessagesBefore;
-    o.hifiAudioEnabled;
-    o.highPassFilter;
-    o.highlight;
-    o.highlightColor;
-    o.hintHighScaleLivestreamPublisher;
-    o.hintStyle;
-    o.hintText;
-    o.histogram;
-    o.hls;
-    o.hlsPlaybackError;
-    o.hlsPlaybackState;
-    o.hlsPlayer;
-    o.hlsPlayerFactory;
-    o.hlsPlaylistUrl;
-    o.hlsStatus;
-    o.hosts;
-    o.hostsGridCrossAxisSpacing;
-    o.hostsGridMainAxisSpacing;
-    o.hostsGridPadding;
-    o.hoursWatched;
-    o.hoverRing;
-    o.html;
-    o.httpHeaders;
-    o.hugeFramesSent;
-    o.i;
-    o.i18n;
-    o.iOSMultitaskingCameraAccessEnabled;
-    o.iOSPiPConfiguration;
-    o.iceCandidatePoolSize;
-    o.iceServers;
-    o.iceState;
-    o.iceTransportPolicy;
-    o.icon;
-    o.iconColor;
-    o.iconLeft;
-    o.iconRight;
-    o.iconSize;
-    o.iconSpacing;
-    o.icons;
-    o.id;
-    o.idGt;
-    o.idGte;
-    o.idLt;
-    o.idLte;
-    o.identity;
-    o.idleThumbBorderColor;
-    o.idleThumbColor;
-    o.image;
-    o.imageBorderRadius;
-    o.imageHarms;
-    o.imageLabels;
-    o.imageLarge;
-    o.imageSourceBadge;
-    o.imageUploadConfig;
-    o.imageUrl;
-    o.imgur;
-    o.immersiveBackgroundColor;
-    o.inFlight;
-    o.inKilometers;
-    o.inactive;
-    o.inactiveColor;
-    o.inactiveOptionBackgroundColor;
-    o.inactiveOptionElevation;
-    o.inactiveOptionIconColor;
-    o.inactivityTimeoutSeconds;
-    o.includeAnonymousParticipants;
-    o.includeAnonymousParticipantsCount;
-    o.includeDeactivatedUsers;
-    o.includeLocalParticipantVideo;
-    o.includeUserDetailsForAutoConnect;
-    o.inclusive;
-    o.incomingCallContentTheme;
-    o.incomingCallTheme;
-    o.incomingCallTimeoutMs;
-    o.incomingCallWidgetBuilder;
-    o.incomingVideoSettings;
-    o.incomingVideoSettingsStream;
-    o.incrementConsecutiveFailures;
-    o.indicatorColor;
-    o.indicatorDiameter;
-    o.indicatorSize;
-    o.indicatorSpacing;
-    o.indicatorWeight;
-    o.individualRecording;
-    o.individualRecordingStatus;
-    o.info;
-    o.ingest;
-    o.ingress;
-    o.ingressStreamId;
-    o.init;
-    o.initialAlignment;
-    o.initialBatteryLevel;
-    o.initialIndex;
-    o.initialSelected;
-    o.initialValue;
-    o.initiallyCollapsed;
-    o.initialsBackground;
-    o.initialsTextStyle;
-    o.initiator;
-    o.inlineNotification;
-    o.inlineNotificationTheme;
-    o.inputBg;
-    o.inputFormatters;
-    o.inputStyle;
-    o.insertedSamplesForDeceleration;
-    o.inset;
-    o.insetPadding;
-    o.internetConnectionInstance;
-    o.interruptionCount;
-    o.interruptionIncidents;
-    o.interruptions;
-    o.interval;
-    o.inverse;
-    o.invisible;
-    o.inviteAcceptedAt;
-    o.inviteRejectedAt;
-    o.invited;
-    o.ip;
-    o.isAccepted;
-    o.isActive;
-    o.isActiveCall;
-    o.isAdmin;
-    o.isAlreadyJoined;
-    o.isAnswer;
-    o.isApiKeyInvalid;
-    o.isAudio;
-    o.isAudioEnabled;
-    o.isAudioInterrupted;
-    o.isAudioPlayoutPauseSupported;
-    o.isAudioPlayoutPaused;
-    o.isAudioProcessing;
-    o.isAudioProcessingEnabled;
-    o.isAudioProcessorConfigured;
-    o.isAudioSuspended;
-    o.isAudioTrack;
-    o.isAutomaticReconnectionEnabled;
-    o.isBackstage;
-    o.isBare;
-    o.isBroadcasting;
-    o.isCallAcceptedOnThisDevice;
-    o.isCancelled;
-    o.isCaptioning;
-    o.isClosed;
-    o.isCompact;
-    o.isConfusableFoldingEnabled;
-    o.isConnectable;
-    o.isConnected;
-    o.isConnecting;
-    o.isDestructive;
-    o.isDetached;
-    o.isDeviceBusy;
-    o.isDisabled;
-    o.isDisconnected;
-    o.isDismissible;
-    o.isDisposed;
-    o.isDominantSpeaker;
-    o.isE2eeEnabled;
-    o.isEarpiece;
-    o.isEmpty;
-    o.isEnabled;
-    o.isExpanded;
-    o.isExpired;
-    o.isExternal;
-    o.isFailure;
-    o.isFastReconnectAttempt;
-    o.isFastReconnecting;
-    o.isFinal;
-    o.isFloating;
-    o.isFull;
-    o.isFullscreen;
-    o.isHidden;
-    o.isHls;
-    o.isIdle;
-    o.isInBatterySaveMode;
-    o.isInPictureInPictureMode;
-    o.isInactive;
-    o.isIncoming;
-    o.isJoinErrorCode;
-    o.isJoined;
-    o.isJoining;
-    o.isLarge;
-    o.isLeetCheckEnabled;
-    o.isLive;
-    o.isLoading;
-    o.isLocal;
-    o.isLoggable;
-    o.isMedium;
-    o.isMigrating;
-    o.isMinimal;
-    o.isModerator;
-    o.isMuted;
-    o.isNoDevice;
-    o.isOffline;
-    o.isOnHold;
-    o.isOnline;
-    o.isOpen;
-    o.isOpenFor;
-    o.isOpeningCamera;
-    o.isOpeningMicrophone;
-    o.isOutgoing;
-    o.isParticipantVideoEnabled;
-    o.isPaused;
-    o.isPermissionDenied;
-    o.isPinned;
-    o.isPlaying;
-    o.isPluralCheckEnabled;
-    o.isPublisher;
-    o.isRateLimited;
-    o.isReconnecting;
-    o.isRecording;
-    o.isRecovering;
-    o.isRemote;
-    o.isResumed;
-    o.isRingingFlow;
-    o.isRingingWithVideo;
-    o.isScreenShare;
-    o.isScreenShareEnabled;
-    o.isScreenShareTrack;
-    o.isSelected;
-    o.isSmall;
-    o.isSpeaker;
-    o.isSpeaking;
-    o.isSpeakingWhileMuted;
-    o.isStacked;
-    o.isSubscriber;
-    o.isSubstringMatchingEnabled;
-    o.isSuccess;
-    o.isSupported;
-    o.isSystemReconfiguration;
-    o.isTimeout;
-    o.isTokenExpired;
-    o.isTokenNotYetValid;
-    o.isTokenSignatureInvalid;
-    o.isTrackPaused;
-    o.isTrackPublished;
-    o.isTranscribing;
-    o.isUnknown;
-    o.isVideo;
-    o.isVideoEnabled;
-    o.isVideoModerated;
-    o.isVideoTrack;
-    o.isVisible;
-    o.isWebAudioPlaybackBlocked;
-    o.isolatedLocal;
-    o.items;
-    o.jitter;
-    o.jitterBufferDelay;
-    o.jitterBufferEmittedCount;
-    o.jitterBufferFlushes;
-    o.jitterBufferTargetDelay;
-    o.jitterInMs;
-    o.jitterMs;
-    o.join;
-    o.joinAheadTimeSeconds;
-    o.joinAttemptId;
-    o.joinAttempts;
-    o.joinBehaviour;
-    o.joinButtonLabel;
-    o.joinButtonWidth;
-    o.joinCall;
-    o.joinEnabled;
-    o.joinReason;
-    o.joinSuccessRate;
-    o.joinedAt;
-    o.joins;
-    o.jumpToUnreadButton;
-    o.jumpToUnreadButtonTheme;
-    o.keepConnectionsAliveWhenInBackground;
-    o.key;
-    o.keyFramesDecoded;
-    o.keyFramesEncoded;
-    o.keyIndex;
-    o.keyLengthBytes;
-    o.keyState;
-    o.keyboardType;
-    o.kickUser;
-    o.kickedByUser;
-    o.kind;
-    o.label;
-    o.labelColor;
-    o.labelPadding;
-    o.labelStyle;
-    o.labelText;
-    o.labelTextStyle;
-    o.ladderType;
-    o.language;
-    o.languageFill;
-    o.languages;
-    o.large;
-    o.last;
-    o.lastActive;
-    o.lastMessageAt;
-    o.lastPacketReceivedTimestamp;
-    o.lastReactionAt;
-    o.lat;
-    o.latency;
-    o.latencyHistory;
-    o.latencyMs;
-    o.latencySettings;
-    o.latencyTestUrl;
-    o.latestActivityAt;
-    o.latestAnswers;
-    o.latestBy;
-    o.latestHiddenChannels;
-    o.latestReactions;
-    o.latestReactionsBy;
-    o.latestVotesByOption;
-    o.latitude;
-    o.layers;
-    o.layout;
-    o.layoutFor;
-    o.layoutMode;
-    o.layoutSize;
-    o.layouts;
-    o.leading;
-    o.leadingIcon;
-    o.leadingSpacing;
-    o.leadingStyle;
-    o.leadingTooltip;
-    o.leave;
-    o.leaveCallOnDispose;
-    o.leaveInitiator;
-    o.leaveReason;
-    o.leaves;
-    o.left;
-    o.leftAt;
-    o.leftToRight;
-    o.length;
-    o.lerp;
-    o.level;
-    o.level1;
-    o.level2;
-    o.level3;
-    o.level4;
-    o.lg;
-    o.lifecycle;
-    o.lightMode;
-    o.limit;
-    o.limits;
-    o.lineHeight;
-    o.linearTransition;
-    o.link;
-    o.linkBg;
-    o.listBlockLists;
-    o.listDevices;
-    o.listRecordings;
-    o.listTile;
-    o.listTileTheme;
-    o.listTranscriptions;
-    o.listUserGroups;
-    o.listenActiveCall;
-    o.listenActiveCalls;
-    o.listenable;
-    o.liveBackgroundColor;
-    o.liveButtonColor;
-    o.liveCount;
-    o.liveDuration;
-    o.liveDurationStream;
-    o.liveEndedAt;
-    o.liveEndedRecordingsTextStyle;
-    o.liveEndedTextStyle;
-    o.liveForegroundColor;
-    o.liveIndicatorTheme;
-    o.liveLatencyMs;
-    o.liveSessions;
-    o.liveStartedAt;
-    o.livestreamBackground;
-    o.livestreamBackstageWidgetBuilder;
-    o.livestreamCallControlsColor;
-    o.livestreamControlsWidgetBuilder;
-    o.livestreamEndedWidgetBuilder;
-    o.livestreamFastReconnectingOverlayBuilder;
-    o.livestreamFill;
-    o.livestreamHostsParticipantBuilder;
-    o.livestreamHostsParticipantsFilter;
-    o.livestreamHostsUnavailableBuilder;
-    o.livestreamNotConnectedBuilder;
-    o.livestreamTheme;
-    o.livestreamTileTheme;
-    o.lng;
-    o.loadGuest;
-    o.loadToken;
-    o.loading;
-    o.loadingSpinner;
-    o.lobbyViewTheme;
-    o.local;
-    o.localCandidateId;
-    o.localParticipant;
-    o.localVideoHeight;
-    o.localVideoPadding;
-    o.localVideoTheme;
-    o.localVideoWidth;
-    o.location;
-    o.locations;
-    o.lock;
-    o.log;
-    o.logConditional;
-    o.logHandlerFunction;
-    o.logPrint;
-    o.logPriority;
-    o.longPoll;
-    o.longitude;
-    o.lowBandwidthFill;
-    o.lowerBound;
-    o.mainAxisAlignment;
-    o.mainAxisSize;
-    o.mainAxisSpacing;
-    o.maintainBottomViewPadding;
-    o.maintainState;
-    o.makeCall;
-    o.margin;
-    o.markGroups;
-    o.markMessagesDeleted;
-    o.markMessagesPending;
-    o.markTypes;
-    o.matchAnchorWidth;
-    o.matches;
-    o.max;
-    o.maxAttempts;
-    o.maxBackoff;
-    o.maxConcurrent;
-    o.maxCryptoMs;
-    o.maxDimension;
-    o.maxDurationSeconds;
-    o.maxExtraTilesOnSmallerSide;
-    o.maxFrameRate;
-    o.maxFreezesDurationMs;
-    o.maxIceFailuresWithoutConnect;
-    o.maxLanguages;
-    o.maxLength;
-    o.maxLines;
-    o.maxLogSize;
-    o.maxMessageLength;
-    o.maxOverlaidControls;
-    o.maxParticipants;
-    o.maxParticipantsExcludeOwner;
-    o.maxParticipantsExcludeRoles;
-    o.maxPoints;
-    o.maxSimulcastLayers;
-    o.maxSpeechCaptionMs;
-    o.maxSpotlightAspectRatio;
-    o.maxStallDurationMs;
-    o.maxTileAspectRatio;
-    o.maxTotalRetryDelay;
-    o.maxVotesAllowed;
-    o.maxWidth;
-    o.maximumSize;
-    o.md;
-    o.mediaConstraints;
-    o.mediaDevices;
-    o.mediaSourceId;
-    o.mediaStream;
-    o.mediaTrack;
-    o.mediaTrackId;
-    o.mediaType;
-    o.mediaViewer;
-    o.mediaViewerTheme;
-    o.medianWatchMin;
-    o.medium;
-    o.megaphone;
-    o.member;
-    o.memberCount;
-    o.memberCustomInclude;
-    o.memberIds;
-    o.members;
-    o.membersIds;
-    o.membersLimit;
-    o.membership;
-    o.membershipDeletionTaskId;
-    o.mention;
-    o.mentionedChannel;
-    o.mentionedChannelMembers;
-    o.mentionedGroupIds;
-    o.mentionedGroups;
-    o.mentionedHere;
-    o.mentionedRoles;
-    o.mentionedUsers;
-    o.menu;
-    o.menuChildren;
-    o.menuDirection;
-    o.menuElevation;
-    o.menuGap;
-    o.menuItemStyle;
-    o.merge;
-    o.message;
-    o.messageAnnotation;
-    o.messageBubble;
-    o.messageBubbleFill;
-    o.messageBubbleLarge;
-    o.messageBubbles;
-    o.messageBubblesFill;
-    o.messageBubblesLarge;
-    o.messageComposerAttachment;
-    o.messageComposerAttachmentTheme;
-    o.messageComposerEditMessageAttachment;
-    o.messageComposerEditMessageAttachmentTheme;
-    o.messageComposerFileAttachment;
-    o.messageComposerFileAttachmentTheme;
-    o.messageComposerLinkPreviewAttachment;
-    o.messageComposerLinkPreviewAttachmentTheme;
-    o.messageComposerMediaAttachment;
-    o.messageComposerMediaAttachmentTheme;
-    o.messageComposerReplyAttachment;
-    o.messageComposerReplyAttachmentTheme;
-    o.messageComposerUnsupportedAttachment;
-    o.messageComposerUnsupportedAttachmentTheme;
-    o.messageContent;
-    o.messageCount;
-    o.messageId;
-    o.messageItemTheme;
-    o.messageMetadata;
-    o.messageReplies;
-    o.messageRetention;
-    o.messageText;
-    o.messageTextUpdatedAt;
-    o.messages;
-    o.messenger;
-    o.metadata;
-    o.meters;
-    o.method;
-    o.metric;
-    o.metrics;
-    o.metricsMeta;
-    o.metricsOrder;
-    o.metricsPct;
-    o.micDefaultOn;
-    o.micro;
-    o.microphone;
-    o.microphoneEnabled;
-    o.microphoneError;
-    o.microphoneIconSize;
-    o.microphoneMissing;
-    o.microphoneOffColor;
-    o.microphonePermissionStatus;
-    o.microphoneTrack;
-    o.microphoneUnavailable;
-    o.middle;
-    o.migratingFrom;
-    o.migratingFromList;
-    o.mimeType;
-    o.min;
-    o.minBarHeight;
-    o.minDimension;
-    o.minHeight;
-    o.minLines;
-    o.minMemberShare;
-    o.minNameWidth;
-    o.minPlayoutDelay;
-    o.minSize;
-    o.minTileHeight;
-    o.minTileSize;
-    o.minUserRating;
-    o.minimum;
-    o.minimumSize;
-    o.minus;
-    o.minusCircle;
-    o.minute;
-    o.mirror;
-    o.mirrorMode;
-    o.mirrorVideo;
-    o.missedBy;
-    o.missedCallTimeout;
-    o.missedCallTimeoutMs;
-    o.mml;
-    o.modalDialog;
-    o.modalDialogTheme;
-    o.modalHeader;
-    o.modalHeaderTheme;
-    o.modalShadow;
-    o.modalWindow;
-    o.modalWindowTheme;
-    o.mode;
-    o.moderation;
-    o.more;
-    o.moreButtonStyle;
-    o.moreHorizontal;
-    o.moreInfo;
-    o.moreVerticalFill;
-    o.multiCallAudioPolicy;
-    o.multipleParticipantAvatarTheme;
-    o.multipleParticipantTextStyle;
-    o.mute;
-    o.muteAllUsers;
-    o.muteAudio;
-    o.muteAudioWhenInBackground;
-    o.muteExpiresAt;
-    o.muteTitle;
-    o.muteUsers;
-    o.muteVideo;
-    o.muteVideoWhenInBackground;
-    o.muted;
-    o.mutedUserIds;
-    o.mutes;
-    o.nackCount;
-    o.name;
-    o.nameI18n;
-    o.nameTextStyle;
-    o.names;
-    o.nativeFactory;
-    o.nativeWebRtcEventsStream;
-    o.navItemIconSize;
-    o.navItemMinHeight;
-    o.navItemSpacing;
-    o.navItemStyle;
-    o.nc;
-    o.neLat;
-    o.neLng;
-    o.networkAdapterType;
-    o.networkAvailabilityTimeout;
-    o.networkImage;
-    o.networkMetricsReport;
-    o.networkMonitor;
-    o.networkMonitorSettings;
-    o.networkState;
-    o.networkType;
-    o.neutral;
-    o.neutralBackgroundColor;
-    o.next;
-    o.nextCursor;
-    o.noSign;
-    o.noSignFill;
-    o.noiseCancellation;
-    o.noiseSuppression;
-    o.nominated;
-    o.nonce;
-    o.none;
-    o.normal;
-    o.northEast;
-    o.note;
-    o.notification;
-    o.notificationsMuted;
-    o.notify;
-    o.notifyUser;
-    o.nullOrdering;
-    o.nullableBuild;
-    o.numbers;
-    o.observeCallAcceptRingingEvent;
-    o.observeCallDeclinedRingingEvent;
-    o.observeCallEndedRingingEvent;
-    o.observeCallIncomingRingingEvent;
-    o.observeCoreRingingEvents;
-    o.observeCoreRingingEventsForBackground;
-    o.offlineCheckInterval;
-    o.offset;
-    o.ogScrapeUrl;
-    o.ok;
-    o.oldestSourceMessageId;
-    o.onAcceptCallTap;
-    o.onAddTrack;
-    o.onAggregate;
-    o.onApply;
-    o.onAudioInputSelected;
-    o.onAudioOutputSelected;
-    o.onBackPressed;
-    o.onCallAcceptFailed;
-    o.onCallAccepted;
-    o.onCallDisconnected;
-    o.onCallEvent;
-    o.onCallLeft;
-    o.onCameraTap;
-    o.onCancelCallTap;
-    o.onChangeEnd;
-    o.onChangeStart;
-    o.onChanged;
-    o.onClear;
-    o.onClose;
-    o.onConnectionStateChanged;
-    o.onDeclineCallTap;
-    o.onDeviceChange;
-    o.onDownload;
-    o.onDragEnd;
-    o.onDragStart;
-    o.onDrawerChanged;
-    o.onEditingComplete;
-    o.onEndDrawerChanged;
-    o.onError;
-    o.onFullscreenTapped;
-    o.onJoinCallPressed;
-    o.onLayoutModeChanged;
-    o.onLeadingPressed;
-    o.onLeaveCallTap;
-    o.onLongPress;
-    o.onMessage;
-    o.onMicrophoneTap;
-    o.onNameChanged;
-    o.onOpen;
-    o.onPermissionRequest;
-    o.onPingRequested;
-    o.onPongReceived;
-    o.onPressed;
-    o.onReactionSent;
-    o.onRecordingTapped;
-    o.onRemoveTrack;
-    o.onRequest;
-    o.onResponse;
-    o.onRetry;
-    o.onRingEnded;
-    o.onRingingEvent;
-    o.onSelected;
-    o.onSizeChanged;
-    o.onSubmitted;
-    o.onTabChanged;
-    o.onTap;
-    o.onThumbnailChanged;
-    o.onTrailingPressed;
-    o.onUnhealthy;
-    o.onVideoInputSelected;
-    o.onVisible;
-    o.onWarning;
-    o.online;
-    o.onlineIndicator;
-    o.onlineIndicatorTheme;
-    o.opacity;
-    o.opaque;
-    o.open;
-    o.openConnection;
-    o.openFor;
-    o.operatingSystem;
-    o.operator;
-    o.optionBackgroundColor;
-    o.optionElevation;
-    o.optionIconColor;
-    o.optionId;
-    o.optionPadding;
-    o.optionShape;
-    o.options;
-    o.optionsBuilder;
-    o.optionsProvider;
-    o.opusDtxEnabled;
-    o.original;
-    o.originalHeight;
-    o.originalName;
-    o.originalText;
-    o.originalWidth;
-    o.os;
-    o.osArchitecture;
-    o.osName;
-    o.osVersion;
-    o.otherParticipants;
-    o.otherSideCount;
-    o.otherSideSize;
-    o.outboundId;
-    o.outboundMediaStats;
-    o.outcome;
-    o.outgoingCallContentTheme;
-    o.outgoingCallTheme;
-    o.outgoingCallWidgetBuilder;
-    o.outlier;
-    o.outline;
-    o.output;
-    o.outputTypes;
-    o.overhang;
-    o.overlap;
-    o.overlay;
-    o.overlayColor;
-    o.overlayDark;
-    o.overlaySide;
-    o.ownCapabilities;
-    o.ownMarks;
-    o.ownReactions;
-    o.ownVotes;
-    o.ownerTag;
-    o.ownerUserId;
-    o.p50;
-    o.p50QualityScore;
-    o.p5QualityScore;
-    o.p90WatchMin;
-    o.p95;
-    o.packetsDiscarded;
-    o.packetsDiscardedOnSend;
-    o.packetsLost;
-    o.packetsReceived;
-    o.packetsSent;
-    o.padding;
-    o.pageSize;
-    o.params;
-    o.parentId;
-    o.parentMessage;
-    o.parentSheet;
-    o.partialState;
-    o.participant;
-    o.participantBuilder;
-    o.participantCount;
-    o.participantCountTextStyle;
-    o.participantFilter;
-    o.participantIconTheme;
-    o.participantLabelAlignment;
-    o.participantLabelTextStyle;
-    o.participantLabelTheme;
-    o.participantSort;
-    o.participantSource;
-    o.participantTileTheme;
-    o.participants;
-    o.participantsAvatarWidgetBuilder;
-    o.participantsCountByRole;
-    o.participantsDisplayNameWidgetBuilder;
-    o.participantsGridCrossAxisSpacing;
-    o.participantsGridMainAxisSpacing;
-    o.participantsGridPadding;
-    o.participantsSessions;
-    o.participantsStream;
-    o.participantsThrottleIntervalResolver;
-    o.partitionSize;
-    o.partitionTtl;
-    o.password;
-    o.path;
-    o.pathSeparator;
-    o.pauseAudioPlayout;
-    o.pauseCount;
-    o.pauseFill;
-    o.pauseIconTheme;
-    o.pausedTracks;
-    o.pausedVideoIndicatorColor;
-    o.payload;
-    o.payloadType;
-    o.pcFactoryAudioConfigurationPolicy;
-    o.peakAt;
-    o.peakConcurrency;
-    o.peakConcurrentSessions;
-    o.peakConcurrentUsers;
-    o.peakConcurrentViewers;
-    o.peekToken;
-    o.peerConnection;
-    o.peerType;
-    o.pending;
-    o.perSdkUsage;
-    o.perUserKeys;
-    o.period;
-    o.permissions;
-    o.persistTrackIfNotVisible;
-    o.persistWhenHidden;
-    o.phase;
-    o.phoneDownFill;
-    o.phoneFill;
-    o.pictureInPictureConfiguration;
-    o.pictureInPictureTheme;
-    o.pin;
-    o.pinExpires;
-    o.pinFailedAttemptPrompt;
-    o.pinFill;
-    o.pinHangupPrompt;
-    o.pinLarge;
-    o.pinPrompt;
-    o.pinProtectionConfigs;
-    o.pinRoutingConfigs;
-    o.pinSuccessPrompt;
-    o.pingInterval;
-    o.pingRequestBuilder;
-    o.pinned;
-    o.pinnedAt;
-    o.pinnedBy;
-    o.pins;
-    o.pipFill;
-    o.pipTrackPriority;
-    o.placeholder;
-    o.placeholderBuilder;
-    o.placeholderColor;
-    o.placeholderStyle;
-    o.placement;
-    o.platformCircumvented;
-    o.playFill;
-    o.playIconTheme;
-    o.playPauseIconSize;
-    o.playback;
-    o.playbackCapabilities;
-    o.playbackSpeedToggle;
-    o.playbackSpeedToggleTheme;
-    o.playbackType;
-    o.playlistUrl;
-    o.pliCount;
-    o.plus;
-    o.policies;
-    o.poll;
-    o.pollId;
-    o.pollLarge;
-    o.pollOption;
-    o.polls;
-    o.poor;
-    o.poorByCause;
-    o.poorColor;
-    o.poorFrom;
-    o.poorPct;
-    o.poorTail;
-    o.poorTotal;
-    o.port;
-    o.posture;
-    o.powerEfficient;
-    o.prefer;
-    o.preferences;
-    o.preferredBitrate;
-    o.preferredCodec;
-    o.preferredResolution;
-    o.preferredSize;
-    o.prefersStereoPlayout;
-    o.prepareShareable;
-    o.prepareToAccept;
-    o.preparing;
-    o.presence;
-    o.presentBroadcastPicker;
-    o.presentDesktopFill;
-    o.presentMobileFill;
-    o.presentiOSBroadcastPicker;
-    o.pretext;
-    o.prev;
-    o.previewTileStyle;
-    o.previouslyConnectedTimestamp;
-    o.primary;
-    o.primaryBackgroundColor;
-    o.primaryRouteAnimation;
-    o.printLine;
-    o.printable;
-    o.priority;
-    o.privacySettings;
-    o.products;
-    o.profile;
-    o.progress;
-    o.progressBar;
-    o.progressBarTheme;
-    o.progressColor;
-    o.props;
-    o.protocol;
-    o.protocols;
-    o.publishedTracks;
-    o.publisher;
-    o.publisherEncodingProfiles;
-    o.publisherName;
-    o.publisherSessions;
-    o.publisherType;
-    o.publisherUserId;
-    o.publisherUserSessionId;
-    o.publishers;
-    o.pushLevel;
-    o.pushNotificationManager;
-    o.pushNotifications;
-    o.pushPreferences;
-    o.pushProvider;
-    o.pushProviderName;
-    o.pushToken;
-    o.qop;
-    o.qpSum;
-    o.qrCodeFill;
-    o.qualities;
-    o.quality;
-    o.qualityDropReason;
-    o.qualityLimit;
-    o.qualityLimitationDurationsS;
-    o.qualityLimitationReason;
-    o.qualityLimitationResolutionChanges;
-    o.qualityLimitationSamples;
-    o.qualityScore;
-    o.qualityScoreReport;
-    o.qualityTracks;
-    o.query;
-    o.queryAggregateCallStats;
-    o.queryCallMembers;
-    o.queryCallParticipantSessions;
-    o.queryCallParticipants;
-    o.queryCallSessionParticipantStats;
-    o.queryCallSessionStats;
-    o.queryCallStats;
-    o.queryCalls;
-    o.queryMembers;
-    o.queryParameters;
-    o.queryPollVotes;
-    o.queryPolls;
-    o.queryUsers;
-    o.questionCircleFill;
-    o.queued;
-    o.quietHours;
-    o.quote;
-    o.quotedMessage;
-    o.quotedMessageId;
-    o.quotes;
-    o.radioButton;
-    o.radioButtonTheme;
-    o.radius;
-    o.raiseHandFill;
-    o.rampUpMinTo90pctPeak;
-    o.rating;
-    o.raw;
-    o.rawJson;
-    o.rawRecording;
-    o.rawRecordingStatus;
-    o.rawType;
-    o.rawValue;
-    o.reaction;
-    o.reactionAutoDismissTime;
-    o.reactionCounts;
-    o.reactionGroups;
-    o.reactionIcon;
-    o.reactionInset;
-    o.reactionPicker;
-    o.reactionPickerTheme;
-    o.reactionScores;
-    o.reactionSize;
-    o.reactionType;
-    o.reactions;
-    o.reactionsTheme;
-    o.readAsBytes;
-    o.readEvents;
-    o.readOnly;
-    o.readReceipts;
-    o.ready;
-    o.realm;
-    o.reapply;
-    o.reapplyAll;
-    o.reason;
-    o.recalculateParticipants;
-    o.recapture;
-    o.received;
-    o.receivedAt;
-    o.receivedMediaId;
-    o.reclaimTracks;
-    o.reconnectIfNeeded;
-    o.reconnectStrategy;
-    o.reconnectTimeout;
-    o.recordLibraryFill;
-    o.recording;
-    o.recordingColor;
-    o.recordingExternalStorage;
-    o.recordingFill;
-    o.recordingStopFill;
-    o.recordingStorageName;
-    o.recordingType;
-    o.recordings;
-    o.recreate;
-    o.red;
-    o.redundantCodingEnabled;
-    o.refresh;
-    o.refreshDevices;
-    o.regainAndroidAudioFocus;
-    o.registerDevice;
-    o.registry;
-    o.regular;
-    o.reinitializeAudioConfiguration;
-    o.reject;
-    o.rejectCall;
-    o.rejectedBy;
-    o.rejectedByUserId;
-    o.relativePacketArrivalDelay;
-    o.relaxed;
-    o.relayProtocol;
-    o.release;
-    o.releaseGrace;
-    o.releaseLocalFilters;
-    o.remindAt;
-    o.reminder;
-    o.reminders;
-    o.remote;
-    o.remoteAudioPlayback;
-    o.remoteCandidateId;
-    o.remoteId;
-    o.remoteSource;
-    o.remoteUrl;
-    o.removeAllKeys;
-    o.removeCurrent;
-    o.removeDevice;
-    o.removeDisable;
-    o.removeKey;
-    o.removeMembers;
-    o.removeOnPictureInPictureModeChangedListener;
-    o.removeSchedule;
-    o.removeSharedKey;
-    o.removeSubscription;
-    o.removeTrack;
-    o.removeUserGroupMembers;
-    o.removedMemberIds;
-    o.removedSamplesForAcceleration;
-    o.rendererScopePrefix;
-    o.reorder;
-    o.replies;
-    o.reply;
-    o.replyCount;
-    o.report;
-    o.reportClientCallEvent;
-    o.reportHLSStats;
-    o.reportHlsStats;
-    o.reportTypes;
-    o.reportedExtent;
-    o.reportingHlsIntervalMs;
-    o.reportingIntervalMs;
-    o.reports;
-    o.request;
-    o.requestBody;
-    o.requestCapturePermission;
-    o.requestHeader;
-    o.requestKeyState;
-    o.requestPermission;
-    o.requestPermissions;
-    o.requestScreenSharePermission;
-    o.requestsReceived;
-    o.requestsSent;
-    o.requiredPinDigits;
-    o.reservedPadding;
-    o.reset;
-    o.resetConsecutiveFailures;
-    o.resetReaction;
-    o.resize;
-    o.resizeToAvoidBottomInset;
-    o.resolution;
-    o.resolve;
-    o.resolveFor;
-    o.resolveMessage;
-    o.resolveSipAuth;
-    o.resolveSipInbound;
-    o.resolvedRingingAudioConfigurationPolicy;
-    o.response;
-    o.responseBody;
-    o.responseHeader;
-    o.responsesReceived;
-    o.responsesSent;
-    o.restorationId;
-    o.restrictedVisibility;
-    o.result;
-    o.resumeAudio;
-    o.resumeAudioPlayout;
-    o.resumeWebAudioPlayback;
-    o.retentionAt90pctMark;
-    o.retentionAtMidpoint;
-    o.retransmittedBytesSent;
-    o.retransmittedPacketsSent;
-    o.retry;
-    o.retryAfter;
-    o.retryBadge;
-    o.retryCountAttempt;
-    o.retryFailureCode;
-    o.retryFailureReason;
-    o.retryHlsPlayback;
-    o.retryInterval;
-    o.retryListenable;
-    o.retryPolicy;
-    o.returnVisitRatePct;
-    o.reviewQueueItemId;
-    o.revokePermissions;
-    o.rid;
-    o.right;
-    o.ring;
-    o.ringCall;
-    o.ringId;
-    o.ringStatePolling;
-    o.ringing;
-    o.ringingAudioConfigurationPolicy;
-    o.ringingMembers;
-    o.role;
-    o.roleMentions;
-    o.roles;
-    o.roundTripTime;
-    o.roundTripTimeMeasurements;
-    o.routingNumber;
-    o.rows;
-    o.rpcMaxRetries;
-    o.rpcTimeout;
-    o.rtmp;
-    o.rtmpIngress;
-    o.rtmps;
-    o.run;
-    o.save;
-    o.saveTo;
-    o.schedule;
-    o.scheduledMessagesMaxLeadTimeSeconds;
-    o.scheduledMessagesMaxPerChannel;
-    o.scheduledMessagesMaxPerUser;
-    o.scheduledMessagesMinLeadTimeSeconds;
-    o.schemaVersion;
-    o.scopePrefix;
-    o.score;
-    o.scoreBandsByConnectionPct;
-    o.scoreBandsByWatchTimePct;
-    o.screenDimension;
-    o.screenShare;
-    o.screenShareColor;
-    o.screenShareConstraints;
-    o.screenShareContentBuilder;
-    o.screenShareMode;
-    o.screenShareParticipant;
-    o.screenShareParticipantBuilder;
-    o.screenShareStatus;
-    o.screenShareTargetResolution;
-    o.screenShareTrack;
-    o.screenShareViewportVisibility;
-    o.screenSharingNotificationOptionsBuilder;
-    o.screenSize;
-    o.screenshare;
-    o.screenshareAudio;
-    o.screensharing;
-    o.scrimColor;
-    o.scrollController;
-    o.sdk;
-    o.sdkIdentifier;
-    o.sdkName;
-    o.sdkUsageReport;
-    o.sdkVersion;
-    o.sdpFmtpLine;
-    o.sdpPolicy;
-    o.seamless;
-    o.search;
-    o.searchRoles;
-    o.searchUserGroups;
-    o.secondary;
-    o.secondaryControlsSpacing;
-    o.secondaryRouteAnimation;
-    o.sections;
-    o.segments;
-    o.selectAudioInput;
-    o.selectAudioOutput;
-    o.selectInput;
-    o.selectInputTheme;
-    o.selectVideoInput;
-    o.selected;
-    o.selectedAudioInput;
-    o.selectedAudioOutput;
-    o.selectedBorderColor;
-    o.selectedBorderWidth;
-    o.selectedIcon;
-    o.selectedIndex;
-    o.selectedItemColor;
-    o.selectedLabelColor;
-    o.selectedLabelStyle;
-    o.selectedReactions;
-    o.selectedSource;
-    o.selectedSourceId;
-    o.selectedVideoInput;
-    o.selectionColor;
-    o.selectionThickness;
-    o.selector;
-    o.semanticFilterMatched;
-    o.semanticLabel;
-    o.semanticsDismissible;
-    o.semanticsLabel;
-    o.semibold;
-    o.send;
-    o.sendCallData;
-    o.sendCallEvent;
-    o.sendCustomEvent;
-    o.sendMessage;
-    o.sendOn;
-    o.sendQualityScore;
-    o.sendReaction;
-    o.sendVideoReaction;
-    o.sender;
-    o.senderUserId;
-    o.sentBytes;
-    o.separatorColor;
-    o.separatorHeight;
-    o.separatorThickness;
-    o.seq;
-    o.seqNumber;
-    o.sequenceNumber;
-    o.server;
-    o.service;
-    o.session;
-    o.sessionEndedAt;
-    o.sessionId;
-    o.sessionStartedAt;
-    o.sessions;
-    o.set;
-    o.setAndroidAudioFocusHandledBySystem;
-    o.setAudioBitrateProfile;
-    o.setAudioConfigurationPolicy;
-    o.setAudioFilter;
-    o.setAudioInputDevice;
-    o.setAudioOutputDevice;
-    o.setAudioProcessingEnabled;
-    o.setCallAudioOutputDeviceByCid;
-    o.setCallMutedByCid;
-    o.setCameraEnabled;
-    o.setCameraPosition;
-    o.setCameraTargetResolution;
-    o.setConnectOptions;
-    o.setE2EEManager;
-    o.setEnabled;
-    o.setHlsPlaybackPaused;
-    o.setIncomingVideoEnabled;
-    o.setKey;
-    o.setLocalTrack;
-    o.setMicrophoneEnabled;
-    o.setMirrorVideo;
-    o.setMultitaskingCameraAccessEnabled;
-    o.setPictureInPictureAllowed;
-    o.setPictureInPictureParams;
-    o.setPreferredIncomingVideoResolution;
-    o.setScreenShareEnabled;
-    o.setSelectedSource;
-    o.setSharedKey;
-    o.setSourceType;
-    o.setSubscription;
-    o.setSubscriptions;
-    o.setTokenProvider;
-    o.setVideoFilter;
-    o.setVideoInputDevice;
-    o.setVideoTrackSubscriptionOverrides;
-    o.setZoom;
-    o.setsUpMedia;
-    o.settings;
-    o.settingsFill;
-    o.settingsOverride;
-    o.severity;
-    o.sfu;
-    o.sfuClient;
-    o.sfuId;
-    o.sfuRpcMaxRetries;
-    o.sfuRpcTimeout;
-    o.sfuServer;
-    o.sfuToken;
-    o.sfus;
-    o.sfusUsed;
-    o.shade0;
-    o.shade100;
-    o.shade1000;
-    o.shade150;
-    o.shade200;
-    o.shade300;
-    o.shade400;
-    o.shade50;
-    o.shade500;
-    o.shade600;
-    o.shade700;
-    o.shade800;
-    o.shade900;
-    o.shadow;
-    o.shadowBanned;
-    o.shadowColor;
-    o.shadowIconButton;
-    o.shadowed;
-    o.shape;
-    o.share;
-    o.sharePct;
-    o.sharedKeys;
-    o.sharedLocation;
-    o.sharedLocations;
-    o.sheetHeader;
-    o.sheetHeaderTheme;
-    o.sheetHeadingStyle;
-    o.sheetPadding;
-    o.sheetTheme;
-    o.sheetTileStyle;
-    o.shield;
-    o.short;
-    o.shortName;
-    o.shortNames;
-    o.shouldRetry;
-    o.show;
-    o.showAudioIndicator;
-    o.showBackButton;
-    o.showBorder;
-    o.showChrome;
-    o.showCloseButton;
-    o.showConnectionQualityIndicator;
-    o.showDragHandle;
-    o.showEncryption;
-    o.showIcon;
-    o.showInChannel;
-    o.showIncomingCall;
-    o.showLeaveCallAction;
-    o.showLiveIndicator;
-    o.showMicrophoneIndicator;
-    o.showMissedCall;
-    o.showMoreButton;
-    o.showMultipleHosts;
-    o.showName;
-    o.showParticipantCount;
-    o.showParticipantLabel;
-    o.showParticipantName;
-    o.showReaction;
-    o.showRecording;
-    o.showRecordings;
-    o.showRecordingsWhenEnded;
-    o.showScreenShare;
-    o.showSpeakerBorder;
-    o.showSpeakerphoneToggle;
-    o.showSpectatorsIndicator;
-    o.showVideoOffIcon;
-    o.showsConnectionQuality;
-    o.showsLabel;
-    o.showsLabelExtras;
-    o.side;
-    o.sideDetails;
-    o.sidebar;
-    o.sidebarBackgroundColor;
-    o.sidebarBorderColor;
-    o.sidebarPadding;
-    o.sidebarWidth;
-    o.sigmaX;
-    o.sigmaY;
-    o.silenceDurationMs;
-    o.silent;
-    o.silentConcealedSamples;
-    o.simulcastLayers;
-    o.since;
-    o.singleParticipantAvatarTheme;
-    o.singleParticipantTextStyle;
-    o.sipCallerNumber;
-    o.sipHeaders;
-    o.sipRoutingRule;
-    o.sipTrunk;
-    o.sipTrunkNumber;
-    o.size;
-    o.sizeLimit;
-    o.skeletonLoading;
-    o.skeletonLoadingTheme;
-    o.skipLastMsgUpdateForSystemMsgs;
-    o.slidersFill;
-    o.slotSpacing;
-    o.sm;
-    o.small;
-    o.snackbar;
-    o.snackbarTheme;
-    o.snapshot;
-    o.solid;
-    o.sort;
-    o.sortOrder;
-    o.sortedParticipants;
-    o.source;
-    o.sourceChannelCid;
-    o.sourceDevice;
-    o.sourceDropWindows;
-    o.sourceFile;
-    o.sourceIp;
-    o.sourceMessageId;
-    o.sourceMode;
-    o.sourceType;
-    o.sources;
-    o.southWest;
-    o.spacing;
-    o.spacingRatio;
-    o.spam;
-    o.span;
-    o.sparkle;
-    o.sparkleFill;
-    o.speakerBorderColor;
-    o.speakerBorderThickness;
-    o.speakerBottomFill;
-    o.speakerDefaultOn;
-    o.speakerDisabledIconTheme;
-    o.speakerEnabledIconTheme;
-    o.speakerId;
-    o.speakerLeftFill;
-    o.speakerRightFill;
-    o.speakerTopFill;
-    o.speakingBorder;
-    o.speakingColor;
-    o.spectatorsIndicatorTheme;
-    o.speechActivityStream;
-    o.speechSegmentConfig;
-    o.speed;
-    o.splitButton;
-    o.splitButtonTheme;
-    o.spotlight;
-    o.spotlightBuilder;
-    o.srt;
-    o.ssrc;
-    o.stackTrace;
-    o.stage;
-    o.stageId;
-    o.stale;
-    o.stallCount;
-    o.stallDurationMs;
-    o.starFill;
-    o.start;
-    o.startAfter;
-    o.startAudioProcessing;
-    o.startBroadcasting;
-    o.startClosedCaption;
-    o.startClosedCaptions;
-    o.startCompositeRecording;
-    o.startFrameRecording;
-    o.startHLSBroadcasting;
-    o.startHls;
-    o.startInFullscreenMode;
-    o.startIndividualRecording;
-    o.startRTMPBroadcasts;
-    o.startRawRecording;
-    o.startRecording;
-    o.startRtmpBroadcasts;
-    o.startScreenSharingNotificationService;
-    o.startSize;
-    o.startTime;
-    o.startTranscription;
-    o.startTs;
-    o.startedAt;
-    o.startedOffsetMin;
-    o.startsAt;
-    o.state;
-    o.stateManager;
-    o.stats;
-    o.statsFill;
-    o.statsOptions;
-    o.statsReporter;
-    o.statsToken;
-    o.status;
-    o.statusCode;
-    o.statusTextStyle;
-    o.stepSeconds;
-    o.stepper;
-    o.stepperTheme;
-    o.stillUrl;
-    o.stop;
-    o.stopAllRTMPBroadcasts;
-    o.stopAllRtmpBroadcasts;
-    o.stopAudioProcessing;
-    o.stopBroadcast;
-    o.stopBroadcasting;
-    o.stopClones;
-    o.stopClosedCaptions;
-    o.stopFill;
-    o.stopFrameRecording;
-    o.stopHLSBroadcasting;
-    o.stopLive;
-    o.stopRTMPBroadcast;
-    o.stopRecording;
-    o.stopRtmpBroadcast;
-    o.stopScreenSharingNotificationService;
-    o.stopTrackOnMute;
-    o.stopTranscription;
-    o.stopiOSBroadcast;
-    o.stream;
-    o.streamKey;
-    o.streamUrl;
-    o.stringify;
-    o.strokeWidth;
-    o.style;
-    o.styleOf;
-    o.styleResolver;
-    o.subdivision;
-    o.subdivisionIsoCode;
-    o.subscribed;
-    o.subscriber;
-    o.subscriberCodec;
-    o.subscriberFmtpLine;
-    o.subscribers;
-    o.subscriptions;
-    o.subtitle;
-    o.subtitleColor;
-    o.subtitleTextStyle;
-    o.succeeded;
-    o.success;
-    o.sum;
-    o.sumOfSquaredFramesDuration;
-    o.sumScores;
-    o.supporting;
-    o.supportsAudioOutputSelection;
-    o.supportsSystemDefault;
-    o.surfaceStyle;
-    o.surfaceTintColor;
-    o.suspendAudio;
-    o.svcModes;
-    o.swLat;
-    o.swLng;
-    o.switchTheme;
-    o.systemAudioOutputs;
-    o.systemManagedCallCids;
-    o.systemScrollbar;
-    o.systemText;
-    o.tabBar;
-    o.tabBarTheme;
-    o.tabs;
-    o.tag;
-    o.takeScreenshot;
-    o.tapTargetSize;
-    o.target;
-    o.targetBitrate;
-    o.targetResolution;
-    o.task;
-    o.taskId;
-    o.team;
-    o.teamId;
-    o.teams;
-    o.teamsRole;
-    o.tempsDir;
-    o.text;
-    o.textAlign;
-    o.textAlignVertical;
-    o.textBaseline;
-    o.textCapitalization;
-    o.textColor;
-    o.textDirection;
-    o.textDisabled;
-    o.textHarms;
-    o.textHighEmphasis;
-    o.textI18n;
-    o.textInput;
-    o.textInputAction;
-    o.textInputTheme;
-    o.textLink;
-    o.textLowEmphasis;
-    o.textOnAccent;
-    o.textOnInverse;
-    o.textPrimary;
-    o.textScaler;
-    o.textSecondary;
-    o.textSpacing;
-    o.textStyle;
-    o.textTertiary;
-    o.textTheme;
-    o.themeStyle;
-    o.thermalStatus;
-    o.thermalStatusChanges;
-    o.thermalStatusHistory;
-    o.thread;
-    o.threadFill;
-    o.threadParticipants;
-    o.threadReplies;
-    o.thresholds;
-    o.thumbColor;
-    o.thumbUrl;
-    o.thumbnail;
-    o.thumbnailFor;
-    o.thumbnailSize;
-    o.thumbnailUrl;
-    o.thumbnails;
-    o.tight;
-    o.tileBorderRadius;
-    o.tileHeight;
-    o.tilePadding;
-    o.tileSize;
-    o.tileSpacing;
-    o.tileStyle;
-    o.time;
-    o.timeframe;
-    o.timeout;
-    o.timeoutThreshold;
-    o.timerEndsAt;
-    o.timestamp;
-    o.timezone;
-    o.title;
-    o.title1;
-    o.title3;
-    o.title3Bold;
-    o.titleColor;
-    o.titleLink;
-    o.titleSpacing;
-    o.titleTextStyle;
-    o.tmpDataSource;
-    o.to;
-    o.toAny;
-    o.toCallParticipantsGridThemeData;
-    o.toConnectionQualityIndicatorThemeData;
-    o.toDto;
-    o.toFacingMode;
-    o.toFactoryOptions;
-    o.toFilter;
-    o.toInternetCheckOption;
-    o.toJson;
-    o.toMap;
-    o.toOpenDto;
-    o.toParticipantLabelThemeData;
-    o.toParticipantTileThemeData;
-    o.toSFUTrackType;
-    o.toStartClosedCaptionsDto;
-    o.toStartTranscriptionDto;
-    o.toStatusString;
-    o.toSubscription;
-    o.toUserInfo;
-    o.toVideoParams;
-    o.toggle;
-    o.toggleCamera;
-    o.toggleMicrophone;
-    o.toggleSwitch;
-    o.toggleable;
-    o.token;
-    o.tone;
-    o.tool;
-    o.toolbarPadding;
-    o.toolbarSpacing;
-    o.tooltip;
-    o.top;
-    o.topPadding;
-    o.topPaddingFor;
-    o.topToolbarPadding;
-    o.topic;
-    o.total;
-    o.totalAssemblyTime;
-    o.totalAudioEnergy;
-    o.totalBans;
-    o.totalBytes;
-    o.totalDecodeTime;
-    o.totalEncodeTime;
-    o.totalEncodedBytesTarget;
-    o.totalFramesDuration;
-    o.totalFreezesDuration;
-    o.totalInterFrameDelay;
-    o.totalInterruptionDuration;
-    o.totalPacketSendDelay;
-    o.totalParticipantDuration;
-    o.totalParticipantSessions;
-    o.totalParticipants;
-    o.totalPausesDuration;
-    o.totalProcessingDelay;
-    o.totalRoundTripTime;
-    o.totalSamplesDuration;
-    o.totalSamplesReceived;
-    o.totalSquaredInterFrameDelay;
-    o.totalSubscribedDurationSeconds;
-    o.totalUnreadCount;
-    o.totalUnreadCountByTeam;
-    o.toxic;
-    o.traceSessionLog;
-    o.track;
-    o.trackColor;
-    o.trackId;
-    o.trackIdPrefix;
-    o.trackIdentifier;
-    o.trackOutlineColor;
-    o.trackOutlineWidth;
-    o.trackType;
-    o.trackTypes;
-    o.tracks;
-    o.tracksHandedOver;
-    o.trailing;
-    o.trailingIcon;
-    o.trailingSpacing;
-    o.trailingStyle;
-    o.trailingTooltip;
-    o.transceiver;
-    o.transcribing;
-    o.transcription;
-    o.transcriptionExternalStorage;
-    o.transcriptionMode;
-    o.transcriptionStorageName;
-    o.transcriptions;
-    o.transitionDuration;
-    o.translate;
-    o.translated;
-    o.translating;
-    o.translation;
-    o.transportId;
-    o.triggeriOSAudioRouteSelectionUI;
-    o.trophy;
-    o.truncated;
-    o.truncatedAt;
-    o.truncatedBy;
-    o.trunkId;
-    o.trunkIds;
-    o.tryEmit;
-    o.type;
-    o.typingEvents;
-    o.typingIndicatorDots;
-    o.typingIndicatorDotsTheme;
-    o.typingIndicators;
-    o.typingNoiseDetection;
-    o.typography;
-    o.unattributed;
-    o.unblockUser;
-    o.unblockUsers;
-    o.unflag;
-    o.unifiedSessionId;
-    o.unique;
-    o.uniqueParticipantKey;
-    o.uniqueViewers;
-    o.unit;
-    o.unitTextColor;
-    o.unknownColor;
-    o.unlock;
-    o.unmuteTitle;
-    o.unpin;
-    o.unpinFill;
-    o.unreadChannels;
-    o.unreadCount;
-    o.unreadThreads;
-    o.unrecoverable;
-    o.unregisterDevice;
-    o.unreportedCount;
-    o.unsave;
-    o.unselectedItemColor;
-    o.unselectedLabelStyle;
-    o.unset;
-    o.unsupportedAttachment;
-    o.until;
-    o.update;
-    o.updateBlockList;
-    o.updateCall;
-    o.updateCallMembers;
-    o.updateCallPreferences;
-    o.updateEnvironment;
-    o.updateLiveLocation;
-    o.updateMembers;
-    o.updatePoll;
-    o.updatePollOption;
-    o.updatePollPartial;
-    o.updatePushNotificationPreferences;
-    o.updateRenderObject;
-    o.updateShouldNotify;
-    o.updateSubscription;
-    o.updateSubscriptions;
-    o.updateUserGroup;
-    o.updateUserPermissions;
-    o.updateUsers;
-    o.updateUsersPartial;
-    o.updateViewportVisibility;
-    o.updatedAt;
-    o.updatedMembers;
-    o.upload;
-    o.uploadBatch;
-    o.uploadFile;
-    o.uploadImage;
-    o.uploadSizes;
-    o.uploading;
-    o.uploads;
-    o.upperBound;
-    o.uri;
-    o.url;
-    o.urlEnrichment;
-    o.urls;
-    o.useCustomLayout;
-    o.useRootOverlay;
-    o.useSheet;
-    o.useiOSBroadcastExtension;
-    o.user;
-    o.userAdd;
-    o.userAddFill;
-    o.userAgent;
-    o.userAvatarTheme;
-    o.userChannelPreferences;
-    o.userCheck;
-    o.userCustomData;
-    o.userDetails;
-    o.userFeedbackReport;
-    o.userGroup;
-    o.userGroups;
-    o.userId;
-    o.userIds;
-    o.userMessageReminders;
-    o.userPreferences;
-    o.userRatings;
-    o.userRemove;
-    o.userRemoveFill;
-    o.userSessionId;
-    o.userhash;
-    o.username;
-    o.users;
-    o.usersFill;
-    o.usersInFrame;
-    o.usesStaticProvider;
-    o.uuid;
-    o.v;
-    o.validCodes;
-    o.validate;
-    o.value;
-    o.valueText;
-    o.valueUnit;
-    o.variant;
-    o.verifiedFill;
-    o.verifyDisplayedIncomingCalls;
-    o.version;
-    o.verticalDirection;
-    o.video;
-    o.videoBuilder;
-    o.videoCodec;
-    o.videoCodecId;
-    o.videoDimension;
-    o.videoEncodingOptions;
-    o.videoFill;
-    o.videoFilter;
-    o.videoFit;
-    o.videoInputDevice;
-    o.videoInputs;
-    o.videoModerationConfig;
-    o.videoOffFill;
-    o.videoOffIconColor;
-    o.videoOffIconSize;
-    o.videoPausedColor;
-    o.videoPausedIconSize;
-    o.videoPin;
-    o.videoPlaceholderBuilder;
-    o.videoReactions;
-    o.videoRendererBuilder;
-    o.videoTrack;
-    o.videoTrackType;
-    o.videoUnpin;
-    o.viewerConnections;
-    o.viewerInterruptionNote;
-    o.viewerInterruptionRatePct;
-    o.viewers;
-    o.viewersInterrupted;
-    o.viewportVisibility;
-    o.visibility;
-    o.visibleSources;
-    o.visualDensity;
-    o.visualValue;
-    o.voice;
-    o.voiceFill;
-    o.voiceOffFill;
-    o.voiceTranscript;
-    o.voiceTranscription;
-    o.voip;
-    o.voipToken;
-    o.voteCount;
-    o.voteCountsByOption;
-    o.votes;
-    o.votingVisibility;
-    o.vpn;
-    o.w;
-    o.warning;
-    o.warningBackgroundColor;
-    o.warningForegroundColor;
-    o.warnings;
-    o.wasCreated;
-    o.wasPreviouslyConnected;
-    o.watch;
-    o.watchDurationMs;
-    o.watchFirstFrame;
-    o.watchSharePct;
-    o.waveform;
-    o.webAudioPlaybackBlockedChanges;
-    o.webPiPConfiguration;
-    o.webRtcVersion;
-    o.webrtcInitialized;
-    o.webrtcVersion;
-    o.whip;
-    o.width;
-    o.window;
-    o.windowBuilder;
-    o.windowSeconds;
-    o.windowSize;
-    o.withMedia;
-    o.withStatus;
-    o.words;
-    o.wrap;
-    o.writable;
-    o.writeTo;
-    o.wsEndpoint;
-    o.xCircle;
-    o.xl;
-    o.xmark;
-    o.xmarkSmall;
-    o.xs;
-    o.xxl;
-    o.xxs;
-    o.xxxl;
-    o.xxxs;
-    o.xxxxl;
-    o.yellow;
-    o.connectOptions = o;
-    o.devices = o;
-    o.finder = o;
-    o.listener = o;
-    o.logger = o;
-    o.onAddTrack = o;
-    o.onPermissionRequest = o;
-    o.onRemoveTrack = o;
-    o.priority = o;
-    o.pushNotificationManager = o;
-    o.ready = o;
-    o.sessionId = o;
-    o.sfuClient = o;
-    o.trackId = o;
-    o.trackType = o;
-    o.trackTypes = o;
-    o.validator = o;
-    o.value = o;
-    o.videoDimension = o;
-    o < o;
-    o <= o;
-    o > o;
-    o >= o;
+    final dynamic d = root is Function ? Function.apply(root, const []) : root;
+    final dynamic o = d;
+    if (o is sv.AbsentMetric) {
+      o.metric;
+      o.reason;
+      o.toJson;
+    }
+    if (o is sv.AbstractSettings) {
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.AcceptCallResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.Action) {
+      o.name;
+      o.style;
+      o.text;
+      o.toJson;
+      o.type;
+      o.value;
+    }
+    if (o is sv.ActionCallAccept) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallCallback) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallConnected) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallCustom) {
+      o.body;
+      o.props;
+    }
+    if (o is sv.ActionCallDecline) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallDismissed) {
+      o.data;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.ActionCallEnded) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallIncoming) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallIncomingFailed) {
+      o.data;
+      o.error;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.ActionCallStart) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallTimeout) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.ActionCallToggleAudioSession) {
+      o.isActive;
+      o.props;
+    }
+    if (o is sv.ActionCallToggleDtmf) {
+      o.digits;
+      o.props;
+      o.uuid;
+    }
+    if (o is sv.ActionCallToggleHold) {
+      o.callCid;
+      o.isOnHold;
+      o.props;
+      o.uuid;
+    }
+    if (o is sv.ActionCallToggleMute) {
+      o.isMuted;
+      o.props;
+      o.uuid;
+    }
+    if (o is sv.ActionDidUpdateDevicePushTokenVoip) {
+      o.props;
+      o.token;
+    }
+    if (o is sv.AddUserGroupMembersRequest) {
+      o.asAdmin;
+      o.memberIds;
+      o.teamId;
+      o.toJson;
+    }
+    if (o is sv.AddUserGroupMembersResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroup;
+    }
+    if (o is sv.AndOperator) {
+      o.matches;
+    }
+    if (o is sv.AndroidPictureInPictureConfiguration) {
+      o.callPictureInPictureWidgetBuilder;
+      o.copyWith;
+    }
+    if (o is sv.AndroidPipManager) {
+      o.addOnPictureInPictureModeChangedListener;
+      o.clearPictureInPictureParams;
+      o.debugResetPictureInPictureParams;
+      o.isInPictureInPictureMode;
+      o.removeOnPictureInPictureModeChangedListener;
+      o.setPictureInPictureAllowed;
+      o.setPictureInPictureParams;
+    }
+    if (o is sv.AndroidPipOverlay) {
+      o.call;
+      o.createState;
+      o.customBuilder;
+      o.pictureInPictureConfiguration;
+      o.sort;
+    }
+    if (o is sv.AnySortComparator) {
+      o.call;
+      o.compare;
+    }
+    if (o is sv.ApiErrorInterceptor) {
+      o.onError;
+    }
+    if (o is sv.ApiKeyInterceptor) {
+      o.apiKey;
+      o.onRequest;
+    }
+    if (o is sv.AppEventResponse) {
+      o.asyncUrlEnrichEnabled;
+      o.autoTranslationEnabled;
+      o.fileUploadConfig;
+      o.imageUploadConfig;
+      o.name;
+      o.toJson;
+    }
+    if (o is sv.AppResponseFields) {
+      o.asyncUrlEnrichEnabled;
+      o.autoTranslationEnabled;
+      o.fileUploadConfig;
+      o.id;
+      o.imageUploadConfig;
+      o.name;
+      o.placement;
+      o.toJson;
+    }
+    if (o is sv.AppUpdatedEvent) {
+      o.app;
+      o.createdAt;
+      o.custom;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.Attachment) {
+      o.actions;
+      o.assetUrl;
+      o.authorIcon;
+      o.authorLink;
+      o.authorName;
+      o.color;
+      o.custom;
+      o.fallback;
+      o.fields;
+      o.footer;
+      o.footerIcon;
+      o.giphy;
+      o.imageUrl;
+      o.ogScrapeUrl;
+      o.originalHeight;
+      o.originalWidth;
+      o.pretext;
+      o.text;
+      o.thumbUrl;
+      o.title;
+      o.titleLink;
+      o.toJson;
+      o.type;
+      o.voiceTranscript;
+    }
+    if (o is sv.AttachmentFile) {
+      o.extension;
+      o.mediaType;
+      o.mimeType;
+      o.name;
+      o.path;
+      o.readAsBytes;
+      o.saveTo;
+      o.size;
+    }
+    if (o is sv.AttachmentTranscriptResponse) {
+      o.error;
+      o.languages;
+      o.status;
+      o.text;
+      o.toJson;
+    }
+    if (o is sv.AttachmentType) {
+      o.rawType;
+    }
+    if (o is sv.AttachmentUploadBatch) {
+      o.cancel;
+      o.id;
+      o.result;
+      o.state;
+      o.task;
+      o.uploads;
+    }
+    if (o is sv.AttachmentUploadState) {
+      o.isFinal;
+      o.props;
+    }
+    if (o is sv.AttachmentUploadTask) {
+      o.attachment;
+      o.cancel;
+      o.id;
+      o.result;
+      o.state;
+    }
+    if (o is sv.Audience) {
+      o.avgConcurrentViewers;
+      o.concurrencyByMinute;
+      o.concurrencyMaxBy5min;
+      o.hoursWatched;
+      o.peakAt;
+      o.peakConcurrentViewers;
+      o.rampUpMinTo90pctPeak;
+      o.retentionAt90pctMark;
+      o.retentionAtMidpoint;
+      o.shape;
+      o.toJson;
+      o.uniqueViewers;
+      o.viewerConnections;
+    }
+    if (o is sv.AudioConfigurationPolicy) {
+      o.androidCallServiceKind;
+      o.bypassVoiceProcessing;
+      o.defaultsToSpeaker;
+      o.getAndroidConfiguration;
+      o.getAppleConfiguration;
+      o.toFactoryOptions;
+    }
+    if (o is sv.AudioConstraints) {
+      o.autoGainControl;
+      o.channelCount;
+      o.copyWith;
+      o.echoCancellation;
+      o.highPassFilter;
+      o.noiseSuppression;
+      o.toMap;
+      o.typingNoiseDetection;
+    }
+    if (o is sv.AudioProcessor) {
+      o.deviceSupportsAdvancedAudioProcessing;
+      o.isEnabled;
+      o.setEnabled;
+      o.toFilter;
+    }
+    if (o is sv.AudioRecognition) {
+      o.dispose;
+      o.start;
+      o.stop;
+    }
+    if (o is sv.AudioRouteChangeReason) {
+      o.code;
+      o.isSystemReconfiguration;
+    }
+    if (o is sv.AudioRouteChangedEvent) {
+      o.device;
+      o.reason;
+    }
+    if (o is sv.AudioSettingsRequest) {
+      o.accessRequestEnabled;
+      o.defaultDevice;
+      o.hifiAudioEnabled;
+      o.micDefaultOn;
+      o.noiseCancellation;
+      o.opusDtxEnabled;
+      o.redundantCodingEnabled;
+      o.speakerDefaultOn;
+      o.toJson;
+    }
+    if (o is sv.AudioSettingsResponse) {
+      o.accessRequestEnabled;
+      o.defaultDevice;
+      o.hifiAudioEnabled;
+      o.micDefaultOn;
+      o.noiseCancellation;
+      o.opusDtxEnabled;
+      o.redundantCodingEnabled;
+      o.speakerDefaultOn;
+      o.toJson;
+    }
+    if (o is sv.AuthInterceptor) {
+      o.onError;
+      o.onRequest;
+    }
+    if (o is sv.AuthType) {
+      o.headerValue;
+    }
+    if (o is sv.AuthenticationFailed) {
+      o.error;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.AutoCompleteOperator) {
+      o.matches;
+    }
+    if (o is sv.AutoTranslationConfig) {
+      o.detectMemberLanguages;
+      o.toJson;
+    }
+    if (o is sv.AutomaticReconnectionPolicy) {
+      o.canBeReconnected;
+    }
+    if (o is sv.BackgroundStateReconnectionPolicy) {
+      o.appLifecycleState;
+      o.canBeReconnected;
+    }
+    if (o is sv.BackstageSettingsRequest) {
+      o.enabled;
+      o.joinAheadTimeSeconds;
+      o.toJson;
+    }
+    if (o is sv.BackstageSettingsResponse) {
+      o.enabled;
+      o.joinAheadTimeSeconds;
+      o.toJson;
+    }
+    if (o is sv.BatchCancelling) {
+      o.progress;
+    }
+    if (o is sv.BatchFinished) {
+      o.progress;
+      o.props;
+      o.result;
+    }
+    if (o is sv.BatchInProgress) {
+      o.progress;
+    }
+    if (o is sv.BatchQueued) {
+      o.progress;
+    }
+    if (o is sv.BatchStopping) {
+      o.error;
+      o.failedUploadId;
+      o.progress;
+      o.props;
+    }
+    if (o is sv.BatchUploadItemResult) {
+      o.attachment;
+      o.props;
+      o.result;
+    }
+    if (o is sv.BatchUploadProgress) {
+      o.cancelled;
+      o.failed;
+      o.finished;
+      o.fraction;
+      o.preparing;
+      o.props;
+      o.queued;
+      o.sentBytes;
+      o.succeeded;
+      o.total;
+      o.totalBytes;
+      o.uploading;
+    }
+    if (o is sv.BatchUploadResult) {
+      o.items;
+      o.props;
+    }
+    if (o is sv.BatchUploadState) {
+      o.isFinal;
+      o.progress;
+      o.props;
+    }
+    if (o is sv.BatchUploadStoppedOnError) {
+      o.error;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.BlockListOptions) {
+      o.behavior;
+      o.blocklist;
+      o.toJson;
+    }
+    if (o is sv.BlockListResponse) {
+      o.createdAt;
+      o.id;
+      o.isConfusableFoldingEnabled;
+      o.isLeetCheckEnabled;
+      o.isPluralCheckEnabled;
+      o.isSubstringMatchingEnabled;
+      o.name;
+      o.ownerUserId;
+      o.team;
+      o.toJson;
+      o.type;
+      o.updatedAt;
+      o.words;
+    }
+    if (o is sv.BlockUserRequest) {
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.BlockUserResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.BlockUsersRequest) {
+      o.blockedUserId;
+      o.toJson;
+    }
+    if (o is sv.BlockUsersResponse) {
+      o.blockedByUserId;
+      o.blockedUserId;
+      o.createdAt;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.BlockedUserEvent) {
+      o.blockedByUser;
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.BlockedUserResponse) {
+      o.blockedUser;
+      o.blockedUserId;
+      o.createdAt;
+      o.toJson;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.Bound) {
+      o.inclusive;
+      o.toJson;
+      o.value;
+    }
+    if (o is sv.BoundingBox) {
+      o.contains;
+      o.neLat;
+      o.neLng;
+      o.northEast;
+      o.southWest;
+      o.swLat;
+      o.swLng;
+      o.toJson;
+    }
+    if (o is sv.BroadcastDigest) {
+      o.audience;
+      o.broadcast;
+      o.coverage;
+      o.joins;
+      o.poorTail;
+      o.quality;
+      o.schemaVersion;
+      o.segments;
+      o.source;
+      o.toJson;
+      o.viewers;
+    }
+    if (o is sv.BroadcastInfo) {
+      o.appId;
+      o.callCid;
+      o.callSessionId;
+      o.callType;
+      o.creators;
+      o.durationMin;
+      o.endedAt;
+      o.sourceMode;
+      o.startedAt;
+      o.toJson;
+    }
+    if (o is sv.BroadcastSegment) {
+      o.avgQualityScore;
+      o.key;
+      o.p5QualityScore;
+      o.poorPct;
+      o.sessions;
+      o.sharePct;
+      o.toJson;
+      o.watchSharePct;
+    }
+    if (o is sv.BroadcastSettingsRequest) {
+      o.enabled;
+      o.hls;
+      o.rtmp;
+      o.toJson;
+    }
+    if (o is sv.BroadcastSettingsResponse) {
+      o.enabled;
+      o.hls;
+      o.rtmp;
+      o.toJson;
+    }
+    if (o is sv.BroadcasterAudioPolicy) {
+      o.androidCallServiceKind;
+      o.bypassVoiceProcessing;
+      o.defaultsToSpeaker;
+      o.getAndroidConfiguration;
+      o.getAppleConfiguration;
+    }
+    if (o is sv.Call) {
+      o.accept;
+      o.acceptInProgress;
+      o.applyLocalFilters;
+      o.audioConfigurationPolicy;
+      o.audioFilter;
+      o.callCid;
+      o.callDurationStream;
+      o.callEvents;
+      o.callSession;
+      o.checkIfAudioOutputChangeSupported;
+      o.clearE2EEManager;
+      o.clearModerationBlur;
+      o.closedCaptions;
+      o.connectOptions = d;
+      o.connectOptions;
+      o.currentUser;
+      o.disableClientCapabilities;
+      o.dispose;
+      o.dynascaleManager;
+      o.e2eeManager;
+      o.enableClientCapabilities;
+      o.end;
+      o.ensureNativeFactory;
+      o.flipCamera;
+      o.focus;
+      o.followSystemAudioOutput;
+      o.get;
+      o.getCurrentReactions;
+      o.getOrCreate;
+      o.getTrack;
+      o.getTracks;
+      o.hlsPlayer;
+      o.id;
+      o.isActiveCall;
+      o.isAudioProcessorConfigured;
+      o.join;
+      o.leave;
+      o.liveDurationStream;
+      o.networkMonitor;
+      o.onPermissionRequest = d;
+      o.onPermissionRequest;
+      o.partialState;
+      o.participantsStream;
+      o.pcFactoryAudioConfigurationPolicy;
+      o.prefersStereoPlayout;
+      o.reject;
+      o.releaseLocalFilters;
+      o.removeSubscription;
+      o.requestScreenSharePermission;
+      o.resetReaction;
+      o.resumeAudio;
+      o.retryHlsPlayback;
+      o.ring;
+      o.setAudioBitrateProfile;
+      o.setAudioConfigurationPolicy;
+      o.setAudioFilter;
+      o.setAudioInputDevice;
+      o.setAudioOutputDevice;
+      o.setCameraEnabled;
+      o.setCameraPosition;
+      o.setCameraTargetResolution;
+      o.setConnectOptions;
+      o.setE2EEManager;
+      o.setHlsPlaybackPaused;
+      o.setIncomingVideoEnabled;
+      o.setLocalTrack;
+      o.setMicrophoneEnabled;
+      o.setMirrorVideo;
+      o.setMultitaskingCameraAccessEnabled;
+      o.setPreferredIncomingVideoResolution;
+      o.setScreenShareEnabled;
+      o.setSubscription;
+      o.setSubscriptions;
+      o.setVideoFilter;
+      o.setVideoInputDevice;
+      o.setZoom;
+      o.startAudioProcessing;
+      o.state;
+      o.stats;
+      o.statsReporter;
+      o.stopAudioProcessing;
+      o.suspendAudio;
+      o.takeScreenshot;
+      o.traceSessionLog;
+      o.type;
+      o.update;
+      o.updateCallPreferences;
+      o.updateSubscription;
+      o.updateViewportVisibility;
+      o.videoFilter;
+      o.viewportVisibility;
+    }
+    if (o is sv.CallAcceptedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallAppBar) {
+      o.actions;
+      o.backgroundColor;
+      o.build;
+      o.call;
+      o.leading;
+      o.onBackPressed;
+      o.onLeaveCallTap;
+      o.preferredSize;
+      o.primary;
+      o.showBackButton;
+      o.showLeaveCallAction;
+      o.style;
+      o.title;
+    }
+    if (o is sv.CallAppBarStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.controlSpacing;
+      o.copyWith;
+      o.floatingBackgroundColor;
+      o.height;
+      o.merge;
+      o.padding;
+      o.slotSpacing;
+      o.surfaceStyle;
+      o.titleTextStyle;
+    }
+    if (o is sv.CallAppBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.CallAppBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.CallClosedCaption) {
+      o.endTime;
+      o.id;
+      o.language;
+      o.service;
+      o.speakerId;
+      o.startTime;
+      o.text;
+      o.toJson;
+      o.translated;
+      o.user;
+    }
+    if (o is sv.CallClosedCaptionsFailedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallClosedCaptionsStartedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallClosedCaptionsStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallConnectOptions) {
+      o.audioInputDevice;
+      o.audioOutputDevice;
+      o.camera;
+      o.cameraFacingMode;
+      o.copyWith;
+      o.merge;
+      o.microphone;
+      o.props;
+      o.screenShare;
+      o.screenShareTargetResolution;
+      o.speakerDefaultOn;
+      o.targetResolution;
+      o.videoInputDevice;
+    }
+    if (o is sv.CallConnectionBannerProperties) {
+      o.call;
+      o.status;
+    }
+    if (o is sv.CallControlBar) {
+      o.build;
+      o.large;
+      o.layoutFor;
+      o.medium;
+      o.primary;
+      o.small;
+      o.style;
+    }
+    if (o is sv.CallControlBarLayout) {
+      o.center;
+      o.leading;
+      o.trailing;
+    }
+    if (o is sv.CallControlBarStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.controlSpacing;
+      o.copyWith;
+      o.floatingBackgroundColor;
+      o.height;
+      o.merge;
+      o.padding;
+      o.slotSpacing;
+      o.surfaceStyle;
+    }
+    if (o is sv.CallControlBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.CallControlBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.CallControlButton) {
+      o.badge;
+      o.build;
+      o.icon;
+      o.isSelected;
+      o.onPressed;
+      o.themeStyle;
+      o.tone;
+      o.tooltip;
+    }
+    if (o is sv.CallControlNotificationBadge) {
+      o.count;
+      o.type;
+    }
+    if (o is sv.CallControlOption) {
+      o.backgroundColor;
+      o.build;
+      o.disabledBackgroundColor;
+      o.disabledIconColor;
+      o.elevation;
+      o.icon;
+      o.iconColor;
+      o.onPressed;
+      o.padding;
+      o.shape;
+    }
+    if (o is sv.CallCreatedData) {
+      o.callCid;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.CallCreatedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallCredentials) {
+      o.iceServers;
+      o.props;
+      o.sfuServer;
+      o.sfuToken;
+    }
+    if (o is sv.CallDTMFEvent) {
+      o.callCid;
+      o.createdAt;
+      o.digit;
+      o.durationMs;
+      o.seqNumber;
+      o.timestamp;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallData) {
+      o.avatar;
+      o.callCid;
+      o.callerName;
+      o.endedBySystem;
+      o.extraData;
+      o.handle;
+      o.hasVideo;
+      o.isAccepted;
+      o.props;
+      o.stringify;
+      o.uuid;
+    }
+    if (o is sv.CallDataEvent) {
+      o.callCid;
+      o.createdAt;
+      o.data;
+      o.seq;
+      o.toJson;
+      o.topic;
+      o.type;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.CallDeletedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallDetails) {
+      o.backstage;
+      o.blockedUserIds;
+      o.broadcasting;
+      o.captioning;
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.egress;
+      o.endedAt;
+      o.joinAheadTimeSeconds;
+      o.ownCapabilities;
+      o.props;
+      o.recording;
+      o.rtmpIngress;
+      o.startsAt;
+      o.team;
+      o.transcribing;
+      o.updatedAt;
+    }
+    if (o is sv.CallDisconnectedProperties) {
+      o.call;
+      o.reason;
+    }
+    if (o is sv.CallDurationReport) {
+      o.histogram;
+      o.toJson;
+    }
+    if (o is sv.CallDurationReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.CallEgress) {
+      o.broadcasting;
+      o.compositeRecordingStatus;
+      o.copyWith;
+      o.frameRecordingStatus;
+      o.hlsPlaylistUrl;
+      o.hlsStatus;
+      o.individualRecordingStatus;
+      o.props;
+      o.rawRecordingStatus;
+      o.rtmps;
+      o.stringify;
+    }
+    if (o is sv.CallEgressRtmp) {
+      o.copyWith;
+      o.name;
+      o.props;
+      o.streamKey;
+      o.stringify;
+      o.url;
+    }
+    if (o is sv.CallEncryptionKey) {
+      o.algorithm;
+      o.keyIndex;
+    }
+    if (o is sv.CallEncryptionKeyRequest) {
+      o.callCid;
+      o.props;
+    }
+    if (o is sv.CallEndedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.reason;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallFeatureButton) {
+      o.badge;
+      o.build;
+      o.icon;
+      o.onPressed;
+      o.selected;
+      o.tone;
+      o.tooltip;
+    }
+    if (o is sv.CallFrameRecordingFailedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallFrameRecordingFrameReadyEvent) {
+      o.callCid;
+      o.capturedAt;
+      o.createdAt;
+      o.egressId;
+      o.sessionId;
+      o.toJson;
+      o.trackType;
+      o.type;
+      o.url;
+      o.users;
+    }
+    if (o is sv.CallFrameRecordingStartedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallFrameRecordingStoppedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallHLSBroadcastingFailedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallHLSBroadcastingStartedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.hlsPlaylistUrl;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallHLSBroadcastingStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallHost) {
+      o.apiKey;
+      o.clientEventReporter;
+      o.currentUser;
+      o.deviceSupportsAdvancedAudioProcessing;
+      o.isAudioProcessorConfigured;
+      o.options;
+      o.prepareToAccept;
+      o.pushNotificationManager;
+      o.setAudioProcessingEnabled;
+      o.setsUpMedia;
+      o.state;
+      o.webrtcInitialized;
+    }
+    if (o is sv.CallIceServer) {
+      o.password;
+      o.props;
+      o.urls;
+      o.username;
+    }
+    if (o is sv.CallIngressResponse) {
+      o.rtmp;
+      o.srt;
+      o.toJson;
+      o.whip;
+    }
+    if (o is sv.CallLevelEventPayload) {
+      o.eventType;
+      o.payload;
+      o.timestamp;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.CallLiveStartedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallMember) {
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.props;
+      o.roles;
+      o.updatedAt;
+      o.userId;
+    }
+    if (o is sv.CallMemberAddedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallMemberRemovedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallMemberState) {
+      o.callAcceptedAt;
+      o.callRejectedAt;
+      o.copyWith;
+      o.custom;
+      o.image;
+      o.name;
+      o.props;
+      o.roles;
+      o.toUserInfo;
+      o.userId;
+    }
+    if (o is sv.CallMemberUpdatedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallMemberUpdatedPermissionEvent) {
+      o.call;
+      o.callCid;
+      o.capabilitiesByRole;
+      o.createdAt;
+      o.members;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallMetadata) {
+      o.cid;
+      o.details;
+      o.members;
+      o.props;
+      o.session;
+      o.settings;
+      o.users;
+    }
+    if (o is sv.CallMetrics) {
+      o.batteryLevelHistory;
+      o.clientEnvironment;
+      o.copyWith;
+      o.initialBatteryLevel;
+      o.latencyHistory;
+      o.publisher;
+      o.subscriber;
+      o.thermalStatusHistory;
+    }
+    if (o is sv.CallMissedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.notifyUser;
+      o.sessionId;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallModerationBlurEvent) {
+      o.callCid;
+      o.createdAt;
+      o.custom;
+      o.toJson;
+      o.type;
+      o.userId;
+    }
+    if (o is sv.CallModerationWarningEvent) {
+      o.callCid;
+      o.createdAt;
+      o.custom;
+      o.message;
+      o.toJson;
+      o.type;
+      o.userId;
+    }
+    if (o is sv.CallNotConnectedProperties) {
+      o.call;
+    }
+    if (o is sv.CallNotificationEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.sessionId;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallParticipant) {
+      o.joinedAt;
+      o.props;
+      o.role;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.CallParticipantCountReport) {
+      o.histogram;
+      o.toJson;
+    }
+    if (o is sv.CallParticipantCountReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.CallParticipantResponse) {
+      o.joinedAt;
+      o.role;
+      o.toJson;
+      o.user;
+      o.userSessionId;
+    }
+    if (o is sv.CallParticipantSort) {
+      o.call;
+      o.compare;
+      o.identity;
+    }
+    if (o is sv.CallParticipantState) {
+      o.audioLevel;
+      o.audioLevels;
+      o.audioTrack;
+      o.compareTo;
+      o.connectionQuality;
+      o.copyWith;
+      o.copyWithPin;
+      o.copyWithReaction;
+      o.copyWithUpdatedAudioLevels;
+      o.custom;
+      o.customData;
+      o.image;
+      o.isAudioEnabled;
+      o.isDominantSpeaker;
+      o.isLocal;
+      o.isOnline;
+      o.isPinned;
+      o.isScreenShareEnabled;
+      o.isSpeaking;
+      o.isTrackPaused;
+      o.isVideoEnabled;
+      o.name;
+      o.participantSource;
+      o.pausedTracks;
+      o.pin;
+      o.props;
+      o.publishedTracks;
+      o.reaction;
+      o.roles;
+      o.screenShareTrack;
+      o.screenShareViewportVisibility;
+      o.sessionId;
+      o.toUserInfo;
+      o.trackIdPrefix;
+      o.uniqueParticipantKey;
+      o.userId;
+      o.videoTrack;
+      o.viewportVisibility;
+    }
+    if (o is sv.CallParticipantTimeline) {
+      o.data;
+      o.severity;
+      o.timestamp;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallParticipantsBuilder) {
+      o.builder;
+      o.call;
+      o.createState;
+    }
+    if (o is sv.CallParticipantsSortingMixin) {
+      o.clearParticipantSortingCache;
+      o.participantFilter;
+      o.participantSort;
+      o.recalculateParticipants;
+      o.screenShareParticipant;
+      o.sortedParticipants;
+    }
+    if (o is sv.CallParticipantsSpotlightView) {
+      o.barAlignment;
+      o.build;
+      o.call;
+      o.padding;
+      o.participantBuilder;
+      o.participants;
+      o.spacing;
+      o.spotlight;
+      o.spotlightBuilder;
+    }
+    if (o is sv.CallPermission) {
+      o.alias;
+    }
+    if (o is sv.CallPreferences) {
+      o.audioConfigurationPolicy;
+      o.audioInterruptionReaction;
+      o.callStatsReportingInterval;
+      o.clientPublishOptions;
+      o.closedCaptionsVisibilityDurationMs;
+      o.closedCaptionsVisibleCaptions;
+      o.connectTimeout;
+      o.dropIfAloneInRingingFlow;
+      o.encryptionKeyResolver;
+      o.maxIceFailuresWithoutConnect;
+      o.networkAvailabilityTimeout;
+      o.participantsThrottleIntervalResolver;
+      o.reactionAutoDismissTime;
+      o.reconnectTimeout;
+      o.videoModerationConfig;
+    }
+    if (o is sv.CallReaction) {
+      o.custom;
+      o.emojiCode;
+      o.props;
+      o.stringify;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallReactionData) {
+      o.custom;
+      o.emojiCode;
+      o.icon;
+      o.props;
+      o.stringify;
+      o.type;
+    }
+    if (o is sv.CallReactionEvent) {
+      o.callCid;
+      o.createdAt;
+      o.reaction;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallReceivedData) {
+      o.callCid;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.CallReceivedOrCreatedData) {
+      o.data;
+      o.props;
+      o.wasCreated;
+    }
+    if (o is sv.CallRecording) {
+      o.endTime;
+      o.filename;
+      o.recordingType;
+      o.sessionId;
+      o.startTime;
+      o.toJson;
+      o.url;
+    }
+    if (o is sv.CallRecordingFailedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.recordingType;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRecordingReadyEvent) {
+      o.callCid;
+      o.callRecording;
+      o.createdAt;
+      o.egressId;
+      o.recordingType;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRecordingStartedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.recordingType;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRecordingStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.recordingType;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRejectReason) {
+      o.props;
+      o.value;
+    }
+    if (o is sv.CallRejectedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.reason;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallReportResponse) {
+      o.endedAt;
+      o.score;
+      o.startedAt;
+      o.toJson;
+    }
+    if (o is sv.CallRequest) {
+      o.channelCid;
+      o.custom;
+      o.members;
+      o.settingsOverride;
+      o.startsAt;
+      o.team;
+      o.toJson;
+      o.video;
+    }
+    if (o is sv.CallResponse) {
+      o.backstage;
+      o.blockedUserIds;
+      o.captioning;
+      o.channelCid;
+      o.cid;
+      o.createdAt;
+      o.createdBy;
+      o.currentSessionId;
+      o.custom;
+      o.egress;
+      o.endedAt;
+      o.id;
+      o.ingress;
+      o.joinAheadTimeSeconds;
+      o.recording;
+      o.routingNumber;
+      o.session;
+      o.settings;
+      o.startsAt;
+      o.team;
+      o.thumbnails;
+      o.toJson;
+      o.transcribing;
+      o.translating;
+      o.type;
+      o.updatedAt;
+    }
+    if (o is sv.CallRingEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.members;
+      o.ringId;
+      o.sessionId;
+      o.toJson;
+      o.type;
+      o.user;
+      o.video;
+    }
+    if (o is sv.CallRingingButton) {
+      o.build;
+      o.icon;
+      o.label;
+      o.labelStyle;
+      o.onPressed;
+      o.tone;
+      o.tooltip;
+    }
+    if (o is sv.CallRingingData) {
+      o.callCid;
+      o.metadata;
+      o.props;
+      o.ringing;
+    }
+    if (o is sv.CallRtmpBroadcastFailedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.name;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRtmpBroadcastStartedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.name;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallRtmpBroadcastStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.name;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSessionData) {
+      o.acceptedBy;
+      o.anonymousParticipantCount;
+      o.endedAt;
+      o.id;
+      o.liveEndedAt;
+      o.liveStartedAt;
+      o.missedBy;
+      o.participants;
+      o.participantsCountByRole;
+      o.props;
+      o.rejectedBy;
+      o.startedAt;
+      o.timerEndsAt;
+    }
+    if (o is sv.CallSessionEndedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSessionParticipantCountsUpdatedEvent) {
+      o.anonymousParticipantCount;
+      o.callCid;
+      o.createdAt;
+      o.participantsCountByRole;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSessionParticipantJoinedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.participant;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSessionParticipantLeftEvent) {
+      o.callCid;
+      o.createdAt;
+      o.durationSeconds;
+      o.participant;
+      o.reason;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSessionResponse) {
+      o.acceptedBy;
+      o.anonymousParticipantCount;
+      o.endedAt;
+      o.id;
+      o.liveEndedAt;
+      o.liveStartedAt;
+      o.missedBy;
+      o.participants;
+      o.participantsCountByRole;
+      o.rejectedBy;
+      o.startedAt;
+      o.timerEndsAt;
+      o.toJson;
+    }
+    if (o is sv.CallSessionStartedEvent) {
+      o.call;
+      o.callCid;
+      o.createdAt;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallSettings) {
+      o.audio;
+      o.backstage;
+      o.broadcasting;
+      o.copyWith;
+      o.encryption;
+      o.frameRecording;
+      o.geofencing;
+      o.individualRecording;
+      o.ingress;
+      o.limits;
+      o.props;
+      o.rawRecording;
+      o.recording;
+      o.ring;
+      o.screenShare;
+      o.session;
+      o.transcription;
+      o.video;
+    }
+    if (o is sv.CallSettingsRequest) {
+      o.audio;
+      o.backstage;
+      o.broadcasting;
+      o.encryption;
+      o.frameRecording;
+      o.geofencing;
+      o.individualRecording;
+      o.ingress;
+      o.lifecycle;
+      o.limits;
+      o.rawRecording;
+      o.recording;
+      o.ring;
+      o.screensharing;
+      o.session;
+      o.thumbnails;
+      o.toJson;
+      o.transcription;
+      o.video;
+    }
+    if (o is sv.CallSettingsResponse) {
+      o.audio;
+      o.backstage;
+      o.broadcasting;
+      o.encryption;
+      o.extraOpts;
+      o.frameRecording;
+      o.geofencing;
+      o.individualRecording;
+      o.ingress;
+      o.lifecycle;
+      o.limits;
+      o.rawRecording;
+      o.recording;
+      o.ring;
+      o.screensharing;
+      o.session;
+      o.thumbnails;
+      o.toJson;
+      o.transcription;
+      o.video;
+    }
+    if (o is sv.CallSfuServer) {
+      o.name;
+      o.props;
+      o.url;
+      o.wsEndpoint;
+    }
+    if (o is sv.CallState) {
+      o.activeSpeakers;
+      o.anonymousParticipantCount;
+      o.audioBitrateProfile;
+      o.audioInputDevice;
+      o.audioOutputDevice;
+      o.blockedUserIds;
+      o.callCid;
+      o.callId;
+      o.callMembers;
+      o.callParticipants;
+      o.callType;
+      o.capabilitiesByRole;
+      o.copyFromMetadata;
+      o.copyWith;
+      o.copyWithSessionTimes;
+      o.createdAt;
+      o.createdByMe;
+      o.createdByUser;
+      o.createdByUserId;
+      o.currentUserId;
+      o.custom;
+      o.egress;
+      o.endedAt;
+      o.hlsPlaybackError;
+      o.hlsPlaybackState;
+      o.iOSMultitaskingCameraAccessEnabled;
+      o.isAudioInterrupted;
+      o.isAudioProcessing;
+      o.isAudioSuspended;
+      o.isBackstage;
+      o.isBroadcasting;
+      o.isCaptioning;
+      o.isE2eeEnabled;
+      o.isRecording;
+      o.isRingingFlow;
+      o.isRingingWithVideo;
+      o.isTranscribing;
+      o.isVideoModerated;
+      o.isWebAudioPlaybackBlocked;
+      o.liveEndedAt;
+      o.liveStartedAt;
+      o.localParticipant;
+      o.otherParticipants;
+      o.ownCapabilities;
+      o.participantCount;
+      o.playbackType;
+      o.preferences;
+      o.props;
+      o.ringingMembers;
+      o.rtmpIngress;
+      o.sessionId;
+      o.settings;
+      o.startedAt;
+      o.startsAt;
+      o.status;
+      o.timerEndsAt;
+      o.updatedAt;
+      o.videoInputDevice;
+    }
+    if (o is sv.CallStateResponseFields) {
+      o.call;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.toJson;
+    }
+    if (o is sv.CallStatsLocation) {
+      o.accuracyRadiusMeters;
+      o.city;
+      o.continent;
+      o.country;
+      o.countryIsoCode;
+      o.latitude;
+      o.longitude;
+      o.subdivision;
+      o.toJson;
+    }
+    if (o is sv.CallStatsMapLocation) {
+      o.count;
+      o.liveCount;
+      o.location;
+      o.toJson;
+    }
+    if (o is sv.CallStatsMapPublisher) {
+      o.isLive;
+      o.location;
+      o.name;
+      o.publishedTracks;
+      o.publisherType;
+      o.toJson;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.CallStatsMapPublishers) {
+      o.publishers;
+      o.toJson;
+    }
+    if (o is sv.CallStatsMapSFUs) {
+      o.locations;
+      o.toJson;
+    }
+    if (o is sv.CallStatsMapSubscriber) {
+      o.isLive;
+      o.location;
+      o.name;
+      o.toJson;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.CallStatsMapSubscribers) {
+      o.locations;
+      o.participants;
+      o.toJson;
+    }
+    if (o is sv.CallStatsParticipant) {
+      o.latestActivityAt;
+      o.name;
+      o.roles;
+      o.sessions;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.CallStatsParticipantCounts) {
+      o.averageJitterMs;
+      o.averageLatencyMs;
+      o.avgUserRating;
+      o.callEventCount;
+      o.cqScore;
+      o.liveSessions;
+      o.maxFreezesDurationMs;
+      o.minUserRating;
+      o.participants;
+      o.peakConcurrentSessions;
+      o.peakConcurrentUsers;
+      o.publishers;
+      o.sessions;
+      o.sfusUsed;
+      o.toJson;
+      o.totalParticipantDuration;
+    }
+    if (o is sv.CallStatsParticipantSession) {
+      o.browser;
+      o.browserVersion;
+      o.cqScore;
+      o.currentIp;
+      o.currentSfu;
+      o.distanceToSfuKilometers;
+      o.endedAt;
+      o.freezesDurationMs;
+      o.ingress;
+      o.isLive;
+      o.jitterMs;
+      o.latencyMs;
+      o.location;
+      o.os;
+      o.publishedTracks;
+      o.publisherType;
+      o.sdk;
+      o.sdkVersion;
+      o.startedAt;
+      o.toJson;
+      o.unifiedSessionId;
+      o.userSessionId;
+      o.webrtcVersion;
+    }
+    if (o is sv.CallStatsReportReadyEvent) {
+      o.callCid;
+      o.counts;
+      o.createdAt;
+      o.sessionId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallStatsReportSummaryResponse) {
+      o.callCid;
+      o.callDurationSeconds;
+      o.callSessionId;
+      o.callStatus;
+      o.createdAt;
+      o.firstStatsTime;
+      o.minUserRating;
+      o.qualityScore;
+      o.toJson;
+    }
+    if (o is sv.CallStatsSessionResponse) {
+      o.callEndedAt;
+      o.callId;
+      o.callSessionId;
+      o.callStartedAt;
+      o.callType;
+      o.counts;
+      o.generatedAt;
+      o.toJson;
+    }
+    if (o is sv.CallStatus) {
+      o.isActive;
+      o.isAlreadyJoined;
+      o.isConnectable;
+      o.isConnected;
+      o.isConnecting;
+      o.isDisconnected;
+      o.isFastReconnecting;
+      o.isIdle;
+      o.isIncoming;
+      o.isJoined;
+      o.isJoining;
+      o.isMigrating;
+      o.isOffline;
+      o.isOutgoing;
+      o.isReconnecting;
+      o.props;
+      o.toStatusString;
+    }
+    if (o is sv.CallStatusDisconnected) {
+      o.props;
+      o.reason;
+    }
+    if (o is sv.CallStatusIncoming) {
+      o.acceptedByMe;
+      o.props;
+    }
+    if (o is sv.CallStatusOutgoing) {
+      o.acceptedByCallee;
+      o.props;
+    }
+    if (o is sv.CallStatusReconnecting) {
+      o.attempt;
+      o.isFastReconnectAttempt;
+      o.phase;
+      o.props;
+    }
+    if (o is sv.CallTranscription) {
+      o.endTime;
+      o.filename;
+      o.language;
+      o.sessionId;
+      o.startTime;
+      o.toJson;
+      o.translated;
+      o.url;
+    }
+    if (o is sv.CallTranscriptionFailedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.error;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallTranscriptionReadyEvent) {
+      o.callCid;
+      o.callTranscription;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallTranscriptionStartedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallTranscriptionStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.egressId;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallUpdatedEvent) {
+      o.call;
+      o.callCid;
+      o.capabilitiesByRole;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallUser) {
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.id;
+      o.image;
+      o.name;
+      o.props;
+      o.roles;
+      o.teams;
+      o.updatedAt;
+    }
+    if (o is sv.CallUserFeedbackSubmittedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.custom;
+      o.rating;
+      o.reason;
+      o.sdk;
+      o.sdkVersion;
+      o.sessionId;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.CallUserMutedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.fromUserId;
+      o.mutedUserIds;
+      o.reason;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.CallsPerDayReport) {
+      o.count;
+      o.toJson;
+    }
+    if (o is sv.CallsPerDayReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.CameraConstraints) {
+      o.copyWith;
+      o.facingMode;
+      o.mirrorMode;
+      o.toMap;
+    }
+    if (o is sv.CameraPosition) {
+      o.flip;
+      o.toFacingMode;
+    }
+    if (o is sv.CdnClient) {
+      o.deleteFile;
+      o.deleteImage;
+      o.uploadFile;
+      o.uploadImage;
+    }
+    if (o is sv.ChannelConfigWithInfo) {
+      o.allowedFlagReasons;
+      o.autoTranslation;
+      o.automod;
+      o.automodBehavior;
+      o.automodThresholds;
+      o.blocklist;
+      o.blocklistBehavior;
+      o.blocklists;
+      o.chatPreferences;
+      o.commands;
+      o.connectEvents;
+      o.countMessages;
+      o.createdAt;
+      o.customEvents;
+      o.deliveryEvents;
+      o.grants;
+      o.markMessagesPending;
+      o.markTypes;
+      o.maxMessageLength;
+      o.messageRetention;
+      o.mutes;
+      o.name;
+      o.partitionSize;
+      o.partitionTtl;
+      o.polls;
+      o.pushLevel;
+      o.pushNotifications;
+      o.quotes;
+      o.reactions;
+      o.readEvents;
+      o.reminders;
+      o.replies;
+      o.scheduledMessagesMaxLeadTimeSeconds;
+      o.scheduledMessagesMaxPerChannel;
+      o.scheduledMessagesMaxPerUser;
+      o.scheduledMessagesMinLeadTimeSeconds;
+      o.search;
+      o.sharedLocations;
+      o.skipLastMsgUpdateForSystemMsgs;
+      o.toJson;
+      o.typingEvents;
+      o.updatedAt;
+      o.uploads;
+      o.urlEnrichment;
+      o.userMessageReminders;
+      o.voiceTranscription;
+    }
+    if (o is sv.ChannelForkSummary) {
+      o.channelCid;
+      o.copiedMessageCount;
+      o.createdAt;
+      o.failedReason;
+      o.oldestSourceMessageId;
+      o.sourceChannelCid;
+      o.sourceMessageId;
+      o.status;
+      o.taskId;
+      o.toJson;
+      o.truncated;
+    }
+    if (o is sv.ChannelMemberPartialResponse) {
+      o.channelRole;
+      o.custom;
+      o.notificationsMuted;
+      o.toJson;
+    }
+    if (o is sv.ChannelMemberResponse) {
+      o.archivedAt;
+      o.banExpires;
+      o.banFromFutureChannels;
+      o.banned;
+      o.channelRole;
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.deletedMessages;
+      o.futureChannelBanExpires;
+      o.inviteAcceptedAt;
+      o.inviteRejectedAt;
+      o.invited;
+      o.isModerator;
+      o.notificationsMuted;
+      o.pinnedAt;
+      o.role;
+      o.shadowBanned;
+      o.status;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.ChannelMute) {
+      o.channel;
+      o.createdAt;
+      o.expires;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+    }
+    if (o is sv.ChannelPushPreferencesResponse) {
+      o.chatLevel;
+      o.chatPreferences;
+      o.disabledUntil;
+      o.toJson;
+    }
+    if (o is sv.ChannelResponse) {
+      o.activeMemberCount;
+      o.autoTranslationEnabled;
+      o.autoTranslationLanguage;
+      o.blocked;
+      o.cid;
+      o.config;
+      o.cooldown;
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.deletedAt;
+      o.disabled;
+      o.filterTags;
+      o.fork;
+      o.frozen;
+      o.hidden;
+      o.hideMessagesBefore;
+      o.id;
+      o.lastMessageAt;
+      o.memberCount;
+      o.members;
+      o.messageCount;
+      o.muteExpiresAt;
+      o.muted;
+      o.ownCapabilities;
+      o.team;
+      o.toJson;
+      o.truncatedAt;
+      o.truncatedBy;
+      o.type;
+      o.updatedAt;
+    }
+    if (o is sv.ChatActivityStatsResponse) {
+      o.messages;
+      o.toJson;
+    }
+    if (o is sv.ChatPreferences) {
+      o.channelMentions;
+      o.defaultPreference;
+      o.directMentions;
+      o.distinctChannelMessages;
+      o.groupMentions;
+      o.hereMentions;
+      o.roleMentions;
+      o.threadReplies;
+      o.toJson;
+    }
+    if (o is sv.ChatPreferencesInput) {
+      o.channelMentions;
+      o.defaultPreference;
+      o.directMentions;
+      o.groupMentions;
+      o.hereMentions;
+      o.roleMentions;
+      o.threadReplies;
+      o.toJson;
+    }
+    if (o is sv.ChatPreferencesResponse) {
+      o.channelMentions;
+      o.defaultPreference;
+      o.directMentions;
+      o.groupMentions;
+      o.hereMentions;
+      o.roleMentions;
+      o.threadReplies;
+      o.toJson;
+    }
+    if (o is sv.CircularRegion) {
+      o.center;
+      o.contains;
+      o.distance;
+      o.lat;
+      o.lng;
+      o.radius;
+      o.toJson;
+    }
+    if (o is sv.ClientEnvironment) {
+      o.copyWith;
+      o.sdkVersion;
+      o.sfu;
+      o.webRtcVersion;
+    }
+    if (o is sv.ClientEvent) {
+      o.callSessionId;
+      o.cameraPermissionStatus;
+      o.coordinatorConnectId;
+      o.elapsedTime;
+      o.eventType;
+      o.iceState;
+      o.id;
+      o.joinAttemptId;
+      o.joinReason;
+      o.leaveInitiator;
+      o.leaveReason;
+      o.microphonePermissionStatus;
+      o.outcome;
+      o.peerConnection;
+      o.previouslyConnectedTimestamp;
+      o.retryCountAttempt;
+      o.retryFailureCode;
+      o.retryFailureReason;
+      o.screenShareStatus;
+      o.sdkVersion;
+      o.sfuId;
+      o.source;
+      o.stage;
+      o.stageId;
+      o.timestamp;
+      o.toJson;
+      o.trackId;
+      o.type;
+      o.userAgent;
+      o.userId;
+      o.wasPreviouslyConnected;
+    }
+    if (o is sv.ClientPublishOptions) {
+      o.fmtpLine;
+      o.maxSimulcastLayers;
+      o.preferredBitrate;
+      o.preferredCodec;
+      o.subscriberCodec;
+      o.subscriberFmtpLine;
+    }
+    if (o is sv.CloseCode) {
+      o.code;
+    }
+    if (o is sv.ClosedCaptionEvent) {
+      o.callCid;
+      o.closedCaption;
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.ClosedCaptionSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.CollectUserFeedbackRequest) {
+      o.custom;
+      o.rating;
+      o.reason;
+      o.sdk;
+      o.sdkVersion;
+      o.toJson;
+      o.userSessionId;
+    }
+    if (o is sv.CollectUserFeedbackResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.Command) {
+      o.args;
+      o.createdAt;
+      o.description;
+      o.name;
+      o.set;
+      o.toJson;
+      o.updatedAt;
+    }
+    if (o is sv.ComparableField) {
+      o.compareTo;
+      o.value;
+    }
+    if (o is sv.ComparisonOperator) {
+      o.field;
+      o.operator;
+      o.toJson;
+      o.value;
+    }
+    if (o is sv.CompositeReconnectionPolicy) {
+      o.canBeReconnected;
+      o.operator;
+      o.policies;
+    }
+    if (o is sv.CompositeRecordingResponse) {
+      o.status;
+      o.toJson;
+    }
+    if (o is sv.CompositeStreamLogger) {
+      o.children;
+      o.log;
+    }
+    if (o is sv.ConcurrencyBuckets) {
+      o.bucketMinutes;
+      o.max;
+      o.start;
+      o.toJson;
+    }
+    if (o is sv.ConcurrencyMinute) {
+      o.joins;
+      o.leaves;
+      o.max;
+      o.min;
+      o.minute;
+      o.toJson;
+    }
+    if (o is sv.ConnectUserDetailsRequest) {
+      o.custom;
+      o.id;
+      o.image;
+      o.invisible;
+      o.language;
+      o.name;
+      o.privacySettings;
+      o.toJson;
+    }
+    if (o is sv.Connected) {
+      o.healthCheck;
+      o.props;
+    }
+    if (o is sv.ConnectionIdInterceptor) {
+      o.onRequest;
+    }
+    if (o is sv.ConnectionRecoveryHandler) {
+      o.disconnectIfNeeded;
+      o.dispose;
+      o.isRecovering;
+      o.reconnectIfNeeded;
+    }
+    if (o is sv.ConsoleStreamLogger) {
+      o.log;
+    }
+    if (o is sv.ContainsOperator) {
+      o.matches;
+    }
+    if (o is sv.CoordinatesResponse) {
+      o.latitude;
+      o.longitude;
+      o.toJson;
+    }
+    if (o is sv.CoordinatorClient) {
+      o.acceptCall;
+      o.addMembers;
+      o.blockUser;
+      o.closeConnection;
+      o.collectUserFeedback;
+      o.connectUser;
+      o.createDevice;
+      o.deleteDevice;
+      o.disconnectUser;
+      o.endCall;
+      o.events;
+      o.getCall;
+      o.getCallRingState;
+      o.getOrCreateCall;
+      o.goLive;
+      o.isConnected;
+      o.joinCall;
+      o.kickUser;
+      o.listDevices;
+      o.listRecordings;
+      o.listTranscriptions;
+      o.loadGuest;
+      o.muteUsers;
+      o.openConnection;
+      o.queryCalls;
+      o.queryMembers;
+      o.rejectCall;
+      o.removeMembers;
+      o.reportHlsStats;
+      o.requestPermissions;
+      o.ringCall;
+      o.sendCustomEvent;
+      o.sendReaction;
+      o.startBroadcasting;
+      o.startClosedCaptions;
+      o.startRecording;
+      o.startRtmpBroadcasts;
+      o.startTranscription;
+      o.stopAllRtmpBroadcasts;
+      o.stopBroadcasting;
+      o.stopClosedCaptions;
+      o.stopLive;
+      o.stopRecording;
+      o.stopRtmpBroadcast;
+      o.stopTranscription;
+      o.unblockUser;
+      o.updateCall;
+      o.updateCallMembers;
+      o.updateUserPermissions;
+      o.videoPin;
+      o.videoUnpin;
+    }
+    if (o is sv.CoordinatorConnectedEvent) {
+      o.connectionId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.CoordinatorDisconnectedEvent) {
+      o.apiError;
+      o.closeCode;
+      o.closeReason;
+      o.connectionId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.CoordinatorHealthCheckEvent) {
+      o.clientId;
+      o.props;
+    }
+    if (o is sv.CoordinatorReconnectedEvent) {
+      o.connectionId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.CountByMinuteResponse) {
+      o.count;
+      o.startTs;
+      o.toJson;
+    }
+    if (o is sv.Coverage) {
+      o.absent;
+      o.metricsPct;
+      o.publisherEncodingProfiles;
+      o.toJson;
+    }
+    if (o is sv.CreateBlockListRequest) {
+      o.isConfusableFoldingEnabled;
+      o.isLeetCheckEnabled;
+      o.isPluralCheckEnabled;
+      o.isSubstringMatchingEnabled;
+      o.name;
+      o.team;
+      o.toJson;
+      o.type;
+      o.validate;
+      o.words;
+    }
+    if (o is sv.CreateBlockListResponse) {
+      o.blocklist;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.CreateDeviceRequest) {
+      o.hardwareId;
+      o.id;
+      o.pushProvider;
+      o.pushProviderName;
+      o.toJson;
+      o.voipToken;
+    }
+    if (o is sv.CreateGuestRequest) {
+      o.toJson;
+      o.user;
+    }
+    if (o is sv.CreateGuestResponse) {
+      o.accessToken;
+      o.duration;
+      o.toJson;
+      o.user;
+    }
+    if (o is sv.CreatePollOptionRequest) {
+      o.custom;
+      o.text;
+      o.toJson;
+    }
+    if (o is sv.CreatePollRequest) {
+      o.allowAnswers;
+      o.allowUserSuggestedOptions;
+      o.custom;
+      o.description;
+      o.enforceUniqueVote;
+      o.id;
+      o.isClosed;
+      o.maxVotesAllowed;
+      o.name;
+      o.options;
+      o.team;
+      o.toJson;
+      o.votingVisibility;
+    }
+    if (o is sv.CreateUserGroupRequest) {
+      o.description;
+      o.id;
+      o.memberIds;
+      o.name;
+      o.teamId;
+      o.toJson;
+    }
+    if (o is sv.CreateUserGroupResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroup;
+    }
+    if (o is sv.Credentials) {
+      o.iceServers;
+      o.server;
+      o.toJson;
+      o.token;
+    }
+    if (o is sv.CustomAudioPolicy) {
+      o.androidCallServiceKind;
+      o.androidConfiguration;
+      o.appleConfiguration;
+      o.basePolicy;
+      o.bypassVoiceProcessing;
+      o.defaultsToSpeaker;
+      o.getAndroidConfiguration;
+      o.getAppleConfiguration;
+    }
+    if (o is sv.CustomVideoEvent) {
+      o.callCid;
+      o.createdAt;
+      o.custom;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.DailyAggregateCallDurationReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DailyAggregateCallParticipantCountReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DailyAggregateCallsPerDayReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DailyAggregateQualityScoreReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DailyAggregateSDKUsageReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DailyAggregateUserFeedbackReportResponse) {
+      o.date;
+      o.report;
+      o.toJson;
+    }
+    if (o is sv.DefaultApi) {
+      o.acceptCall;
+      o.addUserGroupMembers;
+      o.blockUser;
+      o.blockUsers;
+      o.collectUserFeedback;
+      o.createBlockList;
+      o.createDevice;
+      o.createGuest;
+      o.createPoll;
+      o.createPollOption;
+      o.createUserGroup;
+      o.deleteBlockList;
+      o.deleteCall;
+      o.deleteDevice;
+      o.deleteFile;
+      o.deleteImage;
+      o.deletePoll;
+      o.deletePollOption;
+      o.deleteRecording;
+      o.deleteTranscription;
+      o.deleteUserGroup;
+      o.endCall;
+      o.getApp;
+      o.getBlockedUsers;
+      o.getCall;
+      o.getCallParticipantSessionMetrics;
+      o.getCallReport;
+      o.getCallRingState;
+      o.getCallSessionParticipantStatsDetails;
+      o.getCallSessionParticipantStatsTimeline;
+      o.getCallStatsMap;
+      o.getEdges;
+      o.getHookEvents;
+      o.getOG;
+      o.getOrCreateCall;
+      o.getPoll;
+      o.getPollOption;
+      o.getUserGroup;
+      o.getUserLiveLocations;
+      o.goLive;
+      o.joinCall;
+      o.kickUser;
+      o.listBlockLists;
+      o.listDevices;
+      o.listRecordings;
+      o.listTranscriptions;
+      o.listUserGroups;
+      o.longPoll;
+      o.muteUsers;
+      o.queryAggregateCallStats;
+      o.queryCallMembers;
+      o.queryCallParticipantSessions;
+      o.queryCallParticipants;
+      o.queryCallSessionParticipantStats;
+      o.queryCallSessionStats;
+      o.queryCallStats;
+      o.queryCalls;
+      o.queryPollVotes;
+      o.queryPolls;
+      o.queryUsers;
+      o.rejectCall;
+      o.removeUserGroupMembers;
+      o.reportClientCallEvent;
+      o.reportHLSStats;
+      o.requestPermission;
+      o.resolveSipAuth;
+      o.resolveSipInbound;
+      o.ringCall;
+      o.searchRoles;
+      o.searchUserGroups;
+      o.sendCallData;
+      o.sendCallEvent;
+      o.sendVideoReaction;
+      o.startClosedCaptions;
+      o.startFrameRecording;
+      o.startHLSBroadcasting;
+      o.startRTMPBroadcasts;
+      o.startRecording;
+      o.startTranscription;
+      o.stopAllRTMPBroadcasts;
+      o.stopClosedCaptions;
+      o.stopFrameRecording;
+      o.stopHLSBroadcasting;
+      o.stopLive;
+      o.stopRTMPBroadcast;
+      o.stopRecording;
+      o.stopTranscription;
+      o.unblockUser;
+      o.unblockUsers;
+      o.updateBlockList;
+      o.updateCall;
+      o.updateCallMembers;
+      o.updateLiveLocation;
+      o.updatePoll;
+      o.updatePollOption;
+      o.updatePollPartial;
+      o.updatePushNotificationPreferences;
+      o.updateUserGroup;
+      o.updateUserPermissions;
+      o.updateUsers;
+      o.updateUsersPartial;
+      o.uploadFile;
+      o.uploadImage;
+      o.videoPin;
+      o.videoUnpin;
+    }
+    if (o is sv.DefaultCallPreferences) {
+      o.audioConfigurationPolicy;
+      o.audioInterruptionReaction;
+      o.callStatsReportingInterval;
+      o.clientPublishOptions;
+      o.closedCaptionsVisibilityDurationMs;
+      o.closedCaptionsVisibleCaptions;
+      o.connectTimeout;
+      o.dropIfAloneInRingingFlow;
+      o.encryptionKeyResolver;
+      o.maxIceFailuresWithoutConnect;
+      o.networkAvailabilityTimeout;
+      o.participantsThrottleIntervalResolver;
+      o.reactionAutoDismissTime;
+      o.reconnectTimeout;
+      o.videoModerationConfig;
+    }
+    if (o is sv.DefaultRetryStrategy) {
+      o.consecutiveFailuresCount;
+      o.getNextRetryDelay;
+      o.incrementConsecutiveFailures;
+      o.resetConsecutiveFailures;
+    }
+    if (o is sv.DefaultStreamAdaptiveMenuAnchor) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamAppBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamAvatar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamAvatarGroup) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamAvatarStack) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamBadgeCount) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamBadgeNotification) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamBanner) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamBottomAppBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamBottomNavBar) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamButton) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamCheckbox) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamConnectionQualityIndicator) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamContextMenuAction) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamContextMenuAnchor) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamContextMenuHeading) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamEmoji) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamEmojiButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamEmojiChip) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamEmojiChipBar) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamEmptyState) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamErrorBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamFileTypeIcon) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamFloatingParticipantTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamImageSourceBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamInlineNotification) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamListTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamLivestreamTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamLoadingSpinner) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamLobbyFooter) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamLobbyHeader) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamMediaViewer) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamModalDialog) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamModalHeader) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamModalWindow) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamNetworkImage) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamOnlineIndicator) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamParticipantLabel) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamParticipantPlaceholder) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamParticipantTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamParticipantVideo) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamPlaybackSpeedToggle) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamProgressBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamRadioButton) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamRetryBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSelectInput) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSheetHeader) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSkeletonLoading) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSnackbar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSplitButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamStepper) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamSwitch) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamTabBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DefaultStreamTextInput) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamTypingIndicatorDots) {
+      o.createState;
+      o.props;
+    }
+    if (o is sv.DefaultStreamUserAvatar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.DeleteCallRequest) {
+      o.hard;
+      o.toJson;
+    }
+    if (o is sv.DeleteCallResponse) {
+      o.call;
+      o.duration;
+      o.taskId;
+      o.toJson;
+    }
+    if (o is sv.DeleteRecordingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.DeleteTranscriptionResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.DeliveryReceiptsRequest) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.DeliveryReceiptsResponse) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.DeliveryZoneSegment) {
+      o.avgQualityScore;
+      o.key;
+      o.outlier;
+      o.p5QualityScore;
+      o.poorPct;
+      o.sessions;
+      o.sharePct;
+      o.toJson;
+      o.watchSharePct;
+    }
+    if (o is sv.DesktopCapturerSource) {
+      o.id;
+      o.name;
+      o.onNameChanged;
+      o.onThumbnailChanged;
+      o.thumbnail;
+      o.thumbnailSize;
+      o.type;
+    }
+    if (o is sv.DesktopScreenShareSourceController) {
+      o.dispose;
+      o.refresh;
+      o.setSelectedSource;
+      o.setSourceType;
+    }
+    if (o is sv.DesktopScreenShareSourceState) {
+      o.copyWith;
+      o.error;
+      o.isLoading;
+      o.selectedSource;
+      o.selectedSourceId;
+      o.sourceType;
+      o.sources;
+      o.thumbnailFor;
+      o.thumbnails;
+      o.visibleSources;
+    }
+    if (o is sv.DetectMemberLanguagesConfig) {
+      o.maxLanguages;
+      o.minMemberShare;
+      o.toJson;
+    }
+    if (o is sv.DeviceResponse) {
+      o.createdAt;
+      o.disabled;
+      o.disabledReason;
+      o.hardwareId;
+      o.id;
+      o.pushProvider;
+      o.pushProviderName;
+      o.toJson;
+      o.userId;
+      o.voip;
+    }
+    if (o is sv.DisconnectReason) {
+      o.props;
+    }
+    if (o is sv.DisconnectReasonCancelled) {
+      o.byUserId;
+      o.props;
+    }
+    if (o is sv.DisconnectReasonEnded) {
+      o.initiator;
+      o.message;
+      o.props;
+    }
+    if (o is sv.DisconnectReasonFailure) {
+      o.error;
+      o.props;
+    }
+    if (o is sv.DisconnectReasonLeft) {
+      o.initiator;
+      o.message;
+      o.props;
+    }
+    if (o is sv.DisconnectReasonRejected) {
+      o.byUserId;
+      o.initiator;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.DisconnectReasonSfuError) {
+      o.error;
+      o.props;
+    }
+    if (o is sv.Disconnected) {
+      o.props;
+      o.source;
+    }
+    if (o is sv.Disconnecting) {
+      o.props;
+      o.source;
+    }
+    if (o is sv.DisconnectionSource) {
+      o.props;
+    }
+    if (o is sv.Disposable) {
+      o.dispose;
+      o.isDisposed;
+    }
+    if (o is sv.Distance) {
+      o.inKilometers;
+      o.meters;
+    }
+    if (o is sv.DraftPayloadResponse) {
+      o.attachments;
+      o.custom;
+      o.html;
+      o.id;
+      o.mentionedUsers;
+      o.mml;
+      o.parentId;
+      o.pollId;
+      o.quotedMessageId;
+      o.showInChannel;
+      o.silent;
+      o.text;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.DraftResponse) {
+      o.channel;
+      o.channelCid;
+      o.createdAt;
+      o.message;
+      o.parentId;
+      o.parentMessage;
+      o.quotedMessage;
+      o.toJson;
+    }
+    if (o is sv.DurationResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.DynamicTokenProvider) {
+      o.loadToken;
+    }
+    if (o is sv.DynascaleManager) {
+      o.applyTrackSubscriptions;
+      o.detachSession;
+      o.dispose;
+      o.getTrackSubscriptions;
+      o.incomingVideoSettings;
+      o.incomingVideoSettingsStream;
+      o.init;
+      o.sessionId = d;
+      o.sessionId;
+      o.setSubscriptions;
+      o.setVideoTrackSubscriptionOverrides;
+      o.sfuClient = d;
+      o.sfuClient;
+      o.stateManager;
+      o.updateSubscription;
+      o.updateSubscriptions;
+    }
+    if (o is sv.E2eeEvent) {
+      o.decode;
+      o.encode;
+      o.keyIndex;
+      o.keyState;
+      o.name;
+      o.reason;
+      o.trackType;
+      o.type;
+      o.userId;
+      o.version;
+    }
+    if (o is sv.E2eeEventType) {
+      o.eventName;
+      o.value;
+    }
+    if (o is sv.E2eeKeyState) {
+      o.perUserKeys;
+      o.sharedKeys;
+    }
+    if (o is sv.E2eeSharedKey) {
+      o.fingerprint;
+      o.isActive;
+      o.keyIndex;
+    }
+    if (o is sv.E2eeTrackPerf) {
+      o.codec;
+      o.fps;
+      o.maxCryptoMs;
+      o.trackType;
+      o.userId;
+    }
+    if (o is sv.E2eeTrackType) {
+      o.value;
+    }
+    if (o is sv.E2eeUserKey) {
+      o.fingerprint;
+      o.keyIndex;
+      o.userId;
+    }
+    if (o is sv.EdgeResponse) {
+      o.continentCode;
+      o.countryIsoCode;
+      o.green;
+      o.id;
+      o.latencyTestUrl;
+      o.latitude;
+      o.longitude;
+      o.red;
+      o.subdivisionIsoCode;
+      o.toJson;
+      o.yellow;
+    }
+    if (o is sv.Effect) {
+      o.blur;
+      o.color;
+      o.copyWith;
+      o.lerp;
+      o.opacity;
+      o.sigmaX;
+      o.sigmaY;
+    }
+    if (o is sv.EgressHLSResponse) {
+      o.playlistUrl;
+      o.status;
+      o.toJson;
+    }
+    if (o is sv.EgressRTMPResponse) {
+      o.name;
+      o.startedAt;
+      o.streamKey;
+      o.streamUrl;
+      o.toJson;
+    }
+    if (o is sv.EgressResponse) {
+      o.broadcasting;
+      o.compositeRecording;
+      o.frameRecording;
+      o.hls;
+      o.individualRecording;
+      o.rawRecording;
+      o.rtmps;
+      o.toJson;
+    }
+    if (o is sv.EncodingProfile) {
+      o.avgSendKbps;
+      o.codec;
+      o.encoderImpl;
+      o.fpsP10;
+      o.fpsP50;
+      o.getstatsSnapshots;
+      o.hardwareEncode;
+      o.ladderType;
+      o.powerEfficient;
+      o.qualityLimitationDurationsS;
+      o.qualityLimitationSamples;
+      o.resolution;
+      o.simulcastLayers;
+      o.sourceFile;
+      o.svcModes;
+      o.toJson;
+    }
+    if (o is sv.EncryptionAlgorithm) {
+      o.keyLengthBytes;
+      o.value;
+    }
+    if (o is sv.EncryptionManager) {
+      o.algorithm;
+      o.decrypt;
+      o.dispose;
+      o.enablePerformanceReporting;
+      o.encrypt;
+      o.events;
+      o.isDisposed;
+      o.removeAllKeys;
+      o.removeKey;
+      o.removeSharedKey;
+      o.requestKeyState;
+      o.setKey;
+      o.setSharedKey;
+      o.userId;
+    }
+    if (o is sv.EncryptionSettingsRequest) {
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.EncryptionSettingsResponse) {
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.EndCallResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.EqualOperator) {
+      o.matches;
+    }
+    if (o is sv.EvaluationOperator) {
+      o.field;
+      o.operator;
+      o.query;
+      o.toJson;
+    }
+    if (o is sv.ExistsOperator) {
+      o.exists;
+      o.field;
+      o.matches;
+      o.operator;
+      o.toJson;
+    }
+    if (o is sv.FacingMode) {
+      o.alias;
+      o.flip;
+    }
+    if (o is sv.Failure) {
+      o.error;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.Field) {
+      o.short;
+      o.title;
+      o.toJson;
+      o.value;
+    }
+    if (o is sv.FileLogConfig) {
+      o.appVersion;
+      o.deviceInfo;
+      o.filesDir;
+      o.maxLogSize;
+      o.tempsDir;
+    }
+    if (o is sv.FileLoggerException) {
+      o.message;
+    }
+    if (o is sv.FileStreamLogger) {
+      o.clear;
+      o.config;
+      o.console;
+      o.log;
+      o.pathSeparator;
+      o.prepareShareable;
+      o.sender;
+      o.share;
+    }
+    if (o is sv.FileUploadConfig) {
+      o.allowedFileExtensions;
+      o.allowedMimeTypes;
+      o.blockedFileExtensions;
+      o.blockedMimeTypes;
+      o.sizeLimit;
+      o.toJson;
+    }
+    if (o is sv.FileUploadRequest) {
+      o.file;
+      o.toJson;
+      o.user;
+    }
+    if (o is sv.FileUploadResponse) {
+      o.duration;
+      o.file;
+      o.thumbUrl;
+      o.toJson;
+    }
+    if (o is sv.Filter) {
+      o.matches;
+      o.toJson;
+    }
+    if (o is sv.FilterField) {
+      o.collectionEquality;
+      o.remote;
+      o.value;
+    }
+    if (o is sv.FloatingViewContainer) {
+      o.build;
+      o.child;
+      o.enableSnappingBehavior;
+      o.floatingView;
+      o.floatingViewAlignment;
+      o.floatingViewHeight;
+      o.floatingViewPadding;
+      o.floatingViewWidth;
+    }
+    if (o is sv.FrameRecordingResponse) {
+      o.status;
+      o.toJson;
+    }
+    if (o is sv.FrameRecordingSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.FrameRecordingSettingsQuality) {
+      o.toOpenDto;
+    }
+    if (o is sv.FrameRecordingSettingsRequest) {
+      o.captureIntervalInSeconds;
+      o.mode;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.FrameRecordingSettingsResponse) {
+      o.captureIntervalInSeconds;
+      o.mode;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.FullUserResponse) {
+      o.avgResponseTime;
+      o.banExpires;
+      o.banned;
+      o.blockedUserIds;
+      o.channelMutes;
+      o.createdAt;
+      o.custom;
+      o.deactivatedAt;
+      o.deletedAt;
+      o.devices;
+      o.id;
+      o.image;
+      o.invisible;
+      o.language;
+      o.lastActive;
+      o.latestHiddenChannels;
+      o.mutes;
+      o.name;
+      o.online;
+      o.privacySettings;
+      o.role;
+      o.shadowBanned;
+      o.teams;
+      o.teamsRole;
+      o.toJson;
+      o.totalUnreadCount;
+      o.unreadChannels;
+      o.unreadCount;
+      o.unreadThreads;
+      o.updatedAt;
+    }
+    if (o is sv.GeofenceSettingsRequest) {
+      o.names;
+      o.toJson;
+    }
+    if (o is sv.GeofenceSettingsResponse) {
+      o.names;
+      o.toJson;
+    }
+    if (o is sv.GetApplicationResponse) {
+      o.app;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.GetBlockedUsersResponse) {
+      o.blocks;
+      o.duration;
+      o.next;
+      o.toJson;
+    }
+    if (o is sv.GetCallParticipantSessionMetricsResponse) {
+      o.client;
+      o.duration;
+      o.isPublisher;
+      o.isSubscriber;
+      o.joinedAt;
+      o.publishedTracks;
+      o.publisherType;
+      o.toJson;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.GetCallReportResponse) {
+      o.chatActivity;
+      o.digest;
+      o.duration;
+      o.report;
+      o.session;
+      o.sessionId;
+      o.toJson;
+      o.videoReactions;
+    }
+    if (o is sv.GetCallResponse) {
+      o.call;
+      o.duration;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.toJson;
+    }
+    if (o is sv.GetCallRingStateResponse) {
+      o.acceptedBy;
+      o.callCid;
+      o.callEndedAt;
+      o.createdByUserId;
+      o.duration;
+      o.missedBy;
+      o.rejectedBy;
+      o.sessionEndedAt;
+      o.sessionId;
+      o.sessionStartedAt;
+      o.toJson;
+    }
+    if (o is sv.GetCallSessionParticipantStatsDetailsResponse) {
+      o.callId;
+      o.callSessionId;
+      o.callType;
+      o.duration;
+      o.publisher;
+      o.subscriber;
+      o.timeframe;
+      o.toJson;
+      o.user;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.GetEdgesResponse) {
+      o.duration;
+      o.edges;
+      o.toJson;
+    }
+    if (o is sv.GetHookEventsResponse) {
+      o.duration;
+      o.events;
+      o.toJson;
+    }
+    if (o is sv.GetOGResponse) {
+      o.actions;
+      o.assetUrl;
+      o.authorIcon;
+      o.authorLink;
+      o.authorName;
+      o.color;
+      o.custom;
+      o.duration;
+      o.fallback;
+      o.fields;
+      o.footer;
+      o.footerIcon;
+      o.giphy;
+      o.imageUrl;
+      o.ogScrapeUrl;
+      o.originalHeight;
+      o.originalWidth;
+      o.pretext;
+      o.text;
+      o.thumbUrl;
+      o.title;
+      o.titleLink;
+      o.toJson;
+      o.type;
+      o.voiceTranscript;
+    }
+    if (o is sv.GetOrCreateCallRequest) {
+      o.data;
+      o.membersLimit;
+      o.notify;
+      o.ring;
+      o.toJson;
+      o.video;
+    }
+    if (o is sv.GetOrCreateCallResponse) {
+      o.call;
+      o.created;
+      o.duration;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.toJson;
+    }
+    if (o is sv.GetUserGroupResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroup;
+    }
+    if (o is sv.GoLiveRequest) {
+      o.recordingStorageName;
+      o.startClosedCaption;
+      o.startCompositeRecording;
+      o.startHls;
+      o.startIndividualRecording;
+      o.startRawRecording;
+      o.startRecording;
+      o.startTranscription;
+      o.toJson;
+      o.transcriptionStorageName;
+    }
+    if (o is sv.GoLiveResponse) {
+      o.call;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.GreaterOperator) {
+      o.matches;
+    }
+    if (o is sv.GreaterOrEqualOperator) {
+      o.matches;
+    }
+    if (o is sv.GroupedStatsResponse) {
+      o.name;
+      o.toJson;
+      o.unique;
+    }
+    if (o is sv.GuestCreatedData) {
+      o.accessToken;
+      o.duration;
+      o.props;
+      o.user;
+    }
+    if (o is sv.HLSPlaybackStats) {
+      o.bitrateKbps;
+      o.bufferLengthMs;
+      o.droppedFrames;
+      o.height;
+      o.liveLatencyMs;
+      o.maxStallDurationMs;
+      o.stallCount;
+      o.stallDurationMs;
+      o.toJson;
+      o.watchDurationMs;
+      o.width;
+    }
+    if (o is sv.HLSPlayerEvent) {
+      o.data;
+      o.timestamp;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.HLSSettingsRequest) {
+      o.autoOn;
+      o.enabled;
+      o.qualityTracks;
+      o.toJson;
+    }
+    if (o is sv.HLSSettingsResponse) {
+      o.autoOn;
+      o.enabled;
+      o.qualityTracks;
+      o.toJson;
+    }
+    if (o is sv.HeadersInterceptor) {
+      o.onRequest;
+    }
+    if (o is sv.HealthCheckInfo) {
+      o.connectionId;
+      o.participantCount;
+      o.props;
+    }
+    if (o is sv.HealthCheckPingEvent) {
+      o.connectionId;
+      o.props;
+      o.toJson;
+    }
+    if (o is sv.HiFiAudioPolicy) {
+      o.androidCallServiceKind;
+      o.bypassVoiceProcessing;
+      o.defaultsToSpeaker;
+      o.getAndroidConfiguration;
+      o.getAppleConfiguration;
+    }
+    if (o is sv.HlsPlaybackActive) {
+      o.props;
+      o.state;
+    }
+    if (o is sv.HlsPlaybackError) {
+      o.code;
+      o.message;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.HlsPlaybackErrorReason) {
+      o.value;
+    }
+    if (o is sv.HlsPlaybackFailed) {
+      o.error;
+      o.props;
+    }
+    if (o is sv.HlsPlaybackNotStarted) {
+      o.props;
+    }
+    if (o is sv.HlsPlayerFactory) {
+      o.choosesAudioOutput;
+      o.create;
+      o.isSupported;
+    }
+    if (o is sv.HookEvents) {
+      o.description;
+      o.name;
+      o.products;
+      o.toJson;
+    }
+    if (o is sv.HorizontalSlider) {
+      o.child;
+      o.createState;
+      o.onChangeEnd;
+      o.onChangeStart;
+      o.onChanged;
+    }
+    if (o is sv.ICEServerResponse) {
+      o.password;
+      o.toJson;
+      o.urls;
+      o.username;
+    }
+    if (o is sv.IOSPictureInPictureConfiguration) {
+      o.includeLocalParticipantVideo;
+      o.showConnectionQualityIndicator;
+      o.showMicrophoneIndicator;
+      o.showParticipantName;
+    }
+    if (o is sv.ImageData) {
+      o.frames;
+      o.height;
+      o.size;
+      o.toJson;
+      o.url;
+      o.width;
+    }
+    if (o is sv.ImageSize) {
+      o.crop;
+      o.height;
+      o.resize;
+      o.toJson;
+      o.width;
+    }
+    if (o is sv.ImageUploadRequest) {
+      o.file;
+      o.toJson;
+      o.uploadSizes;
+      o.user;
+    }
+    if (o is sv.ImageUploadResponse) {
+      o.duration;
+      o.file;
+      o.thumbUrl;
+      o.toJson;
+      o.uploadSizes;
+    }
+    if (o is sv.Images) {
+      o.fixedHeight;
+      o.fixedHeightDownsampled;
+      o.fixedHeightStill;
+      o.fixedWidth;
+      o.fixedWidthDownsampled;
+      o.fixedWidthStill;
+      o.original;
+      o.toJson;
+    }
+    if (o is sv.InFlightCache) {
+      o.inFlight;
+      o.run;
+    }
+    if (o is sv.InOperator) {
+      o.matches;
+    }
+    if (o is sv.Incident) {
+      o.from;
+      o.peakConcurrency;
+      o.to;
+      o.toJson;
+      o.viewersInterrupted;
+    }
+    if (o is sv.IncomingVideoQuality) {
+      o.resolution;
+    }
+    if (o is sv.IncomingVideoSettings) {
+      o.enabled;
+      o.isParticipantVideoEnabled;
+      o.participants;
+      o.preferredResolution;
+    }
+    if (o is sv.IndividualRecordingOutputType) {
+      o.toOpenDto;
+    }
+    if (o is sv.IndividualRecordingResponse) {
+      o.status;
+      o.toJson;
+    }
+    if (o is sv.IndividualRecordingSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.IndividualRecordingSettingsRequest) {
+      o.mode;
+      o.outputTypes;
+      o.toJson;
+    }
+    if (o is sv.IndividualRecordingSettingsResponse) {
+      o.mode;
+      o.outputTypes;
+      o.toJson;
+    }
+    if (o is sv.IngressAudioChannels) {
+      o.toOpenDto;
+      o.value;
+    }
+    if (o is sv.IngressAudioEncodingOptionsRequest) {
+      o.bitrate;
+      o.channels;
+      o.enableDtx;
+      o.toJson;
+    }
+    if (o is sv.IngressAudioEncodingResponse) {
+      o.bitrate;
+      o.channels;
+      o.enableDtx;
+      o.toJson;
+    }
+    if (o is sv.IngressErrorEvent) {
+      o.callCid;
+      o.code;
+      o.createdAt;
+      o.error;
+      o.ingressStreamId;
+      o.toJson;
+      o.type;
+      o.userId;
+    }
+    if (o is sv.IngressSettingsRequest) {
+      o.audioEncodingOptions;
+      o.enabled;
+      o.toJson;
+      o.videoEncodingOptions;
+    }
+    if (o is sv.IngressSettingsResponse) {
+      o.audioEncodingOptions;
+      o.enabled;
+      o.toJson;
+      o.videoEncodingOptions;
+    }
+    if (o is sv.IngressSourceRequest) {
+      o.fps;
+      o.height;
+      o.toJson;
+      o.width;
+    }
+    if (o is sv.IngressSourceResponse) {
+      o.fps;
+      o.height;
+      o.toJson;
+      o.width;
+    }
+    if (o is sv.IngressStartedEvent) {
+      o.callCid;
+      o.clientIp;
+      o.clientName;
+      o.createdAt;
+      o.ingressStreamId;
+      o.publisherType;
+      o.toJson;
+      o.type;
+      o.userId;
+      o.version;
+    }
+    if (o is sv.IngressStoppedEvent) {
+      o.callCid;
+      o.createdAt;
+      o.ingressStreamId;
+      o.toJson;
+      o.type;
+      o.userId;
+    }
+    if (o is sv.IngressVideoEncodingOptionsRequest) {
+      o.layers;
+      o.source;
+      o.toJson;
+    }
+    if (o is sv.IngressVideoEncodingResponse) {
+      o.layers;
+      o.source;
+      o.toJson;
+    }
+    if (o is sv.IngressVideoLayerRequest) {
+      o.bitrate;
+      o.codec;
+      o.frameRateLimit;
+      o.maxDimension;
+      o.minDimension;
+      o.toJson;
+    }
+    if (o is sv.IngressVideoLayerResponse) {
+      o.bitrate;
+      o.codec;
+      o.frameRateLimit;
+      o.maxDimension;
+      o.minDimension;
+      o.toJson;
+    }
+    if (o is sv.InternetAvailabilityReconnectionPolicy) {
+      o.canBeReconnected;
+      o.networkState;
+    }
+    if (o is sv.JoinCallRequest) {
+      o.create;
+      o.data;
+      o.e2ee;
+      o.hintHighScaleLivestreamPublisher;
+      o.location;
+      o.membersLimit;
+      o.migratingFrom;
+      o.migratingFromList;
+      o.notify;
+      o.playbackCapabilities;
+      o.prefer;
+      o.ring;
+      o.toJson;
+      o.unifiedSessionId;
+      o.video;
+    }
+    if (o is sv.JoinCallResponse) {
+      o.call;
+      o.created;
+      o.credentials;
+      o.duration;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.playback;
+      o.statsOptions;
+      o.toJson;
+    }
+    if (o is sv.Joins) {
+      o.disconnectReasons;
+      o.failureStages;
+      o.joinAttempts;
+      o.joinSuccessRate;
+      o.reason;
+      o.toJson;
+    }
+    if (o is sv.KickUserRequest) {
+      o.block;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.KickUserResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.KickedUserEvent) {
+      o.callCid;
+      o.createdAt;
+      o.kickedByUser;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.LabelThresholds) {
+      o.block;
+      o.flag;
+      o.toJson;
+    }
+    if (o is sv.LandscapeCallControls) {
+      o.backgroundColor;
+      o.build;
+      o.options;
+      o.spacing;
+    }
+    if (o is sv.LayoutSettingsRequest) {
+      o.detectOrientation;
+      o.externalAppUrl;
+      o.externalCssUrl;
+      o.name;
+      o.options;
+      o.toJson;
+    }
+    if (o is sv.LessOperator) {
+      o.matches;
+    }
+    if (o is sv.LessOrEqualOperator) {
+      o.matches;
+    }
+    if (o is sv.LifecycleSettingsRequest) {
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.LifecycleSettingsResponse) {
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.LifecycleStateProvider) {
+      o.state;
+    }
+    if (o is sv.LimitsSettingsRequest) {
+      o.maxDurationSeconds;
+      o.maxParticipants;
+      o.maxParticipantsExcludeOwner;
+      o.maxParticipantsExcludeRoles;
+      o.toJson;
+    }
+    if (o is sv.LimitsSettingsResponse) {
+      o.maxDurationSeconds;
+      o.maxParticipants;
+      o.maxParticipantsExcludeOwner;
+      o.maxParticipantsExcludeRoles;
+      o.toJson;
+    }
+    if (o is sv.LinkMatch) {
+      o.end;
+      o.props;
+      o.start;
+      o.text;
+      o.url;
+    }
+    if (o is sv.ListBlockListResponse) {
+      o.blocklists;
+      o.duration;
+      o.nextCursor;
+      o.toJson;
+    }
+    if (o is sv.ListDevicesResponse) {
+      o.devices;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.ListOperator) {
+      o.field;
+      o.operator;
+      o.toJson;
+      o.value;
+    }
+    if (o is sv.ListRecordingsResponse) {
+      o.duration;
+      o.recordings;
+      o.toJson;
+    }
+    if (o is sv.ListTranscriptionsResponse) {
+      o.duration;
+      o.toJson;
+      o.transcriptions;
+    }
+    if (o is sv.ListUserGroupsResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroups;
+    }
+    if (o is sv.LivestreamBackstageContent) {
+      o.call;
+      o.createState;
+    }
+    if (o is sv.LivestreamContent) {
+      o.backButtonBuilder;
+      o.call;
+      o.createState;
+      o.displayDiagnostics;
+      o.hls;
+      o.layoutMode;
+      o.livestreamFastReconnectingOverlayBuilder;
+      o.livestreamHostsParticipantBuilder;
+      o.livestreamHostsParticipantsFilter;
+      o.livestreamHostsUnavailableBuilder;
+      o.livestreamNotConnectedBuilder;
+      o.pictureInPictureConfiguration;
+      o.screenShareMode;
+      o.showMultipleHosts;
+      o.videoFit;
+      o.videoPlaceholderBuilder;
+      o.videoRendererBuilder;
+    }
+    if (o is sv.LivestreamEndedContent) {
+      o.call;
+      o.createState;
+      o.onRecordingTapped;
+      o.showRecordings;
+    }
+    if (o is sv.LivestreamFastReconnectingProperties) {
+      o.call;
+    }
+    if (o is sv.LivestreamHlsContent) {
+      o.call;
+      o.createState;
+      o.hls;
+      o.pictureInPictureConfiguration;
+      o.videoFit;
+    }
+    if (o is sv.LivestreamHlsOptions) {
+      o.videoBuilder;
+    }
+    if (o is sv.LivestreamHlsVideoProperties) {
+      o.call;
+      o.enablePictureInPicture;
+      o.videoFit;
+    }
+    if (o is sv.LivestreamHostsParticipantProperties) {
+      o.call;
+      o.hosts;
+    }
+    if (o is sv.LivestreamHostsUnavailableProperties) {
+      o.call;
+    }
+    if (o is sv.LivestreamInfo) {
+      o.build;
+      o.call;
+      o.duration;
+      o.fullscreen;
+      o.includeAnonymousParticipantsCount;
+      o.onFullscreenTapped;
+      o.showParticipantCount;
+    }
+    if (o is sv.LivestreamNotConnectedProperties) {
+      o.call;
+      o.isMigrating;
+      o.isReconnecting;
+    }
+    if (o is sv.LivestreamPlayer) {
+      o.allowDiagnostics;
+      o.backButtonBuilder;
+      o.call;
+      o.connectOptions;
+      o.createState;
+      o.fullscreenVideoFit;
+      o.hls;
+      o.includeAnonymousParticipants;
+      o.joinBehaviour;
+      o.layoutMode;
+      o.leaveCallOnDispose;
+      o.livestreamBackstageWidgetBuilder;
+      o.livestreamControlsWidgetBuilder;
+      o.livestreamEndedWidgetBuilder;
+      o.livestreamFastReconnectingOverlayBuilder;
+      o.livestreamHostsParticipantBuilder;
+      o.livestreamHostsParticipantsFilter;
+      o.livestreamHostsUnavailableBuilder;
+      o.livestreamNotConnectedBuilder;
+      o.onCallDisconnected;
+      o.onFullscreenTapped;
+      o.onRecordingTapped;
+      o.pictureInPictureConfiguration;
+      o.screenShareMode;
+      o.showLiveIndicator;
+      o.showMultipleHosts;
+      o.showParticipantCount;
+      o.showRecordingsWhenEnded;
+      o.showSpeakerphoneToggle;
+      o.startInFullscreenMode;
+      o.videoFit;
+      o.videoPlaceholderBuilder;
+      o.videoRendererBuilder;
+    }
+    if (o is sv.LivestreamSpeakerphoneOption) {
+      o.call;
+      o.createState;
+      o.disabledSpeakerphoneIconTheme;
+      o.enabledSpeakerphoneIconTheme;
+      o.size;
+      o.type;
+    }
+    if (o is sv.LocalTrackState) {
+      o.cameraPosition;
+      o.copyWith;
+      o.mediaTrackId;
+      o.props;
+      o.sourceDevice;
+    }
+    if (o is sv.LocationCoordinate) {
+      o.distanceTo;
+      o.latitude;
+      o.longitude;
+      o.props;
+    }
+    if (o is sv.LocationResponse) {
+      o.continentCode;
+      o.countryIsoCode;
+      o.subdivisionIsoCode;
+      o.toJson;
+    }
+    if (o is sv.LoggingInterceptor) {
+      o.compact;
+      o.error;
+      o.logPrint;
+      o.maxWidth;
+      o.onError;
+      o.onRequest;
+      o.onResponse;
+      o.request;
+      o.requestBody;
+      o.requestHeader;
+      o.responseBody;
+      o.responseHeader;
+    }
+    if (o is sv.LogicalOperator) {
+      o.filters;
+      o.operator;
+      o.toJson;
+    }
+    if (o is sv.MarkGroupResponse) {
+      o.count;
+      o.latestBy;
+      o.toJson;
+    }
+    if (o is sv.MediaConstraints) {
+      o.copyWith;
+      o.deviceId;
+      o.toMap;
+    }
+    if (o is sv.MediaSettings) {
+      o.accessRequestEnabled;
+    }
+    if (o is sv.MediaStatsInfo) {
+      o.bytesSent;
+      o.deviceLatency;
+      o.fps;
+      o.height;
+      o.id;
+      o.jitter;
+      o.qualityLimit;
+      o.videoCodecId;
+      o.width;
+    }
+    if (o is sv.MediaStream) {
+      o.active;
+      o.addTrack;
+      o.clone;
+      o.dispose;
+      o.getAudioTracks;
+      o.getMediaTracks;
+      o.getTrackById;
+      o.getTracks;
+      o.getVideoTracks;
+      o.id;
+      o.onAddTrack = d;
+      o.onAddTrack;
+      o.onRemoveTrack = d;
+      o.onRemoveTrack;
+      o.ownerTag;
+      o.removeTrack;
+    }
+    if (o is sv.MediaStreamFilter) {
+      o.apply;
+    }
+    if (o is sv.MediaStreamFilterInput) {
+      o.source;
+      o.stream;
+    }
+    if (o is sv.MediaStreamFilterResult) {
+      o.output;
+      o.stop;
+    }
+    if (o is sv.MediaStreamFilterStopDetails) {
+      o.reason;
+    }
+    if (o is sv.MemberRequest) {
+      o.custom;
+      o.role;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.MemberResponse) {
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.role;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.MessageMarkerResponse) {
+      o.createdAt;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.MessageResponse) {
+      o.attachments;
+      o.cid;
+      o.command;
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.deletedForMe;
+      o.deletedReplyCount;
+      o.draft;
+      o.html;
+      o.i18n;
+      o.id;
+      o.imageLabels;
+      o.latestReactions;
+      o.markGroups;
+      o.member;
+      o.mentionedChannel;
+      o.mentionedChannelMembers;
+      o.mentionedGroupIds;
+      o.mentionedGroups;
+      o.mentionedHere;
+      o.mentionedRoles;
+      o.mentionedUsers;
+      o.messageTextUpdatedAt;
+      o.mml;
+      o.moderation;
+      o.ownMarks;
+      o.ownReactions;
+      o.parentId;
+      o.pinExpires;
+      o.pinned;
+      o.pinnedAt;
+      o.pinnedBy;
+      o.poll;
+      o.pollId;
+      o.quotedMessage;
+      o.quotedMessageId;
+      o.reactionCounts;
+      o.reactionGroups;
+      o.reactionScores;
+      o.reminder;
+      o.replyCount;
+      o.restrictedVisibility;
+      o.shadowed;
+      o.sharedLocation;
+      o.showInChannel;
+      o.silent;
+      o.text;
+      o.threadParticipants;
+      o.toJson;
+      o.type;
+      o.updatedAt;
+      o.user;
+    }
+    if (o is sv.MessageStatsResponse) {
+      o.countOverTime;
+      o.toJson;
+    }
+    if (o is sv.MetricDescriptor) {
+      o.description;
+      o.label;
+      o.toJson;
+      o.unit;
+    }
+    if (o is sv.MetricThreshold) {
+      o.level;
+      o.operator;
+      o.toJson;
+      o.value;
+      o.valueUnit;
+      o.windowSeconds;
+    }
+    if (o is sv.MetricTimeSeries) {
+      o.dataPoints;
+      o.toJson;
+    }
+    if (o is sv.MetricsPct) {
+      o.freezes;
+      o.geo;
+      o.jitter;
+      o.latency;
+      o.qualityScore;
+      o.toJson;
+    }
+    if (o is sv.ModerationV2Response) {
+      o.action;
+      o.blocklistMatched;
+      o.blocklistsMatched;
+      o.imageHarms;
+      o.originalText;
+      o.platformCircumvented;
+      o.semanticFilterMatched;
+      o.textHarms;
+      o.toJson;
+    }
+    if (o is sv.MutableEventEmitter) {
+      o.close;
+      o.emit;
+      o.hasListener;
+      o.isClosed;
+      o.tryEmit;
+    }
+    if (o is sv.MutableSharedEmitter) {
+      o.close;
+      o.emit;
+      o.hasListener;
+      o.tryEmit;
+    }
+    if (o is sv.MutableStateEmitter) {
+      o.value = d;
+    }
+    if (o is sv.MuteToggleTitles) {
+      o.muteTitle;
+      o.unmuteTitle;
+    }
+    if (o is sv.MuteUsersRequest) {
+      o.audio;
+      o.muteAllUsers;
+      o.screenshare;
+      o.screenshareAudio;
+      o.toJson;
+      o.userIds;
+      o.video;
+    }
+    if (o is sv.MuteUsersResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.NativeWebRtcEngine) {
+      o.audio;
+      o.camera;
+      o.capabilities;
+      o.configureDefaultFactory;
+      o.createAudioRenderer;
+      o.createEncryptionManager;
+      o.createPeerConnection;
+      o.createPeerConnectionFactory;
+      o.events;
+      o.mediaDevices;
+      o.presentBroadcastPicker;
+      o.requestCapturePermission;
+      o.stopBroadcast;
+      o.watchFirstFrame;
+      o.webRtcVersion;
+    }
+    if (o is sv.NetworkMetricsReportResponse) {
+      o.averageConnectionTime;
+      o.averageJitter;
+      o.averageLatency;
+      o.averageTimeToReconnect;
+      o.toJson;
+    }
+    if (o is sv.NetworkMonitorEndpoint) {
+      o.headers;
+      o.timeout;
+      o.toInternetCheckOption;
+      o.url;
+      o.validCodes;
+    }
+    if (o is sv.NetworkMonitorSettings) {
+      o.build;
+      o.checkInterval;
+      o.customEndpoints;
+      o.internetConnectionInstance;
+      o.offlineCheckInterval;
+    }
+    if (o is sv.NetworkStateProvider) {
+      o.state;
+    }
+    if (o is sv.NoiseCancellationSettings) {
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.NotificationAvatar) {
+      o.httpHeaders;
+      o.props;
+      o.stringify;
+      o.toJson;
+      o.url;
+    }
+    if (o is sv.NotificationContent) {
+      o.props;
+      o.stringify;
+      o.text;
+      o.title;
+      o.toJson;
+    }
+    if (o is sv.NotificationOptions) {
+      o.avatar;
+      o.content;
+      o.props;
+      o.stringify;
+      o.toJson;
+      o.useCustomLayout;
+    }
+    if (o is sv.NotificationPayload) {
+      o.callCid;
+      o.options;
+      o.props;
+      o.stringify;
+      o.toJson;
+    }
+    if (o is sv.NullableBuilder) {
+      o.builder;
+      o.nullableBuild;
+    }
+    if (o is sv.NullableState) {
+      o.build;
+      o.nullableBuild;
+    }
+    if (o is sv.NullableStatefulWidget) {
+      o.createState;
+    }
+    if (o is sv.NullableStatelessWidget) {
+      o.build;
+      o.nullableBuild;
+    }
+    if (o is sv.OnlyUserID) {
+      o.id;
+      o.toJson;
+    }
+    if (o is sv.OrOperator) {
+      o.matches;
+    }
+    if (o is sv.OwnMarkResponse) {
+      o.createdAt;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.OwnUserResponse) {
+      o.avgResponseTime;
+      o.banned;
+      o.blockedUserIds;
+      o.channelMutes;
+      o.createdAt;
+      o.custom;
+      o.deactivatedAt;
+      o.deletedAt;
+      o.devices;
+      o.id;
+      o.image;
+      o.invisible;
+      o.language;
+      o.lastActive;
+      o.latestHiddenChannels;
+      o.mutes;
+      o.name;
+      o.online;
+      o.privacySettings;
+      o.pushPreferences;
+      o.role;
+      o.teams;
+      o.teamsRole;
+      o.toJson;
+      o.totalUnreadCount;
+      o.totalUnreadCountByTeam;
+      o.unreadChannels;
+      o.unreadCount;
+      o.unreadThreads;
+      o.updatedAt;
+    }
+    if (o is sv.PartialCallStateBuilder) {
+      o.build;
+      o.builder;
+      o.call;
+      o.selector;
+    }
+    if (o is sv.ParticipantCountByMinuteResponse) {
+      o.first;
+      o.last;
+      o.max;
+      o.min;
+      o.startTs;
+      o.toJson;
+    }
+    if (o is sv.ParticipantCountOverTimeResponse) {
+      o.byMinute;
+      o.toJson;
+    }
+    if (o is sv.ParticipantReportResponse) {
+      o.byBrowser;
+      o.byCountry;
+      o.byDevice;
+      o.byOperatingSystem;
+      o.countOverTime;
+      o.maxConcurrent;
+      o.publishers;
+      o.subscribers;
+      o.sum;
+      o.toJson;
+      o.unique;
+    }
+    if (o is sv.ParticipantSeriesPublisherStats) {
+      o.global;
+      o.globalMeta;
+      o.globalMetricsOrder;
+      o.globalThresholds;
+      o.toJson;
+      o.tracks;
+    }
+    if (o is sv.ParticipantSeriesSubscriberStats) {
+      o.global;
+      o.globalMeta;
+      o.globalMetricsOrder;
+      o.globalThresholds;
+      o.subscriptions;
+      o.toJson;
+    }
+    if (o is sv.ParticipantSeriesSubscriptionTrackMetrics) {
+      o.publisherName;
+      o.publisherUserId;
+      o.publisherUserSessionId;
+      o.toJson;
+      o.tracks;
+    }
+    if (o is sv.ParticipantSeriesTimeframe) {
+      o.maxPoints;
+      o.since;
+      o.stepSeconds;
+      o.toJson;
+      o.until;
+    }
+    if (o is sv.ParticipantSeriesTrackMetrics) {
+      o.codec;
+      o.label;
+      o.metrics;
+      o.metricsMeta;
+      o.metricsOrder;
+      o.rid;
+      o.thresholds;
+      o.toJson;
+      o.trackId;
+      o.trackType;
+    }
+    if (o is sv.ParticipantSeriesUserStats) {
+      o.metrics;
+      o.metricsMeta;
+      o.metricsOrder;
+      o.thresholds;
+      o.toJson;
+    }
+    if (o is sv.ParticipantSessionDetails) {
+      o.durationInSeconds;
+      o.joinedAt;
+      o.leftAt;
+      o.publisherType;
+      o.roles;
+      o.toJson;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.ParticipantsData) {
+      o.participants;
+    }
+    if (o is sv.PathExistsOperator) {
+      o.field;
+      o.matches;
+      o.operator;
+      o.path;
+      o.toJson;
+    }
+    if (o is sv.PeerConnectionStats) {
+      o.bitrateKbps;
+      o.copyWith;
+      o.jitterInMs;
+      o.latency;
+      o.outboundMediaStats;
+      o.qualityDropReason;
+      o.resolution;
+      o.videoCodec;
+    }
+    if (o is sv.PeerConnectionStatsBundle) {
+      o.peerType;
+      o.printable;
+      o.raw;
+      o.stats;
+    }
+    if (o is sv.PerSDKUsageReport) {
+      o.byVersion;
+      o.toJson;
+      o.total;
+    }
+    if (o is sv.Percentiles) {
+      o.p50;
+      o.p95;
+      o.toJson;
+    }
+    if (o is sv.PermissionRequestEvent) {
+      o.callCid;
+      o.createdAt;
+      o.permissions;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.PictureInPictureConfiguration) {
+      o.androidPiPConfiguration;
+      o.copyWith;
+      o.disablePictureInPictureWhenScreenSharing;
+      o.enablePictureInPicture;
+      o.iOSPiPConfiguration;
+      o.pipTrackPriority;
+      o.sort;
+      o.webPiPConfiguration;
+    }
+    if (o is sv.PinRequest) {
+      o.sessionId;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.PinResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.PlatformAudioController) {
+      o.audioInterruptions;
+      o.audioPlayoutPausedChanges;
+      o.createSpeechActivityDetector;
+      o.getTrace;
+      o.isAudioPlayoutPauseSupported;
+      o.isAudioPlayoutPaused;
+      o.nativeWebRtcEventsStream;
+      o.pauseAudioPlayout;
+      o.regainAndroidAudioFocus;
+      o.reinitializeAudioConfiguration;
+      o.remoteAudioPlayback;
+      o.resumeAudioPlayout;
+      o.resumeWebAudioPlayback;
+      o.setAndroidAudioFocusHandledBySystem;
+      o.speechActivityStream;
+      o.triggeriOSAudioRouteSelectionUI;
+      o.webAudioPlaybackBlockedChanges;
+    }
+    if (o is sv.PlatformEnvironment) {
+      o.appName;
+      o.appVersion;
+      o.browserName;
+      o.browserVersion;
+      o.deviceModel;
+      o.deviceVersion;
+      o.osArchitecture;
+      o.osVersion;
+    }
+    if (o is sv.PlatformType) {
+      o.operatingSystem;
+    }
+    if (o is sv.PlaybackResponse) {
+      o.playlistUrl;
+      o.reason;
+      o.statsToken;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.PlaybackType) {
+      o.isHls;
+    }
+    if (o is sv.PlaybackTypeHls) {
+      o.playlistUrl;
+      o.props;
+      o.status;
+      o.withStatus;
+    }
+    if (o is sv.PlaybackTypeWebRtc) {
+      o.props;
+    }
+    if (o is sv.PollOptionInput) {
+      o.custom;
+      o.text;
+      o.toJson;
+    }
+    if (o is sv.PollOptionRequest) {
+      o.custom;
+      o.id;
+      o.text;
+      o.toJson;
+    }
+    if (o is sv.PollOptionResponse) {
+      o.duration;
+      o.pollOption;
+      o.toJson;
+    }
+    if (o is sv.PollOptionResponseData) {
+      o.custom;
+      o.id;
+      o.text;
+      o.textI18n;
+      o.toJson;
+    }
+    if (o is sv.PollResponse) {
+      o.duration;
+      o.poll;
+      o.toJson;
+    }
+    if (o is sv.PollResponseData) {
+      o.allowAnswers;
+      o.allowUserSuggestedOptions;
+      o.answersCount;
+      o.createdAt;
+      o.createdBy;
+      o.createdById;
+      o.custom;
+      o.description;
+      o.descriptionI18n;
+      o.enforceUniqueVote;
+      o.id;
+      o.isClosed;
+      o.latestAnswers;
+      o.latestVotesByOption;
+      o.maxVotesAllowed;
+      o.name;
+      o.nameI18n;
+      o.options;
+      o.ownVotes;
+      o.toJson;
+      o.updatedAt;
+      o.voteCount;
+      o.voteCountsByOption;
+      o.votingVisibility;
+    }
+    if (o is sv.PollVoteResponseData) {
+      o.answerText;
+      o.answerTextI18n;
+      o.createdAt;
+      o.id;
+      o.isAnswer;
+      o.optionId;
+      o.pollId;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.PollVotesResponse) {
+      o.duration;
+      o.next;
+      o.prev;
+      o.toJson;
+      o.votes;
+    }
+    if (o is sv.PoorByCause) {
+      o.delivery;
+      o.edge;
+      o.isolatedLocal;
+      o.source;
+      o.toJson;
+      o.unattributed;
+    }
+    if (o is sv.PoorTail) {
+      o.healthyPct;
+      o.healthyViewers;
+      o.note;
+      o.poorByCause;
+      o.poorTotal;
+      o.supporting;
+      o.toJson;
+    }
+    if (o is sv.PortraitCallControls) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.build;
+      o.elevation;
+      o.options;
+      o.padding;
+      o.spacing;
+    }
+    if (o is sv.Priority) {
+      o < d;
+      o <= d;
+      o > d;
+      o >= d;
+      o.compareTo;
+      o.level;
+    }
+    if (o is sv.PrivacySettingsRequest) {
+      o.deliveryReceipts;
+      o.readReceipts;
+      o.toJson;
+      o.typingIndicators;
+    }
+    if (o is sv.PrivacySettingsResponse) {
+      o.deliveryReceipts;
+      o.readReceipts;
+      o.toJson;
+      o.typingIndicators;
+    }
+    if (o is sv.PublishedTrackFlags) {
+      o.audio;
+      o.screenshare;
+      o.screenshareAudio;
+      o.toJson;
+      o.video;
+    }
+    if (o is sv.PublishedTrackMetrics) {
+      o.bitrate;
+      o.codec;
+      o.framerate;
+      o.resolution;
+      o.toJson;
+      o.trackId;
+      o.trackType;
+      o.warnings;
+    }
+    if (o is sv.PublisherSession) {
+      o.avgJitterMs;
+      o.browser;
+      o.deliveryZone;
+      o.durationMin;
+      o.encoding;
+      o.ingest;
+      o.os;
+      o.sendQualityScore;
+      o.startedOffsetMin;
+      o.toJson;
+      o.tool;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.PublisherStatsResponse) {
+      o.byTrack;
+      o.toJson;
+      o.total;
+      o.unique;
+    }
+    if (o is sv.PushDevice) {
+      o.createdAt;
+      o.disabled;
+      o.disabledReason;
+      o.props;
+      o.pushProvider;
+      o.pushProviderName;
+      o.pushToken;
+      o.stringify;
+      o.userId;
+      o.voip;
+    }
+    if (o is sv.PushNotificationManager) {
+      o.activeCalls;
+      o.dispose;
+      o.onCallAcceptFailed;
+      o.onCallAccepted;
+      o.onCallEvent;
+      o.onCallLeft;
+      o.onRingEnded;
+      o.registerDevice;
+      o.setCallAudioOutputDeviceByCid;
+      o.setCallMutedByCid;
+      o.showIncomingCall;
+      o.showMissedCall;
+      o.systemAudioOutputs;
+      o.systemManagedCallCids;
+      o.unregisterDevice;
+    }
+    if (o is sv.PushPreferenceInput) {
+      o.callLevel;
+      o.channelCid;
+      o.chatLevel;
+      o.chatPreferences;
+      o.disabledUntil;
+      o.removeDisable;
+      o.removeSchedule;
+      o.schedule;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.PushPreferencesResponse) {
+      o.callLevel;
+      o.chatLevel;
+      o.chatPreferences;
+      o.disabledUntil;
+      o.schedule;
+      o.toJson;
+    }
+    if (o is sv.PushProvider) {
+      o.alias;
+    }
+    if (o is sv.PushScheduleInput) {
+      o.quietHours;
+      o.timezone;
+      o.toJson;
+    }
+    if (o is sv.PushScheduleResponse) {
+      o.quietHours;
+      o.timezone;
+      o.toJson;
+    }
+    if (o is sv.Quality) {
+      o.connectionAvgJitterMs;
+      o.connectionAvgLatencyMs;
+      o.interruptionIncidents;
+      o.p50QualityScore;
+      o.p5QualityScore;
+      o.scoreBandsByConnectionPct;
+      o.scoreBandsByWatchTimePct;
+      o.toJson;
+      o.viewerInterruptionNote;
+      o.viewerInterruptionRatePct;
+    }
+    if (o is sv.QualityScoreReport) {
+      o.histogram;
+      o.toJson;
+    }
+    if (o is sv.QualityScoreReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.QueriedCall) {
+      o.call;
+      o.members;
+      o.membership;
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.QueriedCalls) {
+      o.calls;
+      o.next;
+      o.prev;
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.QueriedMembers) {
+      o.members;
+      o.next;
+      o.prev;
+      o.props;
+      o.stringify;
+      o.users;
+    }
+    if (o is sv.QueryAggregateCallStatsRequest) {
+      o.from;
+      o.reportTypes;
+      o.to;
+      o.toJson;
+    }
+    if (o is sv.QueryAggregateCallStatsResponse) {
+      o.callDurationReport;
+      o.callParticipantCountReport;
+      o.callsPerDayReport;
+      o.duration;
+      o.networkMetricsReport;
+      o.qualityScoreReport;
+      o.sdkUsageReport;
+      o.toJson;
+      o.userFeedbackReport;
+    }
+    if (o is sv.QueryCallMembersRequest) {
+      o.filterConditions;
+      o.id;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.QueryCallMembersResponse) {
+      o.duration;
+      o.members;
+      o.next;
+      o.prev;
+      o.toJson;
+    }
+    if (o is sv.QueryCallParticipantSessionsResponse) {
+      o.callId;
+      o.callSessionId;
+      o.callType;
+      o.duration;
+      o.next;
+      o.participantsSessions;
+      o.prev;
+      o.session;
+      o.toJson;
+      o.totalParticipantDuration;
+      o.totalParticipantSessions;
+    }
+    if (o is sv.QueryCallParticipantsRequest) {
+      o.filterConditions;
+      o.toJson;
+    }
+    if (o is sv.QueryCallParticipantsResponse) {
+      o.call;
+      o.duration;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.participants;
+      o.toJson;
+      o.totalParticipants;
+    }
+    if (o is sv.QueryCallSessionParticipantStatsResponse) {
+      o.callEndedAt;
+      o.callEvents;
+      o.callId;
+      o.callSessionId;
+      o.callStartedAt;
+      o.callType;
+      o.counts;
+      o.duration;
+      o.next;
+      o.participants;
+      o.prev;
+      o.tmpDataSource;
+      o.toJson;
+    }
+    if (o is sv.QueryCallSessionParticipantStatsTimelineResponse) {
+      o.callId;
+      o.callSessionId;
+      o.callType;
+      o.duration;
+      o.events;
+      o.toJson;
+      o.userId;
+      o.userSessionId;
+    }
+    if (o is sv.QueryCallSessionStatsRequest) {
+      o.filterConditions;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+    }
+    if (o is sv.QueryCallSessionStatsResponse) {
+      o.callStats;
+      o.duration;
+      o.next;
+      o.prev;
+      o.toJson;
+    }
+    if (o is sv.QueryCallStatsMapResponse) {
+      o.callEndedAt;
+      o.callId;
+      o.callSessionId;
+      o.callStartedAt;
+      o.callType;
+      o.counts;
+      o.dataSource;
+      o.duration;
+      o.endTime;
+      o.generatedAt;
+      o.publishers;
+      o.sfus;
+      o.startTime;
+      o.subscribers;
+      o.toJson;
+    }
+    if (o is sv.QueryCallStatsRequest) {
+      o.filterConditions;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+    }
+    if (o is sv.QueryCallStatsResponse) {
+      o.duration;
+      o.next;
+      o.prev;
+      o.reports;
+      o.toJson;
+    }
+    if (o is sv.QueryCallsRequest) {
+      o.filterConditions;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+      o.watch;
+    }
+    if (o is sv.QueryCallsResponse) {
+      o.calls;
+      o.duration;
+      o.next;
+      o.prev;
+      o.toJson;
+    }
+    if (o is sv.QueryOperator) {
+      o.matches;
+    }
+    if (o is sv.QueryPollVotesRequest) {
+      o.filter;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+    }
+    if (o is sv.QueryPollsRequest) {
+      o.filter;
+      o.limit;
+      o.next;
+      o.prev;
+      o.sort;
+      o.toJson;
+    }
+    if (o is sv.QueryPollsResponse) {
+      o.duration;
+      o.next;
+      o.polls;
+      o.prev;
+      o.toJson;
+    }
+    if (o is sv.QueryUsersPayload) {
+      o.filterConditions;
+      o.idGt;
+      o.idGte;
+      o.idLt;
+      o.idLte;
+      o.includeDeactivatedUsers;
+      o.limit;
+      o.offset;
+      o.presence;
+      o.sort;
+      o.toJson;
+    }
+    if (o is sv.QueryUsersResponse) {
+      o.duration;
+      o.toJson;
+      o.users;
+    }
+    if (o is sv.QuietHoursRuleInput) {
+      o.days;
+      o.end;
+      o.start;
+      o.toJson;
+    }
+    if (o is sv.QuietHoursRuleResponse) {
+      o.days;
+      o.end;
+      o.start;
+      o.toJson;
+    }
+    if (o is sv.RTCConfiguration) {
+      o.copyWith;
+      o.iceCandidatePoolSize;
+      o.iceServers;
+      o.iceTransportPolicy;
+      o.toMap;
+    }
+    if (o is sv.RTCIceServer) {
+      o.credential;
+      o.toMap;
+      o.urls;
+      o.username;
+    }
+    if (o is sv.RTMPBroadcastRequest) {
+      o.layout;
+      o.name;
+      o.quality;
+      o.streamKey;
+      o.streamUrl;
+      o.toJson;
+    }
+    if (o is sv.RTMPIngress) {
+      o.address;
+      o.toJson;
+    }
+    if (o is sv.RTMPSettingsQuality) {
+      o.toOpenDto;
+    }
+    if (o is sv.RTMPSettingsRequest) {
+      o.enabled;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.RTMPSettingsResponse) {
+      o.enabled;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.RawFilter) {
+      o.matches;
+      o.toJson;
+      o.value;
+    }
+    if (o is sv.RawRecordingResponse) {
+      o.status;
+      o.toJson;
+    }
+    if (o is sv.RawRecordingSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.RawRecordingSettingsRequest) {
+      o.audioOnly;
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.RawRecordingSettingsResponse) {
+      o.audioOnly;
+      o.mode;
+      o.toJson;
+    }
+    if (o is sv.ReactionGroupResponse) {
+      o.count;
+      o.firstReactionAt;
+      o.lastReactionAt;
+      o.latestReactionsBy;
+      o.sumScores;
+      o.toJson;
+    }
+    if (o is sv.ReactionGroupUserResponse) {
+      o.createdAt;
+      o.toJson;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.ReactionResponse) {
+      o.createdAt;
+      o.custom;
+      o.messageId;
+      o.score;
+      o.toJson;
+      o.type;
+      o.updatedAt;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.ReadReceiptsRequest) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.ReadReceiptsResponse) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.RecordSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.RecordSettingsQuality) {
+      o.toOpenDto;
+    }
+    if (o is sv.RecordSettingsRequest) {
+      o.audioOnly;
+      o.mode;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.RecordSettingsResponse) {
+      o.audioOnly;
+      o.mode;
+      o.quality;
+      o.toJson;
+    }
+    if (o is sv.RecordingType) {
+      o.toOpenDto;
+    }
+    if (o is sv.RejectCallRequest) {
+      o.reason;
+      o.toJson;
+    }
+    if (o is sv.RejectCallResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.ReminderResponseData) {
+      o.channel;
+      o.channelCid;
+      o.createdAt;
+      o.expiresAt;
+      o.message;
+      o.messageId;
+      o.remindAt;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+      o.userId;
+    }
+    if (o is sv.RemoteTrackState) {
+      o.audioSinkDevice;
+      o.copyWith;
+      o.mirrorVideo;
+      o.props;
+      o.received;
+      o.receivedMediaId;
+      o.subscribed;
+      o.videoDimension;
+    }
+    if (o is sv.RemoveUserGroupMembersRequest) {
+      o.memberIds;
+      o.teamId;
+      o.toJson;
+    }
+    if (o is sv.RemoveUserGroupMembersResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroup;
+    }
+    if (o is sv.ReportByHistogramBucket) {
+      o.category;
+      o.count;
+      o.lowerBound;
+      o.sum;
+      o.toJson;
+      o.upperBound;
+    }
+    if (o is sv.ReportClientEventRequest) {
+      o.events;
+      o.toJson;
+    }
+    if (o is sv.ReportClientEventResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.ReportHLSStatsRequest) {
+      o.browser;
+      o.browserVersion;
+      o.callSessionId;
+      o.endReason;
+      o.errorCode;
+      o.events;
+      o.os;
+      o.osVersion;
+      o.sdk;
+      o.sdkVersion;
+      o.stats;
+      o.statsToken;
+      o.timestamp;
+      o.toJson;
+      o.type;
+      o.unifiedSessionId;
+      o.userSessionId;
+    }
+    if (o is sv.ReportHLSStatsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.ReportResponse) {
+      o.call;
+      o.participants;
+      o.toJson;
+      o.userRatings;
+    }
+    if (o is sv.RequestPermissionRequest) {
+      o.permissions;
+      o.toJson;
+    }
+    if (o is sv.RequestPermissionResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.ResolutionMetricsTimeSeries) {
+      o.height;
+      o.toJson;
+      o.width;
+    }
+    if (o is sv.ResolveSipAuthRequest) {
+      o.fromHost;
+      o.sipCallerNumber;
+      o.sipTrunkNumber;
+      o.sourceIp;
+      o.toJson;
+    }
+    if (o is sv.ResolveSipAuthResponse) {
+      o.authResult;
+      o.duration;
+      o.password;
+      o.toJson;
+      o.trunkId;
+      o.username;
+    }
+    if (o is sv.ResolveSipInboundRequest) {
+      o.challenge;
+      o.routingNumber;
+      o.sipCallerNumber;
+      o.sipHeaders;
+      o.sipTrunkNumber;
+      o.toJson;
+      o.trunkId;
+    }
+    if (o is sv.ResolveSipInboundResponse) {
+      o.credentials;
+      o.duration;
+      o.sipRoutingRule;
+      o.sipTrunk;
+      o.toJson;
+    }
+    if (o is sv.Result) {
+      o.isFailure;
+      o.isSuccess;
+    }
+    if (o is sv.RetryConfig) {
+      o.maxBackoff;
+      o.maxTotalRetryDelay;
+      o.props;
+      o.rpcMaxRetries;
+      o.rpcTimeout;
+      o.sfuRpcMaxRetries;
+      o.sfuRpcTimeout;
+      o.stringify;
+    }
+    if (o is sv.RetryPolicy) {
+      o.backoff;
+      o.config;
+    }
+    if (o is sv.RetryStrategy) {
+      o.consecutiveFailuresCount;
+      o.getNextRetryDelay;
+      o.incrementConsecutiveFailures;
+      o.resetConsecutiveFailures;
+    }
+    if (o is sv.RingCallRequest) {
+      o.custom;
+      o.membersIds;
+      o.toJson;
+      o.video;
+    }
+    if (o is sv.RingCallResponse) {
+      o.duration;
+      o.membersIds;
+      o.ringId;
+      o.toJson;
+    }
+    if (o is sv.RingSettingsRequest) {
+      o.autoCancelTimeoutMs;
+      o.incomingCallTimeoutMs;
+      o.missedCallTimeoutMs;
+      o.toJson;
+    }
+    if (o is sv.RingSettingsResponse) {
+      o.autoCancelTimeoutMs;
+      o.incomingCallTimeoutMs;
+      o.missedCallTimeoutMs;
+      o.toJson;
+    }
+    if (o is sv.RingStatePollingSettings) {
+      o.enabled;
+      o.interval;
+      o.startAfter;
+    }
+    if (o is sv.RingingCallBackground) {
+      o.build;
+      o.cameraTrack;
+      o.child;
+      o.style;
+    }
+    if (o is sv.RingingEvent) {
+      o.stringify;
+    }
+    if (o is sv.RingingFlowCoordinator) {
+      o.consumeAndAcceptActiveCall;
+      o.consumeIncomingCall;
+      o.getCallRingingState;
+      o.handleRingingFlowNotifications;
+      o.isCallAcceptedOnThisDevice;
+      o.observeCallAcceptRingingEvent;
+      o.observeCallDeclinedRingingEvent;
+      o.observeCallEndedRingingEvent;
+      o.observeCallIncomingRingingEvent;
+      o.observeCoreRingingEvents;
+      o.observeCoreRingingEventsForBackground;
+      o.onRingingEvent;
+      o.verifyDisplayedIncomingCalls;
+    }
+    if (o is sv.RingingSnapshot) {
+      o.acceptedBy;
+      o.creatorId;
+      o.ended;
+      o.memberIds;
+      o.missedBy;
+      o.rejectedBy;
+      o.resolveFor;
+    }
+    if (o is sv.RtcAudioSource) {
+      o.audioLevel;
+      o.codecId;
+      o.echoReturnLoss;
+      o.echoReturnLossEnhancement;
+      o.totalAudioEnergy;
+      o.totalSamplesDuration;
+      o.writeTo;
+    }
+    if (o is sv.RtcCodec) {
+      o.clockRate;
+      o.codecId;
+      o.mimeType;
+      o.payloadType;
+      o.sdpFmtpLine;
+      o.transportId;
+    }
+    if (o is sv.RtcIceCandidate) {
+      o.address;
+      o.candidateType;
+      o.ip;
+      o.isRemote;
+      o.networkAdapterType;
+      o.networkType;
+      o.port;
+      o.priority;
+      o.protocol;
+      o.relayProtocol;
+      o.transportId;
+      o.url;
+      o.vpn;
+      o.writeTo;
+    }
+    if (o is sv.RtcIceCandidatePair) {
+      o.availableIncomingBitrate;
+      o.availableOutgoingBitrate;
+      o.bytesDiscardedOnSend;
+      o.bytesReceived;
+      o.bytesSent;
+      o.consentRequestsSent;
+      o.currentRoundTripTime;
+      o.localCandidateId;
+      o.nominated;
+      o.packetsDiscardedOnSend;
+      o.packetsReceived;
+      o.packetsSent;
+      o.priority;
+      o.remoteCandidateId;
+      o.requestsReceived;
+      o.requestsSent;
+      o.responsesReceived;
+      o.responsesSent;
+      o.state;
+      o.totalRoundTripTime;
+      o.transportId;
+      o.writable;
+    }
+    if (o is sv.RtcInboundRtpAudioStream) {
+      o.audioLevel;
+      o.bytesReceived;
+      o.codecId;
+      o.concealedSamples;
+      o.concealmentEvents;
+      o.fecPacketsDiscarded;
+      o.fecPacketsReceived;
+      o.headerBytesReceived;
+      o.insertedSamplesForDeceleration;
+      o.jitter;
+      o.jitterBufferDelay;
+      o.jitterBufferEmittedCount;
+      o.kind;
+      o.lastPacketReceivedTimestamp;
+      o.mediaType;
+      o.packetsDiscarded;
+      o.packetsLost;
+      o.packetsReceived;
+      o.removedSamplesForAcceleration;
+      o.silentConcealedSamples;
+      o.ssrc;
+      o.totalAudioEnergy;
+      o.totalSamplesDuration;
+      o.totalSamplesReceived;
+      o.trackId;
+      o.transportId;
+      o.writeTo;
+    }
+    if (o is sv.RtcInboundRtpVideoStream) {
+      o.bytesReceived;
+      o.codecId;
+      o.decoderImplementation;
+      o.firCount;
+      o.frameHeight;
+      o.frameWidth;
+      o.framesDecoded;
+      o.framesDropped;
+      o.framesPerSecond;
+      o.framesReceived;
+      o.headerBytesReceived;
+      o.jitter;
+      o.jitterBufferDelay;
+      o.jitterBufferEmittedCount;
+      o.keyFramesDecoded;
+      o.kind;
+      o.lastPacketReceivedTimestamp;
+      o.mediaType;
+      o.minPlayoutDelay;
+      o.nackCount;
+      o.packetsLost;
+      o.packetsReceived;
+      o.pliCount;
+      o.qpSum;
+      o.ssrc;
+      o.totalAssemblyTime;
+      o.totalDecodeTime;
+      o.totalInterFrameDelay;
+      o.totalProcessingDelay;
+      o.totalSquaredInterFrameDelay;
+      o.trackId;
+      o.transportId;
+      o.writeTo;
+    }
+    if (o is sv.RtcLocalTrack) {
+      o.capturedStream;
+      o.capturedTrack;
+      o.clonedTracks;
+      o.copyWith;
+      o.disable;
+      o.enable;
+      o.mediaConstraints;
+      o.nativeFactory;
+      o.recapture;
+      o.recreate;
+      o.sendOn;
+      o.start;
+      o.stop;
+      o.stopClones;
+      o.stopTrackOnMute;
+      o.withMedia;
+    }
+    if (o is sv.RtcMediaDevice) {
+      o.groupId;
+      o.id;
+      o.isEarpiece;
+      o.isExternal;
+      o.isSpeaker;
+      o.kind;
+      o.label;
+      o.props;
+      o.toJson;
+    }
+    if (o is sv.RtcMediaDeviceKind) {
+      o.alias;
+    }
+    if (o is sv.RtcMediaDeviceNotifier) {
+      o.audioInputs;
+      o.audioOutputs;
+      o.enumerateDevices;
+      o.enumerateDevicesFor;
+      o.getTrace;
+      o.onDeviceChange;
+      o.presentiOSBroadcastPicker;
+      o.stopiOSBroadcast;
+      o.videoInputs;
+    }
+    if (o is sv.RtcMediaSource) {
+      o.codecId;
+      o.kind;
+      o.trackIdentifier;
+      o.writeTo;
+    }
+    if (o is sv.RtcMediaStreamTrackLocalAudio) {
+      o.detached;
+      o.ended;
+      o.kind;
+      o.mediaSourceId;
+      o.remoteSource;
+      o.trackIdentifier;
+      o.writeTo;
+    }
+    if (o is sv.RtcMediaStreamTrackLocalVideo) {
+      o.detached;
+      o.ended;
+      o.frameHeight;
+      o.frameWidth;
+      o.framesSent;
+      o.hugeFramesSent;
+      o.kind;
+      o.mediaSourceId;
+      o.remoteSource;
+      o.trackIdentifier;
+      o.writeTo;
+    }
+    if (o is sv.RtcMediaStreamTrackRemoteAudio) {
+      o.audioLevel;
+      o.concealedSamples;
+      o.concealmentEvents;
+      o.delayedPacketOutageSamples;
+      o.detached;
+      o.ended;
+      o.insertedSamplesForDeceleration;
+      o.interruptionCount;
+      o.jitterBufferDelay;
+      o.jitterBufferEmittedCount;
+      o.jitterBufferFlushes;
+      o.jitterBufferTargetDelay;
+      o.kind;
+      o.relativePacketArrivalDelay;
+      o.remoteSource;
+      o.removedSamplesForAcceleration;
+      o.silentConcealedSamples;
+      o.totalAudioEnergy;
+      o.totalInterruptionDuration;
+      o.totalSamplesDuration;
+      o.totalSamplesReceived;
+      o.trackIdentifier;
+      o.writeTo;
+    }
+    if (o is sv.RtcMediaStreamTrackRemoteVideo) {
+      o.detached;
+      o.ended;
+      o.frameHeight;
+      o.frameWidth;
+      o.framesDecoded;
+      o.framesDropped;
+      o.framesReceived;
+      o.freezeCount;
+      o.jitterBufferDelay;
+      o.jitterBufferEmittedCount;
+      o.kind;
+      o.pauseCount;
+      o.remoteSource;
+      o.sumOfSquaredFramesDuration;
+      o.totalFramesDuration;
+      o.totalFreezesDuration;
+      o.totalPausesDuration;
+      o.trackIdentifier;
+      o.writeTo;
+    }
+    if (o is sv.RtcOutboundRtpAudioStream) {
+      o.bytesSent;
+      o.codecId;
+      o.headerBytesSent;
+      o.jitter;
+      o.kind;
+      o.mediaSourceId;
+      o.mediaType;
+      o.nackCount;
+      o.packetsSent;
+      o.remoteId;
+      o.retransmittedBytesSent;
+      o.retransmittedPacketsSent;
+      o.ssrc;
+      o.targetBitrate;
+      o.trackId;
+      o.transportId;
+      o.writeTo;
+    }
+    if (o is sv.RtcOutboundRtpVideoStream) {
+      o.bytesSent;
+      o.codecId;
+      o.encoderImplementation;
+      o.firCount;
+      o.frameHeight;
+      o.frameWidth;
+      o.framesEncoded;
+      o.framesPerSecond;
+      o.framesSent;
+      o.headerBytesSent;
+      o.hugeFramesSent;
+      o.jitter;
+      o.keyFramesEncoded;
+      o.kind;
+      o.mediaSourceId;
+      o.mediaType;
+      o.nackCount;
+      o.packetsSent;
+      o.pliCount;
+      o.qpSum;
+      o.qualityLimitationReason;
+      o.qualityLimitationResolutionChanges;
+      o.remoteId;
+      o.retransmittedBytesSent;
+      o.retransmittedPacketsSent;
+      o.rid;
+      o.ssrc;
+      o.targetBitrate;
+      o.totalEncodeTime;
+      o.totalEncodedBytesTarget;
+      o.totalPacketSendDelay;
+      o.trackId;
+      o.transportId;
+      o.writeTo;
+    }
+    if (o is sv.RtcPrintableStats) {
+      o.local;
+      o.props;
+      o.remote;
+    }
+    if (o is sv.RtcRemoteInboundRtp) {
+      o.codecId;
+      o.fractionLost;
+      o.jitter;
+      o.kind;
+      o.outboundId;
+      o.packetsLost;
+      o.roundTripTime;
+      o.roundTripTimeMeasurements;
+      o.ssrc;
+      o.totalRoundTripTime;
+      o.transportId;
+      o.writeTo;
+    }
+    if (o is sv.RtcRemoteInboundRtpAudioStream) {
+      o.writeTo;
+    }
+    if (o is sv.RtcRemoteInboundRtpVideoStream) {
+      o.writeTo;
+    }
+    if (o is sv.RtcRemoteTrack) {
+      o.audioSinkId;
+      o.copyWith;
+      o.receivedMediaId;
+      o.start;
+      o.stop;
+      o.transceiver;
+    }
+    if (o is sv.RtcStats) {
+      o.id;
+      o.timestamp;
+      o.type;
+    }
+    if (o is sv.RtcTrack) {
+      o.captureScreenshot;
+      o.copyWith;
+      o.disable;
+      o.enable;
+      o.isAudioTrack;
+      o.isScreenShareTrack;
+      o.isVideoTrack;
+      o.mediaStream;
+      o.mediaTrack;
+      o.start;
+      o.stop;
+      o.trackId;
+      o.trackIdPrefix;
+      o.trackType;
+      o.videoDimension;
+    }
+    if (o is sv.RtcVideoDimension) {
+      o.area;
+      o.copyWith;
+      o.height;
+      o.isEmpty;
+      o.props;
+      o.width;
+    }
+    if (o is sv.RtcVideoParameters) {
+      o.compareTo;
+      o.copyWith;
+      o.description;
+      o.dimension;
+      o.encoding;
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.RtcVideoSource) {
+      o.codecId;
+      o.frames;
+      o.framesPerSecond;
+      o.height;
+      o.width;
+      o.writeTo;
+    }
+    if (o is sv.SDKUsageReport) {
+      o.perSdkUsage;
+      o.toJson;
+    }
+    if (o is sv.SDKUsageReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.SFULocationResponse) {
+      o.coordinates;
+      o.count;
+      o.datacenter;
+      o.id;
+      o.location;
+      o.toJson;
+    }
+    if (o is sv.SFUResponse) {
+      o.edgeName;
+      o.toJson;
+      o.url;
+      o.wsEndpoint;
+    }
+    if (o is sv.SIPCallConfigsResponse) {
+      o.customData;
+      o.toJson;
+    }
+    if (o is sv.SIPCallerConfigsResponse) {
+      o.customData;
+      o.id;
+      o.toJson;
+    }
+    if (o is sv.SIPChallengeRequest) {
+      o.a1;
+      o.algorithm;
+      o.charset;
+      o.cnonce;
+      o.domain;
+      o.method;
+      o.nc;
+      o.nonce;
+      o.opaque;
+      o.qop;
+      o.realm;
+      o.response;
+      o.stale;
+      o.toJson;
+      o.uri;
+      o.userhash;
+      o.username;
+    }
+    if (o is sv.SIPDirectRoutingRuleCallConfigsResponse) {
+      o.callId;
+      o.callType;
+      o.toJson;
+    }
+    if (o is sv.SIPInboundRoutingRulePinConfigsResponse) {
+      o.customWebhookUrl;
+      o.pinFailedAttemptPrompt;
+      o.pinHangupPrompt;
+      o.pinPrompt;
+      o.pinSuccessPrompt;
+      o.toJson;
+    }
+    if (o is sv.SIPInboundRoutingRuleResponse) {
+      o.callConfigs;
+      o.calledNumbers;
+      o.callerConfigs;
+      o.callerNumbers;
+      o.createdAt;
+      o.directRoutingConfigs;
+      o.duration;
+      o.id;
+      o.name;
+      o.pinProtectionConfigs;
+      o.pinRoutingConfigs;
+      o.toJson;
+      o.trunkIds;
+      o.updatedAt;
+    }
+    if (o is sv.SIPPinProtectionConfigsResponse) {
+      o.defaultPin;
+      o.enabled;
+      o.maxAttempts;
+      o.requiredPinDigits;
+      o.toJson;
+    }
+    if (o is sv.SIPTrunkResponse) {
+      o.allowedIps;
+      o.createdAt;
+      o.id;
+      o.name;
+      o.numbers;
+      o.password;
+      o.toJson;
+      o.updatedAt;
+      o.uri;
+      o.username;
+    }
+    if (o is sv.SRTIngress) {
+      o.address;
+      o.toJson;
+    }
+    if (o is sv.ScoreBands) {
+      o.good;
+      o.ok;
+      o.poor;
+      o.toJson;
+    }
+    if (o is sv.ScreenShareConstraints) {
+      o.captureScreenAudio;
+      o.copyWith;
+      o.toMap;
+      o.useiOSBroadcastExtension;
+    }
+    if (o is sv.ScreenShareFailureReason) {
+      o.value;
+    }
+    if (o is sv.ScreenSharingStoppedEvent) {
+      o.trackId;
+    }
+    if (o is sv.ScreensharingSettingsRequest) {
+      o.accessRequestEnabled;
+      o.enabled;
+      o.targetResolution;
+      o.toJson;
+    }
+    if (o is sv.ScreensharingSettingsResponse) {
+      o.accessRequestEnabled;
+      o.enabled;
+      o.targetResolution;
+      o.toJson;
+    }
+    if (o is sv.SearchRolesResponse) {
+      o.duration;
+      o.roles;
+      o.toJson;
+    }
+    if (o is sv.SearchUserGroupsResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroups;
+    }
+    if (o is sv.Segments) {
+      o.byBrowser;
+      o.byCountry;
+      o.byCountryReason;
+      o.byDeliveryZone;
+      o.byOs;
+      o.bySdk;
+      o.toJson;
+    }
+    if (o is sv.SendCallDataRequest) {
+      o.data;
+      o.seq;
+      o.toJson;
+      o.topic;
+      o.userSessionId;
+    }
+    if (o is sv.SendCallDataResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.SendCallEventRequest) {
+      o.custom;
+      o.toJson;
+    }
+    if (o is sv.SendCallEventResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.SendVideoReactionRequest) {
+      o.custom;
+      o.emojiCode;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.SendVideoReactionResponse) {
+      o.duration;
+      o.reaction;
+      o.toJson;
+    }
+    if (o is sv.ServerInitiated) {
+      o.error;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.SessionClient) {
+      o.ip;
+      o.location;
+      o.name;
+      o.networkType;
+      o.toJson;
+      o.version;
+    }
+    if (o is sv.SessionConnectionFailure) {
+      o.error;
+    }
+    if (o is sv.SessionSettingsRequest) {
+      o.inactivityTimeoutSeconds;
+      o.toJson;
+    }
+    if (o is sv.SessionSettingsResponse) {
+      o.inactivityTimeoutSeconds;
+      o.toJson;
+    }
+    if (o is sv.SessionWarningResponse) {
+      o.code;
+      o.time;
+      o.toJson;
+      o.warning;
+    }
+    if (o is sv.SfuAudioBitrate) {
+      o.bitrate;
+      o.profile;
+    }
+    if (o is sv.SfuError) {
+      o.code;
+      o.message;
+      o.props;
+      o.reconnectStrategy;
+      o.shouldRetry;
+    }
+    if (o is sv.SfuErrorCode) {
+      o.isJoinErrorCode;
+    }
+    if (o is sv.SfuReconnectionStrategy) {
+      o.toDto;
+    }
+    if (o is sv.SfuTrackType) {
+      o.isAudio;
+      o.isScreenShare;
+      o.isVideo;
+    }
+    if (o is sv.SharedCallEncryptionKey) {
+      o.bytes;
+      o.props;
+    }
+    if (o is sv.SharedEmitter) {
+      o.isClosed;
+    }
+    if (o is sv.SharedLocationResponse) {
+      o.channel;
+      o.channelCid;
+      o.createdAt;
+      o.createdByDeviceId;
+      o.duration;
+      o.endAt;
+      o.latitude;
+      o.longitude;
+      o.message;
+      o.messageId;
+      o.toJson;
+      o.updatedAt;
+      o.userId;
+    }
+    if (o is sv.SharedLocationResponseData) {
+      o.channel;
+      o.channelCid;
+      o.createdAt;
+      o.createdByDeviceId;
+      o.endAt;
+      o.latitude;
+      o.longitude;
+      o.message;
+      o.messageId;
+      o.toJson;
+      o.updatedAt;
+      o.userId;
+    }
+    if (o is sv.SharedLocationsResponse) {
+      o.activeLiveLocations;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.SilentStreamLogger) {
+      o.log;
+    }
+    if (o is sv.SipInboundCredentials) {
+      o.apiKey;
+      o.callCustomData;
+      o.callId;
+      o.callType;
+      o.toJson;
+      o.token;
+      o.userCustomData;
+      o.userId;
+    }
+    if (o is sv.SizeChangeListener) {
+      o.createRenderObject;
+      o.debounceDuration;
+      o.onSizeChanged;
+    }
+    if (o is sv.Sort) {
+      o.compare;
+      o.direction;
+      o.field;
+      o.nullOrdering;
+      o.toJson;
+    }
+    if (o is sv.SortComparator) {
+      o.call;
+      o.toAny;
+      o.value;
+    }
+    if (o is sv.SortDirection) {
+      o.value;
+    }
+    if (o is sv.SortField) {
+      o.comparator;
+      o.remote;
+    }
+    if (o is sv.SortParamRequest) {
+      o.direction;
+      o.field;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.SoundState) {
+      o.audioLevel;
+      o.isSpeaking;
+    }
+    if (o is sv.SourceHealth) {
+      o.coHostPeak;
+      o.deadAirS;
+      o.interruptions;
+      o.publisherSessions;
+      o.toJson;
+    }
+    if (o is sv.SourceInterruption) {
+      o.atOffsetMin;
+      o.deadAirS;
+      o.kind;
+      o.seamless;
+      o.toJson;
+    }
+    if (o is sv.SpeakingWhileMutedRecognition) {
+      o.call;
+      o.dispose;
+      o.start;
+    }
+    if (o is sv.SpeakingWhileMutedState) {
+      o.isSpeakingWhileMuted;
+      o.props;
+    }
+    if (o is sv.SpeechSegmentConfig) {
+      o.maxSpeechCaptionMs;
+      o.silenceDurationMs;
+      o.toJson;
+    }
+    if (o is sv.SplitAtFold) {
+      o.build;
+      o.end;
+      o.gap;
+      o.posture;
+      o.start;
+    }
+    if (o is sv.StartClosedCaptionsRequest) {
+      o.enableTranscription;
+      o.externalStorage;
+      o.language;
+      o.speechSegmentConfig;
+      o.toJson;
+    }
+    if (o is sv.StartClosedCaptionsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StartFrameRecordingRequest) {
+      o.recordingExternalStorage;
+      o.toJson;
+    }
+    if (o is sv.StartFrameRecordingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StartHLSBroadcastingResponse) {
+      o.duration;
+      o.playlistUrl;
+      o.toJson;
+    }
+    if (o is sv.StartRTMPBroadcastsRequest) {
+      o.broadcasts;
+      o.toJson;
+    }
+    if (o is sv.StartRTMPBroadcastsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StartRecordingRequest) {
+      o.recordingExternalStorage;
+      o.toJson;
+    }
+    if (o is sv.StartRecordingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StartTranscriptionRequest) {
+      o.enableClosedCaptions;
+      o.language;
+      o.toJson;
+      o.transcriptionExternalStorage;
+    }
+    if (o is sv.StartTranscriptionResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StateEmitter) {
+      o.value;
+    }
+    if (o is sv.StaticTokenProvider) {
+      o.loadToken;
+    }
+    if (o is sv.StatsOptions) {
+      o.enableHlsStats;
+      o.enableRtcStats;
+      o.reportingHlsIntervalMs;
+      o.reportingIntervalMs;
+      o.toJson;
+    }
+    if (o is sv.StopAllRTMPBroadcastsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopClosedCaptionsRequest) {
+      o.stopTranscription;
+      o.toJson;
+    }
+    if (o is sv.StopClosedCaptionsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopFrameRecordingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopHLSBroadcastingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopLiveRequest) {
+      o.continueClosedCaption;
+      o.continueCompositeRecording;
+      o.continueHls;
+      o.continueIndividualRecording;
+      o.continueRawRecording;
+      o.continueRecording;
+      o.continueRtmpBroadcasts;
+      o.continueTranscription;
+      o.toJson;
+    }
+    if (o is sv.StopLiveResponse) {
+      o.call;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopRTMPBroadcastsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopRecordingResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StopTranscriptionRequest) {
+      o.stopClosedCaptions;
+      o.toJson;
+    }
+    if (o is sv.StopTranscriptionResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.StreamAccessibilityAutofocus) {
+      o.child;
+      o.createState;
+      o.enabled;
+      o.retryInterval;
+      o.window;
+    }
+    if (o is sv.StreamAdaptiveMenuAnchor) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamAdaptiveMenuAnchorProps) {
+      o.alignmentOffset;
+      o.builder;
+      o.child;
+      o.direction;
+      o.matchAnchorWidth;
+      o.menuElevation;
+      o.menuItemStyle;
+      o.sections;
+      o.title;
+      o.useSheet;
+    }
+    if (o is sv.StreamAdaptiveMenuAnchorStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.menuGap;
+      o.merge;
+      o.sheetHeadingStyle;
+      o.sheetPadding;
+      o.sheetTileStyle;
+    }
+    if (o is sv.StreamAdaptiveMenuAnchorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamAdaptiveMenuAnchorThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+      o.useSheet;
+    }
+    if (o is sv.StreamAdaptiveMenuController) {
+      o.close;
+      o.isOpen;
+      o.open;
+      o.toggle;
+    }
+    if (o is sv.StreamAddReactionButton) {
+      o.build;
+      o.call;
+      o.menuDirection;
+      o.reactionIcon;
+    }
+    if (o is sv.StreamApiError) {
+      o.code;
+      o.details;
+      o.duration;
+      o.exceptionFields;
+      o.message;
+      o.moreInfo;
+      o.props;
+      o.statusCode;
+      o.toJson;
+      o.unrecoverable;
+    }
+    if (o is sv.StreamApiException) {
+      o.apiError;
+      o.code;
+      o.isApiKeyInvalid;
+      o.isRateLimited;
+      o.isTokenExpired;
+      o.isTokenNotYetValid;
+      o.isTokenSignatureInvalid;
+      o.moreInfo;
+      o.props;
+      o.retryAfter;
+      o.statusCode;
+      o.unrecoverable;
+    }
+    if (o is sv.StreamAppBar) {
+      o.build;
+      o.preferredSize;
+      o.props;
+    }
+    if (o is sv.StreamAppBarProps) {
+      o.automaticallyImplyLeading;
+      o.excludeHeaderSemantics;
+      o.leading;
+      o.primary;
+      o.style;
+      o.subtitle;
+      o.title;
+      o.trailing;
+    }
+    if (o is sv.StreamAppBarStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.floatingBackgroundColor;
+      o.leadingStyle;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.subtitleTextStyle;
+      o.surfaceStyle;
+      o.titleTextStyle;
+      o.trailingStyle;
+    }
+    if (o is sv.StreamAppBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamAppBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamAttachment) {
+      o.copyWith;
+      o.custom;
+      o.file;
+      o.id;
+      o.type;
+    }
+    if (o is sv.StreamAttachmentUploader) {
+      o.upload;
+      o.uploadBatch;
+    }
+    if (o is sv.StreamAudioIndicator) {
+      o.build;
+      o.isSpeaking;
+      o.style;
+    }
+    if (o is sv.StreamAudioSettings) {
+      o.defaultDevice;
+      o.hifiAudioEnabled;
+      o.micDefaultOn;
+      o.noiseCancellation;
+      o.opusDtxEnabled;
+      o.props;
+      o.redundantCodingEnabled;
+      o.speakerDefaultOn;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamAudioWaveform) {
+      o.build;
+      o.color;
+      o.heightScale;
+      o.inverse;
+      o.limit;
+      o.minBarHeight;
+      o.progress;
+      o.progressColor;
+      o.spacingRatio;
+      o.waveform;
+    }
+    if (o is sv.StreamAudioWaveformSlider) {
+      o.activeThumbBorderColor;
+      o.activeThumbColor;
+      o.color;
+      o.createState;
+      o.heightScale;
+      o.idleThumbBorderColor;
+      o.idleThumbColor;
+      o.inverse;
+      o.isActive;
+      o.limit;
+      o.minBarHeight;
+      o.onChangeEnd;
+      o.onChangeStart;
+      o.onChanged;
+      o.progress;
+      o.progressColor;
+      o.spacingRatio;
+      o.waveform;
+    }
+    if (o is sv.StreamAudioWaveformSliderThumb) {
+      o.borderColor;
+      o.build;
+      o.color;
+      o.elevation;
+      o.size;
+    }
+    if (o is sv.StreamAudioWaveformTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamAudioWaveformThemeData) {
+      o.activeThumbBorderColor;
+      o.activeThumbColor;
+      o.canMerge;
+      o.color;
+      o.copyWith;
+      o.heightScale;
+      o.idleThumbBorderColor;
+      o.idleThumbColor;
+      o.merge;
+      o.minBarHeight;
+      o.progressColor;
+      o.spacingRatio;
+    }
+    if (o is sv.StreamAvatar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamAvatarColorPair) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.foregroundColor;
+      o.merge;
+    }
+    if (o is sv.StreamAvatarGroup) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamAvatarGroupProps) {
+      o.children;
+      o.isFloating;
+      o.semanticsLabel;
+      o.size;
+    }
+    if (o is sv.StreamAvatarGroupSize) {
+      o.value;
+    }
+    if (o is sv.StreamAvatarProps) {
+      o.backgroundColor;
+      o.foregroundColor;
+      o.imageUrl;
+      o.isFloating;
+      o.placeholder;
+      o.semanticsLabel;
+      o.showBorder;
+      o.size;
+    }
+    if (o is sv.StreamAvatarSize) {
+      o.value;
+    }
+    if (o is sv.StreamAvatarStack) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamAvatarStackProps) {
+      o.children;
+      o.isFloating;
+      o.max;
+      o.overlap;
+      o.semanticsLabel;
+      o.size;
+    }
+    if (o is sv.StreamAvatarStackSize) {
+      o.value;
+    }
+    if (o is sv.StreamAvatarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamAvatarThemeData) {
+      o.backgroundColor;
+      o.border;
+      o.canMerge;
+      o.copyWith;
+      o.floatingElevation;
+      o.foregroundColor;
+      o.isFloating;
+      o.merge;
+      o.size;
+    }
+    if (o is sv.StreamBackgroundService) {
+      o.startScreenSharingNotificationService;
+      o.stopScreenSharingNotificationService;
+    }
+    if (o is sv.StreamBackstageSettings) {
+      o.enabled;
+      o.joinAheadTimeSeconds;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamBadgeCount) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamBadgeCountProps) {
+      o.alignment;
+      o.child;
+      o.label;
+      o.offset;
+      o.size;
+    }
+    if (o is sv.StreamBadgeCountSize) {
+      o.value;
+    }
+    if (o is sv.StreamBadgeCountTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamBadgeCountThemeData) {
+      o.backgroundColor;
+      o.borderColor;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.size;
+      o.textColor;
+    }
+    if (o is sv.StreamBadgeNotification) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamBadgeNotificationProps) {
+      o.alignment;
+      o.child;
+      o.label;
+      o.offset;
+      o.semanticLabel;
+      o.size;
+      o.type;
+    }
+    if (o is sv.StreamBadgeNotificationSize) {
+      o.value;
+    }
+    if (o is sv.StreamBadgeNotificationTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamBadgeNotificationThemeData) {
+      o.borderColor;
+      o.canMerge;
+      o.copyWith;
+      o.errorBackgroundColor;
+      o.merge;
+      o.neutralBackgroundColor;
+      o.primaryBackgroundColor;
+      o.size;
+      o.textColor;
+    }
+    if (o is sv.StreamBanner) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamBannerProps) {
+      o.icon;
+      o.showIcon;
+      o.title;
+      o.type;
+    }
+    if (o is sv.StreamBannerTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamBannerThemeData) {
+      o.canMerge;
+      o.constraints;
+      o.copyWith;
+      o.error;
+      o.loading;
+      o.merge;
+      o.neutral;
+      o.padding;
+      o.shape;
+      o.spacing;
+    }
+    if (o is sv.StreamBannerThemeStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.iconColor;
+      o.merge;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamBlurScrim) {
+      o.blurSigma;
+      o.build;
+      o.color;
+    }
+    if (o is sv.StreamBottomAppBar) {
+      o.build;
+      o.preferredSize;
+      o.props;
+    }
+    if (o is sv.StreamBottomAppBarProps) {
+      o.leading;
+      o.primary;
+      o.style;
+      o.subtitle;
+      o.title;
+      o.trailing;
+    }
+    if (o is sv.StreamBottomAppBarStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.floatingBackgroundColor;
+      o.leadingStyle;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.subtitleTextStyle;
+      o.surfaceStyle;
+      o.titleTextStyle;
+      o.trailingStyle;
+    }
+    if (o is sv.StreamBottomAppBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamBottomAppBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamBottomNavBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamBottomNavBarItem) {
+      o.icon;
+      o.key;
+      o.label;
+      o.selectedIcon;
+      o.semanticsLabel;
+      o.tooltip;
+    }
+    if (o is sv.StreamBottomNavBarProps) {
+      o.currentIndex;
+      o.items;
+      o.onTap;
+      o.style;
+    }
+    if (o is sv.StreamBottomNavBarStyle) {
+      o.backgroundColor;
+      o.borderColor;
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.floatingBackgroundColor;
+      o.floatingElevation;
+      o.iconSize;
+      o.merge;
+      o.selectedItemColor;
+      o.selectedLabelStyle;
+      o.surfaceStyle;
+      o.unselectedItemColor;
+      o.unselectedLabelStyle;
+    }
+    if (o is sv.StreamBottomNavBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamBottomNavBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamBoxShadow) {
+      o.canMerge;
+      o.copyWith;
+      o.elevation1;
+      o.elevation2;
+      o.elevation3;
+      o.elevation4;
+      o.merge;
+    }
+    if (o is sv.StreamBroadcastingSettings) {
+      o.enabled;
+      o.hls;
+      o.props;
+      o.rtmp;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamButtonProps) {
+      o.autofocus;
+      o.child;
+      o.iconLeft;
+      o.iconRight;
+      o.isFloating;
+      o.isSelected;
+      o.onLongPress;
+      o.onPressed;
+      o.size;
+      o.style;
+      o.themeStyle;
+      o.tooltip;
+      o.type;
+    }
+    if (o is sv.StreamButtonSize) {
+      o.value;
+    }
+    if (o is sv.StreamButtonTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamButtonThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.destructive;
+      o.merge;
+      o.primary;
+      o.secondary;
+    }
+    if (o is sv.StreamButtonThemeStyle) {
+      o.alignment;
+      o.backgroundColor;
+      o.borderColor;
+      o.canMerge;
+      o.copyWith;
+      o.elevation;
+      o.fixedSize;
+      o.foregroundColor;
+      o.iconSize;
+      o.maximumSize;
+      o.merge;
+      o.minimumSize;
+      o.overlayColor;
+      o.padding;
+      o.shape;
+      o.tapTargetSize;
+      o.textStyle;
+    }
+    if (o is sv.StreamButtonTypeStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.ghost;
+      o.merge;
+      o.outline;
+      o.solid;
+    }
+    if (o is sv.StreamCallAcceptedEvent) {
+      o.acceptedBy;
+      o.acceptedByUserId;
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallAudioLevelChangedEvent) {
+      o.audioLevels;
+      o.props;
+    }
+    if (o is sv.StreamCallBadgeStyle) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.contentHeight;
+      o.copyWith;
+      o.iconSize;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.textStyle;
+    }
+    if (o is sv.StreamCallBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallBadgeThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallBroadcastingFailedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallBroadcastingStartedEvent) {
+      o.createdAt;
+      o.hlsPlaylistUrl;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallBroadcastingStoppedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallButtonBadge) {
+      o.badge;
+      o.build;
+      o.child;
+      o.style;
+    }
+    if (o is sv.StreamCallButtonBadgeStyle) {
+      o.badgeStyle;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.overhang;
+      o.showBorder;
+      o.size;
+    }
+    if (o is sv.StreamCallButtonBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallButtonBadgeThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallCid) {
+      o.id;
+      o.props;
+      o.type;
+      o.value;
+    }
+    if (o is sv.StreamCallClosedCaptionsEvent) {
+      o.createdAt;
+      o.endTime;
+      o.language;
+      o.props;
+      o.service;
+      o.speakerId;
+      o.startTime;
+      o.text;
+      o.translated;
+      o.user;
+    }
+    if (o is sv.StreamCallClosedCaptionsFailedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallClosedCaptionsStartedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallClosedCaptionsStoppedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallConnectedEvent) {
+      o.connectionId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallConnectionBanner) {
+      o.build;
+      o.call;
+    }
+    if (o is sv.StreamCallConnectionQualityChangedEvent) {
+      o.connectionQualityUpdates;
+      o.props;
+    }
+    if (o is sv.StreamCallContainer) {
+      o.call;
+      o.callConnectOptions;
+      o.callContentWidgetBuilder;
+      o.createState;
+      o.incomingCallWidgetBuilder;
+      o.leaveCallOnDispose;
+      o.onAcceptCallTap;
+      o.onBackPressed;
+      o.onCallDisconnected;
+      o.onCancelCallTap;
+      o.onDeclineCallTap;
+      o.onLeaveCallTap;
+      o.outgoingCallWidgetBuilder;
+      o.pictureInPictureConfiguration;
+    }
+    if (o is sv.StreamCallContent) {
+      o.call;
+      o.callAppBarWidgetBuilder;
+      o.callConnectionBannerBuilder;
+      o.callControlsWidgetBuilder;
+      o.callNotConnectedBuilder;
+      o.callParticipantsWidgetBuilder;
+      o.createState;
+      o.extendBody;
+      o.layoutMode;
+      o.onBackPressed;
+      o.onLeaveCallTap;
+      o.pictureInPictureConfiguration;
+    }
+    if (o is sv.StreamCallContentTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamCallContentThemeData) {
+      o.callContentBackgroundColor;
+      o.copyWith;
+      o.debugFillProperties;
+      o.lerp;
+      o.merge;
+    }
+    if (o is sv.StreamCallControls) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.build;
+      o.elevation;
+      o.options;
+      o.padding;
+      o.spacing;
+    }
+    if (o is sv.StreamCallControlsTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamCallControlsThemeData) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.callReactions;
+      o.copyWith;
+      o.debugFillProperties;
+      o.elevation;
+      o.inactiveOptionBackgroundColor;
+      o.inactiveOptionElevation;
+      o.inactiveOptionIconColor;
+      o.lerp;
+      o.merge;
+      o.optionBackgroundColor;
+      o.optionElevation;
+      o.optionIconColor;
+      o.optionPadding;
+      o.optionShape;
+      o.padding;
+      o.spacing;
+    }
+    if (o is sv.StreamCallCreatedEvent) {
+      o.createdAt;
+      o.data;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallCustomEvent) {
+      o.createdAt;
+      o.custom;
+      o.eventType;
+      o.props;
+      o.senderUserId;
+      o.users;
+    }
+    if (o is sv.StreamCallDeletedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallDisconnectedEvent) {
+      o.apiError;
+      o.closeCode;
+      o.closeReason;
+      o.connectionId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallDominantSpeakerChangedEvent) {
+      o.props;
+      o.sessionId;
+      o.userId;
+    }
+    if (o is sv.StreamCallDurationBadge) {
+      o.build;
+      o.call;
+      o.liveDuration;
+      o.showEncryption;
+      o.showRecording;
+      o.showScreenShare;
+      o.style;
+    }
+    if (o is sv.StreamCallDurationBadgeStyle) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.contentHeight;
+      o.copyWith;
+      o.elapsedTextColor;
+      o.encryptedColor;
+      o.indicatorSize;
+      o.indicatorSpacing;
+      o.merge;
+      o.padding;
+      o.recordingColor;
+      o.screenShareColor;
+      o.spacing;
+      o.textStyle;
+    }
+    if (o is sv.StreamCallDurationBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallDurationBadgeThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallEndedEvent) {
+      o.createdAt;
+      o.endedBy;
+      o.endedByUserId;
+      o.members;
+      o.metadata;
+      o.props;
+      o.reason;
+      o.type;
+    }
+    if (o is sv.StreamCallEvent) {
+      o.callCid;
+      o.props;
+    }
+    if (o is sv.StreamCallFrameRecordingFailedEvent) {
+      o.createdAt;
+      o.egressId;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallFrameRecordingReadyEvent) {
+      o.capturedAt;
+      o.createdAt;
+      o.egressId;
+      o.props;
+      o.sessionId;
+      o.trackType;
+      o.url;
+      o.usersInFrame;
+    }
+    if (o is sv.StreamCallFrameRecordingStartedEvent) {
+      o.createdAt;
+      o.egressId;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallFrameRecordingStoppedEvent) {
+      o.createdAt;
+      o.egressId;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallGrantsUpdated) {
+      o.currentGrants;
+      o.message;
+      o.props;
+    }
+    if (o is sv.StreamCallIngressErrorEvent) {
+      o.code;
+      o.createdAt;
+      o.error;
+      o.ingressStreamId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallIngressStartedEvent) {
+      o.clientIp;
+      o.clientName;
+      o.createdAt;
+      o.ingressStreamId;
+      o.props;
+      o.publisherType;
+      o.userId;
+      o.version;
+    }
+    if (o is sv.StreamCallIngressStoppedEvent) {
+      o.createdAt;
+      o.ingressStreamId;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallJoinedEvent) {
+      o.anonymousCount;
+      o.participantCount;
+      o.participants;
+      o.props;
+      o.startedAt;
+    }
+    if (o is sv.StreamCallLatencyBadge) {
+      o.build;
+      o.call;
+      o.fairFrom;
+      o.poorFrom;
+      o.style;
+    }
+    if (o is sv.StreamCallLatencyBadgeStyle) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.contentHeight;
+      o.copyWith;
+      o.dotSize;
+      o.fairColor;
+      o.greatColor;
+      o.merge;
+      o.padding;
+      o.poorColor;
+      o.spacing;
+      o.textStyle;
+      o.unitTextColor;
+      o.unknownColor;
+    }
+    if (o is sv.StreamCallLatencyBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallLatencyBadgeThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallLiveStartedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallMemberAddedEvent) {
+      o.createdAt;
+      o.members;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallMemberRemovedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.removedMemberIds;
+    }
+    if (o is sv.StreamCallMemberUpdatedEvent) {
+      o.createdAt;
+      o.members;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallMemberUpdatedPermissionEvent) {
+      o.capabilitiesByRole;
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.updatedMembers;
+    }
+    if (o is sv.StreamCallMissedEvent) {
+      o.callUser;
+      o.createdAt;
+      o.members;
+      o.metadata;
+      o.props;
+      o.sessionId;
+    }
+    if (o is sv.StreamCallModerationBlurEvent) {
+      o.createdAt;
+      o.custom;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallModerationWarningEvent) {
+      o.createdAt;
+      o.custom;
+      o.message;
+      o.props;
+      o.userId;
+    }
+    if (o is sv.StreamCallNotificationEvent) {
+      o.createdAt;
+      o.members;
+      o.metadata;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallParticipant) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamCallParticipantJoinedEvent) {
+      o.participant;
+      o.props;
+    }
+    if (o is sv.StreamCallParticipantLeftEvent) {
+      o.participant;
+      o.props;
+    }
+    if (o is sv.StreamCallParticipantTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamCallParticipantThemeData) {
+      o.audioLevelIndicatorColor;
+      o.backgroundColor;
+      o.borderRadius;
+      o.connectionLevelActiveColor;
+      o.connectionLevelAlignment;
+      o.connectionLevelInactiveColor;
+      o.copyWith;
+      o.debugFillProperties;
+      o.disabledMicrophoneColor;
+      o.enabledMicrophoneColor;
+      o.lerp;
+      o.merge;
+      o.participantLabelAlignment;
+      o.participantLabelTextStyle;
+      o.participantsGridCrossAxisSpacing;
+      o.participantsGridMainAxisSpacing;
+      o.participantsGridPadding;
+      o.pausedVideoIndicatorColor;
+      o.showConnectionQualityIndicator;
+      o.showParticipantLabel;
+      o.showSpeakerBorder;
+      o.speakerBorderColor;
+      o.speakerBorderThickness;
+      o.toCallParticipantsGridThemeData;
+      o.toConnectionQualityIndicatorThemeData;
+      o.toParticipantLabelThemeData;
+      o.toParticipantTileThemeData;
+      o.userAvatarTheme;
+      o.videoFit;
+    }
+    if (o is sv.StreamCallParticipants) {
+      o.call;
+      o.callParticipantBuilder;
+      o.createState;
+      o.enableFloatingSelfView;
+      o.filter;
+      o.floatingSelfViewBuilder;
+      o.foldPlaceholderBuilder;
+      o.layoutMode;
+      o.participants;
+      o.screenShareContentBuilder;
+      o.screenShareParticipantBuilder;
+      o.sort;
+    }
+    if (o is sv.StreamCallParticipantsBadge) {
+      o.build;
+      o.call;
+      o.style;
+    }
+    if (o is sv.StreamCallParticipantsBadgeStyle) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.contentHeight;
+      o.copyWith;
+      o.iconColor;
+      o.iconSize;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.textStyle;
+    }
+    if (o is sv.StreamCallParticipantsBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallParticipantsBadgeThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallParticipantsGridTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallParticipantsGridThemeData) {
+      o.canMerge;
+      o.columnResolver;
+      o.compactPageSize;
+      o.copyWith;
+      o.crossAxisSpacing;
+      o.foldSplitResolver;
+      o.foldStyle;
+      o.mainAxisSpacing;
+      o.maxExtraTilesOnSmallerSide;
+      o.maxTileAspectRatio;
+      o.merge;
+      o.padding;
+      o.pageSize;
+    }
+    if (o is sv.StreamCallParticipantsSpotlightStyle) {
+      o.barTileSize;
+      o.canMerge;
+      o.copyWith;
+      o.maxSpotlightAspectRatio;
+      o.merge;
+      o.padding;
+      o.spacing;
+    }
+    if (o is sv.StreamCallParticipantsSpotlightTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCallParticipantsSpotlightThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.foldStyle;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamCallPermissionRequestEvent) {
+      o.createdAt;
+      o.permissions;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallPermissionsUpdatedEvent) {
+      o.createdAt;
+      o.ownCapabilities;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallReactionEvent) {
+      o.createdAt;
+      o.custom;
+      o.emojiCode;
+      o.props;
+      o.reactionType;
+      o.user;
+    }
+    if (o is sv.StreamCallReactionPicker) {
+      o.build;
+      o.call;
+      o.onReactionSent;
+    }
+    if (o is sv.StreamCallRecordingFailedEvent) {
+      o.createdAt;
+      o.props;
+      o.recordingType;
+    }
+    if (o is sv.StreamCallRecordingList) {
+      o.build;
+      o.loading;
+      o.onDownload;
+      o.onRetry;
+      o.recordings;
+    }
+    if (o is sv.StreamCallRecordingReadyEvent) {
+      o.createdAt;
+      o.egressId;
+      o.endTime;
+      o.filename;
+      o.props;
+      o.recordingType;
+      o.sessionId;
+      o.startTime;
+      o.url;
+    }
+    if (o is sv.StreamCallRecordingStartedEvent) {
+      o.createdAt;
+      o.props;
+      o.recordingType;
+    }
+    if (o is sv.StreamCallRecordingStoppedEvent) {
+      o.createdAt;
+      o.props;
+      o.recordingType;
+    }
+    if (o is sv.StreamCallRejectedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.rejectedBy;
+      o.rejectedByUserId;
+      o.user;
+    }
+    if (o is sv.StreamCallRingingEvent) {
+      o.createdAt;
+      o.data;
+      o.metadata;
+      o.props;
+      o.ringing;
+      o.sessionId;
+      o.video;
+    }
+    if (o is sv.StreamCallRtmpBroadcastFailedEvent) {
+      o.createdAt;
+      o.name;
+      o.props;
+    }
+    if (o is sv.StreamCallRtmpBroadcastStartedEvent) {
+      o.createdAt;
+      o.name;
+      o.props;
+    }
+    if (o is sv.StreamCallRtmpBroadcastStoppedEvent) {
+      o.createdAt;
+      o.name;
+      o.props;
+    }
+    if (o is sv.StreamCallScreenShareFailedEvent) {
+      o.error;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.StreamCallSessionEndedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.sessionId;
+    }
+    if (o is sv.StreamCallSessionParticipantCountUpdatedEvent) {
+      o.anonymousParticipantCount;
+      o.createdAt;
+      o.participantsCountByRole;
+      o.props;
+      o.sessionId;
+    }
+    if (o is sv.StreamCallSessionParticipantJoinedEvent) {
+      o.createdAt;
+      o.participant;
+      o.props;
+      o.sessionId;
+      o.user;
+    }
+    if (o is sv.StreamCallSessionParticipantLeftEvent) {
+      o.createdAt;
+      o.duration;
+      o.participant;
+      o.props;
+      o.reason;
+      o.sessionId;
+      o.user;
+    }
+    if (o is sv.StreamCallSessionStartedEvent) {
+      o.createdAt;
+      o.metadata;
+      o.props;
+      o.sessionId;
+    }
+    if (o is sv.StreamCallSfuTrackPublishedEvent) {
+      o.participant;
+      o.props;
+      o.sessionId;
+      o.trackType;
+      o.userId;
+    }
+    if (o is sv.StreamCallSfuTrackUnpublishedEvent) {
+      o.participant;
+      o.props;
+      o.sessionId;
+      o.trackType;
+      o.userId;
+    }
+    if (o is sv.StreamCallStatsReportReadyEvent) {
+      o.createdAt;
+      o.props;
+      o.sessionId;
+    }
+    if (o is sv.StreamCallTranscriptionFailedEvent) {
+      o.createdAt;
+      o.error;
+      o.props;
+    }
+    if (o is sv.StreamCallTranscriptionReadyEvent) {
+      o.createdAt;
+      o.egressId;
+      o.endTime;
+      o.filename;
+      o.props;
+      o.sessionId;
+      o.startTime;
+      o.url;
+    }
+    if (o is sv.StreamCallTranscriptionStartedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallTranscriptionStoppedEvent) {
+      o.createdAt;
+      o.props;
+    }
+    if (o is sv.StreamCallType) {
+      o.props;
+      o.value;
+    }
+    if (o is sv.StreamCallUpdatedEvent) {
+      o.capabilitiesByRole;
+      o.createdAt;
+      o.metadata;
+      o.props;
+    }
+    if (o is sv.StreamCallUserBlockedEvent) {
+      o.createdAt;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallUserFeedbackSubmittedEvent) {
+      o.createdAt;
+      o.custom;
+      o.props;
+      o.rating;
+      o.reason;
+      o.sdk;
+      o.sdkVersion;
+      o.sessionId;
+      o.user;
+    }
+    if (o is sv.StreamCallUserKickedEvent) {
+      o.createdAt;
+      o.kickedByUser;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCallUserMutedEvent) {
+      o.createdAt;
+      o.fromUserId;
+      o.mutedUserIds;
+      o.props;
+      o.reason;
+    }
+    if (o is sv.StreamCallUserUnblockedEvent) {
+      o.createdAt;
+      o.props;
+      o.user;
+    }
+    if (o is sv.StreamCameraButton) {
+      o.build;
+      o.call;
+      o.devices;
+      o.disabledCameraIcon;
+      o.enabledCameraIcon;
+      o.localParticipant;
+      o.onError;
+    }
+    if (o is sv.StreamCameraSplitButton) {
+      o.build;
+      o.devices;
+      o.menuDirection;
+      o.onError;
+    }
+    if (o is sv.StreamCaptionsSettings) {
+      o.call;
+      o.createState;
+    }
+    if (o is sv.StreamCheckbox) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamCheckboxProps) {
+      o.onChanged;
+      o.semanticLabel;
+      o.shape;
+      o.size;
+      o.value;
+    }
+    if (o is sv.StreamCheckboxSize) {
+      o.value;
+    }
+    if (o is sv.StreamCheckboxStyle) {
+      o.canMerge;
+      o.checkColor;
+      o.checkSize;
+      o.copyWith;
+      o.fillColor;
+      o.merge;
+      o.overlayColor;
+      o.shape;
+      o.side;
+      o.size;
+    }
+    if (o is sv.StreamCheckboxTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamCheckboxThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamChromeColor) {
+      o.shade0;
+      o.shade1000;
+    }
+    if (o is sv.StreamClosedCaption) {
+      o.endTime;
+      o.props;
+      o.speakerId;
+      o.startTime;
+      o.text;
+      o.user;
+    }
+    if (o is sv.StreamClosedCaptionsButton) {
+      o.build;
+      o.call;
+      o.disabledClosedCaptionIcon;
+      o.enabledClosedCaptionIcon;
+    }
+    if (o is sv.StreamColorScheme) {
+      o.accentError;
+      o.accentErrorSubtle;
+      o.accentNeutral;
+      o.accentPrimary;
+      o.accentPrimarySubtle;
+      o.accentSuccess;
+      o.accentSuccessSubtle;
+      o.accentWarning;
+      o.accentWarningSubtle;
+      o.avatarPalette;
+      o.backgroundApp;
+      o.backgroundDisabled;
+      o.backgroundElevation0;
+      o.backgroundElevation1;
+      o.backgroundElevation2;
+      o.backgroundElevation3;
+      o.backgroundErrorSubtle;
+      o.backgroundHighlight;
+      o.backgroundHover;
+      o.backgroundInfoSubtle;
+      o.backgroundInverse;
+      o.backgroundOnAccent;
+      o.backgroundOnElevation;
+      o.backgroundOverlayDark;
+      o.backgroundOverlayDarkStrong;
+      o.backgroundOverlayLight;
+      o.backgroundPressed;
+      o.backgroundScrim;
+      o.backgroundSelected;
+      o.backgroundSuccessSubtle;
+      o.backgroundSurface;
+      o.backgroundSurfaceCard;
+      o.backgroundSurfaceStrong;
+      o.backgroundSurfaceSubtle;
+      o.backgroundWarningSubtle;
+      o.borderActive;
+      o.borderDefault;
+      o.borderDisabled;
+      o.borderDisabledOnSurface;
+      o.borderError;
+      o.borderFocus;
+      o.borderHover;
+      o.borderOnAccent;
+      o.borderOnElevation;
+      o.borderOnInverse;
+      o.borderOnSurface;
+      o.borderOpacityStrong;
+      o.borderOpacitySubtle;
+      o.borderPressed;
+      o.borderSelected;
+      o.borderStrong;
+      o.borderSubtle;
+      o.borderSuccess;
+      o.borderWarning;
+      o.brand;
+      o.brightness;
+      o.canMerge;
+      o.chrome;
+      o.copyWith;
+      o.lerp;
+      o.merge;
+      o.systemScrollbar;
+      o.systemText;
+      o.textDisabled;
+      o.textLink;
+      o.textOnAccent;
+      o.textOnInverse;
+      o.textPrimary;
+      o.textSecondary;
+      o.textTertiary;
+    }
+    if (o is sv.StreamColorSwatch) {
+      o.shade100;
+      o.shade150;
+      o.shade200;
+      o.shade300;
+      o.shade400;
+      o.shade500;
+      o.shade50;
+      o.shade600;
+      o.shade700;
+      o.shade800;
+      o.shade900;
+    }
+    if (o is sv.StreamColorTheme) {
+      o.accentError;
+      o.accentInfo;
+      o.accentPrimary;
+      o.appBg;
+      o.barsBg;
+      o.bgGradient;
+      o.borderBottom;
+      o.borderTop;
+      o.borders;
+      o.copyWith;
+      o.disabled;
+      o.highlight;
+      o.inputBg;
+      o.lerp;
+      o.linkBg;
+      o.livestreamBackground;
+      o.livestreamCallControlsColor;
+      o.merge;
+      o.modalShadow;
+      o.overlay;
+      o.overlayDark;
+      o.shadowIconButton;
+      o.textHighEmphasis;
+      o.textLowEmphasis;
+    }
+    if (o is sv.StreamComponentBuilderExtension) {
+      o.call;
+      o.type;
+    }
+    if (o is sv.StreamComponentBuilders) {
+      o.adaptiveMenuAnchor;
+      o.appBar;
+      o.avatar;
+      o.avatarGroup;
+      o.avatarStack;
+      o.badgeCount;
+      o.badgeNotification;
+      o.banner;
+      o.bottomAppBar;
+      o.bottomNavBar;
+      o.button;
+      o.canMerge;
+      o.checkbox;
+      o.commandChip;
+      o.contextMenuAction;
+      o.contextMenuAnchor;
+      o.contextMenuHeading;
+      o.copyWith;
+      o.emoji;
+      o.emojiButton;
+      o.emojiChip;
+      o.emojiChipBar;
+      o.emptyState;
+      o.errorBadge;
+      o.extension;
+      o.extensions;
+      o.fileTypeIcon;
+      o.imageSourceBadge;
+      o.inlineNotification;
+      o.jumpToUnreadButton;
+      o.listTile;
+      o.loadingSpinner;
+      o.mediaViewer;
+      o.merge;
+      o.messageAnnotation;
+      o.messageBubble;
+      o.messageComposerAttachment;
+      o.messageComposerEditMessageAttachment;
+      o.messageComposerFileAttachment;
+      o.messageComposerLinkPreviewAttachment;
+      o.messageComposerMediaAttachment;
+      o.messageComposerReplyAttachment;
+      o.messageComposerUnsupportedAttachment;
+      o.messageContent;
+      o.messageMetadata;
+      o.messageReplies;
+      o.messageText;
+      o.modalDialog;
+      o.modalHeader;
+      o.modalWindow;
+      o.networkImage;
+      o.onlineIndicator;
+      o.playbackSpeedToggle;
+      o.progressBar;
+      o.radioButton;
+      o.reactionPicker;
+      o.reactions;
+      o.retryBadge;
+      o.selectInput;
+      o.sheetHeader;
+      o.skeletonLoading;
+      o.snackbar;
+      o.splitButton;
+      o.stepper;
+      o.tabBar;
+      o.textInput;
+      o.toggleSwitch;
+      o.typingIndicatorDots;
+    }
+    if (o is sv.StreamComponentFactory) {
+      o.builders;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamConnectionQualityIndicator) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamConnectionQualityIndicatorProps) {
+      o.connectionQuality;
+      o.copyWith;
+      o.style;
+    }
+    if (o is sv.StreamConnectionQualityIndicatorStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.decoration;
+      o.fairColor;
+      o.greatColor;
+      o.iconSize;
+      o.inactiveColor;
+      o.merge;
+      o.poorColor;
+      o.size;
+      o.strokeWidth;
+    }
+    if (o is sv.StreamConnectionQualityIndicatorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamConnectionQualityIndicatorThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamContextMenu) {
+      o.build;
+      o.children;
+      o.clipBehavior;
+      o.elevation;
+    }
+    if (o is sv.StreamContextMenuAction) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamContextMenuActionProps) {
+      o.closeOnActivate;
+      o.enabled;
+      o.isDestructive;
+      o.label;
+      o.leading;
+      o.onTap;
+      o.selected;
+      o.trailing;
+      o.value;
+    }
+    if (o is sv.StreamContextMenuActionStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.foregroundColor;
+      o.iconColor;
+      o.iconSize;
+      o.maximumSize;
+      o.merge;
+      o.minimumSize;
+      o.overlayColor;
+      o.padding;
+      o.shape;
+      o.side;
+      o.textStyle;
+    }
+    if (o is sv.StreamContextMenuActionTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamContextMenuActionThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamContextMenuAnchor) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamContextMenuAnchorProps) {
+      o.actionStyle;
+      o.alignmentOffset;
+      o.builder;
+      o.child;
+      o.childFocusNode;
+      o.constraints;
+      o.consumeOutsideTap;
+      o.controller;
+      o.elevation;
+      o.menuChildren;
+      o.onClose;
+      o.onOpen;
+      o.reservedPadding;
+      o.useRootOverlay;
+    }
+    if (o is sv.StreamContextMenuAnchorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamContextMenuAnchorThemeData) {
+      o.actionStyle;
+      o.alignmentOffset;
+      o.canMerge;
+      o.constraints;
+      o.copyWith;
+      o.headingStyle;
+      o.merge;
+    }
+    if (o is sv.StreamContextMenuHeading) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamContextMenuHeadingProps) {
+      o.enabled;
+      o.isExpanded;
+      o.label;
+      o.leading;
+      o.onTap;
+      o.trailing;
+    }
+    if (o is sv.StreamContextMenuHeadingStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.foregroundColor;
+      o.iconSize;
+      o.maximumSize;
+      o.merge;
+      o.minimumSize;
+      o.overlayColor;
+      o.padding;
+      o.shape;
+      o.side;
+      o.textStyle;
+    }
+    if (o is sv.StreamContextMenuHeadingTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamContextMenuHeadingThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamContextMenuSeparator) {
+      o.build;
+    }
+    if (o is sv.StreamContextMenuStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.elevation;
+      o.merge;
+      o.padding;
+      o.shape;
+      o.side;
+    }
+    if (o is sv.StreamContextMenuTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamContextMenuThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamDateTimeConverter) {
+      o.fromJson;
+      o.toJson;
+    }
+    if (o is sv.StreamDesktopScreenShareDialog) {
+      o.controller;
+      o.createState;
+    }
+    if (o is sv.StreamDesktopScreenShareSelector) {
+      o.build;
+      o.controller;
+      o.style;
+    }
+    if (o is sv.StreamDesktopScreenShareSelectorStyle) {
+      o.borderColor;
+      o.borderWidth;
+      o.canMerge;
+      o.copyWith;
+      o.crossAxisCount;
+      o.imageBorderRadius;
+      o.labelColor;
+      o.labelTextStyle;
+      o.merge;
+      o.padding;
+      o.placeholderColor;
+      o.selectedBorderColor;
+      o.selectedBorderWidth;
+      o.selectedLabelColor;
+      o.spacing;
+      o.tileBorderRadius;
+      o.tileHeight;
+      o.tilePadding;
+      o.tileSpacing;
+    }
+    if (o is sv.StreamDesktopScreenShareSelectorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamDesktopScreenShareSelectorThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamDesktopScreenShareThumbnail) {
+      o.build;
+      o.onTap;
+      o.selected;
+      o.source;
+      o.style;
+      o.thumbnail;
+    }
+    if (o is sv.StreamDeviceError) {
+      o.cause;
+      o.isDeviceBusy;
+      o.isNoDevice;
+      o.isPermissionDenied;
+      o.reason;
+      o.stackTrace;
+    }
+    if (o is sv.StreamDeviceSettings) {
+      o.build;
+      o.call;
+      o.devices;
+    }
+    if (o is sv.StreamDioException) {
+      o.exception;
+    }
+    if (o is sv.StreamDisplayFold) {
+      o.axis;
+      o.bounds;
+      o.extent;
+      o.posture;
+      o.span;
+    }
+    if (o is sv.StreamEffectsSettings) {
+      o.backgrounds;
+      o.call;
+      o.createState;
+      o.filters;
+      o.initialSelected;
+      o.onClear;
+    }
+    if (o is sv.StreamElevation) {
+      o.canMerge;
+      o.copyWith;
+      o.level1;
+      o.level2;
+      o.level3;
+      o.level4;
+      o.merge;
+      o.none;
+    }
+    if (o is sv.StreamEmoji) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamEmojiButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamEmojiButtonProps) {
+      o.emoji;
+      o.isSelected;
+      o.onLongPress;
+      o.onPressed;
+      o.size;
+    }
+    if (o is sv.StreamEmojiButtonSize) {
+      o.value;
+    }
+    if (o is sv.StreamEmojiButtonTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamEmojiButtonThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamEmojiButtonThemeStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.foregroundColor;
+      o.merge;
+      o.overlayColor;
+      o.side;
+      o.size;
+    }
+    if (o is sv.StreamEmojiChip) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamEmojiChipBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamEmojiChipBarProps) {
+      o.items;
+      o.leading;
+      o.onSelected;
+      o.padding;
+      o.selected;
+      o.spacing;
+    }
+    if (o is sv.StreamEmojiChipItem) {
+      o.count;
+      o.emoji;
+      o.value;
+    }
+    if (o is sv.StreamEmojiChipProps) {
+      o.count;
+      o.emojis;
+      o.isSelected;
+      o.onLongPress;
+      o.onPressed;
+    }
+    if (o is sv.StreamEmojiChipTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamEmojiChipThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamEmojiChipThemeStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.elevation;
+      o.emojiSize;
+      o.foregroundColor;
+      o.maximumSize;
+      o.merge;
+      o.minimumSize;
+      o.overlayColor;
+      o.padding;
+      o.shadowColor;
+      o.shape;
+      o.side;
+      o.textStyle;
+    }
+    if (o is sv.StreamEmojiData) {
+      o.emoji;
+      o.name;
+      o.shortName;
+      o.shortNames;
+      o.sortOrder;
+    }
+    if (o is sv.StreamEmojiPickerSheet) {
+      o.build;
+      o.emojiButtonSize;
+      o.emojis;
+      o.scrollController;
+      o.selectedReactions;
+    }
+    if (o is sv.StreamEmojiProps) {
+      o.emoji;
+      o.size;
+      o.textScaler;
+    }
+    if (o is sv.StreamEmojiSize) {
+      o.value;
+    }
+    if (o is sv.StreamEmptyState) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamEmptyStateProps) {
+      o.action;
+      o.description;
+      o.icon;
+      o.title;
+    }
+    if (o is sv.StreamEmptyStateTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamEmptyStateThemeData) {
+      o.actionSpacing;
+      o.canMerge;
+      o.constraints;
+      o.copyWith;
+      o.descriptionTextStyle;
+      o.iconColor;
+      o.iconSize;
+      o.iconSpacing;
+      o.merge;
+      o.padding;
+      o.textSpacing;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamEncryptionMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.StreamEncryptionSettings) {
+      o.mode;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamErrorBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamErrorBadgeProps) {
+      o.showBorder;
+      o.size;
+      o.style;
+    }
+    if (o is sv.StreamErrorBadgeSize) {
+      o.iconSize;
+      o.value;
+    }
+    if (o is sv.StreamErrorBadgeTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamErrorBadgeThemeData) {
+      o.border;
+      o.canMerge;
+      o.copyWith;
+      o.errorBackgroundColor;
+      o.errorForegroundColor;
+      o.merge;
+      o.size;
+      o.warningBackgroundColor;
+      o.warningForegroundColor;
+    }
+    if (o is sv.StreamErrorCode) {
+      o.code;
+    }
+    if (o is sv.StreamException) {
+      o.cause;
+      o.message;
+      o.props;
+    }
+    if (o is sv.StreamFileTypeIcon) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamFileTypeIconProps) {
+      o.extension;
+      o.semanticLabel;
+      o.size;
+      o.type;
+    }
+    if (o is sv.StreamFileTypeIconSize) {
+      o.height;
+      o.width;
+    }
+    if (o is sv.StreamFlex) {
+      o.clipBehavior;
+      o.createRenderObject;
+      o.crossAxisAlignment;
+      o.direction;
+      o.getEffectiveTextDirection;
+      o.mainAxisAlignment;
+      o.mainAxisSize;
+      o.spacing;
+      o.textBaseline;
+      o.textDirection;
+      o.updateRenderObject;
+      o.verticalDirection;
+    }
+    if (o is sv.StreamFlipCameraButton) {
+      o.backCameraIcon;
+      o.build;
+      o.call;
+      o.frontCameraIcon;
+      o.localParticipant;
+    }
+    if (o is sv.StreamFloatingParticipantTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamFloatingParticipantTileProps) {
+      o.call;
+      o.copyWith;
+      o.participant;
+      o.participantBuilder;
+      o.style;
+    }
+    if (o is sv.StreamFloatingParticipantTileStyle) {
+      o.border;
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.elevation;
+      o.enableSnapping;
+      o.initialAlignment;
+      o.merge;
+      o.padding;
+      o.shadowColor;
+      o.size;
+      o.tileStyle;
+    }
+    if (o is sv.StreamFloatingParticipantTileTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamFloatingParticipantTileThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamFoldBuilder) {
+      o.builder;
+      o.createState;
+      o.enabled;
+      o.posture;
+    }
+    if (o is sv.StreamFoldLayoutStyle) {
+      o.avoidFold;
+      o.canMerge;
+      o.centerOnFold;
+      o.copyWith;
+      o.foldGap;
+      o.merge;
+      o.minTileSize;
+    }
+    if (o is sv.StreamFoldMeasurement) {
+      o.local;
+      o.pending;
+      o.window;
+    }
+    if (o is sv.StreamFoldPosture) {
+      o.axis;
+    }
+    if (o is sv.StreamFontSize) {
+      o.canMerge;
+      o.copyWith;
+      o.lg;
+      o.md;
+      o.merge;
+      o.micro;
+      o.sm;
+      o.xl;
+      o.xs;
+      o.xxl;
+      o.xxs;
+    }
+    if (o is sv.StreamFontWeight) {
+      o.bold;
+      o.canMerge;
+      o.copyWith;
+      o.medium;
+      o.merge;
+      o.regular;
+      o.semibold;
+    }
+    if (o is sv.StreamFrameRecordingSettings) {
+      o.captureIntervalInSeconds;
+      o.mode;
+      o.props;
+      o.quality;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamGeofencingSettings) {
+      o.names;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamHelperText) {
+      o.createState;
+      o.icon;
+      o.maxLines;
+      o.state;
+      o.style;
+      o.text;
+      o.textAlign;
+    }
+    if (o is sv.StreamHlsSettings) {
+      o.autoOn;
+      o.enabled;
+      o.props;
+      o.qualities;
+      o.qualityTracks;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamIconToggle) {
+      o.active;
+      o.inactive;
+    }
+    if (o is sv.StreamIcons) {
+      o.account;
+      o.allIcons;
+      o.allSvgIcons;
+      o.archive;
+      o.arrowDown;
+      o.arrowDownCircle;
+      o.arrowLeft;
+      o.arrowRight;
+      o.arrowUp;
+      o.arrowUpRight;
+      o.attachment;
+      o.audio;
+      o.bell;
+      o.bellOff;
+      o.blurFill;
+      o.blurOffFill;
+      o.bolt;
+      o.boltFill;
+      o.calendar;
+      o.camera;
+      o.cameraFlipFill;
+      o.cameraLarge;
+      o.canMerge;
+      o.captionFill;
+      o.caretDown;
+      o.caretUp;
+      o.checkmark;
+      o.checks;
+      o.chevronDown;
+      o.chevronLeft;
+      o.chevronRight;
+      o.chevronUp;
+      o.clock;
+      o.clockFill;
+      o.command;
+      o.copy;
+      o.copyFill;
+      o.copyWith;
+      o.darkMode;
+      o.delete;
+      o.download;
+      o.edit;
+      o.emoji;
+      o.emojiAdd;
+      o.emojiAddFill;
+      o.exclamationCircle;
+      o.exclamationCircleFill;
+      o.exclamationMarkFill;
+      o.exclamationTriangleFill;
+      o.export;
+      o.eyeFill;
+      o.file;
+      o.flag;
+      o.folder;
+      o.folderLarge;
+      o.fullBlurFill;
+      o.fullscreen;
+      o.fullscreenExit;
+      o.fullscreenFill;
+      o.gallery;
+      o.giphy;
+      o.gridDefaultFill;
+      o.gridFill;
+      o.gridPixelFill;
+      o.image;
+      o.imageLarge;
+      o.imgur;
+      o.info;
+      o.language;
+      o.languageFill;
+      o.leave;
+      o.leftToRight;
+      o.lightMode;
+      o.link;
+      o.livestreamFill;
+      o.location;
+      o.lock;
+      o.lowBandwidthFill;
+      o.megaphone;
+      o.mention;
+      o.menu;
+      o.merge;
+      o.messageBubble;
+      o.messageBubbleFill;
+      o.messageBubbleLarge;
+      o.messageBubbles;
+      o.messageBubblesFill;
+      o.messageBubblesLarge;
+      o.minus;
+      o.minusCircle;
+      o.more;
+      o.moreHorizontal;
+      o.moreVerticalFill;
+      o.mute;
+      o.noSign;
+      o.noSignFill;
+      o.notification;
+      o.pauseFill;
+      o.phoneDownFill;
+      o.phoneFill;
+      o.pin;
+      o.pinFill;
+      o.pinLarge;
+      o.pipFill;
+      o.playFill;
+      o.plus;
+      o.poll;
+      o.pollLarge;
+      o.presentDesktopFill;
+      o.presentMobileFill;
+      o.qrCodeFill;
+      o.questionCircleFill;
+      o.quote;
+      o.raiseHandFill;
+      o.recordLibraryFill;
+      o.recordingFill;
+      o.recordingStopFill;
+      o.refresh;
+      o.reorder;
+      o.reply;
+      o.retry;
+      o.save;
+      o.search;
+      o.send;
+      o.settings;
+      o.settingsFill;
+      o.share;
+      o.shield;
+      o.sidebar;
+      o.slidersFill;
+      o.sparkle;
+      o.sparkleFill;
+      o.speakerBottomFill;
+      o.speakerLeftFill;
+      o.speakerRightFill;
+      o.speakerTopFill;
+      o.starFill;
+      o.statsFill;
+      o.stopFill;
+      o.thread;
+      o.threadFill;
+      o.translate;
+      o.trophy;
+      o.unflag;
+      o.unlock;
+      o.unpin;
+      o.unpinFill;
+      o.unsave;
+      o.unsupportedAttachment;
+      o.upload;
+      o.user;
+      o.userAdd;
+      o.userAddFill;
+      o.userCheck;
+      o.userRemove;
+      o.userRemoveFill;
+      o.users;
+      o.usersFill;
+      o.verifiedFill;
+      o.video;
+      o.videoFill;
+      o.videoOffFill;
+      o.voice;
+      o.voiceFill;
+      o.voiceOffFill;
+      o.xCircle;
+      o.xmark;
+      o.xmarkSmall;
+    }
+    if (o is sv.StreamImageEmoji) {
+      o.stillUrl;
+      o.url;
+    }
+    if (o is sv.StreamImageErrorPlaceholder) {
+      o.build;
+      o.height;
+      o.onRetry;
+      o.width;
+    }
+    if (o is sv.StreamImageLoadingPlaceholder) {
+      o.build;
+      o.height;
+      o.width;
+    }
+    if (o is sv.StreamImageSourceBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamImageSourceBadgeProps) {
+      o.backgroundColor;
+      o.foregroundColor;
+      o.label;
+      o.leading;
+    }
+    if (o is sv.StreamIncomingCallContent) {
+      o.call;
+      o.createState;
+      o.onAcceptCallTap;
+      o.onCameraTap;
+      o.onDeclineCallTap;
+      o.onMicrophoneTap;
+      o.participantsAvatarWidgetBuilder;
+      o.participantsDisplayNameWidgetBuilder;
+      o.style;
+    }
+    if (o is sv.StreamIncomingCallTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamIncomingCallThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamIncomingOutgoingCallTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamIncomingOutgoingCallThemeData) {
+      o.callingLabelTextStyle;
+      o.copyWith;
+      o.debugFillProperties;
+      o.lerp;
+      o.merge;
+      o.multipleParticipantAvatarTheme;
+      o.multipleParticipantTextStyle;
+      o.singleParticipantAvatarTheme;
+      o.singleParticipantTextStyle;
+    }
+    if (o is sv.StreamIncomingVideoQualityButton) {
+      o.call;
+      o.createState;
+      o.menuDirection;
+    }
+    if (o is sv.StreamIndividualRecordingSettings) {
+      o.mode;
+      o.outputTypes;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamIngressAudioEncodingOptions) {
+      o.bitrate;
+      o.channels;
+      o.enableDtx;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamIngressSettings) {
+      o.audioEncodingOptions;
+      o.enabled;
+      o.props;
+      o.toOpenDto;
+      o.videoEncodingOptions;
+    }
+    if (o is sv.StreamIngressSource) {
+      o.fps;
+      o.height;
+      o.props;
+      o.toOpenDto;
+      o.width;
+    }
+    if (o is sv.StreamIngressSourceFps) {
+      o.toOpenDto;
+      o.value;
+    }
+    if (o is sv.StreamIngressVideoEncodingOptions) {
+      o.layers;
+      o.props;
+      o.source;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamIngressVideoLayer) {
+      o.bitrate;
+      o.codec;
+      o.frameRateLimit;
+      o.maxDimension;
+      o.minDimension;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamInlineNotification) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamInlineNotificationProps) {
+      o.description;
+      o.icon;
+      o.showIcon;
+      o.title;
+      o.type;
+    }
+    if (o is sv.StreamInlineNotificationTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamInlineNotificationThemeData) {
+      o.canMerge;
+      o.constraints;
+      o.copyWith;
+      o.error;
+      o.info;
+      o.merge;
+      o.padding;
+      o.shape;
+      o.spacing;
+      o.success;
+      o.warning;
+    }
+    if (o is sv.StreamInlineNotificationThemeStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.descriptionTextStyle;
+      o.iconColor;
+      o.merge;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamIntrinsicBoundedCrossAxis) {
+      o.applyParentData;
+      o.debugTypicalAncestorWidgetClass;
+    }
+    if (o is sv.StreamIntrinsicFlex) {
+      o.clipBehavior;
+      o.createRenderObject;
+      o.crossAxisAlignment;
+      o.direction;
+      o.getEffectiveTextDirection;
+      o.mainAxisAlignment;
+      o.mainAxisSize;
+      o.spacing;
+      o.textBaseline;
+      o.textDirection;
+      o.updateRenderObject;
+      o.verticalDirection;
+    }
+    if (o is sv.StreamIntrinsicSizeCandidate) {
+      o.applyParentData;
+      o.debugTypicalAncestorWidgetClass;
+    }
+    if (o is sv.StreamLayoutButton) {
+      o.build;
+      o.layout;
+      o.layouts;
+      o.menuDirection;
+      o.onLayoutModeChanged;
+    }
+    if (o is sv.StreamLeaveCallButton) {
+      o.build;
+      o.call;
+      o.icon;
+      o.onLeaveCallTap;
+    }
+    if (o is sv.StreamLimitsSettings) {
+      o.maxDurationSeconds;
+      o.maxParticipants;
+      o.maxParticipantsExcludeOwner;
+      o.maxParticipantsExcludeRoles;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamLineHeight) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.normal;
+      o.relaxed;
+      o.tight;
+    }
+    if (o is sv.StreamListTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamListTileContainer) {
+      o.autofocus;
+      o.build;
+      o.child;
+      o.contentPadding;
+      o.enabled;
+      o.focusNode;
+      o.onLongPress;
+      o.onTap;
+      o.selected;
+    }
+    if (o is sv.StreamListTileProps) {
+      o.autofocus;
+      o.contentPadding;
+      o.description;
+      o.enabled;
+      o.focusNode;
+      o.leading;
+      o.onLongPress;
+      o.onTap;
+      o.selected;
+      o.subtitle;
+      o.subtitleTextStyle;
+      o.title;
+      o.titleTextStyle;
+      o.trailing;
+    }
+    if (o is sv.StreamListTileTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamListTileThemeData) {
+      o.backgroundColor;
+      o.canMerge;
+      o.contentPadding;
+      o.copyWith;
+      o.descriptionColor;
+      o.descriptionTextStyle;
+      o.iconColor;
+      o.iconSize;
+      o.merge;
+      o.minTileHeight;
+      o.overlayColor;
+      o.shape;
+      o.spacing;
+      o.subtitleColor;
+      o.subtitleTextStyle;
+      o.titleColor;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamLiveIndicator) {
+      o.build;
+      o.call;
+      o.style;
+    }
+    if (o is sv.StreamLiveIndicatorStyle) {
+      o.backstageBackgroundColor;
+      o.backstageForegroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.dotSize;
+      o.liveBackgroundColor;
+      o.liveForegroundColor;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.textStyle;
+    }
+    if (o is sv.StreamLiveIndicatorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamLiveIndicatorThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamLivestreamHosts) {
+      o.call;
+      o.callParticipantBuilder;
+      o.createState;
+      o.hosts;
+      o.layoutMode;
+      o.screenShareContentBuilder;
+      o.screenShareMode;
+      o.sort;
+    }
+    if (o is sv.StreamLivestreamTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamLivestreamThemeData) {
+      o.backstageButtonColor;
+      o.backstageCounterTextStyle;
+      o.backstageParticipantsTextStyle;
+      o.backstageTextStyle;
+      o.callStateButtonTextStyle;
+      o.contractIconTheme;
+      o.copyWith;
+      o.debugFillProperties;
+      o.durationTextStyle;
+      o.expandIconTheme;
+      o.hostsGridCrossAxisSpacing;
+      o.hostsGridMainAxisSpacing;
+      o.hostsGridPadding;
+      o.lerp;
+      o.liveButtonColor;
+      o.liveEndedRecordingsTextStyle;
+      o.liveEndedTextStyle;
+      o.merge;
+      o.participantCountTextStyle;
+      o.participantIconTheme;
+      o.pauseIconTheme;
+      o.playIconTheme;
+      o.playPauseIconSize;
+      o.speakerDisabledIconTheme;
+      o.speakerEnabledIconTheme;
+    }
+    if (o is sv.StreamLivestreamTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamLivestreamTileProps) {
+      o.call;
+      o.child;
+      o.copyWith;
+      o.includeAnonymousParticipants;
+      o.isFullscreen;
+      o.onFullscreenTapped;
+      o.showLiveIndicator;
+      o.showSpeakerphoneToggle;
+      o.showSpectatorsIndicator;
+      o.style;
+    }
+    if (o is sv.StreamLivestreamTileStyle) {
+      o.buttonSize;
+      o.canMerge;
+      o.copyWith;
+      o.leadingSpacing;
+      o.merge;
+      o.showLiveIndicator;
+      o.showSpeakerphoneToggle;
+      o.showSpectatorsIndicator;
+      o.toolbarPadding;
+      o.toolbarSpacing;
+      o.trailingSpacing;
+    }
+    if (o is sv.StreamLivestreamTileTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamLivestreamTileThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamLoadingSpinner) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamLoadingSpinnerProps) {
+      o.backgroundColor;
+      o.color;
+      o.size;
+      o.trackColor;
+      o.value;
+    }
+    if (o is sv.StreamLoadingSpinnerSize) {
+      o.strokeWidth;
+      o.value;
+      o.visualValue;
+    }
+    if (o is sv.StreamLobbyActions) {
+      o.controls;
+      o.settings;
+    }
+    if (o is sv.StreamLobbyCameraSelect) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyCameraSplitButton) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyCameraToggle) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyController) {
+      o.call;
+      o.cameraEnabled;
+      o.cameraError;
+      o.cameraMissing;
+      o.cameraTrack;
+      o.cameraUnavailable;
+      o.connectOptions;
+      o.currentUser;
+      o.devices = d;
+      o.devices;
+      o.dispose;
+      o.fetchError;
+      o.handOverTracks;
+      o.hasOpenedCamera;
+      o.hasOpenedMicrophone;
+      o.isOpeningCamera;
+      o.isOpeningMicrophone;
+      o.localParticipant;
+      o.microphoneEnabled;
+      o.microphoneError;
+      o.microphoneMissing;
+      o.microphoneTrack;
+      o.microphoneUnavailable;
+      o.participants;
+      o.reclaimTracks;
+      o.setCameraEnabled;
+      o.setMicrophoneEnabled;
+      o.setVideoFilter;
+      o.toggleCamera;
+      o.toggleMicrophone;
+      o.tracksHandedOver;
+      o.users;
+      o.videoFilter;
+    }
+    if (o is sv.StreamLobbyFooter) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamLobbyFooterProps) {
+      o.child;
+      o.copyWith;
+    }
+    if (o is sv.StreamLobbyHeader) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamLobbyHeaderProps) {
+      o.copyWith;
+      o.subtitle;
+      o.title;
+    }
+    if (o is sv.StreamLobbyMicrophoneSelect) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyMicrophoneSplitButton) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyMicrophoneToggle) {
+      o.build;
+    }
+    if (o is sv.StreamLobbyParticipantsButton) {
+      o.build;
+      o.onTap;
+    }
+    if (o is sv.StreamLobbyView) {
+      o.actions;
+      o.call;
+      o.controller;
+      o.createState;
+      o.footer;
+      o.joinButtonLabel;
+      o.joinEnabled;
+      o.onJoinCallPressed;
+      o.subtitle;
+      o.title;
+    }
+    if (o is sv.StreamLobbyViewStyle) {
+      o.canMerge;
+      o.compactPreviewAspectRatio;
+      o.copyWith;
+      o.expandedPreviewSize;
+      o.joinButtonWidth;
+      o.maxOverlaidControls;
+      o.merge;
+      o.previewTileStyle;
+    }
+    if (o is sv.StreamLobbyViewTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamLobbyViewThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamLocalFold) {
+      o.axis;
+      o.center;
+      o.clearance;
+      o.end;
+      o.extent;
+      o.fold;
+      o.gutter;
+      o.inset;
+      o.length;
+      o.posture;
+      o.size;
+      o.start;
+    }
+    if (o is sv.StreamLocalVideo) {
+      o.borderRadius;
+      o.build;
+      o.call;
+      o.child;
+      o.enableSnappingBehavior;
+      o.initialAlignment;
+      o.localVideoHeight;
+      o.localVideoPadding;
+      o.localVideoWidth;
+      o.participant;
+      o.participantBuilder;
+      o.shadowColor;
+      o.userAvatarTheme;
+    }
+    if (o is sv.StreamLocalVideoTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamLocalVideoThemeData) {
+      o.borderRadius;
+      o.copyWith;
+      o.debugFillProperties;
+      o.enableSnappingBehavior;
+      o.initialAlignment;
+      o.lerp;
+      o.localVideoHeight;
+      o.localVideoPadding;
+      o.localVideoWidth;
+      o.merge;
+      o.shadowColor;
+      o.userAvatarTheme;
+    }
+    if (o is sv.StreamLog) {
+      o.d;
+      o.e;
+      o.find;
+      o.finder = d;
+      o.i;
+      o.log;
+      o.logConditional;
+      o.logger = d;
+      o.priority = d;
+      o.v;
+      o.validator = d;
+      o.w;
+    }
+    if (o is sv.StreamLogConfig) {
+      o.filter;
+      o.handler;
+      o.priority;
+    }
+    if (o is sv.StreamLogFilter) {
+      o.isLoggable;
+    }
+    if (o is sv.StreamLogHandler) {
+      o.handle;
+    }
+    if (o is sv.StreamLogPriority) {
+      o < d;
+      o <= d;
+      o > d;
+      o >= d;
+      o.compareTo;
+      o.emoji;
+      o.label;
+      o.level;
+    }
+    if (o is sv.StreamLogRecord) {
+      o.error;
+      o.message;
+      o.priority;
+      o.sequenceNumber;
+      o.stackTrace;
+      o.tag;
+      o.time;
+    }
+    if (o is sv.StreamLogger) {
+      o.emoji;
+      o.log;
+      o.name;
+    }
+    if (o is sv.StreamMediaBadge) {
+      o.build;
+      o.duration;
+      o.durationFormat;
+      o.semanticsLabel;
+      o.type;
+    }
+    if (o is sv.StreamMediaDevicesController) {
+      o.audioInputs;
+      o.audioOutputs;
+      o.dispose;
+      o.enumerationError;
+      o.hasEnumerated;
+      o.onAudioInputSelected;
+      o.onAudioOutputSelected;
+      o.onVideoInputSelected;
+      o.refreshDevices;
+      o.selectAudioInput;
+      o.selectAudioOutput;
+      o.selectVideoInput;
+      o.selectedAudioInput;
+      o.selectedAudioOutput;
+      o.selectedVideoInput;
+      o.supportsAudioOutputSelection;
+      o.supportsSystemDefault;
+      o.videoInputs;
+    }
+    if (o is sv.StreamMediaViewer) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamMediaViewerProps) {
+      o.child;
+      o.footer;
+      o.header;
+      o.showChrome;
+    }
+    if (o is sv.StreamMediaViewerTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamMediaViewerThemeData) {
+      o.appBarStyle;
+      o.backgroundColor;
+      o.bottomAppBarStyle;
+      o.canMerge;
+      o.chromeAnimationDuration;
+      o.copyWith;
+      o.immersiveBackgroundColor;
+      o.merge;
+    }
+    if (o is sv.StreamMenuEntry) {
+      o.closeOnActivate;
+      o.label;
+      o.leading;
+      o.onSelected;
+      o.selected;
+      o.trailing;
+    }
+    if (o is sv.StreamMenuSection) {
+      o.collapsible;
+      o.content;
+      o.entries;
+      o.heading;
+      o.initiallyCollapsed;
+      o.isEmpty;
+    }
+    if (o is sv.StreamMicrophoneButton) {
+      o.build;
+      o.call;
+      o.devices;
+      o.disabledMicrophoneIcon;
+      o.enabledMicrophoneIcon;
+      o.localParticipant;
+      o.onError;
+      o.stopTrackOnMute;
+    }
+    if (o is sv.StreamMicrophoneSplitButton) {
+      o.build;
+      o.devices;
+      o.menuDirection;
+      o.onError;
+      o.stopTrackOnMute;
+    }
+    if (o is sv.StreamModalDialog) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamModalDialogFooterStyle) {
+      o.actionsSpacing;
+      o.canMerge;
+      o.copyWith;
+      o.expandActions;
+      o.merge;
+      o.padding;
+    }
+    if (o is sv.StreamModalDialogProps) {
+      o.actions;
+      o.constraints;
+      o.content;
+      o.contentPadding;
+      o.header;
+      o.semanticLabel;
+    }
+    if (o is sv.StreamModalDialogTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamModalDialogThemeData) {
+      o.backgroundColor;
+      o.barrierBlurSigma;
+      o.barrierColor;
+      o.canMerge;
+      o.constraints;
+      o.contentPadding;
+      o.copyWith;
+      o.elevation;
+      o.footerStyle;
+      o.insetPadding;
+      o.merge;
+      o.shadowColor;
+      o.shape;
+    }
+    if (o is sv.StreamModalHeader) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamModalHeaderProps) {
+      o.excludeHeaderSemantics;
+      o.leading;
+      o.onClose;
+      o.showCloseButton;
+      o.style;
+      o.subtitle;
+      o.title;
+      o.trailing;
+    }
+    if (o is sv.StreamModalHeaderStyle) {
+      o.actionsSpacing;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.subtitleTextStyle;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamModalHeaderTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamModalHeaderThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamModalWindow) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamModalWindowProps) {
+      o.collapsed;
+      o.constraints;
+      o.initialIndex;
+      o.onClose;
+      o.onTabChanged;
+      o.semanticLabel;
+      o.showCloseButton;
+      o.tabs;
+    }
+    if (o is sv.StreamModalWindowStyle) {
+      o.canMerge;
+      o.contentPadding;
+      o.copyWith;
+      o.merge;
+      o.navItemIconSize;
+      o.navItemMinHeight;
+      o.navItemSpacing;
+      o.navItemStyle;
+      o.sidebarBackgroundColor;
+      o.sidebarBorderColor;
+      o.sidebarPadding;
+      o.sidebarWidth;
+    }
+    if (o is sv.StreamModalWindowTab) {
+      o.builder;
+      o.icon;
+      o.label;
+      o.tooltip;
+    }
+    if (o is sv.StreamModalWindowTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamModalWindowThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamNetworkException) {
+      o.closeCode;
+      o.isCancelled;
+      o.isTimeout;
+      o.props;
+    }
+    if (o is sv.StreamNetworkImage) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamNetworkImageProps) {
+      o.alignment;
+      o.cacheHeight;
+      o.cacheKey;
+      o.cacheWidth;
+      o.color;
+      o.colorBlendMode;
+      o.errorBuilder;
+      o.excludeFromSemantics;
+      o.filterQuality;
+      o.fit;
+      o.height;
+      o.httpHeaders;
+      o.opacity;
+      o.placeholderBuilder;
+      o.retryListenable;
+      o.semanticLabel;
+      o.url;
+      o.width;
+    }
+    if (o is sv.StreamNoiceCancellingSettings) {
+      o.mode;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamOnlineIndicator) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamOnlineIndicatorProps) {
+      o.alignment;
+      o.child;
+      o.isOnline;
+      o.offset;
+      o.size;
+    }
+    if (o is sv.StreamOnlineIndicatorSize) {
+      o.value;
+    }
+    if (o is sv.StreamOnlineIndicatorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamOnlineIndicatorThemeData) {
+      o.backgroundOffline;
+      o.backgroundOnline;
+      o.borderColor;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.size;
+    }
+    if (o is sv.StreamOutgoingCallContent) {
+      o.call;
+      o.callBackgroundWidgetBuilder;
+      o.controller;
+      o.createState;
+      o.onCameraTap;
+      o.onCancelCallTap;
+      o.onMicrophoneTap;
+      o.participantsAvatarWidgetBuilder;
+      o.participantsDisplayNameWidgetBuilder;
+      o.style;
+    }
+    if (o is sv.StreamOutgoingCallTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamOutgoingCallThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamParticipantFoldDetails) {
+      o.foldBounds;
+      o.layoutSize;
+      o.otherSideCount;
+      o.otherSideSize;
+      o.posture;
+      o.reportedExtent;
+      o.side;
+    }
+    if (o is sv.StreamParticipantFoldSplitDetails) {
+      o.count;
+      o.crossAxisSpacing;
+      o.endSize;
+      o.foldBounds;
+      o.mainAxisSpacing;
+      o.maxExtraTilesOnSmallerSide;
+      o.maxTileAspectRatio;
+      o.minTileSize;
+      o.posture;
+      o.reportedExtent;
+      o.screenSize;
+      o.sideDetails;
+      o.startSize;
+    }
+    if (o is sv.StreamParticipantGridArrangement) {
+      o.columns;
+      o.rows;
+      o.tileSize;
+    }
+    if (o is sv.StreamParticipantGridDetails) {
+      o.box;
+      o.count;
+      o.crossAxisSpacing;
+      o.fold;
+      o.mainAxisSpacing;
+      o.maxTileAspectRatio;
+      o.screenSize;
+    }
+    if (o is sv.StreamParticipantLabel) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamParticipantLabelProps) {
+      o.copyWith;
+      o.isAudioEnabled;
+      o.isSpeaking;
+      o.isTrackPaused;
+      o.isVideoEnabled;
+      o.name;
+      o.showName;
+      o.style;
+    }
+    if (o is sv.StreamParticipantLabelStyle) {
+      o.audioIndicatorBackgroundColor;
+      o.audioIndicatorBorderRadius;
+      o.audioIndicatorIconSize;
+      o.audioIndicatorSize;
+      o.backgroundColor;
+      o.blurSigma;
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.indicatorSpacing;
+      o.maxWidth;
+      o.merge;
+      o.microphoneIconSize;
+      o.microphoneOffColor;
+      o.minHeight;
+      o.minNameWidth;
+      o.nameTextStyle;
+      o.padding;
+      o.showAudioIndicator;
+      o.showVideoOffIcon;
+      o.spacing;
+      o.speakingColor;
+      o.videoOffIconColor;
+      o.videoOffIconSize;
+      o.videoPausedColor;
+      o.videoPausedIconSize;
+    }
+    if (o is sv.StreamParticipantLabelTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamParticipantLabelThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamParticipantPlaceholder) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamParticipantPlaceholderProps) {
+      o.call;
+      o.copyWith;
+      o.participant;
+      o.style;
+    }
+    if (o is sv.StreamParticipantPlaceholderStyle) {
+      o.avatarTheme;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+    }
+    if (o is sv.StreamParticipantTile) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamParticipantTileAction) {
+      o.enabled;
+      o.icon;
+      o.isDestructive;
+      o.label;
+      o.onPressed;
+    }
+    if (o is sv.StreamParticipantTileChrome) {
+      o.carriesTopToolbar;
+      o.isBare;
+      o.isCompact;
+      o.isFull;
+      o.isMinimal;
+      o.showsConnectionQuality;
+      o.showsLabel;
+      o.showsLabelExtras;
+    }
+    if (o is sv.StreamParticipantTileChromeDetails) {
+      o.participant;
+      o.size;
+    }
+    if (o is sv.StreamParticipantTileChromePolicy) {
+      o.resolve;
+    }
+    if (o is sv.StreamParticipantTileProps) {
+      o.actionsBuilder;
+      o.call;
+      o.chrome;
+      o.copyWith;
+      o.onSizeChanged;
+      o.participant;
+      o.rendererScopePrefix;
+      o.showConnectionQualityIndicator;
+      o.showParticipantLabel;
+      o.showReaction;
+      o.showSpeakerBorder;
+      o.size;
+      o.style;
+      o.videoFit;
+      o.videoPlaceholderBuilder;
+      o.videoRendererBuilder;
+    }
+    if (o is sv.StreamParticipantTileStyle) {
+      o.backgroundColor;
+      o.border;
+      o.borderRadius;
+      o.canMerge;
+      o.connectionQualityIndicatorStyle;
+      o.copyWith;
+      o.labelStyle;
+      o.merge;
+      o.moreButtonStyle;
+      o.placeholderStyle;
+      o.reactionInset;
+      o.reactionSize;
+      o.showConnectionQualityIndicator;
+      o.showMoreButton;
+      o.showParticipantLabel;
+      o.showReaction;
+      o.showSpeakerBorder;
+      o.speakingBorder;
+      o.toolbarPadding;
+      o.toolbarSpacing;
+      o.topToolbarPadding;
+      o.videoFit;
+    }
+    if (o is sv.StreamParticipantTileStyleDetails) {
+      o.chrome;
+      o.participant;
+      o.size;
+    }
+    if (o is sv.StreamParticipantTileTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamParticipantTileThemeData) {
+      o.canMerge;
+      o.chromePolicy;
+      o.copyWith;
+      o.merge;
+      o.style;
+      o.styleResolver;
+    }
+    if (o is sv.StreamParticipantVideo) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamParticipantVideoProps) {
+      o.call;
+      o.copyWith;
+      o.onSizeChanged;
+      o.participant;
+      o.placeholderBuilder;
+      o.rendererScopePrefix;
+      o.videoFit;
+      o.videoTrackType;
+    }
+    if (o is sv.StreamParticipantsButton) {
+      o.build;
+      o.onTap;
+    }
+    if (o is sv.StreamPictureInPictureAndroidView) {
+      o.call;
+      o.configuration;
+      o.createState;
+    }
+    if (o is sv.StreamPictureInPictureStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.tileStyle;
+    }
+    if (o is sv.StreamPictureInPictureTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamPictureInPictureThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamPictureInPictureUiKitView) {
+      o.call;
+      o.configuration;
+      o.createState;
+      o.participantSort;
+      o.pictureInPictureConfiguration;
+    }
+    if (o is sv.StreamPictureInPictureWebController) {
+      o.close;
+      o.isOpen;
+      o.isOpenFor;
+      o.isSupported;
+      o.open;
+      o.openFor;
+    }
+    if (o is sv.StreamPictureInPictureWebView) {
+      o.call;
+      o.child;
+      o.configuration;
+      o.createState;
+    }
+    if (o is sv.StreamPinsUpdatedEvent) {
+      o.pins;
+      o.props;
+    }
+    if (o is sv.StreamPlaybackSpeed) {
+      o.label;
+      o.next;
+      o.speed;
+    }
+    if (o is sv.StreamPlaybackSpeedToggle) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamPlaybackSpeedToggleProps) {
+      o.onChanged;
+      o.style;
+      o.value;
+    }
+    if (o is sv.StreamPlaybackSpeedToggleStyle) {
+      o.backgroundColor;
+      o.borderColor;
+      o.canMerge;
+      o.copyWith;
+      o.elevation;
+      o.foregroundColor;
+      o.maximumSize;
+      o.merge;
+      o.minimumSize;
+      o.overlayColor;
+      o.padding;
+      o.shape;
+      o.tapTargetSize;
+      o.textStyle;
+    }
+    if (o is sv.StreamPlaybackSpeedToggleTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamPlaybackSpeedToggleThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamProgressBar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamProgressBarProps) {
+      o.borderRadius;
+      o.fillColor;
+      o.minHeight;
+      o.trackColor;
+      o.value;
+    }
+    if (o is sv.StreamProgressBarStyle) {
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.fillColor;
+      o.merge;
+      o.minHeight;
+      o.trackColor;
+    }
+    if (o is sv.StreamProgressBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamProgressBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamRadioButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamRadioButtonProps) {
+      o.autofocus;
+      o.enabled;
+      o.focusNode;
+      o.semanticLabel;
+      o.size;
+      o.toggleable;
+      o.value;
+    }
+    if (o is sv.StreamRadioButtonSize) {
+      o.diameter;
+      o.indicatorDiameter;
+    }
+    if (o is sv.StreamRadioButtonStyle) {
+      o.backgroundColor;
+      o.canMerge;
+      o.copyWith;
+      o.indicatorColor;
+      o.merge;
+      o.overlayColor;
+      o.side;
+      o.size;
+    }
+    if (o is sv.StreamRadioButtonTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamRadioButtonThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamRadioIndicator) {
+      o.build;
+      o.enabled;
+      o.selected;
+      o.size;
+    }
+    if (o is sv.StreamRadius) {
+      o.canMerge;
+      o.copyWith;
+      o.lg;
+      o.max;
+      o.md;
+      o.merge;
+      o.none;
+      o.sm;
+      o.xl;
+      o.xs;
+      o.xxl;
+      o.xxs;
+      o.xxxl;
+      o.xxxxl;
+    }
+    if (o is sv.StreamRawRecordingSettings) {
+      o.audioOnly;
+      o.mode;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamRecordingButton) {
+      o.build;
+      o.call;
+      o.disabledRecordingIcon;
+      o.enabledRecordingIcon;
+    }
+    if (o is sv.StreamRecordingSettings) {
+      o.audioOnly;
+      o.mode;
+      o.props;
+      o.quality;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamRecordingsSettings) {
+      o.call;
+      o.createState;
+      o.onDownload;
+    }
+    if (o is sv.StreamRemoveControl) {
+      o.build;
+      o.onPressed;
+      o.semanticLabel;
+      o.tapTargetSize;
+      o.visualDensity;
+    }
+    if (o is sv.StreamRetryBadge) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamRetryBadgeProps) {
+      o.size;
+    }
+    if (o is sv.StreamRetryBadgeSize) {
+      o.iconSize;
+      o.value;
+    }
+    if (o is sv.StreamRingSettings) {
+      o.autoCancelTimeout;
+      o.autoRejectTimeout;
+      o.missedCallTimeout;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamRingingCallStyle) {
+      o.avatarGroupSize;
+      o.avatarTheme;
+      o.backgroundColor;
+      o.blurSigma;
+      o.canMerge;
+      o.contentSpacing;
+      o.controlsPadding;
+      o.controlsSpacing;
+      o.copyWith;
+      o.merge;
+      o.scrimColor;
+      o.secondaryControlsSpacing;
+      o.statusTextStyle;
+      o.titleSpacing;
+      o.titleTextStyle;
+    }
+    if (o is sv.StreamRingingCameraController) {
+      o.call;
+      o.cameraEnabled;
+      o.cameraError;
+      o.cameraTrack;
+      o.dispose;
+      o.microphoneEnabled;
+      o.setCameraEnabled;
+      o.setMicrophoneEnabled;
+      o.toggleCamera;
+      o.toggleMicrophone;
+    }
+    if (o is sv.StreamRtmpBroadcastRequest) {
+      o.name;
+      o.props;
+      o.quality;
+      o.streamKey;
+      o.streamUrl;
+      o.stringify;
+    }
+    if (o is sv.StreamRtmpSettings) {
+      o.enabled;
+      o.props;
+      o.quality;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamSafeArea) {
+      o.bottom;
+      o.build;
+      o.child;
+      o.debugFillProperties;
+      o.left;
+      o.maintainBottomViewPadding;
+      o.margin;
+      o.minimum;
+      o.right;
+      o.top;
+    }
+    if (o is sv.StreamScaffold) {
+      o.appBar;
+      o.appBarSurfaceStyle;
+      o.backgroundColor;
+      o.body;
+      o.bottom;
+      o.bottomAccessory;
+      o.bottomSurfaceStyle;
+      o.build;
+      o.drawer;
+      o.drawerBarrierDismissible;
+      o.drawerDragStartBehavior;
+      o.drawerEdgeDragWidth;
+      o.drawerEnableOpenDragGesture;
+      o.drawerScrimColor;
+      o.endDrawer;
+      o.endDrawerEnableOpenDragGesture;
+      o.onDrawerChanged;
+      o.onEndDrawerChanged;
+      o.resizeToAvoidBottomInset;
+      o.restorationId;
+    }
+    if (o is sv.StreamScreenShareButton) {
+      o.build;
+      o.call;
+      o.desktopScreenPickerType;
+      o.desktopScreenSelectorBuilder;
+      o.disabledScreenShareIcon;
+      o.enabledScreenShareIcon;
+      o.localParticipant;
+      o.screenShareConstraints;
+      o.screenSharingNotificationOptionsBuilder;
+    }
+    if (o is sv.StreamScreenShareSettings) {
+      o.enabled;
+      o.props;
+      o.targetResolution;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamScreenSize) {
+      o.isLarge;
+      o.isMedium;
+      o.isSmall;
+    }
+    if (o is sv.StreamSelectInput) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamSelectInputProps) {
+      o.autofocus;
+      o.focusNode;
+      o.helperState;
+      o.helperText;
+      o.hintText;
+      o.isOpen;
+      o.labelText;
+      o.leading;
+      o.onPressed;
+      o.semanticLabel;
+      o.style;
+      o.valueText;
+    }
+    if (o is sv.StreamSelectInputStyle) {
+      o.border;
+      o.borderRadius;
+      o.canMerge;
+      o.contentPadding;
+      o.copyWith;
+      o.fillColor;
+      o.focusRing;
+      o.helperPadding;
+      o.hintStyle;
+      o.hoverRing;
+      o.iconColor;
+      o.iconSize;
+      o.labelPadding;
+      o.labelStyle;
+      o.merge;
+      o.textStyle;
+    }
+    if (o is sv.StreamSelectInputTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSelectInputThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamSemanticsTransitionAnnouncer) {
+      o.assertiveness;
+      o.child;
+      o.createState;
+      o.listenable;
+      o.resolveMessage;
+      o.snapshot;
+    }
+    if (o is sv.StreamSessionSettings) {
+      o.inactivityTimeoutSeconds;
+      o.props;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamSheet) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.build;
+      o.child;
+      o.clipBehavior;
+      o.constraints;
+      o.elevation;
+      o.shadowColor;
+      o.shape;
+      o.surfaceTintColor;
+    }
+    if (o is sv.StreamSheetDragHandle) {
+      o.build;
+    }
+    if (o is sv.StreamSheetHeader) {
+      o.build;
+      o.preferredSize;
+      o.props;
+    }
+    if (o is sv.StreamSheetHeaderProps) {
+      o.automaticallyImplyLeading;
+      o.excludeHeaderSemantics;
+      o.leading;
+      o.primary;
+      o.style;
+      o.subtitle;
+      o.title;
+      o.trailing;
+    }
+    if (o is sv.StreamSheetHeaderStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.leadingStyle;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.subtitleTextStyle;
+      o.titleTextStyle;
+      o.trailingStyle;
+    }
+    if (o is sv.StreamSheetHeaderTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSheetHeaderThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamSheetRoute) {
+      o.anchorPoint;
+      o.backgroundColor;
+      o.barrierColor;
+      o.barrierDismissible;
+      o.barrierLabel;
+      o.barrierOnTapHint;
+      o.borderRadius;
+      o.buildModalBarrier;
+      o.buildPage;
+      o.buildTransitions;
+      o.builder;
+      o.canTransitionTo;
+      o.capturedThemes;
+      o.clipBehavior;
+      o.constraints;
+      o.elevation;
+      o.enableDrag;
+      o.isDismissible;
+      o.isStacked;
+      o.maintainState;
+      o.onDragEnd;
+      o.onDragStart;
+      o.opaque;
+      o.parentSheet;
+      o.semanticsDismissible;
+      o.shape;
+      o.showDragHandle;
+      o.topPaddingFor;
+      o.transitionDuration;
+    }
+    if (o is sv.StreamSheetTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSheetThemeData) {
+      o.backgroundColor;
+      o.barrierColor;
+      o.borderRadius;
+      o.canMerge;
+      o.clipBehavior;
+      o.constraints;
+      o.copyWith;
+      o.dragHandleColor;
+      o.dragHandleSize;
+      o.elevation;
+      o.merge;
+      o.shadowColor;
+      o.shape;
+      o.showDragHandle;
+      o.surfaceTintColor;
+    }
+    if (o is sv.StreamSheetTransition) {
+      o.child;
+      o.createState;
+      o.isStacked;
+      o.linearTransition;
+      o.primaryRouteAnimation;
+      o.secondaryRouteAnimation;
+      o.topPadding;
+    }
+    if (o is sv.StreamSkeletonBox) {
+      o.borderRadius;
+      o.build;
+      o.color;
+      o.height;
+      o.shape;
+      o.width;
+    }
+    if (o is sv.StreamSkeletonLoading) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamSkeletonLoadingProps) {
+      o.baseColor;
+      o.child;
+      o.direction;
+      o.enabled;
+      o.highlightColor;
+      o.period;
+    }
+    if (o is sv.StreamSkeletonLoadingTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSkeletonLoadingThemeData) {
+      o.baseColor;
+      o.canMerge;
+      o.copyWith;
+      o.highlightColor;
+      o.merge;
+      o.period;
+    }
+    if (o is sv.StreamSnackbar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamSnackbarAction) {
+      o.label;
+      o.onPressed;
+    }
+    if (o is sv.StreamSnackbarController) {
+      o.close;
+      o.closed;
+    }
+    if (o is sv.StreamSnackbarHost) {
+      o.createState;
+      o.messenger;
+    }
+    if (o is sv.StreamSnackbarMessenger) {
+      o.clearSnackbars;
+      o.currentController;
+      o.currentSnackbar;
+      o.dispose;
+      o.hideCurrent;
+      o.removeCurrent;
+      o.show;
+    }
+    if (o is sv.StreamSnackbarPopup) {
+      o.child;
+      o.createState;
+      o.externalMessenger;
+      o.placement;
+    }
+    if (o is sv.StreamSnackbarProps) {
+      o.action;
+      o.dismissDirection;
+      o.duration;
+      o.message;
+      o.onVisible;
+      o.variant;
+    }
+    if (o is sv.StreamSnackbarScope) {
+      o.child;
+      o.createState;
+      o.externalMessenger;
+    }
+    if (o is sv.StreamSnackbarStyle) {
+      o.actionStyle;
+      o.backgroundColor;
+      o.canMerge;
+      o.constraints;
+      o.copyWith;
+      o.dismissDirection;
+      o.elevation;
+      o.foregroundColor;
+      o.margin;
+      o.merge;
+      o.padding;
+      o.shape;
+      o.side;
+      o.textStyle;
+    }
+    if (o is sv.StreamSnackbarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSnackbarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamSpacing) {
+      o.canMerge;
+      o.copyWith;
+      o.lg;
+      o.md;
+      o.merge;
+      o.none;
+      o.sm;
+      o.xl;
+      o.xs;
+      o.xxl;
+      o.xxs;
+      o.xxxl;
+      o.xxxs;
+    }
+    if (o is sv.StreamSpeakerphoneButton) {
+      o.call;
+      o.createState;
+      o.disabledSpeakerphoneIcon;
+      o.enabledSpeakerphoneIcon;
+    }
+    if (o is sv.StreamSpectatorsIndicator) {
+      o.build;
+      o.call;
+      o.includeAnonymousParticipants;
+      o.style;
+    }
+    if (o is sv.StreamSpectatorsIndicatorStyle) {
+      o.backgroundColor;
+      o.borderRadius;
+      o.canMerge;
+      o.copyWith;
+      o.iconColor;
+      o.iconSize;
+      o.merge;
+      o.padding;
+      o.spacing;
+      o.textStyle;
+    }
+    if (o is sv.StreamSpectatorsIndicatorTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSpectatorsIndicatorThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamSplitButton) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamSplitButtonProps) {
+      o.leadingIcon;
+      o.leadingTooltip;
+      o.onLeadingPressed;
+      o.onTrailingPressed;
+      o.themeStyle;
+      o.trailingIcon;
+      o.trailingTooltip;
+      o.variant;
+    }
+    if (o is sv.StreamSplitButtonStyle) {
+      o.buttonStyle;
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.separatorColor;
+      o.separatorHeight;
+      o.separatorThickness;
+    }
+    if (o is sv.StreamSplitButtonTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSplitButtonThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.destructive;
+      o.merge;
+      o.regular;
+      o.styleOf;
+    }
+    if (o is sv.StreamStepper) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamStepperProps) {
+      o.max;
+      o.min;
+      o.onChanged;
+      o.semanticLabel;
+      o.style;
+      o.value;
+    }
+    if (o is sv.StreamStepperStyle) {
+      o.buttonStyle;
+      o.canMerge;
+      o.copyWith;
+      o.inputStyle;
+      o.merge;
+      o.spacing;
+    }
+    if (o is sv.StreamStepperTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamStepperThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamSurfaceStyle) {
+      o.isFloating;
+    }
+    if (o is sv.StreamSwitch) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamSwitchProps) {
+      o.onChanged;
+      o.semanticLabel;
+      o.style;
+      o.value;
+    }
+    if (o is sv.StreamSwitchStyle) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.overlayColor;
+      o.thumbColor;
+      o.trackColor;
+      o.trackOutlineColor;
+      o.trackOutlineWidth;
+    }
+    if (o is sv.StreamSwitchTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamSwitchThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamTabBar) {
+      o.build;
+      o.preferredSize;
+      o.props;
+    }
+    if (o is sv.StreamTabBarItem) {
+      o.enabled;
+      o.icon;
+      o.label;
+    }
+    if (o is sv.StreamTabBarProps) {
+      o.onTap;
+      o.selectedIndex;
+      o.tabs;
+    }
+    if (o is sv.StreamTabBarTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamTabBarThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.dividerColor;
+      o.dividerHeight;
+      o.foregroundColor;
+      o.indicatorColor;
+      o.indicatorWeight;
+      o.labelPadding;
+      o.labelStyle;
+      o.merge;
+      o.overlayColor;
+      o.overlaySide;
+      o.spacing;
+    }
+    if (o is sv.StreamTapTargetPadding) {
+      o.alignment;
+      o.createRenderObject;
+      o.minSize;
+      o.updateRenderObject;
+    }
+    if (o is sv.StreamTargetResolution) {
+      o.bitrate;
+      o.height;
+      o.props;
+      o.toOpenDto;
+      o.toVideoParams;
+      o.width;
+    }
+    if (o is sv.StreamTextInput) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamTextInputProps) {
+      o.autocorrect;
+      o.autofocus;
+      o.controller;
+      o.enabled;
+      o.focusNode;
+      o.helperState;
+      o.helperText;
+      o.hintText;
+      o.initialValue;
+      o.inputFormatters;
+      o.keyboardType;
+      o.labelText;
+      o.leading;
+      o.maxLength;
+      o.maxLines;
+      o.minLines;
+      o.onChanged;
+      o.onEditingComplete;
+      o.onSubmitted;
+      o.onTap;
+      o.readOnly;
+      o.semanticLabel;
+      o.style;
+      o.textAlign;
+      o.textAlignVertical;
+      o.textCapitalization;
+      o.textInputAction;
+      o.trailing;
+    }
+    if (o is sv.StreamTextInputStyle) {
+      o.border;
+      o.borderRadius;
+      o.canMerge;
+      o.constraints;
+      o.contentPadding;
+      o.copyWith;
+      o.cursorColor;
+      o.cursorErrorColor;
+      o.cursorHeight;
+      o.cursorRadius;
+      o.cursorWidth;
+      o.errorBorder;
+      o.fillColor;
+      o.focusBorder;
+      o.helperAffinity;
+      o.helperErrorStyle;
+      o.helperIconSize;
+      o.helperInfoStyle;
+      o.helperMaxLines;
+      o.helperSuccessStyle;
+      o.hintStyle;
+      o.iconColor;
+      o.iconSize;
+      o.labelStyle;
+      o.merge;
+      o.textStyle;
+    }
+    if (o is sv.StreamTextInputTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamTextInputThemeData) {
+      o.canMerge;
+      o.copyWith;
+      o.merge;
+      o.style;
+    }
+    if (o is sv.StreamTextTheme) {
+      o.body;
+      o.bodyBold;
+      o.bodyItalic;
+      o.captionBold;
+      o.copyWith;
+      o.footnote;
+      o.footnoteBold;
+      o.footnoteItalic;
+      o.lerp;
+      o.merge;
+      o.tabBar;
+      o.title1;
+      o.title3;
+      o.title3Bold;
+    }
+    if (o is sv.StreamTheme) {
+      o.adaptiveMenuAnchorTheme;
+      o.appBarTheme;
+      o.applyPlatform;
+      o.audioWaveformTheme;
+      o.avatarTheme;
+      o.badgeCountTheme;
+      o.badgeNotificationTheme;
+      o.bannerTheme;
+      o.bottomAppBarTheme;
+      o.bottomNavBarTheme;
+      o.boxShadow;
+      o.brightness;
+      o.buttonTheme;
+      o.checkboxTheme;
+      o.colorScheme;
+      o.commandChipTheme;
+      o.contextMenuActionTheme;
+      o.contextMenuAnchorTheme;
+      o.contextMenuHeadingTheme;
+      o.contextMenuTheme;
+      o.copyWith;
+      o.elevation;
+      o.emojiButtonTheme;
+      o.emojiChipTheme;
+      o.emptyStateTheme;
+      o.errorBadgeTheme;
+      o.icons;
+      o.inlineNotificationTheme;
+      o.jumpToUnreadButtonTheme;
+      o.lerp;
+      o.listTileTheme;
+      o.mediaViewerTheme;
+      o.messageComposerAttachmentTheme;
+      o.messageComposerEditMessageAttachmentTheme;
+      o.messageComposerFileAttachmentTheme;
+      o.messageComposerLinkPreviewAttachmentTheme;
+      o.messageComposerMediaAttachmentTheme;
+      o.messageComposerReplyAttachmentTheme;
+      o.messageComposerUnsupportedAttachmentTheme;
+      o.messageItemTheme;
+      o.modalDialogTheme;
+      o.modalHeaderTheme;
+      o.modalWindowTheme;
+      o.onlineIndicatorTheme;
+      o.playbackSpeedToggleTheme;
+      o.progressBarTheme;
+      o.radioButtonTheme;
+      o.radius;
+      o.reactionPickerTheme;
+      o.reactionsTheme;
+      o.selectInputTheme;
+      o.sheetHeaderTheme;
+      o.sheetTheme;
+      o.skeletonLoadingTheme;
+      o.snackbarTheme;
+      o.spacing;
+      o.splitButtonTheme;
+      o.stepperTheme;
+      o.surfaceStyle;
+      o.switchTheme;
+      o.tabBarTheme;
+      o.textInputTheme;
+      o.textTheme;
+      o.typingIndicatorDotsTheme;
+      o.typography;
+    }
+    if (o is sv.StreamToolbar) {
+      o.build;
+      o.leading;
+      o.middle;
+      o.padding;
+      o.spacing;
+      o.trailing;
+    }
+    if (o is sv.StreamToolbarButton) {
+      o.autofocus;
+      o.build;
+      o.child;
+      o.iconLeft;
+      o.iconRight;
+      o.isSelected;
+      o.onPressed;
+      o.size;
+      o.style;
+      o.themeStyle;
+      o.tooltip;
+      o.type;
+    }
+    if (o is sv.StreamToolbarScope) {
+      o.surfaceStyle;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamTranscriptionMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.StreamTranscriptionSettings) {
+      o.closedCaptionMode;
+      o.language;
+      o.props;
+      o.toOpenDto;
+      o.transcriptionMode;
+    }
+    if (o is sv.StreamTypingIndicatorDots) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamTypingIndicatorDotsProps) {
+      o.color;
+      o.dotSize;
+      o.period;
+      o.semanticsLabel;
+      o.spacing;
+    }
+    if (o is sv.StreamTypingIndicatorDotsTheme) {
+      o.data;
+      o.updateShouldNotify;
+      o.wrap;
+    }
+    if (o is sv.StreamTypingIndicatorDotsThemeData) {
+      o.canMerge;
+      o.color;
+      o.copyWith;
+      o.dotSize;
+      o.merge;
+      o.period;
+      o.spacing;
+    }
+    if (o is sv.StreamTypography) {
+      o.canMerge;
+      o.copyWith;
+      o.fontSize;
+      o.fontWeight;
+      o.lineHeight;
+      o.merge;
+    }
+    if (o is sv.StreamUnicodeEmoji) {
+      o.emoji;
+    }
+    if (o is sv.StreamUserAvatar) {
+      o.build;
+      o.props;
+    }
+    if (o is sv.StreamUserAvatarProps) {
+      o.copyWith;
+      o.onLongPress;
+      o.onTap;
+      o.user;
+    }
+    if (o is sv.StreamUserAvatarTheme) {
+      o.data;
+      o.updateShouldNotify;
+    }
+    if (o is sv.StreamUserAvatarThemeData) {
+      o.borderRadius;
+      o.constraints;
+      o.copyWith;
+      o.debugFillProperties;
+      o.initialsBackground;
+      o.initialsTextStyle;
+      o.lerp;
+      o.merge;
+      o.selectionColor;
+      o.selectionThickness;
+    }
+    if (o is sv.StreamVideo) {
+      o.activeCall;
+      o.activeCalls;
+      o.addDevice;
+      o.apiKey;
+      o.clientEventReporter;
+      o.connect;
+      o.consumeAndAcceptActiveCall;
+      o.consumeIncomingCall;
+      o.currentUser;
+      o.currentUserType;
+      o.debugHandleCoordinatorEvent;
+      o.deviceSupportsAdvancedAudioProcessing;
+      o.disconnect;
+      o.dispose;
+      o.disposeAfterResolvingRinging;
+      o.events;
+      o.getCallRingingState;
+      o.getDevices;
+      o.handleRingingFlowNotifications;
+      o.isAudioProcessingEnabled;
+      o.isAudioProcessorConfigured;
+      o.isCallAcceptedOnThisDevice;
+      o.listRecordings;
+      o.listenActiveCall;
+      o.listenActiveCalls;
+      o.makeCall;
+      o.observeCallAcceptRingingEvent;
+      o.observeCallDeclinedRingingEvent;
+      o.observeCallEndedRingingEvent;
+      o.observeCallIncomingRingingEvent;
+      o.observeCoreRingingEvents;
+      o.observeCoreRingingEventsForBackground;
+      o.onRingingEvent;
+      o.options;
+      o.prepareToAccept;
+      o.pushNotificationManager = d;
+      o.pushNotificationManager;
+      o.queryCalls;
+      o.ready = d;
+      o.ready;
+      o.removeDevice;
+      o.ringing;
+      o.setAudioProcessingEnabled;
+      o.setsUpMedia;
+      o.state;
+      o.verifyDisplayedIncomingCalls;
+      o.webrtcInitialized;
+    }
+    if (o is sv.StreamVideoBackground) {
+      o.image;
+    }
+    if (o is sv.StreamVideoEffect) {
+      o.id;
+      o.label;
+      o.onSelected;
+    }
+    if (o is sv.StreamVideoEvent) {
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.StreamVideoException) {
+      o.message;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.StreamVideoExceptionWithCause) {
+      o.cause;
+      o.props;
+    }
+    if (o is sv.StreamVideoFilter) {
+      o.icon;
+    }
+    if (o is sv.StreamVideoOptions) {
+      o.allowMultipleActiveCalls;
+      o.audioConfigurationPolicy;
+      o.audioProcessor;
+      o.autoConnect;
+      o.clientEventsReportingEnabled;
+      o.coordinatorRpcUrl;
+      o.coordinatorWsUrl;
+      o.defaultCallPreferences;
+      o.hlsPlayerFactory;
+      o.includeUserDetailsForAutoConnect;
+      o.keepConnectionsAliveWhenInBackground;
+      o.latencySettings;
+      o.logHandlerFunction;
+      o.logPriority;
+      o.multiCallAudioPolicy;
+      o.muteAudioWhenInBackground;
+      o.muteVideoWhenInBackground;
+      o.networkMonitorSettings;
+      o.resolvedRingingAudioConfigurationPolicy;
+      o.retryPolicy;
+      o.ringStatePolling;
+      o.ringingAudioConfigurationPolicy;
+      o.sdpPolicy;
+    }
+    if (o is sv.StreamVideoPlatform) {
+      o.appLifecycleStates;
+      o.batteryLevel;
+      o.connectivityChanges;
+      o.environment;
+      o.isInBatterySaveMode;
+      o.printLine;
+      o.screenDimension;
+      o.thermalStatus;
+      o.thermalStatusChanges;
+    }
+    if (o is sv.StreamVideoPlayIndicator) {
+      o.build;
+      o.isPlaying;
+      o.size;
+    }
+    if (o is sv.StreamVideoPlayIndicatorSize) {
+      o.dimension;
+      o.iconSize;
+    }
+    if (o is sv.StreamVideoQuality) {
+      o.alias;
+    }
+    if (o is sv.StreamVideoRenderer) {
+      o.build;
+      o.call;
+      o.onSizeChanged;
+      o.participant;
+      o.persistTrackIfNotVisible;
+      o.placeholderBuilder;
+      o.rendererScopePrefix;
+      o.videoFit;
+      o.videoTrackType;
+    }
+    if (o is sv.StreamVideoSettings) {
+      o.cameraDefaultOn;
+      o.cameraFacing;
+      o.enabled;
+      o.props;
+      o.targetResolution;
+      o.toOpenDto;
+    }
+    if (o is sv.StreamVideoTheme) {
+      o.callAppBarTheme;
+      o.callBadgeTheme;
+      o.callButtonBadgeTheme;
+      o.callContentTheme;
+      o.callControlBarTheme;
+      o.callControlsTheme;
+      o.callDurationBadgeTheme;
+      o.callLatencyBadgeTheme;
+      o.callParticipantTheme;
+      o.callParticipantsBadgeTheme;
+      o.callParticipantsGridTheme;
+      o.callParticipantsSpotlightTheme;
+      o.colorTheme;
+      o.connectionQualityIndicatorTheme;
+      o.copyWith;
+      o.desktopScreenShareSelectorTheme;
+      o.floatingParticipantTileTheme;
+      o.incomingCallContentTheme;
+      o.incomingCallTheme;
+      o.lerp;
+      o.liveIndicatorTheme;
+      o.livestreamTheme;
+      o.livestreamTileTheme;
+      o.lobbyViewTheme;
+      o.localVideoTheme;
+      o.merge;
+      o.outgoingCallContentTheme;
+      o.outgoingCallTheme;
+      o.participantLabelTheme;
+      o.participantTileTheme;
+      o.pictureInPictureTheme;
+      o.spectatorsIndicatorTheme;
+      o.textTheme;
+      o.userAvatarTheme;
+    }
+    if (o is sv.StreamVisibility) {
+      o.apply;
+    }
+    if (o is sv.StreamWaitingForParticipants) {
+      o.build;
+    }
+    if (o is sv.StreamWebSocketClient) {
+      o.connect;
+      o.connectionState;
+      o.disconnect;
+      o.dispose;
+      o.events;
+      o.onClose;
+      o.onError;
+      o.onMessage;
+      o.onOpen;
+      o.onPingRequested;
+      o.onUnhealthy;
+      o.optionsBuilder;
+      o.optionsProvider;
+      o.pingRequestBuilder;
+      o.send;
+    }
+    if (o is sv.StreamWebSocketEngine) {
+      o.close;
+      o.listener = d;
+      o.open;
+      o.sendMessage;
+    }
+    if (o is sv.SubscriberStatsResponse) {
+      o.toJson;
+      o.total;
+      o.totalSubscribedDurationSeconds;
+      o.unique;
+    }
+    if (o is sv.SubscriptionChange) {
+      o.getSubscriptions;
+      o.sessionId;
+      o.subscribed;
+      o.toSubscription;
+      o.trackId = d;
+      o.trackId;
+      o.trackIdPrefix;
+      o.trackType = d;
+      o.trackType;
+      o.trackTypes = d;
+      o.trackTypes;
+      o.userId;
+      o.videoDimension = d;
+      o.videoDimension;
+    }
+    if (o is sv.Subscriptions) {
+      o.add;
+      o.addIfAbsent;
+      o.cancel;
+      o.cancelAll;
+      o.contains;
+    }
+    if (o is sv.Success) {
+      o.data;
+      o.props;
+    }
+    if (o is sv.Supporting) {
+      o.deliveryIncidentWindows;
+      o.edgeOutlierZones;
+      o.sourceDropWindows;
+      o.toJson;
+    }
+    if (o is sv.SystemEnvironment) {
+      o.appName;
+      o.appVersion;
+      o.deviceModel;
+      o.osName;
+      o.osVersion;
+      o.sdkIdentifier;
+      o.sdkName;
+      o.sdkVersion;
+    }
+    if (o is sv.SystemEnvironmentManager) {
+      o.environment;
+      o.updateEnvironment;
+      o.userAgent;
+    }
+    if (o is sv.SystemInitiated) {
+      o.error;
+      o.props;
+      o.stackTrace;
+    }
+    if (o is sv.TaggedLogger) {
+      o.d;
+      o.e;
+      o.i;
+      o.log;
+      o.logConditional;
+      o.tag;
+      o.v;
+      o.w;
+    }
+    if (o is sv.TargetResolution) {
+      o.bitrate;
+      o.height;
+      o.toJson;
+      o.width;
+    }
+    if (o is sv.Thresholds) {
+      o.explicit;
+      o.spam;
+      o.toJson;
+      o.toxic;
+    }
+    if (o is sv.ThumbnailResponse) {
+      o.imageUrl;
+      o.toJson;
+    }
+    if (o is sv.ThumbnailsSettingsRequest) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.ThumbnailsSettingsResponse) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.TimeWindow) {
+      o.from;
+      o.to;
+      o.toJson;
+    }
+    if (o is sv.TokenManager) {
+      o.expireToken;
+      o.getToken;
+      o.peekToken;
+      o.reset;
+      o.setTokenProvider;
+      o.userId;
+      o.usesStaticProvider;
+    }
+    if (o is sv.TokenProvider) {
+      o.loadToken;
+    }
+    if (o is sv.TrackEnabled) {
+      o.constraints;
+      o.props;
+    }
+    if (o is sv.TrackOption) {
+      o.props;
+      o.stringify;
+    }
+    if (o is sv.TrackProvided) {
+      o.props;
+      o.track;
+    }
+    if (o is sv.TrackState) {
+      o.copyWith;
+      o.muted;
+    }
+    if (o is sv.TrackStatsResponse) {
+      o.durationSeconds;
+      o.toJson;
+      o.trackType;
+    }
+    if (o is sv.TrackType) {
+      o.toSFUTrackType;
+    }
+    if (o is sv.TranscriptLanguageResponse) {
+      o.code;
+      o.toJson;
+    }
+    if (o is sv.TranscriptionSettingsLanguage) {
+      o.toOpenDto;
+      o.toStartClosedCaptionsDto;
+      o.toStartTranscriptionDto;
+      o.value;
+    }
+    if (o is sv.TranscriptionSettingsMode) {
+      o.toOpenDto;
+    }
+    if (o is sv.TranscriptionSettingsRequest) {
+      o.closedCaptionMode;
+      o.language;
+      o.mode;
+      o.speechSegmentConfig;
+      o.toJson;
+      o.translation;
+    }
+    if (o is sv.TranscriptionSettingsResponse) {
+      o.closedCaptionMode;
+      o.language;
+      o.mode;
+      o.speechSegmentConfig;
+      o.toJson;
+      o.translation;
+    }
+    if (o is sv.TranslationSettings) {
+      o.enabled;
+      o.languages;
+      o.toJson;
+    }
+    if (o is sv.TypingIndicatorsRequest) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.TypingIndicatorsResponse) {
+      o.enabled;
+      o.toJson;
+    }
+    if (o is sv.UnblockUserRequest) {
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.UnblockUserResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.UnblockUsersRequest) {
+      o.blockedUserId;
+      o.toJson;
+    }
+    if (o is sv.UnblockUsersResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.UnblockedUserEvent) {
+      o.callCid;
+      o.createdAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UnknownWSCallEvent) {
+      o.rawJson;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.UnknownWSClientEvent) {
+      o.rawJson;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.UnknownWSEvent) {
+      o.rawJson;
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.UnpinRequest) {
+      o.sessionId;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.UnpinResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.UpdateBlockListRequest) {
+      o.isConfusableFoldingEnabled;
+      o.isLeetCheckEnabled;
+      o.isPluralCheckEnabled;
+      o.isSubstringMatchingEnabled;
+      o.team;
+      o.toJson;
+      o.validate;
+      o.words;
+    }
+    if (o is sv.UpdateBlockListResponse) {
+      o.blocklist;
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.UpdateCallMembersRequest) {
+      o.removeMembers;
+      o.toJson;
+      o.updateMembers;
+    }
+    if (o is sv.UpdateCallMembersResponse) {
+      o.duration;
+      o.members;
+      o.toJson;
+    }
+    if (o is sv.UpdateCallRequest) {
+      o.custom;
+      o.settingsOverride;
+      o.startsAt;
+      o.toJson;
+    }
+    if (o is sv.UpdateCallResponse) {
+      o.call;
+      o.duration;
+      o.members;
+      o.membership;
+      o.ownCapabilities;
+      o.toJson;
+    }
+    if (o is sv.UpdateLiveLocationRequest) {
+      o.endAt;
+      o.latitude;
+      o.longitude;
+      o.messageId;
+      o.toJson;
+    }
+    if (o is sv.UpdatePollOptionRequest) {
+      o.custom;
+      o.id;
+      o.text;
+      o.toJson;
+    }
+    if (o is sv.UpdatePollPartialRequest) {
+      o.set;
+      o.toJson;
+      o.unset;
+    }
+    if (o is sv.UpdatePollRequest) {
+      o.allowAnswers;
+      o.allowUserSuggestedOptions;
+      o.custom;
+      o.description;
+      o.enforceUniqueVote;
+      o.id;
+      o.isClosed;
+      o.maxVotesAllowed;
+      o.name;
+      o.options;
+      o.toJson;
+      o.votingVisibility;
+    }
+    if (o is sv.UpdateUserGroupRequest) {
+      o.description;
+      o.name;
+      o.teamId;
+      o.toJson;
+    }
+    if (o is sv.UpdateUserGroupResponse) {
+      o.duration;
+      o.toJson;
+      o.userGroup;
+    }
+    if (o is sv.UpdateUserPartialRequest) {
+      o.id;
+      o.set;
+      o.toJson;
+      o.unset;
+    }
+    if (o is sv.UpdateUserPermissionsRequest) {
+      o.grantPermissions;
+      o.revokePermissions;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.UpdateUserPermissionsResponse) {
+      o.duration;
+      o.toJson;
+    }
+    if (o is sv.UpdateUsersPartialRequest) {
+      o.toJson;
+      o.users;
+    }
+    if (o is sv.UpdateUsersRequest) {
+      o.toJson;
+      o.users;
+    }
+    if (o is sv.UpdateUsersResponse) {
+      o.duration;
+      o.membershipDeletionTaskId;
+      o.toJson;
+      o.users;
+    }
+    if (o is sv.UpdatedCallPermissionsEvent) {
+      o.callCid;
+      o.createdAt;
+      o.ownCapabilities;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UploadFailed) {
+      o.error;
+      o.props;
+    }
+    if (o is sv.UploadInProgress) {
+      o.progress;
+      o.props;
+    }
+    if (o is sv.UploadProgress) {
+      o.fraction;
+      o.props;
+      o.sentBytes;
+      o.totalBytes;
+    }
+    if (o is sv.UploadSuccess) {
+      o.attachment;
+      o.props;
+    }
+    if (o is sv.UploadedAttachment) {
+      o.custom;
+      o.hasThumbnail;
+      o.id;
+      o.props;
+      o.remoteUrl;
+      o.thumbnailUrl;
+      o.type;
+    }
+    if (o is sv.UploadedFile) {
+      o.fileUrl;
+      o.thumbUrl;
+    }
+    if (o is sv.UpsertPushPreferencesRequest) {
+      o.preferences;
+      o.toJson;
+    }
+    if (o is sv.UpsertPushPreferencesResponse) {
+      o.duration;
+      o.toJson;
+      o.userChannelPreferences;
+      o.userPreferences;
+    }
+    if (o is sv.User) {
+      o.custom;
+      o.id;
+      o.image;
+      o.name;
+      o.originalName;
+      o.props;
+      o.role;
+      o.teams;
+      o.type;
+    }
+    if (o is sv.UserBannedEvent) {
+      o.banFromFutureChannels;
+      o.channelCustom;
+      o.channelId;
+      o.channelMemberCount;
+      o.channelMessageCount;
+      o.channelType;
+      o.cid;
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.expiration;
+      o.reason;
+      o.receivedAt;
+      o.reviewQueueItemId;
+      o.shadow;
+      o.team;
+      o.toJson;
+      o.totalBans;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserDeactivatedEvent) {
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserDeletedEvent) {
+      o.createdAt;
+      o.custom;
+      o.deleteConversation;
+      o.deleteConversationChannels;
+      o.deleteMessages;
+      o.deleteUser;
+      o.hardDelete;
+      o.markMessagesDeleted;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserFeedbackReport) {
+      o.countByRating;
+      o.toJson;
+      o.unreportedCount;
+    }
+    if (o is sv.UserFeedbackReportResponse) {
+      o.daily;
+      o.toJson;
+    }
+    if (o is sv.UserGroupMember) {
+      o.appPk;
+      o.createdAt;
+      o.groupId;
+      o.isAdmin;
+      o.toJson;
+      o.userId;
+    }
+    if (o is sv.UserGroupResponse) {
+      o.createdAt;
+      o.createdBy;
+      o.description;
+      o.id;
+      o.members;
+      o.name;
+      o.teamId;
+      o.toJson;
+      o.updatedAt;
+    }
+    if (o is sv.UserInfo) {
+      o.extraData;
+      o.id;
+      o.image;
+      o.name;
+      o.props;
+      o.role;
+      o.teams;
+      o.toJson;
+    }
+    if (o is sv.UserMuteResponse) {
+      o.createdAt;
+      o.expires;
+      o.target;
+      o.toJson;
+      o.updatedAt;
+      o.user;
+    }
+    if (o is sv.UserPresenceChangedEvent) {
+      o.createdAt;
+      o.custom;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserRatingReportResponse) {
+      o.average;
+      o.count;
+      o.toJson;
+    }
+    if (o is sv.UserReactivatedEvent) {
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserRequest) {
+      o.custom;
+      o.id;
+      o.image;
+      o.invisible;
+      o.language;
+      o.name;
+      o.privacySettings;
+      o.toJson;
+    }
+    if (o is sv.UserResponse) {
+      o.avgResponseTime;
+      o.banned;
+      o.blockedUserIds;
+      o.createdAt;
+      o.custom;
+      o.deactivatedAt;
+      o.deletedAt;
+      o.id;
+      o.image;
+      o.language;
+      o.lastActive;
+      o.name;
+      o.online;
+      o.role;
+      o.teams;
+      o.teamsRole;
+      o.toJson;
+      o.updatedAt;
+    }
+    if (o is sv.UserResponseCommonFields) {
+      o.avgResponseTime;
+      o.banned;
+      o.blockedUserIds;
+      o.createdAt;
+      o.custom;
+      o.deactivatedAt;
+      o.deletedAt;
+      o.id;
+      o.image;
+      o.language;
+      o.lastActive;
+      o.name;
+      o.online;
+      o.role;
+      o.teams;
+      o.teamsRole;
+      o.toJson;
+      o.updatedAt;
+    }
+    if (o is sv.UserResponseData) {
+      o.createdAt;
+      o.custom;
+      o.deletedAt;
+      o.id;
+      o.image;
+      o.name;
+      o.props;
+      o.role;
+      o.teams;
+      o.updatedAt;
+    }
+    if (o is sv.UserResponsePrivacyFields) {
+      o.avgResponseTime;
+      o.banned;
+      o.blockedUserIds;
+      o.createdAt;
+      o.custom;
+      o.deactivatedAt;
+      o.deletedAt;
+      o.id;
+      o.image;
+      o.invisible;
+      o.language;
+      o.lastActive;
+      o.name;
+      o.online;
+      o.privacySettings;
+      o.role;
+      o.teams;
+      o.teamsRole;
+      o.toJson;
+      o.updatedAt;
+    }
+    if (o is sv.UserToken) {
+      o.authType;
+      o.expiresAt;
+      o.isExpired;
+      o.props;
+      o.rawValue;
+      o.userId;
+    }
+    if (o is sv.UserUnbannedEvent) {
+      o.channelCustom;
+      o.channelId;
+      o.channelMemberCount;
+      o.channelMessageCount;
+      o.channelType;
+      o.cid;
+      o.createdAt;
+      o.createdBy;
+      o.custom;
+      o.receivedAt;
+      o.shadow;
+      o.team;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.UserUpdatedEvent) {
+      o.createdAt;
+      o.custom;
+      o.receivedAt;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.VideoConstraints) {
+      o.maxFrameRate;
+      o.params;
+      o.toMap;
+    }
+    if (o is sv.VideoLifecycleState) {
+      o.isDetached;
+      o.isHidden;
+      o.isInactive;
+      o.isPaused;
+      o.isResumed;
+    }
+    if (o is sv.VideoModerationConfig) {
+      o.copyWith;
+      o.duration;
+      o.filter;
+      o.isDisabled;
+      o.muteAudio;
+      o.muteVideo;
+      o.onApply;
+      o.onClear;
+      o.onWarning;
+    }
+    if (o is sv.VideoReactionOverTimeResponse) {
+      o.byMinute;
+      o.toJson;
+    }
+    if (o is sv.VideoReactionResponse) {
+      o.custom;
+      o.emojiCode;
+      o.toJson;
+      o.type;
+      o.user;
+    }
+    if (o is sv.VideoReactionsResponse) {
+      o.countOverTime;
+      o.reaction;
+      o.toJson;
+    }
+    if (o is sv.VideoSettingsRequest) {
+      o.accessRequestEnabled;
+      o.cameraDefaultOn;
+      o.cameraFacing;
+      o.enabled;
+      o.targetResolution;
+      o.toJson;
+    }
+    if (o is sv.VideoSettingsResponse) {
+      o.accessRequestEnabled;
+      o.cameraDefaultOn;
+      o.cameraFacing;
+      o.enabled;
+      o.targetResolution;
+      o.toJson;
+    }
+    if (o is sv.VideoTrackRenderer) {
+      o.createState;
+      o.mirror;
+      o.placeholderBuilder;
+      o.videoFit;
+      o.videoTrack;
+    }
+    if (o is sv.VideoTrackSubscriptionOverride) {
+      o.dimension;
+      o.enabled;
+    }
+    if (o is sv.ViewerAudioPolicy) {
+      o.androidCallServiceKind;
+      o.bypassVoiceProcessing;
+      o.defaultsToSpeaker;
+      o.getAndroidConfiguration;
+      o.getAppleConfiguration;
+    }
+    if (o is sv.ViewerBehavior) {
+      o.bounceRatePct;
+      o.connectionDurationP50S;
+      o.connectionsPerViewerMean;
+      o.connectionsUnder30sPct;
+      o.medianWatchMin;
+      o.note;
+      o.p90WatchMin;
+      o.returnVisitRatePct;
+      o.toJson;
+    }
+    if (o is sv.ViewportAggregate) {
+      o.dimension;
+      o.persistWhenHidden;
+      o.props;
+      o.track;
+      o.visibility;
+    }
+    if (o is sv.ViewportHandle) {
+      o.dispose;
+      o.isDisposed;
+      o.release;
+      o.report;
+    }
+    if (o is sv.ViewportMeasurement) {
+      o.dimension;
+      o.persistWhenHidden;
+      o.props;
+      o.visibility;
+    }
+    if (o is sv.ViewportTrack) {
+      o.props;
+      o.sessionId;
+      o.trackIdPrefix;
+      o.trackType;
+      o.userId;
+    }
+    if (o is sv.ViewportVisibility) {
+      o.isHidden;
+      o.isUnknown;
+      o.isVisible;
+    }
+    if (o is sv.ViewportVisibilityRegistry) {
+      o.attach;
+      o.clear;
+      o.onAggregate;
+      o.reapply;
+      o.reapplyAll;
+      o.releaseGrace;
+    }
+    if (o is sv.ViewportVisibilityReporter) {
+      o.child;
+      o.createState;
+      o.isTrackPublished;
+      o.onSizeChanged;
+      o.persistWhenHidden;
+      o.registry;
+      o.scopePrefix;
+      o.track;
+    }
+    if (o is sv.WHIPIngress) {
+      o.address;
+      o.toJson;
+    }
+    if (o is sv.WSAuthMessage) {
+      o.eventProtocol;
+      o.memberCustomInclude;
+      o.products;
+      o.toJson;
+      o.token;
+    }
+    if (o is sv.WSCallEvent) {
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.WSClientEvent) {
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.WSEvent) {
+      o.toJson;
+      o.type;
+    }
+    if (o is sv.WebPictureInPictureConfiguration) {
+      o.enableAutomaticPictureInPicture;
+      o.flutterAppProperty;
+      o.windowBuilder;
+      o.windowSize;
+    }
+    if (o is sv.WebRtcEngine) {
+      o.audio;
+      o.camera;
+      o.capabilities;
+      o.configureDefaultFactory;
+      o.createAudioRenderer;
+      o.createEncryptionManager;
+      o.createPeerConnection;
+      o.createPeerConnectionFactory;
+      o.events;
+      o.mediaDevices;
+      o.presentBroadcastPicker;
+      o.requestCapturePermission;
+      o.stopBroadcast;
+      o.watchFirstFrame;
+      o.webRtcVersion;
+    }
+    if (o is sv.WebSocketAutomaticReconnectionPolicy) {
+      o.canBeReconnected;
+      o.connectionState;
+    }
+    if (o is sv.WebSocketConnectionState) {
+      o.isActive;
+      o.isAutomaticReconnectionEnabled;
+      o.isConnected;
+      o.props;
+    }
+    if (o is sv.WebSocketEngine) {
+      o.close;
+      o.open;
+      o.sendMessage;
+    }
+    if (o is sv.WebSocketEngineListener) {
+      o.onClose;
+      o.onError;
+      o.onMessage;
+      o.onOpen;
+    }
+    if (o is sv.WebSocketHealthListener) {
+      o.onPingRequested;
+      o.onUnhealthy;
+    }
+    if (o is sv.WebSocketHealthMonitor) {
+      o.onConnectionStateChanged;
+      o.onPongReceived;
+      o.pingInterval;
+      o.start;
+      o.stop;
+      o.timeoutThreshold;
+    }
+    if (o is sv.WebSocketMessageCodec) {
+      o.decode;
+      o.encode;
+    }
+    if (o is sv.WebSocketOptions) {
+      o.connectTimeout;
+      o.protocols;
+      o.queryParameters;
+      o.url;
+    }
+    if (o is sv.WsAuthMessageRequest) {
+      o.eventProtocol;
+      o.memberCustomInclude;
+      o.products;
+      o.props;
+      o.toJson;
+      o.token;
+      o.userDetails;
+    }
+    if (o is sv.WsEvent) {
+      o.error;
+      o.healthCheckInfo;
+    }
+    if (o is sv.WsRequest) {
+      o.toJson;
+    }
     sv.AttachmentFileMultipartExtension(o).toMultipartFile;
     sv.CallActions(o).addMembers;
     sv.CallActions(o).blockUser;
