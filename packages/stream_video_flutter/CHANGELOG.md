@@ -30,6 +30,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Desktop screen share picker.** `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier` and `ScreenShareThumbnailWidget` are replaced by `StreamDesktopScreenShareSelector`, `DesktopScreenShareSourceController` and related. `showDefaultScreenSelectionDialog` is unchanged.
 - **Web picture-in-picture.** An app with `enablePictureInPicture: true` gets automatic picture-in-picture on web. Opt out with `WebPictureInPictureConfiguration(enableAutomaticPictureInPicture: false)`.
 - **Android picture-in-picture.** The overlay is built in the root overlay and does not see inherited widgets below the root navigator. Custom app bar and controls builders are disposed while in picture-in-picture.
+- **Nullable fields.** `CallParticipantsSpotlightView.padding` (now `EdgeInsetsGeometry?`), `StreamCallContentThemeData.callContentBackgroundColor` and `LivestreamPlayer.showParticipantCount` are nullable and fall back to the theme, which breaks code that reads them.
 - **Smaller removals.** `isMobileLandscape`, `isMobilePortrait`, the `OutgoingCallBackground` typedef and the package's own `StreamIcons` font are removed. `StreamVideoRenderer` is a `StatelessWidget`. Deep `src/` imports of renamed files break.
 
 ### ⚠️ Deprecated
