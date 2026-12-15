@@ -53,16 +53,14 @@ void main() {
   }
 
   HlsStatsReporter create({StatsOptions options = _options}) =>
-      HlsStatsReporter.create(
+      HlsStatsReporter.factoryFor(
         send: send,
-        player: player,
-        tracer: tracer,
         statsOptions: options,
         statsToken: 'token',
         callSessionId: 'call-session',
         unifiedSessionId: 'unified',
         client: _client,
-      )!;
+      )!(HlsStatsSource(player: player, tracer: tracer));
 
   setUp(() {
     sent = [];
@@ -72,15 +70,13 @@ void main() {
     player = FakeHlsPlayer('https://hls.example.com/a.m3u8');
   });
 
-  group('create', () {
-    HlsStatsReporter? createWith({
+  group('factoryFor', () {
+    HlsStatsReporterFactory? createWith({
       bool? enableHlsStats = true,
       String? statsToken = 'token',
       String callSessionId = 'call-session',
-    }) => HlsStatsReporter.create(
+    }) => HlsStatsReporter.factoryFor(
       send: send,
-      player: player,
-      tracer: tracer,
       statsOptions: StatsOptions(
         enableRtcStats: false,
         reportingIntervalMs: 5000,
@@ -382,6 +378,22 @@ void main() {
       tracer
         ..onError('http_503')
         ..onState(HlsPlaybackState.playing);
+      reporter.stop();
+      async.flushMicrotasks();
+
+      expect(sent.last.endReason, ReportHLSStatsRequestEndReason.left);
+      expect(sent.last.errorCode, isNull);
+    });
+  });
+
+  test('ends a stream that finished after a recoverable error as '
+      'left', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      tracer
+        ..onState(HlsPlaybackState.playing)
+        ..onError('IO_BAD_HTTP_STATUS')
+        ..onState(HlsPlaybackState.ended);
       reporter.stop();
       async.flushMicrotasks();
 

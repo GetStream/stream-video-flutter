@@ -719,24 +719,6 @@ void main() {
       expect(typesOf(reports), ['started', 'ended']);
     });
 
-    test('play on without stats when the reporter cannot be '
-        'built', () async {
-      final playback = CallHlsPlayback(
-        stateManager: stateManager,
-        playerFactory: playerFactory,
-        playlistUrl: _url,
-        callEvents: callEvents.stream,
-        audioPlayoutPaused: playoutPaused.stream,
-        createStatsReporter: (_) => throw StateError('no reporter'),
-      )..start();
-      await playerFactory.last.start();
-      playerFactory.last.emitState(HlsPlaybackState.playing);
-
-      expect(playback.player, isNotNull);
-      expect(stateManager.callState.hlsPlaybackState, HlsPlaybackState.playing);
-      expect(stateManager.callState.hlsPlaybackError, isNull);
-    });
-
     test('start a new session for a restarted broadcast', () async {
       createPlayback(withStats: true).start();
       await playerFactory.last.start();

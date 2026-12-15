@@ -59,7 +59,10 @@ class HlsStatsTracer {
     if (span == null || next == span.state) return;
 
     final now = _closeSpan(span);
-    if (next == HlsPlaybackState.playing) _errorCode = null;
+    // Playing again or reaching the end means playback recovered.
+    if (next == HlsPlaybackState.playing || next == HlsPlaybackState.ended) {
+      _errorCode = null;
+    }
     if (next == HlsPlaybackState.buffering &&
         span.state == HlsPlaybackState.playing) {
       _stallCount++;

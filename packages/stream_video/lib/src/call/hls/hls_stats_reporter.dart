@@ -26,11 +26,10 @@ class HlsStatsSource {
   final HlsStatsTracer tracer;
 }
 
-/// Creates the stats reporter of a player, or returns null when the call
-/// sends no HLS stats.
+/// Creates the stats reporter of a player.
 @internal
 typedef HlsStatsReporterFactory =
-    HlsStatsReporter? Function(HlsStatsSource source);
+    HlsStatsReporter Function(HlsStatsSource source);
 
 /// Who sends the HLS stats: the SDK, the OS and the browser.
 @internal
@@ -78,13 +77,11 @@ class HlsStatsReporter {
          type: ReportHLSStatsRequestType.started,
        );
 
-  /// Creates a reporter for a player, or returns null when the call has the
-  /// HLS stats turned off, the server sent no stats token, or there is no
-  /// call session id.
-  static HlsStatsReporter? create({
+  /// Creates the reporter factory of a call, or returns null when the call
+  /// has the HLS stats turned off, the server sent no stats token, or there
+  /// is no call session id.
+  static HlsStatsReporterFactory? factoryFor({
     required HlsStatsSender send,
-    required HlsPlayer player,
-    required HlsStatsTracer tracer,
     required StatsOptions statsOptions,
     required String? statsToken,
     required String callSessionId,
@@ -95,21 +92,22 @@ class HlsStatsReporter {
     if (statsToken == null || statsToken.isEmpty || callSessionId.isEmpty) {
       _createLogger.w(
         () =>
-            '[create] no stats token or call session id, '
+            '[factoryFor] no stats token or call session id, '
             'not reporting HLS stats',
       );
       return null;
     }
 
-    return HlsStatsReporter(
+    final interval = intervalOf(statsOptions);
+    return (source) => HlsStatsReporter(
       send: send,
-      player: player,
-      tracer: tracer,
+      player: source.player,
+      tracer: source.tracer,
       statsToken: statsToken,
       callSessionId: callSessionId,
       unifiedSessionId: unifiedSessionId,
       client: client,
-      interval: intervalOf(statsOptions),
+      interval: interval,
     );
   }
 

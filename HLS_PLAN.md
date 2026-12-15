@@ -44,7 +44,7 @@ What all three agree on, and what we copy:
   Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s. `started` at player start
   (before the first frame), `stats` after the first frame, `ended` with `end_reason` `left` or `error`.
   Events: `first_frame`, `stall_start`, `stall_end {duration_ms}`, `error {code}`, `stream_ended`.
-  `started` and `ended` retry at 1, 2, 4 s on network/408/429/5xx; 403 stops reporting. 100 events per
+  `started` and `ended` retry at 1, 2, 4 s on network/408/429/5xx; 400/403/404 stop reporting. 100 events per
   report, 1000 buffered, kept until a 2xx.
 - **Metrics.** Stall = playing → buffering. `bitrate_kbps` = measured average of what was played
   (iOS access log `averageVideoBitrate` weighted by `durationWatched`; Android and web: loaded bytes ÷
@@ -173,7 +173,7 @@ be built in parallel.
   - Call-level pause/resume and audio mute that drive the player.
   - Android: keep `StreamLivestreamViewerService` running for HLS viewers (background audio).
 - [x] **3. `hls_stats` reporter** #1789 (Dart, in `stream_video`): sessions, cumulative stats, stall
-  definition, events buffer, retries, 403 stop, `ended` on leave/error/restart. Pure unit tests.
+  definition, events buffer, retries, 400/403/404 stop, `ended` on leave/error/restart. Pure unit tests.
 - [ ] **3b. `stream_video_hls` package skeleton.** Plugin pubspec (`android`, `ios`, web), the public
   `StreamHlsPlayerFactory`, the Dart side of the player (method/event channels, texture id), an empty
   `StreamHlsVideoRenderer`; melos, CI, release workflow, pana and size-job wiring. Items 4–6 fill it.
@@ -266,10 +266,10 @@ be built in parallel.
   1–60 s (the server ends a session after twice the interval plus 30 s). `started` on the player's first
   `loading`, `stats` every interval, `ended` (`left` / `error` + `error_code`) when the player is
   released, fails or the stream ends. Reports go out one at a time; `started` and `ended` retry at
-  1, 2, 4 s on network/408/429/5xx; 403 stops all reports. One `user_session_id` per player, so a
-  broadcast restart opens a new session. `stop()` returns once the final stats are read (2 s
+  1, 2, 4 s on network/408/429/5xx; 400/403/404 stop all reports. One `user_session_id` per player, so a
+  broadcast restart opens a new session. `stop()` returns once the final stats are read (500 ms
   timeout), so the player is released only after that; `ended` goes out afterwards, preceded by
-  extra `stats` reports when more than 100 events wait. A reporter that fails to build is logged
-  and playback goes on without stats.
+  extra `stats` reports when more than 100 events wait. Whether the call reports stats is decided
+  at the join; without stats options, a session id or a stats token, playback goes on without them.
 - Tests: tracer, reporter (fake async) and the playback integration.
 

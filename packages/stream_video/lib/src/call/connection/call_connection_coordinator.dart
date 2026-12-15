@@ -1389,7 +1389,7 @@ class CallConnectionCoordinator {
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
-      createStatsReporter: (source) => _createHlsStatsReporter(grant, source),
+      createStatsReporter: _hlsStatsReporterFactory(grant),
     );
     // Set before starting: the state stream is synchronous, so a listener
     // that reacts to the first status reads the player through `_hls`.
@@ -1416,24 +1416,27 @@ class CallConnectionCoordinator {
     return const JoinSucceeded();
   }
 
-  /// The `hls_stats` reporter of [source], or null when the call sends no
-  /// HLS stats.
-  HlsStatsReporter? _createHlsStatsReporter(
-    _HlsGrant grant,
-    HlsStatsSource source,
-  ) {
+  /// Creates the `hls_stats` reporter of each player, or null when the call
+  /// sends no HLS stats.
+  HlsStatsReporterFactory? _hlsStatsReporterFactory(_HlsGrant grant) {
+    final statsOptions = _sfuStatsOptions;
+    final unifiedSessionId = _unifiedSessionId;
+    if (statsOptions == null || unifiedSessionId == null) {
+      _call._logger.w(
+        () => '[join] no stats options or session id, not reporting HLS stats',
+      );
+      return null;
+    }
     final environment = videoEnvironmentManager.environment;
-    return HlsStatsReporter.create(
+    return HlsStatsReporter.factoryFor(
       send: (request) => _call._coordinatorClient.reportHlsStats(
         callCid: _call.callCid,
         request: request,
       ),
-      player: source.player,
-      tracer: source.tracer,
-      statsOptions: _sfuStatsOptions!,
+      statsOptions: statsOptions,
       statsToken: grant.playback.statsToken,
       callSessionId: grant.callSessionId,
-      unifiedSessionId: _unifiedSessionId!,
+      unifiedSessionId: unifiedSessionId,
       client: (
         sdk: streamSdkName,
         sdkVersion: environment.sdkVersion,

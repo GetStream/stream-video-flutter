@@ -110,6 +110,14 @@ void main() {
     expect(types(tracer.take()), ['error']);
   });
 
+  test('forgets the error once the stream ends', () {
+    final tracer = HlsStatsTracer()..onError('IO_BAD_HTTP_STATUS');
+
+    tracer.onState(HlsPlaybackState.ended);
+
+    expect(tracer.errorCode, isNull);
+  });
+
   test('a failure sets the error code, also after stop', () {
     final tracer = HlsStatsTracer()
       ..stop()

@@ -189,14 +189,9 @@ class CallHlsPlayback {
   void _createSession() {
     final player = _playerFactory.create(playlistUrl: _playlistUrl);
     final tracer = HlsStatsTracer();
-    HlsStatsReporter? reporter;
-    try {
-      reporter = _createStatsReporter?.call(
-        HlsStatsSource(player: player, tracer: tracer),
-      );
-    } catch (e, stk) {
-      _logger.e(() => '[stats] creating the stats reporter failed: $e\n$stk');
-    }
+    final reporter = _createStatsReporter?.call(
+      HlsStatsSource(player: player, tracer: tracer),
+    );
     final session = _session = _HlsPlayerSession(
       player,
       tracer: tracer,
@@ -232,7 +227,6 @@ class CallHlsPlayback {
 
     if (event case HlsPlayerStateChanged(:final state)) {
       session.state = state;
-      if (state == HlsPlaybackState.playing) session.lastError = null;
       session.tracer.onState(state);
     }
     switch (event) {
@@ -261,7 +255,6 @@ class CallHlsPlayback {
         _updateLoadTimer(session);
         session.tracer.onFirstFrame();
       case HlsPlayerRecoverableError(:final code):
-        session.lastError = code;
         session.tracer.onError(code);
       case HlsPlayerFailed(:final error):
         _fail(session, error);
@@ -292,7 +285,7 @@ class CallHlsPlayback {
       _HlsStall.load => ('load_timeout', 'no frame was shown in $loadTimeout'),
       _HlsStall.data => ('stall_timeout', 'no data came for $stallTimeout'),
     };
-    final lastError = session.lastError;
+    final lastError = session.tracer.errorCode;
     _logger.e(() => '[loadTimeout] $message, last error: $lastError');
     _fail(
       session,
@@ -462,9 +455,6 @@ class _HlsPlayerSession {
 
   /// The state the player last reported.
   HlsPlaybackState? state;
-
-  /// The code of the error the player last retried, cleared once it plays.
-  String? lastError;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions
