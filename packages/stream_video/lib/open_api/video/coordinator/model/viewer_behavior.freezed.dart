@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ViewerBehavior {
-  /// Create a copy of ViewerBehavior
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ViewerBehaviorCopyWith<ViewerBehavior> get copyWith =>
-      _$ViewerBehaviorCopyWithImpl<ViewerBehavior>(
-        this as ViewerBehavior,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ViewerBehavior;
@@ -77,85 +67,5 @@ mixin _$ViewerBehavior {
   String toString() {
     final _this = this as ViewerBehavior;
     return 'ViewerBehavior(bounceRatePct: ${_this.bounceRatePct}, connectionDurationP50S: ${_this.connectionDurationP50S}, connectionsPerViewerMean: ${_this.connectionsPerViewerMean}, connectionsUnder30sPct: ${_this.connectionsUnder30sPct}, medianWatchMin: ${_this.medianWatchMin}, note: ${_this.note}, p90WatchMin: ${_this.p90WatchMin}, returnVisitRatePct: ${_this.returnVisitRatePct})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ViewerBehaviorCopyWith<$Res> {
-  factory $ViewerBehaviorCopyWith(
-    ViewerBehavior value,
-    $Res Function(ViewerBehavior) _then,
-  ) = _$ViewerBehaviorCopyWithImpl;
-  @useResult
-  $Res call({
-    double? bounceRatePct,
-    int connectionDurationP50S,
-    double connectionsPerViewerMean,
-    double? connectionsUnder30sPct,
-    double medianWatchMin,
-    String note,
-    double p90WatchMin,
-    double? returnVisitRatePct,
-  });
-}
-
-/// @nodoc
-class _$ViewerBehaviorCopyWithImpl<$Res>
-    implements $ViewerBehaviorCopyWith<$Res> {
-  _$ViewerBehaviorCopyWithImpl(this._self, this._then);
-
-  final ViewerBehavior _self;
-  final $Res Function(ViewerBehavior) _then;
-
-  /// Create a copy of ViewerBehavior
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bounceRatePct = freezed,
-    Object? connectionDurationP50S = null,
-    Object? connectionsPerViewerMean = null,
-    Object? connectionsUnder30sPct = freezed,
-    Object? medianWatchMin = null,
-    Object? note = null,
-    Object? p90WatchMin = null,
-    Object? returnVisitRatePct = freezed,
-  }) {
-    return _then(
-      ViewerBehavior(
-        bounceRatePct: freezed == bounceRatePct
-            ? _self.bounceRatePct
-            : bounceRatePct // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        connectionDurationP50S: null == connectionDurationP50S
-            ? _self.connectionDurationP50S
-            : connectionDurationP50S // ignore: cast_nullable_to_non_nullable
-                  as int,
-        connectionsPerViewerMean: null == connectionsPerViewerMean
-            ? _self.connectionsPerViewerMean
-            : connectionsPerViewerMean // ignore: cast_nullable_to_non_nullable
-                  as double,
-        connectionsUnder30sPct: freezed == connectionsUnder30sPct
-            ? _self.connectionsUnder30sPct
-            : connectionsUnder30sPct // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        medianWatchMin: null == medianWatchMin
-            ? _self.medianWatchMin
-            : medianWatchMin // ignore: cast_nullable_to_non_nullable
-                  as double,
-        note: null == note
-            ? _self.note
-            : note // ignore: cast_nullable_to_non_nullable
-                  as String,
-        p90WatchMin: null == p90WatchMin
-            ? _self.p90WatchMin
-            : p90WatchMin // ignore: cast_nullable_to_non_nullable
-                  as double,
-        returnVisitRatePct: freezed == returnVisitRatePct
-            ? _self.returnVisitRatePct
-            : returnVisitRatePct // ignore: cast_nullable_to_non_nullable
-                  as double?,
-      ),
-    );
   }
 }

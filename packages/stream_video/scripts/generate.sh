@@ -117,8 +117,9 @@ require_match() {
 helper_file="$OUTPUT_DIR_VIDEO/model/call_updated_event.dart"
 require_file "$helper_file"
 
-# Insert the helper function before the first @freezed annotation.
-awk '/^@freezed$/ && !inserted {
+# Insert the helper function before the first freezed annotation (`@freezed` or
+# `@Freezed(...)`).
+awk '/^@(freezed$|Freezed\()/ && !inserted {
   print "Map<String, List<String>> _capabilitiesByRoleFromJson(Map<String, dynamic> json) {"
   print "  return {"
   print "    for (final entry in json.entries)"

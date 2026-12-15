@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPInboundRoutingRulePinConfigsResponse {
-  /// Create a copy of SIPInboundRoutingRulePinConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPInboundRoutingRulePinConfigsResponseCopyWith<
-    SIPInboundRoutingRulePinConfigsResponse
-  >
-  get copyWith =>
-      _$SIPInboundRoutingRulePinConfigsResponseCopyWithImpl<
-        SIPInboundRoutingRulePinConfigsResponse
-      >(this as SIPInboundRoutingRulePinConfigsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPInboundRoutingRulePinConfigsResponse;
@@ -64,67 +52,5 @@ mixin _$SIPInboundRoutingRulePinConfigsResponse {
   String toString() {
     final _this = this as SIPInboundRoutingRulePinConfigsResponse;
     return 'SIPInboundRoutingRulePinConfigsResponse(customWebhookUrl: ${_this.customWebhookUrl}, pinFailedAttemptPrompt: ${_this.pinFailedAttemptPrompt}, pinHangupPrompt: ${_this.pinHangupPrompt}, pinPrompt: ${_this.pinPrompt}, pinSuccessPrompt: ${_this.pinSuccessPrompt})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPInboundRoutingRulePinConfigsResponseCopyWith<$Res> {
-  factory $SIPInboundRoutingRulePinConfigsResponseCopyWith(
-    SIPInboundRoutingRulePinConfigsResponse value,
-    $Res Function(SIPInboundRoutingRulePinConfigsResponse) _then,
-  ) = _$SIPInboundRoutingRulePinConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String? customWebhookUrl,
-    String? pinFailedAttemptPrompt,
-    String? pinHangupPrompt,
-    String? pinPrompt,
-    String? pinSuccessPrompt,
-  });
-}
-
-/// @nodoc
-class _$SIPInboundRoutingRulePinConfigsResponseCopyWithImpl<$Res>
-    implements $SIPInboundRoutingRulePinConfigsResponseCopyWith<$Res> {
-  _$SIPInboundRoutingRulePinConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final SIPInboundRoutingRulePinConfigsResponse _self;
-  final $Res Function(SIPInboundRoutingRulePinConfigsResponse) _then;
-
-  /// Create a copy of SIPInboundRoutingRulePinConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? customWebhookUrl = freezed,
-    Object? pinFailedAttemptPrompt = freezed,
-    Object? pinHangupPrompt = freezed,
-    Object? pinPrompt = freezed,
-    Object? pinSuccessPrompt = freezed,
-  }) {
-    return _then(
-      SIPInboundRoutingRulePinConfigsResponse(
-        customWebhookUrl: freezed == customWebhookUrl
-            ? _self.customWebhookUrl
-            : customWebhookUrl // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        pinFailedAttemptPrompt: freezed == pinFailedAttemptPrompt
-            ? _self.pinFailedAttemptPrompt
-            : pinFailedAttemptPrompt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        pinHangupPrompt: freezed == pinHangupPrompt
-            ? _self.pinHangupPrompt
-            : pinHangupPrompt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        pinPrompt: freezed == pinPrompt
-            ? _self.pinPrompt
-            : pinPrompt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        pinSuccessPrompt: freezed == pinSuccessPrompt
-            ? _self.pinSuccessPrompt
-            : pinSuccessPrompt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

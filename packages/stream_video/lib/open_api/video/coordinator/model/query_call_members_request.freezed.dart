@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallMembersRequest {
-  /// Create a copy of QueryCallMembersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallMembersRequestCopyWith<QueryCallMembersRequest> get copyWith =>
-      _$QueryCallMembersRequestCopyWithImpl<QueryCallMembersRequest>(
-        this as QueryCallMembersRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallMembersRequest;
@@ -62,79 +52,5 @@ mixin _$QueryCallMembersRequest {
   String toString() {
     final _this = this as QueryCallMembersRequest;
     return 'QueryCallMembersRequest(filterConditions: ${_this.filterConditions}, id: ${_this.id}, limit: ${_this.limit}, next: ${_this.next}, prev: ${_this.prev}, sort: ${_this.sort}, type: ${_this.type})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallMembersRequestCopyWith<$Res> {
-  factory $QueryCallMembersRequestCopyWith(
-    QueryCallMembersRequest value,
-    $Res Function(QueryCallMembersRequest) _then,
-  ) = _$QueryCallMembersRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filterConditions,
-    String id,
-    int? limit,
-    String? next,
-    String? prev,
-    List<SortParamRequest>? sort,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$QueryCallMembersRequestCopyWithImpl<$Res>
-    implements $QueryCallMembersRequestCopyWith<$Res> {
-  _$QueryCallMembersRequestCopyWithImpl(this._self, this._then);
-
-  final QueryCallMembersRequest _self;
-  final $Res Function(QueryCallMembersRequest) _then;
-
-  /// Create a copy of QueryCallMembersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = freezed,
-    Object? id = null,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? sort = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      QueryCallMembersRequest(
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

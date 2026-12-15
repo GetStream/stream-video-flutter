@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateCallResponse {
-  /// Create a copy of UpdateCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateCallResponseCopyWith<UpdateCallResponse> get copyWith =>
-      _$UpdateCallResponseCopyWithImpl<UpdateCallResponse>(
-        this as UpdateCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UpdateCallResponse;
@@ -62,67 +52,5 @@ mixin _$UpdateCallResponse {
   String toString() {
     final _this = this as UpdateCallResponse;
     return 'UpdateCallResponse(call: ${_this.call}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateCallResponseCopyWith<$Res> {
-  factory $UpdateCallResponseCopyWith(
-    UpdateCallResponse value,
-    $Res Function(UpdateCallResponse) _then,
-  ) = _$UpdateCallResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    CallResponse call,
-    String duration,
-    List<MemberResponse> members,
-    MemberResponse? membership,
-    List<OwnCapability> ownCapabilities,
-  });
-}
-
-/// @nodoc
-class _$UpdateCallResponseCopyWithImpl<$Res>
-    implements $UpdateCallResponseCopyWith<$Res> {
-  _$UpdateCallResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateCallResponse _self;
-  final $Res Function(UpdateCallResponse) _then;
-
-  /// Create a copy of UpdateCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? call = null,
-    Object? duration = null,
-    Object? members = null,
-    Object? membership = freezed,
-    Object? ownCapabilities = null,
-  }) {
-    return _then(
-      UpdateCallResponse(
-        call: null == call
-            ? _self.call
-            : call // ignore: cast_nullable_to_non_nullable
-                  as CallResponse,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberResponse>,
-        membership: freezed == membership
-            ? _self.membership
-            : membership // ignore: cast_nullable_to_non_nullable
-                  as MemberResponse?,
-        ownCapabilities: null == ownCapabilities
-            ? _self.ownCapabilities
-            : ownCapabilities // ignore: cast_nullable_to_non_nullable
-                  as List<OwnCapability>,
-      ),
-    );
   }
 }
