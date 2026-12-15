@@ -8,9 +8,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingComponents
+import io.getstream.video.flutter.stream_video_push_notification.notification.NotificationChannels
 import io.getstream.video.flutter.stream_video_push_notification.notification.NotificationIds
 
 class IncomingCallNotificationService : Service() {
@@ -18,6 +20,9 @@ class IncomingCallNotificationService : Service() {
     companion object {
 
         private const val TAG = "IncomingCallService"
+
+        /** The id of the notification [stopWithoutRinging] promotes with and removes at once. */
+        internal const val STOP_NOTIFICATION_ID = 0x5354_0001
 
         /**
          * Runs this service in the foreground for the incoming call ringing window, and rings from
@@ -79,7 +84,7 @@ class IncomingCallNotificationService : Service() {
             val data = intent.getBundleExtra(IncomingCallConstants.EXTRA_CALL_INCOMING_DATA)
             if (data == null) {
                 incomingCallNotificationManager.postCurrentIncomingNotification()
-                stopSelf()
+                stopWithoutRinging()
                 return START_NOT_STICKY
             }
             // This start is delivered asynchronously, so the call may already have been
@@ -88,7 +93,7 @@ class IncomingCallNotificationService : Service() {
             val current = incomingCallNotificationManager.currentIncomingNotification
             if (current == null) {
                 Log.w(TAG, "Incoming call notification is already gone, not ringing")
-                stopSelf()
+                stopWithoutRinging()
                 return START_NOT_STICKY
             }
             // A newer ring took over before this start ran. While that ring's own start is still
@@ -122,6 +127,33 @@ class IncomingCallNotificationService : Service() {
 
     private fun stopSelfUnlessRinging() {
         if (!isRingingForeground) stopSelf()
+    }
+
+    /**
+     * Stops a ringing start that has nothing to ring. The service was started in the foreground,
+     * and one that stops before [startForeground] is reported by Android as a crash of the app, so
+     * it promotes with a bare notification first and removes it again at once.
+     */
+    private fun stopWithoutRinging() {
+        try {
+            // A start without data may come before any ring created the channel, and a foreground
+            // notification on a missing channel crashes the app as well.
+            NotificationChannels.ensureCreated(this, null, null)
+            val notification = NotificationCompat.Builder(this, NotificationChannels.INCOMING_ID)
+                .setSmallIcon(R.drawable.ic_accept)
+                .setSilent(true)
+                .build()
+            ServiceCompat.startForeground(
+                this,
+                STOP_NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
+            )
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not move the ringing service to the foreground to stop it", error)
+        }
+        stopSelf()
     }
 
     /**

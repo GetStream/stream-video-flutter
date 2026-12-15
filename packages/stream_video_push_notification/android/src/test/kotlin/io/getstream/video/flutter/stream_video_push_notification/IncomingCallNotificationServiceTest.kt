@@ -14,6 +14,7 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,15 +97,32 @@ class IncomingCallNotificationServiceTest {
     }
 
     @Test
-    fun `a call cleared before the service starts posts nothing`() {
+    fun `a call cleared before the service starts promotes before stopping and posts nothing`() {
         val a = data("a")
         ring(a)
         manager.clearIncomingNotification(a, false)
 
         start(a)
 
-        assertEquals(0, foregroundId)
+        // A service started in the foreground that stops without promoting crashes the app.
+        assertStoppedAfterPromoting()
         assertEquals(emptyList<Int>(), postedIds())
+    }
+
+    @Test
+    fun `a start without data or a call promotes before stopping and posts nothing`() {
+        start(null)
+
+        assertStoppedAfterPromoting()
+        assertEquals(emptyList<Int>(), postedIds())
+    }
+
+    private fun assertStoppedAfterPromoting() {
+        val shadow = shadowOf(service.get())
+        assertEquals(IncomingCallNotificationService.STOP_NOTIFICATION_ID, foregroundId)
+        assertTrue(shadow.isForegroundStopped)
+        assertTrue(shadow.notificationShouldRemoved)
+        assertTrue(shadow.isStoppedBySelf)
     }
 
     @Test

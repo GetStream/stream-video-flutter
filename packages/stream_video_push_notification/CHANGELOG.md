@@ -162,6 +162,7 @@
 - [Android] The full-screen incoming call screen no longer times the ring out on its own; the ring's timeout closes it along with the notification, the ringtone and the Telecom call. A screen whose call's ring is already over when it comes up or comes back to the front closes, so it no longer stays up when the ring ended just before it opened. Recreating the screen, such as on a rotation, keeps the call it shows.
 - [Android 17+] Removing the app from the recent apps while a call rings no longer stops the ringtone and removes the notification. The ring goes on until it is answered, declined, ends or times out.
 - [Android 17+] The incoming call heads-up no longer blinks as a ring starts.
+- [Android 17+] A ring accepted, declined or cancelled before its ringing service started no longer crashes the app as the service stops.
 - [iOS] `String.getDecryptHandle()` no longer crashes on a handle whose JSON is not an object.
 
 ## 1.8.0
