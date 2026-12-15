@@ -99,6 +99,7 @@
 - Enabling the microphone fails, and releases it, when the call has no audio publish option.
 - `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
 - `CallState.startedAt` no longer falls back to `liveStartedAt`.
+- `ifInvisibleBy` takes a `ParticipantPriority` — a priority for one participant, higher first — instead of a `Comparator`, so passing it a comparator no longer compiles. Pass the priority of the same name: `ifInvisibleBy(dominantSpeakerPriority)` where you passed `ifInvisibleBy(dominantSpeaker)`, and likewise `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority(type)`, `byParticipantSourcePriority(sources)`, `byVideoIngressSourcePriority()` and `byRolePriority(roles)`. A comparator of your own has to be rewritten as a priority. There is no `dart fix` for it: the error is a wrong argument type, which `dart fix` does not act on.
 
 ### ⚠️ Deprecated
 
@@ -109,7 +110,7 @@
 - `StreamCallConnectedEvent`, `StreamCallDisconnectedEvent`, `CoordinatorUnknownEvent` and `CoordinatorUnsupportedEvent` are deprecated; none of them is ever delivered. Listen for `CoordinatorConnectedEvent` and `CoordinatorDisconnectedEvent` on `StreamVideo.events` instead.
 - `StreamVideo.disposeAfterResolvingRinging` is deprecated in favour of `StreamVideoPushHandler.handleBackgroundMessage` from `stream_video_push_notification`. Use it to handle the whole background ringing lifecycle.
 - `VideoError` is renamed to `StreamVideoException`, and `VideoErrorWithCause` to `StreamVideoExceptionWithCause`. The old names remain as deprecated typedefs, so existing code still compiles; `dart fix --apply` migrates it.
-- `ifInvisibleBy` takes a `ParticipantPriority` — a priority for one participant, higher first — instead of a `Comparator`. Pass the priority of the same name: `ifInvisibleBy(dominantSpeakerPriority)` where you passed `ifInvisibleBy(dominantSpeaker)`.
+- `NoiseCancellationSettingsMode` and `NoiceCancellationSettingsMode` are deprecated aliases of `FeatureActivationMode`, which has the same three values; `dart fix --apply` renames them. `NoiseCancellationSettingsMode.autoOn` and a type annotation keep compiling. It is no longer an enum, though: `values`, `name`, `index` and `toOpenDto()` are gone, a `switch` over it needs a `default`, and `toString()` gives the API's `auto-on` rather than `autoOn`.
 - `DisconnectReason.callEnded()` is renamed to `DisconnectReason.nativeCallEnded()`, and `DisconnectReasonCallEnded` to `DisconnectReasonNativeCallEnded`. Only the system call UI (CallKit, Android Telecom) ending the call reports it; a backend end reports `DisconnectReasonEnded`. Its `toString()` changes from `CallEnded` to `NativeCallEnded`. The old names remain deprecated, and `dart fix --apply` migrates them.
 - `TranscriptionSettingsLanguage.toStartTranscriptionDto()` and `toStartClosedCaptionsDto()` are deprecated; they return the same value as `toOpenDto()`.
 
