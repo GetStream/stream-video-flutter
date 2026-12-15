@@ -29,6 +29,16 @@ class CallConnectionCoordinator {
   /// The HLS playback of a call the coordinator sent to HLS at join.
   CallHlsPlayback? get hlsPlayback => _hls;
 
+  /// Whether the call's audio is suspended, such as while another call is
+  /// active. Kept apart from the call state, which only records a suspension
+  /// once WebRTC is set up, so an HLS player created later starts muted.
+  bool _audioSuspended = false;
+
+  void setAudioSuspended(bool suspended) {
+    _audioSuspended = suspended;
+    _hls?.setAudioSuspended(suspended);
+  }
+
   /// How long a lost SFU socket waits for its stats to go out before the
   /// reconnect starts. The stats keep going out after that.
   @visibleForTesting
@@ -1380,19 +1390,20 @@ class CallConnectionCoordinator {
     // Set before starting: the state stream is synchronous, so a listener
     // that reacts to the first status reads the player through `_hls`.
     _hls = hls;
+    // A call joined while another one is active may already be suspended.
+    hls.setAudioSuspended(_audioSuspended);
     try {
       hls.start();
     } catch (error, stackTrace) {
-      _call._logger.e(
-        () => '[join] creating the HLS player failed: $error\n$stackTrace',
-      );
+      final message = 'creating the HLS player failed: ${redactUrls(error)}';
+      _call._logger.e(() => '[join] $message\n$stackTrace');
       _hls = null;
       unawaited(hls.dispose());
       // The grant comes without SFU credentials, so there is nothing to
       // retry with.
       return JoinGiveUp(
         StreamVideoExceptionWithCause(
-          message: 'creating the HLS player failed: $error',
+          message: message,
           cause: error,
           stackTrace: stackTrace,
         ),

@@ -281,15 +281,27 @@ void main() {
 
     test('a listener of the HLS playback type finds the player', () async {
       final call = harness.buildCall();
-      HlsPlayer? seen;
+      // Only the first HLS-typed emission counts, even when it finds none.
+      (HlsPlayer?,)? seen;
       final sub = harness.stateManager.callStateStream.listen((state) {
-        if (state.playbackType is PlaybackTypeHls) seen ??= hlsPlayerOf(call);
+        if (state.playbackType is PlaybackTypeHls) {
+          seen ??= (hlsPlayerOf(call),);
+        }
       });
 
       await call.join(enableHlsPlayback: true);
 
-      expect(seen, same(playerFactory.last));
+      expect(seen?.$1, same(playerFactory.last));
       await sub.cancel();
+    });
+
+    test('a call suspended before the join starts its player muted', () async {
+      final call = harness.buildCall();
+      await call.suspendAudio();
+
+      await call.join(enableHlsPlayback: true);
+
+      expect(playerFactory.last.muted, isTrue);
     });
 
     test('does not apply the call settings to the local media', () async {
