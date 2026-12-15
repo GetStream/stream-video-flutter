@@ -836,6 +836,12 @@ class Call {
   /// the call is connected. Change the devices through
   /// [setCameraEnabled], [setMicrophoneEnabled] and the other device methods
   /// from then on.
+  ///
+  /// An audio output counts as the app's choice, which stays when a headset
+  /// connects later, only when it differs from the one [connectOptions]
+  /// already names: options read from [connectOptions] and written back
+  /// with another field changed carry the default output along. To keep
+  /// the default output as a choice, pass it to [join].
   @useResult
   Result<None> setConnectOptions(CallConnectOptions connectOptions) =>
       _media.setConnectOptions(connectOptions);
