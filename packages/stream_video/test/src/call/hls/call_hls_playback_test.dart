@@ -564,6 +564,30 @@ void main() {
     await sub.cancel();
   });
 
+  test('a retry from a listener of the failed status waits for the old '
+      'player to be disposed', () async {
+    final playback = createPlayback()..start();
+    final player = playerFactory.last;
+    await player.start();
+    player.disposeGate = Completer<void>();
+    final sub = stateManager.callStateStream.listen((state) {
+      if (state.hlsPlaybackError != null) unawaited(playback.retry());
+    });
+
+    player.emit(
+      const HlsPlayerFailed(
+        HlsPlaybackError(reason: HlsPlaybackErrorReason.network, code: 'x'),
+      ),
+    );
+    await pumpEventQueue();
+    expect(playerFactory.players, hasLength(1));
+
+    player.disposeGate!.complete();
+    await pumpEventQueue();
+    expect(playerFactory.players, hasLength(2));
+    await sub.cancel();
+  });
+
   test('a thrown player error leaves URLs out of the message', () async {
     createPlayback().start();
     final player = playerFactory.last;

@@ -58,6 +58,9 @@ class CallHlsPlayback {
   /// Bumped on every restart, so a restart that a newer one overtook stops.
   int _generation = 0;
 
+  /// The release of the last player, which a new player waits for.
+  Future<void>? _releasing;
+
   /// The egress playlist URL last seen, so only a change of it restarts the
   /// player: the granted URL can differ from the egress one, such as by a
   /// signature.
@@ -188,15 +191,19 @@ class CallHlsPlayback {
     if (_muted) _run('mute', player.setMuted(true));
   }
 
-  Future<void> _releaseSession() async {
+  /// Releases the current player. Completes once every player released so
+  /// far is disposed, so a new one never plays beside an old one.
+  Future<void> _releaseSession() {
     final session = _session;
     _session = null;
     // Events the player reports while it stops are dropped: the session is
     // released.
-    await session?.release(
+    final release = session?.release(
       onDisposeError: (e, stk) =>
           _logger.w(() => '[release] disposing the player failed: $e\n$stk'),
     );
+    final previous = _releasing;
+    return _releasing = Future.wait([?previous, ?release]);
   }
 
   void _onPlayerEvent(_HlsPlayerSession session, HlsPlayerEvent event) {
