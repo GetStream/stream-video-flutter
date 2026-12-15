@@ -74,6 +74,12 @@ abstract class CoordinatorClient {
     Map<String, Object> custom = const {},
   });
 
+  /// Sends one HLS playback stats report of the call [callCid].
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  });
+
   Future<Result<models.CoordinatorJoined>> joinCall({
     required StreamCallCid callCid,
     bool? ringing,
