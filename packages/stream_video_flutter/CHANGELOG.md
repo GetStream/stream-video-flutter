@@ -1,441 +1,107 @@
 ## Upcoming (major)
 
+The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets take their colours, type, spacing and icons from `StreamTheme`. Components can be replaced app-wide through a component factory. The package also registers the WebRTC engine and the platform services for `stream_video`, which is now pure Dart. The migration guide has the details.
+
+### ⚠️ Breaking
+
+- **CocoaPods.** [iOS, macOS] No longer supported. Enable Flutter's Swift Package Manager (`flutter config --enable-swift-package-manager`) and rebuild.
+- **Android WebRTC.** The classes moved from `org.webrtc` to `io.getstream.webrtc`; update imports and R8 rules in native code. An app that declares repositories in `settings.gradle` has to add `maven { url "https://stream-io-repo.com" }` there.
+- **Dependencies.** Requires `stream_core_flutter` `^0.5.5` and `stream_webrtc_flutter` `^5.0.0`. `dart_webrtc` and `webrtc_interface` are now `stream_dart_webrtc` and `stream_webrtc_interface`.
+- **Theme.** `StreamVideoTheme.colorTheme` and `textTheme` no longer drive most of the UI, with no compile error. Add `StreamTheme.light()` or `.dark()` to `ThemeData.extensions` and set brand colours and typography there.
+- **Barrel exports.** The barrel re-exports the design system (`StreamButton`, `StreamAvatar`, `StreamIcons` and about 200 more names), which can clash with names in the app or in `stream_chat_flutter`. Rename, or import with `hide`.
+- **Localizations.** `StreamVideoFlutterLocalizations` grew from 13 to 165 abstract members. A custom implementation has to add them, or extend `StreamVideoFlutterLocalizationsEn`.
+- **Participant theme.** `StreamVideoTheme.callParticipantTheme` is nullable and only applied when passed to the `StreamVideoTheme(...)` constructor. `StreamCallParticipantThemeData.copyWith` takes `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor` (`dart fix --apply`).
+- **Call ends on dispose.** `StreamCallContainer` leaves its call when disposed, or rejects an unaccepted incoming call; `LivestreamPlayer` leaves a call it joined itself. A left call cannot be rejoined: keep the widget mounted, or pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
+- **Reconnect UI.** `callFastReconnectingOverlayBuilder` and its types are removed; use `callConnectionBannerBuilder`. `CallNotConnectedProperties.isMigrating` and `isReconnecting` are removed. The centred "Connecting" and "Reconnecting" text is gone.
+- **`CallAppBar`.** `elevation` and `leadingWidth` are removed. The bar is 72 high (was 56), pads itself for the top inset (`primary`), and like the call background defaults to `backgroundApp`. Use `CallAppBar.heightOf` when sizing it yourself.
+- **Default layout.** `ParticipantLayoutMode.auto` replaces `grid` as the default and is not the old grid: with one remote participant it shows them full size with a floating self-view, on desktop too. Pass `ParticipantLayoutMode.grid` for equal tiles.
+- **Self-view.** `grid` always gives the local participant a tile; in a group call `auto` floats the self-view only on mobile with at most two remote participants. `enableLocalVideo` is `enableFloatingSelfView` and `localVideoParticipantBuilder` is `floatingSelfViewBuilder` (`dart fix --apply`).
+- **`ParticipantLayoutMode` values.** The new values break exhaustive switches and shift every `index`. `pictureInPicture` shows a speaker with a floating self-view instead of a grid.
+- **Participants grid.** Large windows page by 12 tiles (was 16), small windows page horizontally (was vertically), and gaps default to 8 (was 16). The variant follows the window size, not the platform. Tune through `StreamCallParticipantsGridThemeData`.
+- **Participant sorting.** The `Sort` and `Filter` typedefs are `CallParticipantSort`, now a class, and `CallParticipantFilter`. Wrap a comparator as `CallParticipantSort(compare, identity: 'my-sort')` or use `CallParticipantSorts`, for every `sort` parameter.
+- **`StreamCallParticipant`.** No longer `const`, and its parameters are read from `props` (`tile.props.participant`). `dart fix --apply` removes the three parameters that are now ignored.
+- **`StreamUserAvatar`.** No longer `const`; `user`, `onTap` and `onLongPress` are read from `props`. The size, shape, selection and builder parameters and their typedefs are removed; use `StreamAvatarTheme` and the `userAvatar` component builder.
+- **Call controls.** The `enabled*` and `disabled*` colour parameters on the microphone, camera, screen share, recording and closed captions controls are removed, which changes their look (`dart fix --apply` drops them). Restyle through `StreamButtonTheme`. Icon parameters are nullable.
+- **`StreamLayoutButton`.** It keeps no state: pass the current mode as `layout`, which replaces `initialLayout` (`dart fix --apply`). It offers `auto` and `speakerBottom` unless given `layouts`.
+- **`StreamLobbyView`.** It builds no `Scaffold`, app bar or background. `onCloseTap`, `streamVideo` and the colour and avatar theme parameters are removed. `onJoinCallPressed` returns whether the join happened (`return true`). It no longer creates a missing call.
+- **Lobby theme and parts.** `StreamLobbyViewThemeData` takes a single `style`; its old properties are removed. `StreamLobbyVideo` and `StreamLobbyParticipantsView` are removed; build a custom lobby on `StreamLobbyController`.
+- **Ringing screens.** `StreamIncomingCallContent` and `StreamOutgoingCallContent` lose their avatar theme and text style parameters; pass a `StreamRingingCallStyle`. The outgoing screen opens the camera while ringing when the connect options enable it.
+- **Livestream.** The deprecated `livestreamEndedBuilder`, `livestreamBackstageBuilder`, `livestreamControlsBuilder` and `LivestreamContent.callState` are removed. `showRecordingsWhenEnded` defaults to false and `videoFit` to `VideoFit.adaptive`. The player stays on the ended screen instead of popping, and the content widgets build no `Scaffold`.
+- **Desktop screen share picker.** `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier` and `ScreenShareThumbnailWidget` are replaced by `StreamDesktopScreenShareSelector`, `DesktopScreenShareSourceController` and related. `showDefaultScreenSelectionDialog` is unchanged.
+- **Web picture-in-picture.** An app with `enablePictureInPicture: true` gets automatic picture-in-picture on web. Opt out with `WebPictureInPictureConfiguration(enableAutomaticPictureInPicture: false)`.
+- **Android picture-in-picture.** The overlay is built in the root overlay and does not see inherited widgets below the root navigator. Custom app bar and controls builders are disposed while in picture-in-picture.
+- **Smaller removals.** `isMobileLandscape`, `isMobilePortrait`, the `OutgoingCallBackground` typedef and the package's own `StreamIcons` font are removed. `StreamVideoRenderer` is a `StatelessWidget`. Deep `src/` imports of renamed files break.
+
+### ⚠️ Deprecated
+
+- **Call control names.** `ToggleMicrophoneOption`, `ToggleCameraOption`, `LeaveCallOption` and the seven other `*Option` controls are `Stream*Button`. The old names remain as typedefs; `dart fix --apply` renames them.
+- **`CallControlOption`.** Use `CallControlButton` or `CallFeatureButton`. It keeps its 1.8.0 look, and is the only control that still reads the `option*` fields of `StreamCallControlsThemeData`.
+- **Layout modes.** `ParticipantLayoutMode.spotlight` is `speakerTop` and `pictureInPicture` is `speakerOneToOne` (`dart fix --apply`).
+- **Participant tile.** `StreamCallParticipant` is `StreamParticipantTile`, which takes one `style`. `StreamCallParticipantThemeData` is split into `StreamParticipantTileThemeData`, `StreamParticipantLabelThemeData`, `StreamConnectionQualityIndicatorThemeData` and `StreamCallParticipantsGridThemeData`.
+- **Self-view theme.** `StreamLocalVideoThemeData` and `StreamVideoTheme.localVideoTheme` are no longer read; use `StreamFloatingParticipantTileThemeData`.
+- **Ringing themes.** `StreamIncomingOutgoingCallThemeData`, `incomingCallTheme` and `outgoingCallTheme` are no longer read; use `incomingCallContentTheme` and `outgoingCallContentTheme`.
+- **Livestream.** `LivestreamInfo` (use `StreamLivestreamTile`), most `StreamLivestreamThemeData` fields and `StreamColorTheme.livestreamBackground`.
+
 ### ✅ Added
 
-- Added `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold`, which find and measure the fold of a half-open foldable in both the book and the tabletop posture.
-- Added `StreamFoldLayoutStyle`, as `foldStyle` on `StreamCallParticipantsGridThemeData` and `StreamCallParticipantsSpotlightThemeData`, to tune how the participant layouts keep off a fold.
-- Added `StreamCallParticipantsGridThemeData.maxExtraTilesOnSmallerSide` and `foldSplitResolver`, and `solveParticipantFoldSplit`, the default rule for sharing a page between the sides of a fold.
-- Added `StreamParticipantGridDetails.fold`, the fold a side of the grid is arranged beside.
-- Added `StreamWaitingForParticipants` and `StreamCallParticipants.foldPlaceholderBuilder`, shown beside the local participant on a half-open foldable while they are alone in the call.
-- Added `participantsWaitingForOthers` to the localizations, in English and Dutch.
-- Added `StreamCallReactionPicker`, the row of reactions and the raise-hand button `StreamAddReactionButton` opens, for use in other menus.
-- Added `callControlsRaiseHand` to the localizations, in English and Dutch.
-- Added `CallControlButton.isSelected`; `StreamAddReactionButton` sets it while its picker is open.
-- Added `StreamAddReactionButton.menuDirection`, for which way the picker opens.
-- Added picture-in-picture on the web, configured through `PictureInPictureConfiguration.webPiPConfiguration`.
-- Added `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`, to open and close the window from the call screen.
-- Added `pictureInPictureOpen` and `pictureInPictureClose` to the localizations, in English and Dutch.
-- Added `context.streamVideoTranslations`, the SDK's strings with an English fallback.
-- Added `livestreamEndedTitle` and `livestreamEndedSubtitle` to the localizations, in English and Dutch.
-- Added `livestreamEnterFullscreen` and `livestreamExitFullscreen` to the localizations, in English and Dutch.
-- Added `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle` to `LivestreamPlayer`.
-- Added `StreamLivestreamTile`, the livestream's video with its live, viewer count and fullscreen toolbar and an optional speakerphone toggle, used by both host and viewers, with `StreamLivestreamTileThemeData` on `StreamVideoTheme` and a `livestreamTile` builder in `streamVideoComponentBuilders`.
-- Added `type` and `size` to `LivestreamSpeakerphoneOption`.
-- Added `StreamLiveIndicator` and `StreamSpectatorsIndicator`, the livestream's LIVE pill and viewer count, with `StreamLiveIndicatorThemeData` and `StreamSpectatorsIndicatorThemeData` on `StreamVideoTheme`.
-- Added `StreamCallParticipantsBadge` and `StreamCallLatencyBadge`, with `StreamCallParticipantsBadgeThemeData` and `StreamCallLatencyBadgeThemeData` on `StreamVideoTheme`.
-- Added `StreamCallBadgeThemeData` on `StreamVideoTheme`, and `StreamCallBadgeTheme`, to restyle the duration, participants and latency badges in one place.
-- Added `callParticipantsSpoken`, `callLatencySpoken`, `callLatencyUnknownSpoken` and `callLatencyUnit` to the localizations, in English and Dutch.
-- Registers the WebRTC plugin's `WebRtcEngine` for `stream_video` on Android, iOS, macOS, Windows and Linux.
-- Registers Flutter's implementation of `StreamVideoPlatform` for `stream_video` on every platform, including web.
-- Exports the native WebRTC version constants, which moved here from `stream_video`.
-- Exports `NativeWebRtcEngine`, for a test to register as `WebRtcEngine.instance`.
-- Added `StreamLobbyController.setVideoFilter`, which filters the preview and the camera the call publishes.
-- Added `StreamMediaDevicesController.supportsAudioOutputSelection`; `audioOutputs` is empty where it is false.
-- Added `StreamCallConnectionBanner`, which says what the call's connection is doing while it reconnects.
-- Added `callConnectionConnecting`, `callConnectionReconnecting`, `callConnectionReconnectingAttempt`, `callConnectionJoining`, `callConnectionJoiningAttempt`, `callConnectionOffline`, `callConnectionMigrating` and `callConnectionReconnectFailed` to the localizations, in English and Dutch.
-- Added `DesktopScreenSharePickerType` and `StreamScreenShareButton.desktopScreenPickerType` to share with the macOS system picker instead of the built-in selector.
-- Added `isDesktopSystemContentPickerSupported`, true on macOS 14 or newer.
-- Added `solveParticipantGrid`, the rule the participants grid arranges a page by, and `StreamCallParticipantsGridThemeData.columnResolver` to override it.
-- Added `StreamCallParticipantsGridThemeData.maxTileAspectRatio`, `compactPageSize` and `pageSize`.
-- Added `StreamCallParticipantsSpotlightThemeData` on `StreamVideoTheme`, and `StreamCallParticipantsSpotlightTheme` to restyle the speaker layouts over a subtree.
-- Added `toggleScreenShare`, the action `StreamScreenShareButton` performs, so another control can offer the same one.
-- Added `StreamParticipantTileChrome`, the levels of chrome a participant tile draws, and `StreamParticipantTileChromePolicy` to choose between them — `bySize` (the default), `always`, `none` or `custom`.
-- Added `StreamParticipantTileThemeData.chromePolicy` and `styleResolver`, which restyle a tile against the size it came out at.
-- `StreamParticipantTileProps` carries the `size` the tile was measured at and the `chrome` resolved for it, so a component registered on the factory lays out against the same numbers the default tile uses.
-- Added `StreamParticipantLabelStyle.minNameWidth`, the narrowest the name may be drawn at before the pill drops out.
-- Added `StreamPictureInPictureThemeData` on `StreamVideoTheme`, whose `StreamPictureInPictureStyle.tileStyle` restyles the participant tile the Android picture-in-picture window draws.
-- Added `StreamParticipantLabelStyle.showVideoOffIcon`, to leave the camera-off icon out of the name pill.
-- Exported `StreamAdaptiveMenuAnchor`, `StreamContextMenuAnchor`, `StreamContextMenuHeading`, `StreamEmptyState`, `StreamModalDialog`, `StreamModalHeader`, `StreamBlurScrim`, `StreamModalWindow`, `StreamRadioIndicator`, `StreamSelectInput` and `StreamTabBar` from `stream_core_flutter`.
-- Added `StreamRecordingsSettingsTab`, a ready-made `StreamModalWindowTab` with the call's recordings, `StreamRecordingsSettings`, its content, which loads them and follows new ones, and `StreamCallRecordingList`, a table of recordings with a download button each, and an error with a retry button when listing them failed.
-- Added `StreamCaptionsSettingsTab`, a ready-made `StreamModalWindowTab` with a switch for closed captions and the language spoken in the call, and `StreamCaptionsSettings`, its content.
-- Added `TranscriptionSettingsLanguage.label`, the language's name in the app's language.
-- Added `StreamDeviceSettingsTab`, a ready-made `StreamModalWindowTab` with the call's device settings, and `StreamDeviceSettings`, its content: a local preview, the camera, microphone and speaker, noise cancellation and the incoming video quality.
-- Added `StreamEffectsSettingsTab`, a ready-made `StreamModalWindowTab` with the video effects on offer, and `StreamEffectsSettings`, its content: a local preview over a row of `StreamVideoFilter`s and a grid of `StreamVideoBackground`s. Nothing is offered unless the app passes it.
-- Added `StreamVideoEffect`, sealed over `StreamVideoFilter` and `StreamVideoBackground`, the effects `StreamEffectsSettings` offers.
-- Added `StreamIncomingVideoQualityButton`, which shows the incoming video quality and opens a menu to pick another.
-- Added `IncomingVideoQuality.label` and `shortLabel`, the quality's name in the app's language.
-- Added `microphoneSections` and `speakerSections` to `LobbyDeviceMenus`, the two halves of `audioSections`.
-- Added device, effects, captions and recordings settings, incoming video quality and transcription language strings to the localizations, in English and Dutch.
-- Added `StreamDesktopScreenShareDialog`, the desktop screen share picker as a widget, so it can be presented some way other than through `showDefaultScreenSelectionDialog`.
-- Added `StreamDesktopScreenShareSelector`, the redesigned grid of screens and windows behind the desktop screen share picker, and `StreamDesktopScreenShareThumbnail`, one tile of it.
-- Added `DesktopScreenShareSourceController`, which holds the screens and windows on offer and the one that is picked.
-- Added `StreamDesktopScreenShareSelectorThemeData` on `StreamVideoTheme`, and `StreamDesktopScreenShareSelectorTheme` to restyle the selector over a subtree.
-- Added `desktopScreenShareRefresh`, `desktopScreenShareNoSources`, `desktopScreenShareLoadFailed` and `desktopScreenShareRetry` to the localizations, in English and Dutch.
-- Added `ViewportVisibilityReporter`, which measures how much of its child is on screen and reports it to `Call.viewportVisibility`.
-- Redesigned the incoming and outgoing ringing screens. Both are an avatar over a name and a status line, with the call controls below. The incoming screen sits on the app surface; the outgoing one is drawn on top of the caller's own camera, blurred behind a scrim, and falls back to the flat scrim when the camera is off.
-- Added `CallRingingButton`, the 64px round button answering, declining and cancelling are drawn with. It is `CallControlButton` at the size the ringing designs give it, optionally with a label under it.
-- Added `CallControlNotificationBadge`, a `CallControlBadge` that draws a count as a `StreamBadgeNotification`, optionally in a `StreamBadgeNotificationType`.
-- `CallControlButton` takes a `themeStyle`, handed to the button as `props.themeStyle`. It resolves after the ambient `StreamButtonTheme`, so it reaches that one button — where a nested `StreamButtonTheme` would be dropped for the `positive` tone, which brings one of its own.
-- Added `StreamRingingCameraController`, which opens the camera the outgoing screen previews and hands it to the call as `TrackOption.provided`, so the call carries on with the camera the caller was already previewing rather than opening a second one. `StreamOutgoingCallContent` makes one unless it is given one.
-- Added `StreamIncomingCallThemeData` and `StreamOutgoingCallThemeData` on `StreamVideoTheme`, with `StreamIncomingCallTheme` and `StreamOutgoingCallTheme` to restyle either over a subtree. Both carry a `StreamRingingCallStyle`, which `StreamIncomingCallContent.style` and `StreamOutgoingCallContent.style` override per call site.
-- Added `RingingCallBackground`, the outgoing screen's default background, so a `callBackgroundWidgetBuilder` has something to build on.
-- Added ringing strings to the localizations, in English and Dutch: `ringingIncomingCall`, `ringingCalling`, `ringingAccept`, `ringingDecline`, `ringingNobody`, `ringingTwoCallers` and `ringingManyCallers`. The ringing screens' text was hardcoded English.
-- `StreamLayoutButton` draws the participant layout in effect and offers the rest through a `StreamAdaptiveMenuAnchor`.
-- `StreamLayoutButton.defaultLayouts` is `auto` and `speakerBottom`, so the button toggles unless it is given more.
-- Added layout strings to the localizations, in English and Dutch: `layoutMenuTitle`, `layoutSelectTooltip`, `layoutDefault`, `layoutGrid`, `layoutSpeakerTop`, `layoutSpeakerBottom`, `layoutSpeakerLeft`, `layoutSpeakerRight` and `layoutSpeakerOneToOne`.
-- `ParticipantLayoutMode` offers `auto`, `grid`, `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`.
-- `ParticipantLayoutMode` carries its own presentation: `selectable`, `canonical`, `barAlignment`, `isSpeakerLayout`, `icon` and `label`.
-- `StreamLayoutButton` takes `layouts`, to choose what it offers, and `menuDirection`, for which way the menu opens.
-- `CallParticipantsSpotlightView` and `ParticipantsBarAlignment` are exported.
-- `CallFeatureButton` takes a `tone`, so a selected feature can paint destructive red instead of accent blue. `StreamRecordingButton` uses it.
-- `StreamMicrophoneButton` and `StreamCameraButton` take an `onError`, called with a typed `VideoError` and the action that failed when the call refuses the change. The split buttons take the same.
-- `StreamMicrophoneButton` and `StreamMicrophoneSplitButton` take `stopTrackOnMute`, passed on to `Call.setMicrophoneEnabled`.
-- `StreamMicrophoneButton` and `StreamCameraButton` take an optional `devices`, and badge a device the platform does not report.
-- Added `CallControlBar`, which lays a call's controls out per screen size from a `CallControlBarLayout` of `leading`, `center` and `trailing` slots, falling back to the next smaller layout that was given.
-- Added `CallControlBarThemeData` on `StreamVideoTheme`, and `CallControlBarTheme` to restyle the bar over a subtree.
-- Added `StreamDeviceAvailability.enumerationFailed`, which tells an enumeration the platform refused from one that found no device.
-- Added `CallParticipantState.trackEnabled`, null for a track nothing has reported, and `TrackOption.wantsOn` for the intent a call was joined with.
-- Added `StreamCallButtonBadge`, the badge on the call control buttons, with `StreamCallButtonBadgeTheme`, `StreamCallButtonBadgeThemeData` and `StreamCallButtonBadgeStyle` served from `StreamVideoTheme.callButtonBadgeTheme`.
-- `CallControlButton` no longer overrides `StreamButtonTheme` for every tone. Only `positive` repaints the primary background — there is no success button style in the design system — and wrapping the other two overrode an app's own primary style for buttons that never use it.
-- `StreamLobbyScope.of` throws a `FlutterError` instead of asserting and then force-unwrapping. In a release build the assert is compiled out, so the old code failed as a bare null-check with none of the explanation.
-- Added `liveDuration` to `StreamCallDurationBadge`, to show how long the call has been live.
-
-- Supplying `StreamLobbyView` a controller is a separate constructor now. `StreamLobbyView(call: a, controller: StreamLobbyController(call: b))` used to compile, with the preview and the connect options coming from `b` while the host joined `a` — `call` was required and then ignored. `StreamLobbyView({required call})` owns and disposes a controller of its own; `StreamLobbyView.withController({required controller})` takes one the caller keeps, and reads the call from it, so there is no second call to disagree. `StreamLobbyView.call` is still there and still non-null, resolved from whichever was given. It also handles being rebuilt: a changed call, or a controller arriving where the view had been making its own, disposes the one it owns instead of leaving it running against the old call.
-
-- `StreamLobbyViewStyle`'s preview geometry is named for the layout rather than the breakpoint: `compactPreviewAspectRatio` and `expandedPreviewSize`, previously `smallPreviewAspectRatio` and `largePreviewSize`. `largePreviewSize` applied to `StreamScreenSize.medium` as well as `large`, so the word "large" meant two different things across two public types. `expandedPreviewSize` is also documented as the cap it is — a window past the breakpoint but narrower than 640 gets a smaller preview — rather than a fixed size, and `maxOverlaidControls` now says that it interpolates as a step.
-
-- `StreamLobbyController.hasOpenedMicrophone` and `hasOpenedCamera` are what `hasMicrophonePermission` and `hasCameraPermission` are called now. They never asked the platform what it would grant: they say the device has been opened once, which is what makes the platform name it. An integrator wiring a permission prompt off the old name would have got it wrong.
-
-- `CallControlButton` takes a `tone`, not a `state`, and the enum behind it is `CallControlTone`. The old name read as "is this on", which is exactly what a control's tone is *not* about — that is `CallFeatureButton.selected`.
-
-- Split the call control button in two, matching the design system. `CallControlButton` carries the three tones a control can have — `CallControlTone.positive`, `.neutral`, `.negative` — and covers the microphone and camera toggles, answering, declining and leaving. `CallFeatureButton` carries a `selected` flag and covers a feature that is off by default and prominent when on: screen sharing, closed captions, recording, and the members and chat panels. The split exists because the two paint differently: a turned-off control is destructive red, while a selected feature is accent blue.
+- Component factory: replace SDK components app-wide with `streamVideoComponentBuilders` and `StreamComponentFactory`. It covers the participant tile and its parts, the lobby header and footer, the livestream tile and the user avatar. Each `StreamX` falls back to `DefaultStreamX` and carries its parameters in `StreamXProps`.
 
   ```dart
-  CallControlButton(
-    icon: Icon(context.streamIcons.voiceFill),
-    tone: isMuted ? .negative : .neutral,
-    onPressed: () => call.setMicrophoneEnabled(enabled: isMuted),
-  )
-
-  CallFeatureButton(
-    icon: Icon(context.streamIcons.presentDesktopFill),
-    selected: isScreenSharing,
-    onPressed: toggleScreenShare,
-  )
-  ```
-- Both buttons take a `badge`, a `CallControlBadge`. A `CallControlErrorBadge` draws a `StreamErrorBadge` on the top-end corner. It is independent of the tone and of whether the button can be pressed, so a control can be red, badged and still tappable — a microphone whose permission was refused, say. A button that simply cannot be used takes a null `onPressed`.
-- The lobby theme follows the `@themeGen` pattern the other component themes use: `StreamLobbyViewThemeData` carries one nullable `StreamLobbyViewStyle`, every property of which means "no override", and `StreamLobbyViewTheme` is an `InheritedTheme` that merges with the ambient theme instead of replacing it. The style is deliberately small — the preview's appearance belongs to `StreamParticipantTileTheme`, the gaps between rows to `StreamSpacing` and the headings to `StreamTextTheme`, so an app restyles them by restyling those. What is left is the lobby's own geometry: `previewTileStyle`, `compactPreviewAspectRatio`, `expandedPreviewSize`, `maxOverlaidControls` and `joinButtonWidth`.
-
-- The lobby's preview is a `StreamParticipantTile` — the same component the call draws — so its surface, corner radius, name pill and placeholder avatar cannot drift from the tiles it leads to, and an app that themes its participant tiles themes the lobby too. The tile is handed its renderer directly, because the lobby's camera track is warmed up locally and never registered with the call, so the tile's usual lookup by session id would find nothing. The overflow menu, sound indicator, connection quality and reactions are switched off — nobody has joined, so there is nothing to pin or mute, no connection to rate, no reactions to receive, and no local audio level for an indicator to animate. The overflow button is suppressed through the tile's style rather than its props, so it stays suppressed even under an app-wide `participantTile` builder that adds actions to every tile. The speaking outline is left on but never triggers yet: the in-call speaking state comes from the SFU, and a local microphone level pre-join is still to come. `StreamLobbyController.localParticipant` exposes the `CallParticipantState` this is built from.
-- `StreamLobbyView` is rebuilt around `StreamLobbyActions` and the lobby controller. It lays itself out per the window's `StreamScreenSize` — at `StreamScreenSize.small` the controls sit below the preview, above it a short row is overlaid on the preview itself. A row of more than `StreamLobbyViewStyle.maxOverlaidControls` (3 by default) always sits below it instead: the overlaid row is centred on a preview whose bottom-start corner is already taken by the participant label, so a longer row runs into it, and the preview goes from a 370×264 aspect to 640×360 at most — while *which* actions are shown does not follow the screen: `actions` defaults to `StreamLobbyActions.simple()` at every width, and choosing a richer preset for a roomier window is the host's call. A landscape window shorter than `StreamLobbyView.sideBySideMaxHeight` (900) puts the preview beside the rest. On a small window the preview takes at most 40% of the window height. The lobby keeps clear of the safe-area insets.
-- `StreamLobbyView` takes a `footer`, drawn between the controls and the join button, and a `joinEnabled` flag that says whether the join button can be pressed. Together they let a lobby ask for something the SDK knows nothing about — a shared encryption key, a display name — and refuse to join until it is there. The footer is laid out at the join button's width.
-
-- Added `StreamLobbyHeader`, the heading above the lobby's preview: the design's icon, a title and a line below it. It is registered as `lobbyHeader` on `streamVideoComponentBuilders`, so an app can replace the whole heading — a logo, a call name, a countdown — without touching the rest of the lobby. `StreamLobbyView`'s `title` and `subtitle` are passed through to it. The title falls back to a localized default; the subtitle has none, because the design puts a single line under the icon — pass one to get a second.
-
-- `StreamLobbyActions` carries the `Stream` prefix every other public type in this package has, and its two lanes are unmodifiable where it builds them — `StreamLobbyActions.simple().controls.add(...)` used to quietly mutate something annotated `@immutable`. `StreamLobbyActions.custom` still passes the lists it is given straight through, and is still `const`.
-
-- Added `StreamLobbyFooter`, the slot between the lobby's controls and its join button. It draws `StreamLobbyView.footer`, and is registered as `lobbyFooter` on `streamVideoComponentBuilders`, so an app can put something in every lobby's footer — a consent notice, an encryption key field — without touching the call sites. Nothing is drawn when neither is supplied.
-
-- Added `StreamLobbyActions`, which says which controls a `StreamLobbyView` shows, in two lanes: **controls** are the icon buttons that turn the microphone and camera on and off, **settings** are the fields that pick which device to use. A lane whose list is empty is not drawn at all. Three presets — `.simple()` (toggles only), `.regular()` (toggles with a caret that picks the device) and `.full()` (toggles above a row of device fields) — each take `extraControls` and `extraSettings`, so a host adds one button or one field without respelling the list. `.custom()` shows exactly what it is given.
-
-- The lobby marks a device it cannot use. When the camera or microphone is refused permission, or the platform reports none at all, its control is drawn disabled with an error badge rather than in the negative state a deliberate mute gets, so a permission problem is not mistaken for a choice the user made. Both the plain toggles and the split buttons do it, and joining stays possible with the unavailable device disabled. `StreamLobbyController` exposes `microphoneUnavailable` and `cameraUnavailable`.
-
-- The device split buttons and the participants control are call controls rather than lobby widgets, and their default constructor takes the call — like `StreamScreenShareButton` and every other control in this package.
-
-  `StreamMicrophoneSplitButton(call: call)` and `StreamCameraSplitButton(call: call)` read the call's own microphone or camera state, toggle it, build and dispose a `StreamMediaDevicesController` for it, and disable themselves when the platform names no such device. `StreamParticipantsButton(call: call)` badges and lists the call's participants, falling back to a user's id where the call has no name for them. All three still take the optional extras that matter at a call site: `menuDirection` — a control bar along the bottom of a call opens its menus upwards, and the caret should say so — `onError`, and `onTap`.
-
-  ```dart
-  StreamMicrophoneSplitButton(call: call, menuDirection: .up)
-  StreamParticipantsButton(call: call, onTap: openParticipantsPanel)
-  ```
-
-  Pass `devices` to a split button to share one controller with every other picker on the screen — a settings menu's selects as well as this caret — so they never disagree about which device is in use.
-
-  Where the state and the action are the caller's, `StreamMicrophoneSplitButton.withDevices` and `StreamCameraSplitButton.withDevices` take a controller, an `enabled` flag and an `onPressed`, and `StreamParticipantsButton.forParticipants` takes a `List<UserInfo>`. That is what a lobby needs, where nobody has joined and there is no call state to read; the `StreamLobby*` wrappers use them, so a preset can still list them without wiring anything up.
-
-- Added the lobby's action widgets: `StreamLobbyMicrophoneToggle` and `StreamLobbyCameraToggle`, `StreamLobbyMicrophoneSplitButton` and `StreamLobbyCameraSplitButton` (a toggle with a caret that picks the device), `StreamLobbyMicrophoneSelect` and `StreamLobbyCameraSelect` for a settings row, and `StreamLobbyParticipantsButton`, which badges the number of people already in the call and opens the list — an anchored menu on desktop and a bottom sheet on Android and iOS, like the device pickers. Each reads its state from `StreamLobbyScope`, so none of them has to be wired up at the call site. The split button and the select input open the same sections over the same controller, so a lobby showing both never disagrees with itself, and on Android and iOS both open a bottom sheet without either knowing it.
-- Added lobby strings to the localizations, in English and Dutch: the device menu's section headings, its system-default option, the tooltips on the toggles and pickers, and the permission messages shown before a device can be named.
-
-- Added `StreamMediaDevicesController`, which loads the available microphones, speakers and cameras and remembers which one is picked. It is what lets a split button on a toggle's caret and a select input in a settings row read and write one selection instead of each keeping their own. The controller owns *which* device is picked; its owner supplies *what picking it does*, through `onAudioInputSelected`, `onAudioOutputSelected` and `onVideoInputSelected` — the lobby hands in a camera restart, an in-call switcher would hand in the call's own setter, and neither widget has to know which it is driving. It also reports `hasEnumerated`, so a control that disables itself for want of a device can tell "the platform found none" from "the platform has not answered yet" and not flash an error badge on startup.
-- Added `StreamLobbyController` and `StreamLobbyScope`, holding everything the lobby knows before a call is joined: the warmed-up microphone and camera tracks, the devices they run on, the last failure per track, and who is already in the call. Lobby actions are handed to the view as a plain list of widgets, so they read this from the tree rather than taking callbacks through their constructors. Its `connectOptions` hands the tracks over as `TrackOption.provided` and carries the picked devices, so joining continues on the microphone and camera the user was previewing instead of opening a second pair. Who owns those tracks is `handOverTracks()`, `reclaimTracks()` and `tracksHandedOver`: while the lobby owns them, disposing it stops them; once handed over they keep running for the call.
-
-- Added golden coverage for the lobby: each of the three `StreamLobbyActions` presets swept across all three breakpoints, in both brightnesses. The sweep is what proves the two axes are independent — the preset decides which widgets exist, the width decides where the control row sits and how big the preview is.
-
-- `StreamIcons` from the design system is now exported. It used to be hidden from the barrel because this package shipped a three-icon class of the same name; that class is gone, so `context.streamIcons` finally has a nameable type.
-
-- Redesigned the participant tile onto the design system, and split its theme into one per component. The tile is now a 20px-radius surface with two toolbars: the overflow button and any live reaction at the top, the participant's name and connection quality at the bottom. `StreamParticipantTileTheme`, `StreamParticipantLabelTheme`, `StreamConnectionQualityIndicatorTheme` and `StreamCallParticipantsGridTheme` replace `StreamCallParticipantThemeData`; each has all-nullable properties, merges with the ambient theme instead of replacing it, and leaves defaults to the widget, which derives them from `StreamTheme`.
-- Added an overflow menu to the participant tile. Supply `actions`, or `actionsBuilder` for a menu that depends on the participant, and the SDK renders them; supply nothing and the button is not drawn at all. Passing both is an error, and a fixed list reaches `StreamParticipantTileProps` as a builder, so a replacement component has one field to substitute. `StreamParticipantTileAction` is an icon, a label and a callback, so what an action does — pinning, muting, blocking, removing — stays with the integrator:
-
-  ```dart
-  StreamParticipantTile(
-    call: call,
-    participant: participant,
-    actionsBuilder: (context, participant) => [
-      StreamParticipantTileAction(
-        icon: context.streamIcons.pin,
-        label: participant.isPinned ? 'Unpin' : 'Pin',
-        onPressed: () => call.setParticipantPinnedLocally(
-          sessionId: participant.sessionId,
-          userId: participant.userId,
-          pinned: !participant.isPinned,
-        ),
-      ),
-    ],
-  )
-  ```
-- Added `StreamFloatingParticipantTile`, the draggable self-view as a component of its own, with `StreamFloatingParticipantTileTheme` for its size, corner radius, hairline and elevation. `StreamLocalVideo` now only positions it. Its shadow comes from `StreamElevation` through a `Material` rather than a hand-painted `BoxShadow`, and it is registered as `floatingParticipantTile` on `streamVideoComponentBuilders`.
-- `StreamUserAvatar` is now built on the design system's `StreamAvatar`, and is replaceable through a `userAvatar` builder on `streamVideoComponentBuilders`. Its props carry the whole `UserInfo`, so a replacement can draw from fields the SDK never reads — a team badge, a role ring, an identicon from `extraData` — and because every avatar in the SDK routes through it, one registration changes the participant tile, the lobby, the participants list and the incoming and outgoing call screens together. Size, colors and border come from `StreamAvatarTheme`; with no color set, the initials take a pair from `StreamColorScheme.avatarPalette` chosen by user id, so one person keeps one color everywhere.
-- Added `StreamParticipantVideo`, the video area of a tile, with a `participantVideo` builder for replacing it. A `videoRendererBuilder` passed to a single tile still wins over an app-wide one. A replacement is responsible for forwarding `onSizeChanged`, which is what drives dynascale — drop it and the call negotiates quality against stale dimensions.
-- The name pill still reports a participant whose inbound video the SFU has paused, which `StreamParticipantLabelStyle.videoPausedColor` and `videoPausedIconSize` style.
-- Added `StreamParticipantPlaceholder`, what a tile shows in place of video, with a `participantPlaceholder` builder for replacing it. It stands in for the participant rather than the video, so it is drawn whenever there is no picture — camera off, track not yet arrived, or paused.
-- `StreamParticipantLabelStyle` takes a `showAudioIndicator`, defaulting to true. Turn it off where there is no speaking state to show — the lobby does, since nothing reports a local audio level before joining. A muted participant goes without one whatever it says.
-- `StreamParticipantLabelStyle` takes a `minHeight`, defaulting to the height the sound indicator gives the pill — its own size plus the vertical padding — so a pill without one keeps that height and the same breathing room around its text rather than collapsing onto it. Its trailing inset follows the same rule: the indicator's box carries its own padding, so a pill drawing something else in its place insets that edge itself instead of letting a bare icon crowd it.
-- Added `participantLabel` and `connectionQualityIndicator` to `streamVideoComponentBuilders`, so both can be replaced app-wide. `StreamParticipantLabel` and `StreamConnectionQualityIndicator` are exported for the first time, along with `StreamAudioIndicator`.
-- Added component factory support, so the Stream Video UI components can be replaced app-wide instead of threading widget builders through the widget tree. Register the components you want to replace with `streamVideoComponentBuilders` and wrap your app in a `StreamComponentFactory`:
-
-  ```dart
-  class _MyAppState extends State<MyApp> {
-    // Build the builders once and hold on to them: a newly created
-    // StreamComponentBuilders is never equal to the previous one, so building
-    // it inline rebuilds every Stream component below the factory whenever the
-    // surrounding widget rebuilds.
-    late final _componentBuilders = StreamComponentBuilders(
+  StreamComponentFactory(
+    builders: StreamComponentBuilders(
       extensions: streamVideoComponentBuilders(
-        // Decorate the default, or return your own widget entirely.
         participantTile: (context, props) => DefaultStreamParticipantTile(
           props: props.copyWith(showParticipantLabel: false),
         ),
       ),
-    );
-
-    @override
-    Widget build(BuildContext context) {
-      return MaterialApp(
-        builder: (context, child) => StreamComponentFactory(
-          builders: _componentBuilders,
-          child: child!,
-        ),
-        // ...
-      );
-    }
-  }
+    ),
+    child: child,
+  )
   ```
-
-  Every component follows the same shape: `StreamX` resolves the registered builder and falls back to `DefaultX`, which holds the default implementation. The parameters of `StreamX` are carried in a `StreamXProps`, exposed as `StreamX.props`, so a custom builder can read them and `copyWith` them to decorate the default rather than reimplement it.
-- Added `StreamParticipantTile`, the participant tile as a replaceable component: register a `participantTile` builder to replace it, or use `DefaultStreamParticipantTile` for the default implementation.
-- Added `CallAppBarThemeData` on `StreamVideoTheme`, and `CallAppBarTheme` to restyle the bar over a subtree.
-- `CallAppBar` takes a `style` and a `primary`, and reports its themed height through `CallAppBar.heightOf`.
-- Added `StreamFlipCameraButton.isSupported`, false off iOS and Android.
-- Added `StreamCallDurationBadge`, the pill showing how long a call has been running, with encryption, recording and screen-share indicators.
-- Added `StreamCallDurationBadgeThemeData` on `StreamVideoTheme`, and `StreamCallDurationBadgeTheme` to restyle the badge over a subtree.
-- Added `callEncryptedTooltip`, `callRecordingTooltip` and `callScreenSharingTooltip` to the localizations, in English and Dutch.
-- Added `callDurationSpoken`, `callDurationHours`, `callDurationMinutes` and `callDurationSeconds` to the localizations, in English and Dutch.
-- Added `participantsPrevious` and `participantsNext` to the localizations, in English and Dutch.
+- Registers the WebRTC plugin's `WebRtcEngine` and Flutter's `StreamVideoPlatform` for `stream_video`. Exports `NativeWebRtcEngine` for tests.
+- `StreamParticipantTile`, the redesigned tile, with `StreamParticipantTileStyle`, an overflow menu (`actions` or `actionsBuilder`) and a `StreamParticipantTileChromePolicy` for what a small tile draws. Its parts are widgets too: `StreamParticipantVideo`, `StreamFloatingParticipantTile` and related.
+- Component themes on `StreamVideoTheme`, with nullable fields that merge over the ambient theme: `StreamParticipantTileTheme`, `StreamParticipantLabelTheme`, `StreamCallParticipantsGridTheme`, `CallAppBarTheme`, `CallControlBarTheme` and related.
+- Lobby: `StreamLobbyController` holds the preview tracks and devices and hands them to the call. `StreamLobbyView` takes `actions` (`StreamLobbyActions` presets), `title`, `subtitle`, `footer` and `joinEnabled`, and has a `withController` constructor.
+- Device pickers for the lobby and the call: `StreamMediaDevicesController`, `StreamMicrophoneSplitButton`, `StreamCameraSplitButton` and `StreamParticipantsButton`.
+- Redesigned ringing screens with `StreamRingingCallStyle`, `StreamIncomingCallTheme`, `StreamOutgoingCallTheme` and `CallRingingButton`. The outgoing screen previews the caller's camera through `StreamRingingCameraController`.
+- `CallControlBar`, which lays controls out per screen size from a `CallControlBarLayout`.
+- `CallControlButton` (tones `positive`, `neutral`, `negative`) and `CallFeatureButton` (`selected`), with `CallControlErrorBadge` and `CallControlNotificationBadge`. Every control has a localized tooltip.
+- `StreamMicrophoneButton` and `StreamCameraButton` take `onError` and `devices`. Also `StreamFlipCameraButton.isSupported` and `toggleScreenShare`.
+- Speaker layouts `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`. `StreamLayoutButton` offers `layouts` in a menu, and `StreamCallParticipantsGridThemeData` takes `pageSize` and `columnResolver`.
+- Foldables: layouts, app bar, control bar, lobby and ringing screens keep off the fold of a half-open device. `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold` expose it.
+- Livestream: `StreamLivestreamTile`, `StreamLiveIndicator` and `StreamSpectatorsIndicator`. `LivestreamPlayer` takes `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle`.
+- Settings tabs: `StreamDeviceSettingsTab`, `StreamEffectsSettingsTab`, `StreamCaptionsSettingsTab` and `StreamRecordingsSettingsTab`, and `StreamIncomingVideoQualityButton`.
+- Desktop screen share: `StreamDesktopScreenShareDialog` and `StreamDesktopScreenShareSelector`. `StreamScreenShareButton.desktopScreenPickerType` can use the macOS system picker (macOS 14 or newer).
+- Picture-in-picture on web through `PictureInPictureConfiguration.webPiPConfiguration`, with `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`.
+- Badges: `StreamCallDurationBadge`, `StreamCallParticipantsBadge` and `StreamCallLatencyBadge`, themed together through `StreamCallBadgeTheme`.
+- `StreamCallConnectionBanner`, which says what the connection is doing while a call joins, reconnects or migrates.
+- Localizations: `context.streamVideoTranslations`, and English and Dutch strings for the lobby, ringing screens, controls, layouts, badges, connection states, settings, livestream, screen share and picture-in-picture.
 
 ### 🔄 Changed
 
-- `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
-- On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
-- The participant layouts keep every tile off the fold of a half-open foldable, centred on it, in both the book and the tabletop posture; `auto` gives everybody a tile there instead of floating the self-view.
-- `StreamAddReactionButton` opens its reactions in the design system's menu, with raising a hand as a button below the emoji, and as a bottom sheet on Android and iOS. A `:raise-hand:` reaction shows the raise-hand icon and a localized label instead of its own emoji.
-- Updated WebRTC to 156.0.7 on Android, iOS and macOS, and to m150.7871.09 on Windows and Linux.
-- `LivestreamInfo`'s fullscreen toggle uses the design system's `fullscreen` and `fullscreenExit` icons instead of Material's.
-- [Android] A call runs in the foreground service of the audio policy it uses, `Call.audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`. An app whose `audioConfigurationPolicy` is `AudioConfigurationPolicy.viewer` and whose ringing policy is `AudioConfigurationPolicy.broadcaster` rings its calls in the `phoneCall` service rather than the `mediaPlayback` one.
-- `LivestreamPlayer` follows the new design: the video sits in a `StreamLivestreamTile` under a `CallAppBar` with the call duration, fullscreen fills the screen, and the ended, backstage and waiting states are drawn on the tile's surface.
-- `LivestreamPlayer.videoFit` and `LivestreamContent.videoFit` default to `VideoFit.adaptive`. Pass `VideoFit.contain` to keep the previous fit.
-- `LivestreamPlayer` shows the ended screen when the call disconnects because it ended, and by default stays on it instead of closing the route. Without a `backButtonBuilder`, the ended screen shows a back button.
-- The ended screen shows `livestreamEndedTitle` and `livestreamEndedSubtitle`; `livestreamEndedStatus` is no longer shown.
-- Back leaves the `LivestreamPlayer`'s fullscreen before it leaves the screen.
-- `LivestreamPlayer` shows the hosts' avatars while none of them has video; `livestreamHostsUnavailableBuilder` now only shows while no host is in the call.
-- On desktop and web, `StreamCallDurationBadge` uses `captionEmphasis` and 16px indicators; its content height defaults to 20 rather than the indicator size.
-- On a window folded down the middle, `StreamLobbyView` puts the preview and the rest of the lobby on either side of the fold, and `CallControlBar` splits its centre controls between its two sides.
-- `StreamCallContent` keeps showing the participants during a reconnect, and after one fails until the call has left, with a `StreamCallConnectionBanner` above them instead of the centred "Reconnecting" text.
-- `StreamParticipantTileStyle.topToolbarPadding` defaults to none.
-- A microphone or camera change on the ringing screens made just as the call is picked up now reaches the call, instead of being dropped.
-- The participants bar in `CallParticipantsSpotlightView` carries a button at either end for the tiles it cannot fit.
-- `StreamEffectsSettingsTab` shows the `sparkleFill` icon instead of `blurFill`.
-- `CallParticipantsGridView` pages with the same button as the participants bar.
-- Above the small breakpoint, the grid's page buttons sit either side of the grid rather than over it.
-- The badge on the call control buttons is amber with no border, where it used to be red with one.
-- The count on `StreamParticipantsButton` uses the design system's neutral badge instead of `accentSuccess`.
-- `accentWarning` is a lighter amber, which also repaints the fair bars on `StreamConnectionQualityIndicator`.
-- `CallAppBar` is laid out by `StreamToolbar` at the design system's 72 with `spacing.sm` edge padding, matching `CallControlBar`'s horizontal inset.
-- `CallAppBar.backgroundColor` colours a floating bar as well as a docked one.
-- `StreamCallDurationBadgeStyle.textStyle` merges onto the default rather than replacing it.
-- [Android] On Android 12 and above the system now enters picture-in-picture by itself when the user leaves the app during a call, with a smoother transition, and dialogs or permission prompts no longer trigger it.
-- [Android] `StreamCallContent` no longer builds its app bar and controls while in picture-in-picture, where the overlay covers them and the window is too small to lay them out. A custom `callAppBarWidgetBuilder` or `callControlsWidgetBuilder` is disposed on entering picture-in-picture and built again on leaving it, so any state it holds is lost.
-- [Android] The picture-in-picture overlay, and a custom `callPictureInPictureWidgetBuilder`, are built in the root overlay, so a route on an outer navigator is no longer drawn over them. They keep the call screen's themes, but no longer see other inherited widgets placed between the root navigator and the call screen, such as a `Provider`.
+- Participant tiles have a 20px radius, a 2px speaking outline, an 80px placeholder avatar and one bottom toolbar with the name and connection quality. Small tiles drop chrome they have no room for.
+- The floating self-view is 140x228 with a 12px radius (was 125x150 and 16px), and floating views add the safe-area inset to their padding.
+- Call controls render through `StreamButton` at one size; accept and decline are no longer enlarged.
+- `StreamAddReactionButton` opens its picker in the design system's menu, a bottom sheet on Android and iOS.
+- `StreamCallContainer` and `LivestreamPlayer` pop on disconnect only when their route is on top, and call `onCallDisconnected` at most once.
+- `StreamCallContent` keeps the participants on screen during a reconnect, and no longer opens the debug diagnostics overlay on a double tap.
+- `LivestreamPlayer` puts every state under a `CallAppBar` with a live duration badge. `backButtonBuilder` lands in the app bar, and hosts without video show as avatars.
+- [Android] On Android 12 and above the system enters picture-in-picture itself. The window takes the video's aspect ratio, and dialogs or permission prompts no longer trigger it.
+- [Android] A call runs in the foreground service of its `audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`.
+- The desktop screen share picker reads sources once and on refresh instead of every two seconds.
+- [Windows, Linux] libwebrtc is m150.7871.09, downloaded from `github.com/webrtc-sdk/webrtc-build`.
 
 ### 🐞 Fixed
 
-- On web, the reported browser name and version are the browser's own, such as `Google Chrome` `158.0.8127.108`.
-- `LivestreamInfo` no longer counts anonymous viewers twice once the call is joined.
-- Every call control button shows a tooltip.
-- `CallFeatureButton` reports a feature that is on as selected, to assistive technology and to a custom `button` builder.
-- `StreamCallContainer` reports a call's disconnect once. A status the call settled on after it, such as a second disconnect from a race, no longer calls `onCallDisconnected`, or leaves, a second time.
-- The lobby no longer offers a speaker choice on Safari and other WebKit browsers, which play every call on the system default output.
-- The screen share layout puts the participant strip beside or under the share by the space it is given, not by the window.
-- The reaction picker stays above `StreamAddReactionButton` when the window changes while it is open.
-- `StreamCallContent` keeps the call body clear of side safe-area insets, such as a status rail in landscape.
-- The floating local video keeps clear of the safe-area insets on every edge.
-- `OverlayAppBar` now clears the right safe-area inset.
-- The participant tile's overflow menu lines up with the edge of its button.
-- The lobby control buttons are 8px apart.
-- A participant moving between the spotlight and the bar no longer loses their picture on the way. Their tile carries its element across the move rather than being built again where it lands.
-- The iOS picture-in-picture window keeps its participant's track subscribed while the app is backgrounded.
-- The picture-in-picture views follow the call they are given when it changes, rather than the one they were built with.
-- A picture-in-picture overlay no longer unsubscribes a participant the grid is showing, or pulls their subscription down to its own size.
-- Fixed the participant grid rearranging itself when a participant nobody can see starts speaking. They take the place of the tile with the least claim to one — the last one on screen — instead of the first, which used to move every tile below it down one.
-- Fixed a participant tile on screen being recorded as not visible, which kept it out of the running for a speaker's tile and could get its track unsubscribed.
-- A small participant tile no longer covers its video with chrome it has no room for: the sound indicator, the camera-off icon and the overflow button go first, then the name, and a pill with nothing left to say is dropped.
-- Below that size the name pill and the connection quality indicator sit in the tile's bottom corners rather than inset from it, rounded on the corner they share with the tile and the one facing its middle. The inset they give up goes to the name.
-- A participant tile no longer draws a name pill with no name in it. Tiles between 92 and 100px wide did.
-- Growing a participant tile no longer costs it its name pill.
-- The Android picture-in-picture window draws the name and the connection quality in its corners, and no other chrome.
-- The name pill draws nothing at all when it has neither a name nor an indicator, instead of an empty rounded rectangle over the video.
-- The floating self-view draws no name pill, whatever an app-wide participant tile theme asks for. `StreamFloatingParticipantTileStyle.tileStyle` still can.
-- The floating self-view keeps the full chrome at its own size: the connection quality indicator is all it draws, so it stays round and inset rather than anchored in a corner.
-- A participant tile keeps the name in its label at every size it draws the label at, truncating with an ellipsis.
-- The participant label stops growing at 268px, set by `StreamParticipantLabelStyle.maxWidth`.
-- `StreamCallParticipants` re-sorts when the layout changes, so a speaker layout spotlights the speaker instead of whoever the previous layout put first.
-- A speaker layout with no participants bar spotlights a remote participant rather than the local one.
-- An in-call device menu marks the device the call is using, instead of leaving every row unselected.
-- A device menu no longer offers the platform's own choice twice on web, once as "Default" and once as the browser's own entry.
-- The microphone and camera controls no longer flash the muted look while a call is being joined.
-- The sample's in-call microphone and camera buttons now say when the call refuses them. `setMicrophoneEnabled` and `setCameraEnabled` return a `Result` that was dropped, and the buttons take their state from the call's own participant state, which does not change on a failure — so a user without permission to send video tapped the camera button and watched nothing happen, with nothing logged either.
-- The sample's background-blur toggle no longer applies its filter from inside `build()`. It recorded the track as filtered before the platform call had returned, and swallowed whatever that call threw, so switching camera to a device the filter could not handle left the button claiming blur over an unblurred preview with no way to retry. It runs from `didChangeDependencies` now and puts the toggle back on failure.
-- The `LivestreamPlayer` duration badge shows the live time, and starts again when the livestream goes live again.
-
-- The lobby now honours the call's own device defaults. `micDefaultOn` and `cameraDefaultOn` were read from `call.state` one microtask after the controller was constructed, but a `CallState` starts life with `const CallSettings()` — both defaults on — and the real settings only arrive with the call's metadata, a network round trip later. A call configured to start muted had its microphone opened anyway. They are applied from the fetched metadata now, falling back to the call state if the fetch fails, so a lobby that cannot reach the coordinator still opens.
-- A failed `getOrCreate` is no longer only a log line. `StreamLobbyController.fetchError` records it, so a host can tell "nobody is here" from "we could not ask" and offer a retry; the participant list is empty in both cases. The stack trace is logged with it.
-
-- A picked device the platform stops reporting no longer lingers in the selection. `StreamMediaDevicesController` reconciles its three selections whenever the device list changes: unplugging a chosen webcam or headset used to leave the selection naming it, so the menu drew no selected row at all, the select field kept the old label, and the dead device id was carried into `call.join`. The selection falls back to the system default, and is re-read from the new list, so a device the platform has since named loses its blank label.
-- Picking "System default" in a call is no longer a no-op that moves the radio button. `Call`'s device setters take a device, so there is nothing to hand the choice back to — `StreamMediaDevicesController.forCall` reports `supportsSystemDefault: false` and the menu leaves the row out rather than offering a choice it cannot apply.
-- A device switch the hardware refuses no longer leaves the picker claiming it. `StreamMediaDevicesController.forCall` folds the `Result` from the call's setters, and a rejected selection is put back — previously all three `Result`s were awaited and discarded, with no logger in the file at all, so "switching camera doesn't work" left no trace. A `StreamMediaDeviceSelected` hook can now throw to reject a selection.
-- A failed device enumeration is no longer silent. It was launched with `unawaited` and its `Result` dropped, so on the throwing path `hasEnumerated` stayed false, every picker stayed inert, and the select field blamed permissions for something else entirely. `StreamMediaDevicesController.enumerationError` records it, separately from the platform having found nothing.
-
-- A participant's video no longer throws when their track changes before its renderer has finished initialising.
-
-- A device that would not open is no longer written off for good. `StreamLobbyController.microphoneUnavailable` said how the control should look and, through the same flag, whether it could be pressed — so the one method that clears the failure was the one the button refused to call. A camera another app was holding, or a permission refused and since granted in system settings, left the control dead for the rest of the lobby's life. The two questions are now separate: `microphoneUnavailable` and `cameraUnavailable` still drive the error badge, while the new `microphoneMissing` and `cameraMissing` — a device the platform does not report at all — are what disable the button. `StreamMicrophoneSplitButton.unavailable` and its camera counterpart are appearance only for the same reason; pass a null `onPressed` for a control that genuinely cannot be pressed.
-- A live microphone is no longer badged as unavailable. `microphoneUnavailable` was true whenever the enumeration came back empty and the device had been opened once, so a platform that names no device while streaming from one showed an error badge on a working microphone and took away the only way to mute it. A track the lobby holds is now taken as proof its device exists.
-
-- Leaving the lobby while a device is still opening no longer leaves the camera or microphone running. `StreamLobbyController` guards every `await` on its own disposal: a track that arrives after the lobby is gone is stopped, since nothing is left to hand it to a call, and the deferred "apply the call's defaults" step is cancelled rather than opening two devices nobody will close. It also no longer notifies after disposal, which threw in debug and was an unhandled async error in release. The hand-over to the call is unaffected — `StreamLobbyController.tracksHandedOver` now exposes it, so a test can prove the tracks the call is publishing survive the lobby's disposal.
-- A control no longer opens two tracks when its button is tapped twice while the permission prompt is up. The second tap is a no-op until the first open finishes.
-
-- A device menu no longer offers "System default" where the platform names no device at all. On a simulator with no camera the caret opened a menu whose only entry could not pick anything; the section is dropped now, and with nothing left to offer the caret is disabled.
-
-- The lobby no longer lists someone twice. `getOrCreate` returns a snapshot of the session while the event subscription is already live, so a join already reflected in that snapshot still arrives as a `ParticipantJoined` event — and the lobby appended it blindly. Participants are now upserted by session id, which leaves a genuine second session of the same user (a phone and a laptop) listed separately, as it should be. A join event for the local user is ignored, matching the snapshot, which always filtered them out.
-- The lobby no longer adds and drops people on another call's events.
-- [iOS] Picture-in-picture now opens in the video's aspect ratio and shows rotated video, such as the local camera, upright.
-- [iOS] A participant's video no longer stays black after returning from picture-in-picture.
-- [Android] The picture-in-picture window now takes the aspect ratio of the video it shows, within Android's 2.39:1 limit, and reshapes when that video's size or orientation changes. It used to be 9:16 or 16:9 depending on how the phone was held. It still falls back to that when the video's size isn't known yet or a custom `callPictureInPictureWidgetBuilder` is set.
-- [Android] The picture-in-picture window animates in from the tile of the participant it shows, instead of showing the app's icon until the app draws in the small window.
-- The incoming call screen shows the microphone and camera as on when the call settings turn them on, as the call then joins. It used to show them off. Toggling the microphone there no longer makes the join turn the camera off and switch it to the front camera.
-- `dart fix --apply` migrates the names `stream_video` renamed (`VideoError`, the `Coordinator*Event` classes, `user` on the accepted and rejected events, `DisconnectReason.callEnded`, `NoiseCancellationSettingsMode`) in a file that imports only `stream_video_flutter`. Their transforms were only in `stream_video`, and `dart fix` reads the transforms of the packages a file imports directly, so such a file got the deprecation warning and no fix.
-
-### ⚠️ Deprecated
-
-- Deprecated `LivestreamInfo`; use `StreamLivestreamTile` instead.
-- Deprecated the `StreamLivestreamThemeData` colours, text styles, icon themes and `playPauseIconSize`.
-- Deprecated `StreamColorTheme.livestreamBackground`.
-- `StreamIncomingOutgoingCallThemeData`, `StreamIncomingOutgoingCallTheme` and `StreamVideoTheme.incomingCallTheme` / `outgoingCallTheme` are deprecated in favour of `StreamIncomingCallThemeData` and `StreamOutgoingCallThemeData`. The ringing screens are built on the design system now and no longer read them, so a theme set through them has no effect. The old pair also shared one inherited widget, so the two screens could never be themed apart.
-
-- `ParticipantLayoutMode.spotlight` is `speakerTop` now, and `pictureInPicture` is `speakerOneToOne`. `dart fix --apply` migrates both.
-- `StreamLocalVideoThemeData`, `StreamLocalVideoTheme` and `StreamVideoTheme.localVideoTheme` are deprecated in favour of `StreamFloatingParticipantTileThemeData`. `StreamLocalVideo` only positions the self-view now, so nothing reads them.
-- Every call control is named `Stream<Thing>Button` now, matching the split buttons, the `CallControlButton` / `CallFeatureButton` primitives, and the design system's own components. `ToggleMicrophoneOption` is `StreamMicrophoneButton`, and alongside it `ToggleCameraOption`, `ToggleScreenShareOption`, `ToggleRecordingOption`, `ToggleClosedCaptionsOption`, `ToggleLayoutOption`, `ToggleSpeakerphoneOption`, `FlipCameraOption`, `AddReactionOption` and `LeaveCallOption` become `StreamCameraButton`, `StreamScreenShareButton`, `StreamRecordingButton`, `StreamClosedCaptionsButton`, `StreamLayoutButton`, `StreamSpeakerphoneButton`, `StreamFlipCameraButton`, `StreamAddReactionButton` and `StreamLeaveCallButton`.
-
-  Each old name survives as a deprecated typedef, so an unmigrated call site keeps compiling. `dart fix --apply` renames them all.
-
-- `CallControlOption` is deprecated in favour of `CallControlButton` and `CallFeatureButton`, and has been restored to the shape it has in the last release: it takes `iconColor`, `disabledIconColor`, `elevation`, `backgroundColor`, `disabledBackgroundColor`, `shape` and `padding`, and draws an `ElevatedButton` styled from `StreamCallControlsTheme`. Code written against the released SDK keeps compiling and keeps looking the way it did. Migrating is manual rather than a `dart fix`: neither replacement takes per-instance colours, so a rename would drop whatever the call site passed. Map `state`-free call sites and the old `on` state onto `CallControlButton(tone: .neutral)`, `off` onto `.negative`, `positive` onto `.positive` for a control or `CallFeatureButton(selected: true)` for a feature, `negative` onto `.negative`, and `disabled` onto `CallControlButton(tone: .negative, badge: CallControlErrorBadge())`.
-- `StreamCallParticipantThemeData` and `StreamCallParticipantTheme` are deprecated. Their properties now live in `StreamParticipantTileThemeData`, `StreamParticipantLabelThemeData`, `StreamConnectionQualityIndicatorThemeData` and `StreamCallParticipantsGridThemeData`. A theme passed to `StreamVideoTheme(callParticipantTheme: ...)` is still applied — in full, so a tile styled the old way keeps looking the way it did. Stop passing it to pick up the redesign, and pass a theme in the new shape to replace it outright. The translation runs in that factory only: setting `callParticipantTheme` through `copyWith`, or wrapping a subtree in the `StreamCallParticipantTheme` widget, changes the field without restyling anything.
-- `StreamCallParticipant` is deprecated in favour of `StreamParticipantTile`, matching the component name in the design system. It keeps its own full parameter list and now only wraps `DefaultStreamParticipantTile`. Its constructor is no longer `const`, so drop `const` in front of it, and its parameters are no longer public fields: read them from `props` (`tile.props.participant`). Swapping the name is a manual migration rather than a `dart fix`: `StreamParticipantTile` replaces the visual parameters with a single `style:` (see the Breaking entry below), so a rename would drop whatever a call site passed. `dart fix --apply` does still strip the parameters that no longer have any effect.
-
-### ⚠️ Breaking
-
-- [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
-- [Android] An app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the Android WebRTC build is only published to that repository.
-- [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
-- `StreamCallContainer` ends its call when it is disposed, for example when the back button pops its route. Before, the call stayed joined and kept publishing audio and video behind the closed screen. The container joins the call it is given, so it ends that call even when the app joined it first; an incoming call the user has not accepted is rejected as declined, since a leave would not tell the server. `LivestreamPlayer` does the same only for a call it joined itself through an auto-join `joinBehaviour`, as the Swift and JS players do; a call the app joined, or started joining, is still the app's to leave. A left call cannot be joined again, so anything that disposes the widget and builds a new one for the same call now ends the call: a page without keep-alive in a `PageView` or `TabBarView`, an `AnimatedSwitcher`, a parent that changes type, or `pushReplacement` to another screen with the same call. Keep the widget mounted or give it a `GlobalKey`. To keep the call running after the widget is gone, for example in an in-app picture-in-picture overlay, or to run your own cleanup before the leave, pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
-- `LivestreamPlayer.backButtonBuilder` sits at the start of the app bar, and fullscreen hides it.
-- `LivestreamPlayer.livestreamControlsWidgetBuilder`'s controls cover the tile only; the call duration sits in the app bar above it.
-- `LivestreamPlayer.showParticipantCount` is nullable and falls back to `StreamLivestreamTileStyle.showSpectatorsIndicator`.
-- Removed `LivestreamPlayer.livestreamEndedBuilder`, `livestreamBackstageBuilder` and `livestreamControlsBuilder` with their typedefs, and `LivestreamContent.callState`. Use `livestreamEndedWidgetBuilder`, `livestreamBackstageWidgetBuilder` and `livestreamControlsWidgetBuilder` instead.
-- `LivestreamEndedContent`, `LivestreamBackstageContent` and `LivestreamContent` no longer bring their own `Scaffold`.
-- `LivestreamPlayer.showRecordingsWhenEnded` and `LivestreamEndedContent.showRecordings` default to false. Pass true to list the recordings when a livestream ends.
-- `isMobileLandscape` and `isMobilePortrait` are removed.
-- `StreamScreenSize` is `small` for any window shorter than 480, and `StreamScreenSize.fromSize` buckets a size by both axes.
-- `StreamCallContent.callFastReconnectingOverlayBuilder`, `CallFastReconnectingOverlayBuilder` and `CallFastReconnectingProperties` are removed; use `callConnectionBannerBuilder`, which is drawn for every reconnect and gets the call status through `CallConnectionBannerProperties`. `CallNotConnectedProperties.isMigrating` and `isReconnecting` are removed, since `callNotConnectedBuilder` is only used before the call first connects.
-- The `Sort` and `Filter` typedefs in `call_participants.dart` have been renamed to `CallParticipantSort` and `CallParticipantFilter` respectively.
-- `CallParticipantSort` is a class rather than an alias for `Comparator`. It pairs the comparator with an `identity`, which is what `StreamCallParticipants` compares to notice the sorting has changed — a bare closure is a new function on every build, so comparing those reordered the list every time. Wrap an existing comparator as `CallParticipantSort(compare, identity: 'my-sort')`; without an identity a sort is only equal to itself. The SDK's own sorts are on `CallParticipantSorts`. `PictureInPictureConfiguration.sort` and `StreamPictureInPictureUiKitView.participantSort` take one too.
-- The desktop screen share picker is rebuilt on the design system. `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier` and `ScreenSelectorState` are gone; `StreamDesktopScreenShareSelector` and `DesktopScreenShareSourceController` replace them. `showDefaultScreenSelectionDialog` keeps its signature.
-- `ScreenShareThumbnailWidget` is `StreamDesktopScreenShareThumbnail` now, and takes the thumbnail from the source it is given rather than subscribing for one.
-- `StreamVideoRenderer` is a `StatelessWidget` and wraps its child in a `ViewportVisibilityReporter`, which does the measuring.
-- `CallParticipantsSpotlightView.padding` is a nullable `EdgeInsetsGeometry?` rather than a non-nullable `EdgeInsets`, and falls back to `StreamCallParticipantsSpotlightStyle.padding` (8px horizontal) when it is null. Code reading the field needs to handle null; code passing one is unaffected. A new `spacing` sets the gaps.
-- `StreamIncomingCallContent` and `StreamOutgoingCallContent` no longer take `singleParticipantAvatarTheme`, `multipleParticipantAvatarTheme`, `singleParticipantTextStyle`, `multipleParticipantTextStyle` or `callingLabelTextStyle`. The redesigned screens style one name and many the same, and size a group avatar on its own scale, so there is nothing left for a separate "multiple" theme to reach. Pass a `StreamRingingCallStyle` through `style:` or the new themes instead.
-- More than one person ringing is drawn as a `StreamAvatarGroup` rather than two or three separate avatars, and named "A, B, and N others" rather than "A, B and +N more".
-- The outgoing screen reads its camera state from `StreamRingingCameraController` rather than from `CallConnectOptions.camera.isEnabled`, which is false for a provided track.
-
-- `ParticipantLayoutMode.auto` is the default layout of `StreamCallContent`, `StreamCallParticipants` and `RegularCallParticipantsContent`, and renders what `grid` used to. The livestream widgets still default to `grid`.
-- `ParticipantLayoutMode.grid` gives the local participant a tile of its own instead of floating them over the grid.
-- `ParticipantLayoutMode.auto` floats the self-view on mobile only while at most two other people are in the call, and gives the local participant a tile beyond that.
-- `speakerOneToOne` floats the self-view on desktop too. Passing `enableLocalVideo: false` still suppresses it.
-- `ParticipantLayoutMode.pictureInPicture` spotlights the speaker alone under its new name, where it used to draw a grid.
-- `enableLocalVideo` is `enableFloatingSelfView` now, and `localVideoParticipantBuilder` is `floatingSelfViewBuilder`. `dart fix --apply` renames both.
-- `enableFloatingSelfView` is read only by `auto` and `speakerOneToOne`; on `grid` and the four bar layouts the local participant takes a tile and an explicit `true` is ignored.
-- `translations.defaultDevice` replaces `lobbySystemDefaultDevice` and `lobbyDefaultDeviceHint`, and reads "Default" rather than "System default". The two strings were shown side by side — the menu's row and the field's placeholder — so a translation could make them disagree about the same choice.
-- `StreamLayoutButton` takes `layout` instead of `initialLayout` and keeps no state, so the caller passes the mode back in through it. `dart fix --apply` renames the parameter.
-- `onError` on the device controls takes a `StreamDeviceErrorCallback`, receiving a typed `VideoError` and the action that failed.
-- `CallAppBar` no longer takes `elevation` or `leadingWidth`.
-- `StreamCallContent` no longer shows `CallDiagnosticsContent` on a double tap. The gesture held the pointer arena for `kDoubleTapTimeout`, so every tap in the call body — a participant tile's overflow menu above all — waited 300ms to be recognized, and the overlay it toggled only ever appeared in debug builds. `CallDiagnosticsContent` is still public: show it from an affordance of your own, the way `StreamLivestreamContent` does with `displayDiagnostics`.
-- `StreamLobbyViewThemeData`'s properties are replaced by a single `style:` taking a `StreamLobbyViewStyle`. `backgroundColor` and `cardBackgroundColor` are gone — the lobby paints no background of its own now that it builds no `Scaffold`, and the preview's fill is `previewBackgroundColor`. `userAvatarTheme` and `participantAvatarTheme` are gone with them; size and colour the avatars through `StreamAvatarTheme`. `participantListHeight` went with the participants card, and `optionOffBackgroundColor` / `optionOffIconColor` were already read by nothing.
-- `StreamLobbyViewThemeData`'s properties are replaced by a single `style:` taking a `StreamLobbyViewStyle`. `backgroundColor` and `cardBackgroundColor` are gone — the lobby paints no background of its own now that it builds no `Scaffold`, and the preview's fill comes from `StreamParticipantTileTheme` along with the rest of the tile, with `previewTileStyle` to make the preview differ from the call's tiles. `userAvatarTheme` and `participantAvatarTheme` are gone with them; size and colour the avatars through `StreamAvatarTheme`. `participantListHeight` went with the participants card, and `optionOffBackgroundColor` / `optionOffIconColor` were already read by nothing.
-- `StreamLobbyViewThemeData`'s properties are replaced by a single `style:` taking a `StreamLobbyViewStyle`. `backgroundColor` and `cardBackgroundColor` are gone — the lobby paints no background of its own now that it builds no `Scaffold`, and the preview's fill comes from `StreamParticipantTileTheme` along with the rest of the tile, with `previewTileStyle` to make the preview differ from the call's tiles. `previewBorderColor` and `previewBorderWidth` are gone too: the ring around the preview is the tile's speaking outline, which the tile draws itself. `userAvatarTheme` and `participantAvatarTheme` are gone with them; size and colour the avatars through `StreamAvatarTheme`. `participantListHeight` went with the participants card, and `optionOffBackgroundColor` / `optionOffIconColor` were already read by nothing.
-
-- `StreamLobbyVideo` is removed. Its track handling moved into `StreamLobbyController` and its rendering into `StreamLobbyView`, which now draws the preview itself.
-- `StreamLobbyView` reads the call it is a waiting room for and no longer creates one that is not there. Create the call before showing the lobby, or from `onJoinCallPressed` — which is what a host that decides something at creation time, an encryption mode above all, has to do. A call that does not exist yet leaves `StreamLobbyController.fetchError` set and its participant list empty.
-- `StreamLobbyView` builds no `Scaffold` or `AppBar` of its own, so it can be embedded in a screen that already has one — wrap it in whatever chrome the app needs. `onCloseTap` is therefore gone, along with `backgroundColor`, `cardBackgroundColor`, `userAvatarTheme` and `participantAvatarTheme`; appearance comes from the theme, and extra buttons from `StreamLobbyActions`. It gains `actions`, `title`, `subtitle`, `joinButtonLabel`, `footer`, `joinEnabled` and `controller`.
-- `StreamLobbyView.onJoinCallPressed` is a `StreamLobbyJoinCallback`: it may be async and returns whether the join happened. Return true once the call has been joined, or once whoever joins it has the options; return false and the lobby takes its tracks back and carries on previewing, so a call that could not be created leaves the user where they were. An existing callback needs a `return true`.
-- The lobby's card listing who is already in the call is gone, and `StreamLobbyParticipantsView` with it. `StreamLobbyParticipantsButton` replaces it: a badge with the number waiting, opening the list on tap.
-- The lobby's hardcoded English moved into the localizations, so the heading, subheading and join button follow the app's locale. Pass `title`, `subtitle` or `joinButtonLabel` to override them.
-
-- Every icon the SDK draws now resolves from the design system's icon set through `context.streamIcons`, instead of from Material. A microphone is `voiceFill` / `voiceOffFill`, a camera `videoFill` / `videoOffFill`, hanging up `phoneDownFill`, answering `phoneFill`, screen sharing `presentDesktopFill`, captions `captionFill`, recording `recordingFill` / `recordingStopFill`.
-- The `IconData` parameters on the control widgets — `enabledMicrophoneIcon`, `disabledCameraIcon`, `icon` on `StreamLeaveCallButton` and the rest — are now nullable and default to null, resolving from `context.streamIcons` at build time. Passing an icon still works; the defaults could not stay in the constructor because reading the theme needs a context.
-- This package's own three-icon `StreamIcons` class and its bundled font are removed. It was never exported from the barrel, and its `grid`, `spotlight` and `fullscreen` are covered by `context.streamIcons.gridFill`, `.speakerLeftFill` and `.fullscreenFill`.
-- The dead colour parameters on `StreamMicrophoneButton`, `StreamCameraButton`, `StreamRecordingButton`, `StreamClosedCaptionsButton` and `StreamScreenShareButton` (`enabled*IconColor`, `disabled*IconColor`, `enabled*BackgroundColor`, `disabled*BackgroundColor`) are removed. They stopped having any effect when those widgets moved onto `StreamButton`, so dropping them changes nothing at runtime. Run `dart fix --apply`.
-- The participant tile follows the redesigned design system. Its corner radius is 20 (was 0 on mobile and 12 on desktop), the speaking outline is 2px (was 4px), a tile showing no video draws a hairline over a subtle surface instead of a solid grey fill, the placeholder avatar is 80px with a white ring, and the name and connection quality indicator share one 48px toolbar along the bottom.
-- The participant name can no longer overlap the connection quality indicator. The two were independent `Stack` children aligned to opposite corners; they are now laid out in a single row, so a long name ellipsizes rather than running underneath. As a consequence `StreamCallParticipantThemeData.participantLabelAlignment` and `connectionLevelAlignment` no longer have any effect, and the same parameters on `StreamCallParticipant` are accepted and ignored. Run `dart fix --apply` to drop them.
-- The tile now sheds chrome on tiles too small to carry it, rather than overflowing: the name goes first, then the name pill, then the connection quality indicator. The pill is measured against what this participant makes it draw, so a muted camera-off participant loses it earlier than a plain one. The overflow button and the reaction are dropped on a tile too small to carry them beside each other, or too short for the top toolbar to clear the bottom one. A spotlight thumbnail or a floating self-view will show less than a full-size tile does.
-- The name pill draws one of the sound indicator and the microphone icon, never both. While the participant's microphone is open the sound indicator is shown, animating only while they are speaking; muting replaces it with a microphone icon. There is no unmuted icon, so `enabledMicrophoneColor` on `StreamCallParticipant` has no effect — run `dart fix --apply` to drop it. The pill's state icons are 16px (were 20px) and sit `spacing.xxs` apart as one group after the name, which `StreamParticipantLabelStyle.indicatorSpacing` sets.
-- The connection quality indicator colors each level apart — `accentError`, `accentWarning`, `accentSuccess` — where it previously painted every lit bar one color. `connectionLevelActiveColor` maps onto all three, so an app that set it still gets one flat color.
-- `StreamParticipantTile`'s visual parameters (`backgroundColor`, `borderRadius`, `userAvatarTheme`, `speakerBorder*`, `participantLabel*`, `audioLevelIndicatorColor`, `*MicrophoneColor`, `pausedVideoIndicatorColor`, `connectionLevel*`) are replaced by a single `style:` taking a `StreamParticipantTileStyle`. `StreamParticipantTile` was introduced in this same unreleased version, so there is no deprecation period; `StreamCallParticipant` keeps its full parameter list.
-- The floating self-view is 140x228 with a 12px radius (was 125x150 with a 16px radius), a noticeably taller aspect. It shows only the connection quality indicator: the name pill, speaking outline and overflow button are suppressed at that size. It is configured through `StreamFloatingParticipantTileThemeData`. `StreamLocalVideo`'s own deprecated parameters still win where they are given, but `StreamLocalVideoThemeData` is no longer read at all — an app that sized the self-view through that theme has to move to `StreamFloatingParticipantTileThemeData` or to the parameters. `StreamLocalVideo.userAvatarTheme` is likewise accepted and ignored; run `dart fix --apply` to drop it.
-- `StreamUserAvatar` is always circular and sized from `StreamAvatarSize`. Its `constraints`, `borderRadius`, `initialsTextStyle`, `initialsBackground`, `selected`, `selectionColor`, `selectionThickness` and the `imageBuilder` / `placeholderBuilder` / `errorBuilder` / `fallbackBuilder` parameters are gone, along with the typedefs for those builders. A `StreamUserAvatarTheme` still sizes and colors the avatars beneath it — its constraints round up to the nearest `StreamAvatarSize`, and anything above the largest lands on `xxl` at 80px — but a `StreamAvatarTheme` takes precedence, and is what new code should use. The constructor is no longer `const`, so drop `const` in front of it. `user`, `onTap` and `onLongPress` are no longer fields of the widget: read them from `props` (`avatar.props.user`).
-- `StreamVideoTheme.callParticipantTheme` is nullable and no longer populated by `fromColorAndTextTheme`. Reading it returns `null` unless an app set one.
-- The participants grid reads its `padding`, `mainAxisSpacing` and `crossAxisSpacing` from `StreamCallParticipantsGridThemeData` rather than taking them from the participant theme through `StreamCallParticipants`. The gap between tiles defaults to 8 where it was 16: the grid widgets defaulted to 16 and nothing passed the participant theme's spacing down, so only the outer padding was themeable. Set `mainAxisSpacing` and `crossAxisSpacing` on the new theme to keep the wider gap.
-- `StreamCallParticipantThemeData.copyWith` accepted `showDominantSpeakerBorder`, `dominantSpeakerBorderThickness` and `dominantSpeakerBorderColor` for fields named `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor`, so the field names — the only names discoverable from the class — were a compile error. The parameters now match the fields. Run `dart fix --apply`.
-- `StreamCallParticipantThemeData.merge` dropped `pausedVideoIndicatorColor`, and `StreamVideoTheme.merge` dropped `callControlsTheme` and `localVideoTheme`. All three are fixed, so themes that set those values now take effect where they previously did not.
-- Requires the `StreamColorScheme.backgroundOverlayDarkStrong` color added in `stream_core_flutter`.
-- Call controls are now rendered with the shared `StreamButton` from `stream_core_flutter` instead of a raw Material `ElevatedButton`, and are styled by state rather than by colour. Appearance comes from the button styling in `StreamTheme` rather than from `StreamCallControlsThemeData`'s `optionElevation`/`optionShape`/`optionPadding` and `optionOff*` colours, so controls that relied on those look different, and every control is now the same size — the accept/decline buttons of the incoming and outgoing call controls are no longer enlarged. See the `CallControlButton` / `CallFeatureButton` entries above for what replaces `CallControlOption`.
-- `StreamCallContentThemeData.callContentBackgroundColor` is now nullable and defaults to `null`, which resolves to the design system's `backgroundApp` colour instead of the hard-coded `0xFF272A30`. Set it explicitly to keep a fixed background.
-- `CallAppBar` now defaults to `elevation: 0` (was `1`), and its background falls back to the design system's `backgroundApp` colour instead of `StreamVideoTheme`'s `colorTheme.barsBg`.
-- You must now provide a `StreamTheme` to your app for the Stream Video UI components to be styled correctly. Add it as a `ThemeData` extension on the `MaterialApp` you wrap the Stream Video widgets with:
-
-  ```dart
-  MaterialApp(
-    theme: ThemeData(brightness: Brightness.light).copyWith(
-      extensions: [
-        StreamTheme.light(),
-        StreamVideoTheme.light(),
-      ],
-    ),
-    // ...
-  );
-  ```
-
-  When no `StreamTheme` is found in the widget tree, components fall back to a default theme derived from the ambient `Brightness`, so add your own `StreamTheme` to control their look.
-
-### 🔄 Changed
-
-- The desktop screen share picker reads the platform's screens and windows once, and again on its refresh button, instead of re-enumerating and re-capturing all of them every two seconds.
-- The picker asks the platform for 480x300 thumbnails where the platform honours a size; macOS captures at its own.
-- The picker's sources are released whichever way it is dismissed, including the escape key and a tap outside.
-- The picker says when it could not read the screens and windows, and offers a retry, instead of showing its empty state.
-- The participants grid arranges itself against the shape of the space it is given rather than the platform it runs on, so a short wide window puts its tiles in a row instead of a square.
-- The grid pages with chevrons at every size, and also by swipe, wheel or trackpad.
-- The speaker layouts give the bar its edge and the spotlight everything else, never drawing the spotlight wider than 16:9.
-- The participants bar draws 222x125 tiles, centred until they overflow and scaled down only where they would take more than a third of the view.
-- `StreamLobbyView` is restyled onto the design system — its typography, spacing and icons come from `StreamTheme`, and the close action is a ghost `StreamButton` instead of a Material `IconButton`.
-- Requires `stream_core_flutter` 0.5.0 for the button styles, error badge and theme accessors the components above use.
+- `StreamVideoTheme.merge` no longer drops `callControlsTheme` and `localVideoTheme`.
+- A long participant name no longer overlaps the connection quality indicator.
+- A participant's video no longer throws when the track changes before its renderer is ready, and keeps its picture when the participant moves between the spotlight and the bar.
+- The grid no longer rearranges when a participant who is not on screen starts speaking.
+- [iOS] Picture-in-picture opens in the video's aspect ratio, shows rotated video upright, and no longer leaves the video black on return.
+- The incoming call screen shows the microphone and camera as the call settings set them, and toggling the microphone there no longer turns the camera off on join.
+- The microphone and camera controls no longer flash as muted while a call is being joined.
+- `StreamCallContent`, the floating self-view and `OverlayAppBar` keep clear of the safe-area insets.
+- The lobby no longer lists a participant twice or reacts to another call's events.
 
 ## Upcoming (minor)
 

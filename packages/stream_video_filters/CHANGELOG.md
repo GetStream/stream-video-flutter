@@ -2,28 +2,25 @@
 
 ### ⚠️ Breaking
 
-- [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
-- [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
-- `StreamVideoEffectsManager` is removed; filters are `VideoFilter` values for `Call.setVideoFilter`: `BackgroundBlurFilter`, `VirtualBackgroundFilter`, `FullFrameBlurFilter` and `CustomVideoFilter`.
-- The package no longer depends on `stream_video`.
-- `BlurIntensity` is a class with `light`, `medium` and `heavy` presets instead of an enum.
-- `StreamVideoFilters` methods are static: call `StreamVideoFilters.isSupported()` instead of `StreamVideoFilters().isSupported()`.
+- **Effects manager.** `StreamVideoEffectsManager` is removed. A filter is a `VideoFilter` passed to `Call.setVideoFilter`: `BackgroundBlurFilter`, `VirtualBackgroundFilter`, `FullFrameBlurFilter` or `CustomVideoFilter`, and `null` to clear. A call takes one app filter at a time, and `setVideoFilter` returns a `Result`.
+- **`StreamVideoFilters` and `BlurIntensity`.** Check support with the static `StreamVideoFilters.isSupported()`; the instance methods `StreamVideoFilters` had in 1.8.0 are removed. `BlurIntensity` is a class with `light`, `medium` and `heavy` presets, not an enum: `name` is now `effectName` and there is no `index`.
+- **iOS below 15.** The built-in filters fail to apply instead of reporting success and sending unprocessed frames; gate the UI on `StreamVideoFilters.isSupported()`.
+- **Android.** WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; update the imports of native code such as a custom frame processor. An app that declares its Maven repositories in `settings.gradle` has to add `maven { url "https://stream-io-repo.com" }` there.
+- **iOS build.** CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 
 ### ✅ Added
 
-- Added `StreamVideoFilters.isSupported`, whether the device can run the filters.
-- Added `NativeVideoFilter`, the base of filters that run a frame processor registered natively.
-- [Web] `BackgroundBlurFilter`, `VirtualBackgroundFilter` and `FullFrameBlurFilter` run in the browser, from files this package ships instead of a CDN.
-- Added `StreamVideoFilters.preload`, which downloads what the web filters need ahead of their first use.
-- [Web] Added `CustomWebVideoFilter` in `package:stream_video_filters/web.dart`, a filter that processes the camera track in the browser.
-- [macOS] `BackgroundBlurFilter`, `VirtualBackgroundFilter` and `FullFrameBlurFilter` run on macOS 12 and later.
+- [Web] The built-in filters run in the browser, and `CustomWebVideoFilter` in `package:stream_video_filters/web.dart` processes the camera track there. A web build gains about 10 MB of assets; serve them from elsewhere with `StreamVideoFilters.webOptions`, and fetch them early with `StreamVideoFilters.preload`.
+- [macOS] The built-in filters run on macOS 12 and later. `NativeVideoFilter` is the base of filters that run a frame processor registered natively.
+
+### 🔄 Changed
+
+- The package no longer depends on `stream_video` and requires `stream_webrtc_flutter` `^5.0.0`.
 
 ### 🐞 Fixed
 
 - Two filters on one camera, such as a virtual background and the moderation blur, both apply.
-- Video filters on iOS follow the orientation of the app's window scene, including after it moves to another display.
-- [iOS] Added the missing `FlutterFramework` dependency to the Swift package.
-- [iOS] Below iOS 15, the built-in filters fail to apply instead of reporting success while sending the frames unprocessed.
+- [iOS] Video filters follow the orientation of the app's window scene, and the Swift package declares its missing `FlutterFramework` dependency.
 
 ## 1.8.0
 
