@@ -322,6 +322,33 @@ void main() {
       expect(player.resumed, 1);
     });
 
+    test('measures from where it lands after jumping back', () async {
+      createPlayback().start();
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 18000)
+        ..emitState(HlsPlaybackState.playing)
+        ..emitState(HlsPlaybackState.buffering)
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 30000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+      expect(player.resumed, 1);
+
+      player
+        ..emitState(HlsPlaybackState.buffering)
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 26000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+      player
+        ..emitState(HlsPlaybackState.buffering)
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 31000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+
+      expect(player.resumed, 1);
+    });
+
     test('stays when playback is within the tolerance', () async {
       createPlayback().start();
       final player = playerFactory.last;

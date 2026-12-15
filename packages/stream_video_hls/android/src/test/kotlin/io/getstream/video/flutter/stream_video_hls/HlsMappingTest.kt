@@ -104,4 +104,11 @@ class HlsMappingTest {
         assertEquals(4, droppedFrames.total(ofCurrentDecoder = null))
         assertEquals(5, droppedFrames.total(ofCurrentDecoder = 1))
     }
+
+    @Test
+    fun `recovers only from falling behind the live window`() {
+        assertTrue(recoversFromPlayerError(PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW))
+        assertFalse(recoversFromPlayerError(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
+        assertFalse(recoversFromPlayerError(PlaybackException.ERROR_CODE_DECODING_FAILED))
+    }
 }

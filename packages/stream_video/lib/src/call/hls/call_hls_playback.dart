@@ -287,6 +287,9 @@ class CallHlsPlayback {
     final startMs = session.liveEdgeStartOffsetMs ??= offsetMs;
     if (offsetMs - startMs <= liveEdgeTolerance.inMilliseconds) return;
     _logger.i(() => '[catchUp] ${offsetMs}ms behind the live edge, jumping');
+    // The next play measures from the live edge again: the offset the jump
+    // lands at varies with the playlist's segment length.
+    session.liveEdgeStartOffsetMs = null;
     _run('catchUp', session.player.resume());
   }
 

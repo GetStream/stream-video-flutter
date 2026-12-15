@@ -264,7 +264,7 @@ internal class HlsTexturePlayer(
         override fun onPlayerError(error: PlaybackException) {
             // The live window moved past the playback position, after a long stall or pause. A
             // recovery that never plays runs into the call's stall timeout.
-            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            if (recoversFromPlayerError(error.errorCode)) {
                 onRetriedLoadError(hlsErrorCodeOf(error))
                 player.seekToDefaultPosition()
                 player.prepare()
@@ -381,6 +381,13 @@ internal fun hlsPlaybackStateOf(
 }
 
 /** The code of a playback error: ExoPlayer's error name without its `ERROR_CODE_` prefix. */
+/**
+ * Whether a player error is recovered from by playing from the live edge again, rather than
+ * reported as `failed`: the live window moved past the playback position.
+ */
+internal fun recoversFromPlayerError(errorCode: Int): Boolean =
+    errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
+
 internal fun hlsErrorCodeOf(error: PlaybackException): String = errorCodeName(error.errorCode)
 
 /** The code of a load error, named as the playback error it would become. */
