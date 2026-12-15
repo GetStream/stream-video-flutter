@@ -302,6 +302,60 @@ void main() {
     });
   });
 
+  group('the live edge', () {
+    test('jumps back when playback falls behind after a stall', () async {
+      createPlayback().start();
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 18000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+      expect(player.resumed, 0);
+
+      player
+        ..emitState(HlsPlaybackState.buffering)
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 30000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+
+      expect(player.resumed, 1);
+    });
+
+    test('stays when playback is within the tolerance', () async {
+      createPlayback().start();
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 18000)
+        ..emitState(HlsPlaybackState.playing)
+        ..emitState(HlsPlaybackState.buffering)
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 24000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+
+      expect(player.resumed, 0);
+    });
+
+    test('does not jump while the app paused playback', () async {
+      final playback = createPlayback()..start();
+      final player = playerFactory.last;
+      await player.start();
+      player
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 18000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+      await playback.setPaused(true);
+
+      player
+        ..nextMetrics = const HlsPlayerMetrics(liveEdgeOffsetMs: 60000)
+        ..emitState(HlsPlaybackState.playing);
+      await pumpEventQueue();
+
+      expect(player.resumed, 0);
+    });
+  });
+
   group('retry', () {
     test('plays again with a new player after a failure', () async {
       final playback = createPlayback()..start();

@@ -37,8 +37,9 @@ What all three agree on, and what we copy:
 - **Ending.** Leave when `session.ended_at` is set. When the live goes back to backstage, leave if the
   user lacks `join-backstage`. `call.hls_broadcasting_started` (or a running egress) with a new URL
   restarts the player and its stats session.
-- **Live edge.** On resume after a stall, pause or background, jump to the live edge when behind by
-  more than the playlist hold-back (6 s fallback). Resume after a user pause seeks to live.
+- **Live edge.** Each time playback plays again, such as after a stall or an interruption, the call
+  reads the player's live edge offset and calls `resume()` when it is more than 6 s behind the
+  offset it first played at. Resume after a user pause seeks to live.
 - **Telemetry.** `POST /video/call/{type}/{id}/hls_stats` with `stats_token` (from `playback`),
   `unified_session_id` and a per-player `user_session_id`. Gated on `enable_hls_stats` and a token.
   Interval `reporting_hls_interval_ms` → `reporting_interval_ms` → 10 s. `started` at player start
@@ -318,9 +319,7 @@ be built in parallel.
   outage is retried without a limit, as on the native SDKs: the player recovers when the network
   returns.
 - minSdk 23, as Media3 1.9.2 requires.
-- Live edge: when playback resumes after a stall or pause and is behind the live position by more
-  than the playlist hold-back (6 s without one), it seeks to the live position, also once the
-  playlist refresh arrives; `resume()` always seeks to it.
+- Live edge: `resume()` seeks to the live position; the call decides when playback fell behind.
 - Audio: `USAGE_MEDIA` / movie content with audio focus, pause on becoming noisy, network wake
   lock. Mute is the player volume; a muted player gives up audio focus until unmuted.
 - Metrics: played bits and duration from `onLoadCompleted` of video media segments, dropped

@@ -42,7 +42,6 @@ internal class HlsTexturePlayer(
 
     private val events = QueuingEventSink()
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var behindLiveWindowRecoveries = 0
     private val timelineWindow = Timeline.Window()
     private val bitrate = PlayedBitrate()
     private val droppedFrames = DroppedFrames()
@@ -51,12 +50,11 @@ internal class HlsTexturePlayer(
         mainHandler.post { onRetriedLoadError(code) }
     }
 
-    private var player: ExoPlayer? = null
-    private var handlesAudioFocus = true
+    // Before the player: building it clears it when a surface is there.
     private var needsSurface = true
+    private val player: ExoPlayer = buildPlayer()
+    private var lifecycle = Lifecycle.CREATED
     private var muted = false
-    private var paused = false
-    private var released = false
     private var reportedState: String? = null
     private var hasPlayed = false
     private var seeking = false
@@ -64,8 +62,6 @@ internal class HlsTexturePlayer(
     // Set right before a seek to the live edge of our own, so the rebuffer after it is reported
     // as `seeking`. A recovery seek leaves it unset, and its rebuffer counts as a stall.
     private var liveEdgeSeekPending = false
-    private var resumedFromStall = false
-    private var lastLoadError: String? = null
 
     init {
         surfaceProducer.setCallback(this)
@@ -84,49 +80,35 @@ internal class HlsTexturePlayer(
 
     /** Starts loading and playing; reports `loading` first. Calling it again does nothing. */
     fun start() {
-        if (released || player != null) return
-        val player = buildPlayer()
-        this.player = player
+        if (lifecycle != Lifecycle.CREATED) return
+        lifecycle = Lifecycle.STARTED
         reportedState = STATE_LOADING
         events.success(mapOf("event" to "state", "state" to STATE_LOADING))
-        player.playWhenReady = !paused
         player.prepare()
     }
 
     fun pause() {
-        paused = true
-        player?.pause()
+        if (lifecycle == Lifecycle.RELEASED) return
+        player.pause()
     }
 
     /** Resumes at the live edge. */
     fun resume() {
-        paused = false
-        val player = player ?: return
-        if (player.isCurrentMediaItemLive) seekToLiveEdge(player)
+        if (lifecycle == Lifecycle.RELEASED) return
+        if (player.isCurrentMediaItemLive) seekToLiveEdge()
         player.play()
-    }
-
-    /**
-     * Whether this player takes media audio focus while unmuted. Only one player should, or each
-     * would pause the other.
-     */
-    fun setHandlesAudioFocus(handles: Boolean) {
-        if (handles == handlesAudioFocus) return
-        handlesAudioFocus = handles
-        player?.let(::applyAudioFocus)
     }
 
     /** Mutes the player; a muted player gives up audio focus and takes it again on unmute. */
     fun setMuted(muted: Boolean) {
-        if (muted == this.muted) return
+        if (lifecycle == Lifecycle.RELEASED || muted == this.muted) return
         this.muted = muted
-        val player = player ?: return
         player.volume = if (muted) 0f else 1f
-        applyAudioFocus(player)
+        applyAudioFocus()
     }
 
     fun metrics(): Map<String, Any?> {
-        val player = player ?: return emptyMap()
+        if (lifecycle != Lifecycle.STARTED) return emptyMap()
         val format: Format? = player.videoFormat
         val width = format?.width?.takeIf { it != Format.NO_VALUE } ?: player.videoSize.width
         val height = format?.height?.takeIf { it != Format.NO_VALUE } ?: player.videoSize.height
@@ -138,29 +120,30 @@ internal class HlsTexturePlayer(
             "bufferLengthMs" to player.totalBufferedDuration,
             "playedBits" to bitrate.bits,
             "playedDurationMs" to bitrate.durationMs,
-            "liveEdgeOffsetMs" to playlistEdgeOffsetMs(player),
+            "liveEdgeOffsetMs" to playlistEdgeOffsetMs(),
             "programDateTimeMs" to programDateTimeMs(liveOffsetMs, System.currentTimeMillis()),
         )
     }
 
     fun release() {
-        if (released) return
-        released = true
-        player?.release()
-        player = null
+        if (lifecycle == Lifecycle.RELEASED) return
+        lifecycle = Lifecycle.RELEASED
+        player.release()
         eventChannel.setStreamHandler(null)
         events.setDelegate(null)
         surfaceProducer.release()
     }
 
     override fun onSurfaceAvailable() {
-        if (needsSurface) player?.setVideoSurface(surfaceProducer.surface)
+        if (lifecycle == Lifecycle.RELEASED) return
+        if (needsSurface) player.setVideoSurface(surfaceProducer.surface)
         needsSurface = false
     }
 
     // The producer drops its surface while the app is in the background; the audio plays on.
     override fun onSurfaceCleanup() {
-        player?.setVideoSurface(null)
+        if (lifecycle == Lifecycle.RELEASED) return
+        player.setVideoSurface(null)
         needsSurface = true
     }
 
@@ -173,14 +156,13 @@ internal class HlsTexturePlayer(
             // An HLS viewer has no WebRTC audio, so the unmuted stream takes media audio focus:
             // it pauses for a phone call and resumes after, and pauses when headphones are
             // unplugged.
-            .setAudioAttributes(MEDIA_AUDIO, takesAudioFocus)
-            .setHandleAudioBecomingNoisy(!muted)
+            .setAudioAttributes(MEDIA_AUDIO, true)
+            .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         try {
             player.addListener(PlayerListener(player))
             player.addAnalyticsListener(StatsListener())
-            player.volume = if (muted) 0f else 1f
             surfaceProducer.surface?.let {
                 player.setVideoSurface(it)
                 needsSurface = false
@@ -192,6 +174,7 @@ internal class HlsTexturePlayer(
                     .setMimeType(MimeTypes.APPLICATION_M3U8)
                     .build(),
             )
+            player.playWhenReady = true
         } catch (error: Throwable) {
             player.release()
             throw error
@@ -199,18 +182,14 @@ internal class HlsTexturePlayer(
         return player
     }
 
-    private val takesAudioFocus: Boolean
-        get() = handlesAudioFocus && !muted
-
-    private fun applyAudioFocus(player: ExoPlayer) {
-        player.setAudioAttributes(MEDIA_AUDIO, takesAudioFocus)
+    private fun applyAudioFocus() {
+        player.setAudioAttributes(MEDIA_AUDIO, !muted)
         player.setHandleAudioBecomingNoisy(!muted)
     }
 
-    /** Reports a load error that is retried, once per code until playback plays again. */
+    /** Reports a load error that is retried. */
     private fun onRetriedLoadError(code: String) {
-        if (released || code == lastLoadError) return
-        lastLoadError = code
+        if (lifecycle == Lifecycle.RELEASED) return
         events.success(mapOf("event" to "recoverableError", "code" to code))
     }
 
@@ -226,33 +205,18 @@ internal class HlsTexturePlayer(
             hasPlayed = true
             loadErrorPolicy.onPlaybackStarted()
             seeking = false
-            lastLoadError = null
-            behindLiveWindowRecoveries = 0
         }
         if (state == reportedState) return
         reportedState = state
         events.success(mapOf("event" to "state", "state" to state))
     }
 
-    private fun jumpToLiveEdgeIfBehind(player: Player) {
-        if (!player.isPlaying || !player.isCurrentMediaItemLive) return
-        val timeline = player.currentTimeline
-        if (timeline.isEmpty) return
-        val window = timeline.getWindow(player.currentMediaItemIndex, timelineWindow)
-        val behind = isBehindLiveEdge(
-            positionMs = player.currentPosition,
-            livePositionMs = window.defaultPositionMs,
-            holdBackMs = playlistHoldBackMs(window.durationUs, window.defaultPositionMs),
-        )
-        if (behind) seekToLiveEdge(player)
-    }
-
-    private fun seekToLiveEdge(player: Player) {
+    private fun seekToLiveEdge() {
         liveEdgeSeekPending = true
         player.seekToDefaultPosition()
     }
 
-    private fun playlistEdgeOffsetMs(player: Player): Long? {
+    private fun playlistEdgeOffsetMs(): Long? {
         val timeline = player.currentTimeline
         if (timeline.isEmpty) return null
         val window = timeline.getWindow(player.currentMediaItemIndex, timelineWindow)
@@ -283,20 +247,6 @@ internal class HlsTexturePlayer(
             liveEdgeSeekPending = false
         }
 
-        // After a stall or a pause, playback resumes at the live edge when it fell behind.
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (!isPlaying || !hasPlayed) return
-            resumedFromStall = true
-            jumpToLiveEdgeIfBehind(player)
-        }
-
-        // The playlist refresh that moves the live position can arrive after playback resumed.
-        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-            if (!resumedFromStall || reason != Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE) return
-            resumedFromStall = false
-            jumpToLiveEdgeIfBehind(player)
-        }
-
         override fun onRenderedFirstFrame() {
             events.success(mapOf("event" to "firstFrame"))
         }
@@ -310,11 +260,9 @@ internal class HlsTexturePlayer(
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            // The live window moved past the playback position, after a long stall or pause.
-            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW &&
-                behindLiveWindowRecoveries < MAX_BEHIND_LIVE_WINDOW_RECOVERIES
-            ) {
-                behindLiveWindowRecoveries++
+            // The live window moved past the playback position, after a long stall or pause. A
+            // recovery that never plays runs into the call's stall timeout.
+            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                 onRetriedLoadError(hlsErrorCodeOf(error))
                 player.seekToDefaultPosition()
                 player.prepare()
@@ -360,10 +308,9 @@ internal class HlsTexturePlayer(
 
         const val STATE_LOADING = "loading"
         const val STATE_PLAYING = "playing"
-
-        /** Recoveries from falling behind the live window before playback fails. */
-        const val MAX_BEHIND_LIVE_WINDOW_RECOVERIES = 3
     }
+
+    private enum class Lifecycle { CREATED, STARTED, RELEASED }
 }
 
 /** The bits of video loaded for playback, and the media duration they cover. */
@@ -450,22 +397,6 @@ internal fun loadErrorCodeOf(error: IOException): String {
 private fun errorCodeName(errorCode: Int): String =
     PlaybackException.getErrorCodeName(errorCode).removePrefix("ERROR_CODE_")
 
-/** Whether the playback position is further behind the live position than the hold-back. */
-internal fun isBehindLiveEdge(positionMs: Long, livePositionMs: Long, holdBackMs: Long): Boolean {
-    if (livePositionMs == C.TIME_UNSET) return false
-    val toleranceMs = if (holdBackMs == C.TIME_UNSET) DEFAULT_LIVE_EDGE_TOLERANCE_MS else holdBackMs
-    return livePositionMs - positionMs > toleranceMs
-}
-
-/** The hold-back in the live window: its duration minus the live position. */
-@OptIn(UnstableApi::class)
-internal fun playlistHoldBackMs(durationUs: Long, defaultPositionMs: Long): Long {
-    if (durationUs == C.TIME_UNSET || defaultPositionMs == C.TIME_UNSET) return C.TIME_UNSET
-    return (Util.usToMs(durationUs) - defaultPositionMs).coerceAtLeast(0)
-}
-
 /** When the frame playing was recorded, from ExoPlayer's live offset, or null without one. */
 internal fun programDateTimeMs(liveOffsetMs: Long, nowMs: Long): Long? =
     if (liveOffsetMs == C.TIME_UNSET) null else nowMs - liveOffsetMs
-
-internal const val DEFAULT_LIVE_EDGE_TOLERANCE_MS = 6_000L

@@ -39,12 +39,14 @@ android {
         testImplementation platform('org.junit:junit-bom:5.12.2')
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        // android.jar only stubs org.json.
+        testImplementation 'org.json:json:20250517'
     }
 
     testOptions {
         unitTests.all {
             useJUnitPlatform()
-            // The package, for the test that reads the Dart side of the channels.
+            // The package, for the test that reads the channel contract.
             systemProperty "streamVideoHls.packageDir", file("..").absolutePath
 
             testLogging {

@@ -69,27 +69,6 @@ class HlsMappingTest {
     }
 
     @Test
-    fun `is behind the live edge past the hold-back`() {
-        assertFalse(isBehindLiveEdge(positionMs = 0, livePositionMs = C.TIME_UNSET, holdBackMs = 0))
-        assertFalse(isBehindLiveEdge(positionMs = 10_000, livePositionMs = 14_000, holdBackMs = 6_000))
-        assertTrue(isBehindLiveEdge(positionMs = 10_000, livePositionMs = 17_000, holdBackMs = 6_000))
-        // Without a hold-back, the default tolerance applies.
-        assertFalse(
-            isBehindLiveEdge(positionMs = 0, livePositionMs = DEFAULT_LIVE_EDGE_TOLERANCE_MS, holdBackMs = C.TIME_UNSET),
-        )
-        assertTrue(
-            isBehindLiveEdge(positionMs = 0, livePositionMs = DEFAULT_LIVE_EDGE_TOLERANCE_MS + 1, holdBackMs = C.TIME_UNSET),
-        )
-    }
-
-    @Test
-    fun `the hold-back is the window duration past the live position`() {
-        assertEquals(6_000L, playlistHoldBackMs(durationUs = 30_000_000, defaultPositionMs = 24_000))
-        assertEquals(0L, playlistHoldBackMs(durationUs = 10_000_000, defaultPositionMs = 12_000))
-        assertEquals(C.TIME_UNSET, playlistHoldBackMs(durationUs = C.TIME_UNSET, defaultPositionMs = 0))
-    }
-
-    @Test
     fun `the program date time is now minus the live offset`() {
         assertEquals(1_000L, programDateTimeMs(liveOffsetMs = 4_000, nowMs = 5_000))
         assertNull(programDateTimeMs(liveOffsetMs = C.TIME_UNSET, nowMs = 5_000))

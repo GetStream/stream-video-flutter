@@ -59,7 +59,6 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "dispose" -> {
                 players.remove(playerId)
                 player.release()
-                updateAudioFocus()
             }
             else -> {
                 result.notImplemented()
@@ -89,20 +88,19 @@ class StreamVideoHlsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
         val playerId = nextPlayerId++
         val surfaceProducer = engine.textures.createSurfaceProducer()
-        players[playerId] = HlsTexturePlayer(
-            context = engine.context,
-            playlistUrl = url,
-            surfaceProducer = surfaceProducer,
-            eventChannel = EventChannel(engine.messenger, "$CHANNEL/events/$playerId"),
-        )
-        updateAudioFocus()
+        try {
+            players[playerId] = HlsTexturePlayer(
+                context = engine.context,
+                playlistUrl = url,
+                surfaceProducer = surfaceProducer,
+                eventChannel = EventChannel(engine.messenger, "$CHANNEL/events/$playerId"),
+            )
+        } catch (error: Exception) {
+            surfaceProducer.release()
+            result.error("create_failed", error.message, null)
+            return
+        }
         result.success(mapOf("playerId" to playerId, "textureId" to surfaceProducer.id()))
-    }
-
-    /** The newest player takes audio focus, so two players do not pause each other. */
-    private fun updateAudioFocus() {
-        val newest = players.keys.maxOrNull()
-        players.forEach { (id, player) -> player.setHandlesAudioFocus(id == newest) }
     }
 
     /** What the plugin uses from the engine it is attached to. */

@@ -41,6 +41,11 @@ class CallHlsPlayback {
   /// the timer; resuming starts it over.
   static const defaultStallTimeout = Duration(seconds: 30);
 
+  /// How much further behind the live edge than where it started playback
+  /// may fall, such as after a stall or an interruption, before it jumps
+  /// back to the live edge.
+  static const liveEdgeTolerance = Duration(seconds: 6);
+
   final Duration loadTimeout;
   final Duration stallTimeout;
 
@@ -242,6 +247,7 @@ class CallHlsPlayback {
         session.stage = _HlsLoadStage.loaded;
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.playing));
+        unawaited(_catchUpIfBehind(session));
       case HlsPlayerStateChanged(state: HlsPlaybackState.ended):
         _updateLoadTimer(session);
         _setStatus(const HlsPlaybackActive(HlsPlaybackState.ended));
@@ -259,6 +265,29 @@ class CallHlsPlayback {
       case HlsPlayerFailed(:final error):
         _fail(session, error);
     }
+  }
+
+  /// Jumps back to the live edge when [session] plays further behind it
+  /// than [liveEdgeTolerance] past where it first played.
+  Future<void> _catchUpIfBehind(_HlsPlayerSession session) async {
+    final HlsPlayerMetrics metrics;
+    try {
+      metrics = await session.player.metrics();
+    } catch (e) {
+      _logger.w(() => '[catchUp] reading the metrics failed: $e');
+      return;
+    }
+    if (!identical(session, _session) ||
+        _paused ||
+        session.state != HlsPlaybackState.playing) {
+      return;
+    }
+    final offsetMs = metrics.liveEdgeOffsetMs;
+    if (offsetMs == null) return;
+    final startMs = session.liveEdgeStartOffsetMs ??= offsetMs;
+    if (offsetMs - startMs <= liveEdgeTolerance.inMilliseconds) return;
+    _logger.i(() => '[catchUp] ${offsetMs}ms behind the live edge, jumping');
+    _run('catchUp', session.player.resume());
   }
 
   /// Runs the load timer of [session] while neither the app nor the player
@@ -455,6 +484,10 @@ class _HlsPlayerSession {
 
   /// The state the player last reported.
   HlsPlaybackState? state;
+
+  /// How far behind the live edge the player first played, the reference
+  /// for falling behind.
+  int? liveEdgeStartOffsetMs;
 
   // Cancelled in release.
   // ignore: cancel_subscriptions
