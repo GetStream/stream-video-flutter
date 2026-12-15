@@ -74,7 +74,12 @@ enum HlsErrorCodes {
 
     /// Whether [error] or one of its underlying errors is an HTTP 404.
     static func isNotFound(_ error: Error) -> Bool {
-        chain(of: error).contains { notFound[normalized($0.domain)]?.contains($0.code) == true }
+        chain(of: error).contains { isNotFound(domain: $0.domain, code: $0.code) }
+    }
+
+    /// Whether the error [code] in [domain] is an HTTP 404.
+    static func isNotFound(domain: String, code: Int) -> Bool {
+        notFound[normalized(domain)]?.contains(code) == true
     }
 
     /// The domains and codes of [error] and its underlying errors, without

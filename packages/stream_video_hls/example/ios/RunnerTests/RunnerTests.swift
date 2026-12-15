@@ -49,6 +49,30 @@ final class HlsErrorCodesTests: XCTestCase {
     XCTAssertTrue(HlsErrorCodes.isNotFound(wrapped))
     XCTAssertTrue(HlsErrorCodes.isNotFound(NSError(domain: NSURLErrorDomain, code: -1100)))
     XCTAssertFalse(HlsErrorCodes.isNotFound(NSError(domain: NSURLErrorDomain, code: -1102)))
+    XCTAssertTrue(HlsErrorCodes.isNotFound(domain: "CoreMediaErrorDomain", code: -12938))
+  }
+
+  func testReloadsOnALogged404OnceTheStreamPlayed() {
+    XCTAssertEqual(
+      hlsLoggedErrorAction(isTerminal: true, notFound: true, itemLoaded: false, hasPlayed: true),
+      .reload
+    )
+    XCTAssertEqual(
+      hlsLoggedErrorAction(isTerminal: true, notFound: true, itemLoaded: false, hasPlayed: false),
+      .fail
+    )
+    XCTAssertEqual(
+      hlsLoggedErrorAction(isTerminal: true, notFound: false, itemLoaded: false, hasPlayed: true),
+      .fail
+    )
+    XCTAssertEqual(
+      hlsLoggedErrorAction(isTerminal: true, notFound: true, itemLoaded: true, hasPlayed: true),
+      .report
+    )
+    XCTAssertEqual(
+      hlsLoggedErrorAction(isTerminal: false, notFound: false, itemLoaded: false, hasPlayed: false),
+      .report
+    )
   }
 
   func testDescribesAnErrorWithoutItsUserInfo() {

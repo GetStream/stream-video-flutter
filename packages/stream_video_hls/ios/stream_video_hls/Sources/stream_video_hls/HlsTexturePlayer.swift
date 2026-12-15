@@ -201,10 +201,18 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
             forName: .AVPlayerItemNewErrorLogEntry, object: item, queue: .main
         ) { [weak self] _ in
             guard let self, let entry = self.latestLoggedError(of: item) else { return }
-            // Once the item plays, AVPlayer retries a failed refresh itself.
-            if entry.isTerminal, item.status == .unknown {
+            switch hlsLoggedErrorAction(
+                isTerminal: entry.isTerminal,
+                notFound: entry.notFound,
+                itemLoaded: item.status != .unknown,
+                hasPlayed: self.hasPlayed
+            ) {
+            case .fail:
                 self.fail(code: entry.name, message: entry.comment)
-            } else {
+            case .reload:
+                self.reportRecoverable(entry.name)
+                self.recover(after: self.backoffDelay)
+            case .report:
                 self.reportRecoverable(entry.name)
             }
         })
@@ -301,11 +309,12 @@ final class HlsTexturePlayer: NSObject, FlutterTexture, FlutterStreamHandler {
 
     private func latestLoggedError(
         of item: AVPlayerItem
-    ) -> (name: String, isTerminal: Bool, comment: String?)? {
+    ) -> (name: String, isTerminal: Bool, notFound: Bool, comment: String?)? {
         guard let event = item.errorLog()?.events.last,
               let entry = HlsErrorCodes.entry(domain: event.errorDomain, code: event.errorStatusCode)
         else { return nil }
-        return (entry.name, entry.isTerminal, event.errorComment)
+        let notFound = HlsErrorCodes.isNotFound(domain: event.errorDomain, code: event.errorStatusCode)
+        return (entry.name, entry.isTerminal, notFound, event.errorComment)
     }
 
     private func fail(code: String, message: String?) {
@@ -576,4 +585,23 @@ func hlsPlaybackState(
         if recovering, !userPaused { return hasPlayed ? "buffering" : "loading" }
         return hasPlayed || userPaused || itemReady ? "paused" : "loading"
     }
+}
+
+/// What a player does with an entry in its item's error log.
+enum HlsLoggedErrorAction: Equatable {
+    case fail, reload, report
+}
+
+/// What to do with a logged error. Once the item has loaded, AVPlayer
+/// retries a failed refresh itself, so the error is only reported. Before
+/// that, a terminal error fails playback, except a 404 once the stream has
+/// played, which loads the item again.
+func hlsLoggedErrorAction(
+    isTerminal: Bool,
+    notFound: Bool,
+    itemLoaded: Bool,
+    hasPlayed: Bool
+) -> HlsLoggedErrorAction {
+    guard isTerminal, !itemLoaded else { return .report }
+    return hasPlayed && notFound ? .reload : .fail
 }
