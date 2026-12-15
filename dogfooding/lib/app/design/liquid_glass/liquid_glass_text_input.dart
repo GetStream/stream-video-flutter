@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../app_design_spec.dart';

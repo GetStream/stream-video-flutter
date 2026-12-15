@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_dogfooding/app/app_accent_color.dart';
 import 'package:flutter_dogfooding/app/app_design.dart';
 import 'package:flutter_dogfooding/app/app_display_settings.dart';
 import 'package:flutter_dogfooding/core/repos/app_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 

@@ -4,7 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart'
-    hide CurrentPlatform, User;
+    hide CurrentPlatform, StreamLogger, User;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_hls/stream_video_hls.dart';
 import 'package:stream_video_noise_cancellation/noise_cancellation_audio_processor.dart';
@@ -156,7 +156,10 @@ StreamLog _setupLogger() {
 }
 
 StreamChatClient _initStreamChat(String apiKey) {
-  final streamChatClient = StreamChatClient(apiKey, logLevel: Level.INFO);
+  final streamChatClient = StreamChatClient(
+    apiKey,
+    logConfig: const StreamLogConfig(priority: StreamLogPriority.info),
+  );
 
   return streamChatClient;
 }

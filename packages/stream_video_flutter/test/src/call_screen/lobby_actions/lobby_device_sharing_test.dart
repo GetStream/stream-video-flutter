@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart' hide Finder;
 import 'package:flutter_test/flutter_test.dart' as ft show Finder;
+import 'package:flutter_test/flutter_test.dart' hide Finder;
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 

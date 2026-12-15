@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 /// The SDK icons drawn from the Apple-style [CupertinoIcons] set.

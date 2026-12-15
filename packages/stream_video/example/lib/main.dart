@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:stream_video/stream_video.dart';
 
 Future<void> main() async {

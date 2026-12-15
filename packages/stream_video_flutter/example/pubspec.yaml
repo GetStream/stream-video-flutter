@@ -20,9 +20,10 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_svg: ^2.0.7
-  google_fonts: ^8.0.2
+  google_fonts: ">=8.0.2 <10.0.0"
   http: ^1.1.0
   intl: ^0.20.0
+  material_ui: ^1.0.0
   path_provider: ^2.1.0
   rxdart: ^0.28.0
   share_plus: ^13.0.0

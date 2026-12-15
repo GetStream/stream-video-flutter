@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/src/call_screen/call_content/picture_in_picture/web/picture_in_picture_browser.dart';
 import 'package:stream_video_flutter/src/call_screen/call_content/picture_in_picture/web/video_window_placeholder.dart';

@@ -1,13 +1,13 @@
 // The split button is only exported through core's experimental video library.
 // ignore_for_file: experimental_member_use
 
-import 'package:flutter/material.dart';
 import 'package:flutter_dogfooding/app/app_accent_color.dart';
 import 'package:flutter_dogfooding/app/app_design.dart';
 import 'package:flutter_dogfooding/app/app_theme.dart';
 import 'package:flutter_dogfooding/app/design/app_design_spec.dart';
 import 'package:flutter_dogfooding/app/design/m3e/m3e_design.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/video.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 

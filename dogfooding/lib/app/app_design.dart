@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'design/app_design_spec.dart';
 import 'design/fluent/fluent_design.dart';

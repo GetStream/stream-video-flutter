@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/core.dart' as core show StreamTextTheme;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 

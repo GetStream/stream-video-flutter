@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter/widgets.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart';
 
 import 'media_stream_track_impl.dart';

@@ -1,7 +1,7 @@
 // ignore_for_file: unreachable_from_main
 
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
@@ -73,11 +73,11 @@ class _MyAppState extends State<MyApp> {
       title: 'Stream Video Example',
       navigatorKey: navigatorKey,
       theme: ThemeData(
-        textTheme: GoogleFonts.robotoMonoTextTheme(),
+        fontFamily: GoogleFonts.robotoMono().fontFamily,
         extensions: <ThemeExtension<dynamic>>[lightAppTheme],
       ),
       darkTheme: ThemeData(
-        textTheme: GoogleFonts.robotoMonoTextTheme(),
+        fontFamily: GoogleFonts.robotoMono().fontFamily,
         extensions: <ThemeExtension<dynamic>>[darkAppTheme],
       ),
       themeMode: ThemeMode.dark,

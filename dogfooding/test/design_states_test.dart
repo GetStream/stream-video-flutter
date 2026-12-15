@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_dogfooding/app/app_accent_color.dart';
 import 'package:flutter_dogfooding/app/app_design.dart';
 import 'package:flutter_dogfooding/app/app_theme.dart';
 import 'package:flutter_dogfooding/app/design/app_design_spec.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shad/shad.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 

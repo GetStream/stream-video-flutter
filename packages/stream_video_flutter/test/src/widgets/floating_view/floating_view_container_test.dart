@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_video_flutter/src/widgets/floating_view/floating_view_alignment.dart';
 import 'package:stream_video_flutter/src/widgets/floating_view/floating_view_container.dart';
 
