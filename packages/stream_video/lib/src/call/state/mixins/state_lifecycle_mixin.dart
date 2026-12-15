@@ -158,8 +158,17 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
     );
   }
 
-  /// Keeps [ringId] as the id of the call's latest ring, replacing the one
-  /// held. A null [ringId], from a source that carried none, keeps it.
+  /// Takes the id of a newer ring of the call, from a ring event: it replaces
+  /// the one held, and a ring that carried none clears it, since sending no id
+  /// falls back safely on the server while an older ring's id does not.
+  void updateRingIdFromRing(String? ringId) {
+    if (ringId == state.ringId) return;
+    _logWithState('updateRingIdFromRing', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
+  /// Keeps [ringId], from a response to a request that rang, as the id of the
+  /// call's latest ring. A response without one sent no ring and keeps it.
   void updateRingId(String? ringId) {
     if (ringId == null || ringId == state.ringId) return;
     _logWithState('updateRingId', 'ringId: $ringId');

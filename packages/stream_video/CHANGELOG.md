@@ -2,7 +2,7 @@
 
 ### ✅ Added
 
-- `CallState.ringId` holds the id of the call's latest ring, from the `call.ring` event and the responses to `Call.ring` and `Call.getOrCreate(ringing: true)` and the join. The call sends it on its accept, reject and join, so the server knows which ring they answer, and forgets it once the call is left. A call that knows of no ring sends what it sent before.
+- `CallState.ringId` holds the id of the call's latest ring, from the `call.ring` event and the responses to `Call.ring` and `Call.getOrCreate(ringing: true)` and the join. A newer `call.ring` event without an id clears it, so the call never names an older ring; the server then falls back to the user's newest pending ring. The call sends it on its accept, reject and join, so the server knows which ring they answer, and forgets it once the call is left. A call that knows of no ring sends what it sent before.
 
 ### 🔄 Changed
 

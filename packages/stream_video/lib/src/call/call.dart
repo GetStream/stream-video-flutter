@@ -981,7 +981,7 @@ class Call {
       case StreamCallLiveStartedEvent _:
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallRingingEvent _:
-        _stateManager.updateRingId(event.ringId);
+        _stateManager.updateRingIdFromRing(event.ringId);
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallMissedEvent _:
         return _stateManager.callMetadataChanged(event.metadata);
@@ -1119,6 +1119,12 @@ class Call {
   /// [CallState.ringId]; a null [ringId] keeps the one held.
   @internal
   void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
+
+  /// Takes the id of a newer ring of this call from a ring event; a ring
+  /// without one clears the id held.
+  @internal
+  void updateRingIdFromRing(String? ringId) =>
+      _stateManager.updateRingIdFromRing(ringId);
 
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');

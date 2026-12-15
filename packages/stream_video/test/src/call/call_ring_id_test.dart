@@ -189,12 +189,12 @@ void main() {
       expect(incomingRingId(), 'ring-2');
     });
 
-    test('a ring without a ring id keeps the one held', () {
+    test('a newer ring without a ring id clears the one held', () {
       streamVideo
         ..debugHandleCoordinatorEvent(ring(ringId: 'ring-1'))
         ..debugHandleCoordinatorEvent(ring());
 
-      expect(incomingRingId(), 'ring-1');
+      expect(incomingRingId(), isNull);
     });
   });
 
