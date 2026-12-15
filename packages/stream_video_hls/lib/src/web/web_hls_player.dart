@@ -641,6 +641,12 @@ base class WebHlsPlayer extends StreamHlsPlayer {
     _video = null;
     try {
       hls?.destroy();
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[dispose] destroying hls.js failed: $error\n$stackTrace',
+      );
+    }
+    try {
       if (video != null) {
         _cancelFrame(video);
         for (final (type, function) in _listeners) {
