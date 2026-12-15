@@ -279,6 +279,19 @@ void main() {
       expect(playerFactory.last.started, isFalse);
     });
 
+    test('a listener of the HLS playback type finds the player', () async {
+      final call = harness.buildCall();
+      HlsPlayer? seen;
+      final sub = harness.stateManager.callStateStream.listen((state) {
+        if (state.playbackType is PlaybackTypeHls) seen ??= hlsPlayerOf(call);
+      });
+
+      await call.join(enableHlsPlayback: true);
+
+      expect(seen, same(playerFactory.last));
+      await sub.cancel();
+    });
+
     test('does not apply the call settings to the local media', () async {
       final notifier = setupMockRtcMediaDeviceNotifier();
       final call = harness.buildCall(rtcMediaDeviceNotifier: notifier);
@@ -460,6 +473,16 @@ void main() {
       expect(call.state.value.hlsPlaybackError, error);
       expect(call.state.value.hlsPlaybackState, isNull);
       expect(call.state.value.status, isA<CallStatusConnected>());
+    });
+
+    test('suspending the call audio mutes the player', () async {
+      await call.suspendAudio();
+      await pumpEventQueue();
+      expect(player.muted, isTrue);
+
+      await call.resumeAudio();
+      await pumpEventQueue();
+      expect(player.muted, isFalse);
     });
 
     test('setHlsPlaybackPaused pauses and resumes the player', () async {

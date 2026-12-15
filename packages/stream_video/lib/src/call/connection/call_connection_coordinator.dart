@@ -1377,12 +1377,16 @@ class CallConnectionCoordinator {
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
     );
+    // Set before starting: the state stream is synchronous, so a listener
+    // that reacts to the first status reads the player through `_hls`.
+    _hls = hls;
     try {
       hls.start();
     } catch (error, stackTrace) {
       _call._logger.e(
         () => '[join] creating the HLS player failed: $error\n$stackTrace',
       );
+      _hls = null;
       unawaited(hls.dispose());
       // The grant comes without SFU credentials, so there is nothing to
       // retry with.
@@ -1395,7 +1399,6 @@ class CallConnectionCoordinator {
         stackTrace,
       );
     }
-    _hls = hls;
 
     _setPhase(const ConnectionConnected());
     _publishStatus();

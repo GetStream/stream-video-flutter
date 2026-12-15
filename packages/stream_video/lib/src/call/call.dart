@@ -505,6 +505,7 @@ class Call {
   }
 
   Future<void> suspendAudio() async {
+    _connection.hlsPlayback?.setAudioSuspended(true);
     final factory = _pcFactory;
     if (factory == null) {
       _logger.w(() => '[suspendAudio] no factory yet');
@@ -559,6 +560,7 @@ class Call {
   }
 
   Future<void> resumeAudio() async {
+    _connection.hlsPlayback?.setAudioSuspended(false);
     final factory = _pcFactory;
     if (factory == null) {
       _logger.w(() => '[resumeAudio] no factory yet');

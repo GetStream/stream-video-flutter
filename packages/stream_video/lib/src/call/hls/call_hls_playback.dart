@@ -46,7 +46,8 @@ class CallHlsPlayback {
 
   String _playlistUrl;
   _HlsPlayerSession? _session;
-  bool _muted = false;
+  bool _playoutPaused = false;
+  bool _audioSuspended = false;
   bool _paused = false;
   bool _disposed = false;
 
@@ -104,11 +105,25 @@ class CallHlsPlayback {
       )
       ..add(
         _audioPlayoutPaused.listen((paused) {
-          _muted = paused;
-          final player = this.player;
-          if (player != null) _run('mute', player.setMuted(paused));
+          _playoutPaused = paused;
+          _applyMuted();
         }),
       );
+  }
+
+  /// Mutes playback while the call's audio is suspended, such as while
+  /// another call is active.
+  void setAudioSuspended(bool suspended) {
+    if (_audioSuspended == suspended) return;
+    _audioSuspended = suspended;
+    _applyMuted();
+  }
+
+  bool get _muted => _playoutPaused || _audioSuspended;
+
+  void _applyMuted() {
+    final player = this.player;
+    if (player != null) _run('mute', player.setMuted(_muted));
   }
 
   /// Pauses or resumes playback. Resuming jumps to the live edge. Throws,
@@ -268,8 +283,10 @@ class CallHlsPlayback {
   void _fail(_HlsPlayerSession session, HlsPlaybackError error) {
     if (!identical(session, _session)) return;
     _logger.e(() => '[fail] playback failed: $error');
-    _setStatus(HlsPlaybackFailed(error));
+    // Released first, so a listener of the failed status no longer finds
+    // the player.
     unawaited(_releaseSession());
+    _setStatus(HlsPlaybackFailed(error));
   }
 
   /// Runs a player call without waiting for it, logging a failure.
@@ -359,12 +376,15 @@ class CallHlsPlayback {
   }
 }
 
-/// A failure the player threw or reported outside its events.
+/// A failure the player threw or reported outside its events. URLs are
+/// left out of the message: a playlist URL may carry a signature.
 HlsPlaybackError _playerError(Object error) => HlsPlaybackError(
   reason: HlsPlaybackErrorReason.other,
   code: 'player_error',
-  message: '$error',
+  message: '$error'.replaceAll(_url, '<url>'),
 );
+
+final _url = RegExp(r'\b[a-z][a-z0-9+.-]*://\S+', caseSensitive: false);
 
 /// How far a player got towards showing the stream.
 enum _HlsLoadStage {

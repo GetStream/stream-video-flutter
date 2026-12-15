@@ -108,6 +108,9 @@ final class HlsPlayerRecoverableError extends HlsPlayerEvent {
 }
 
 /// Playback failed, and the player stopped retrying.
+///
+/// The error's message is logged and shown in the call state, so it must
+/// not contain the playlist URL, which may carry a signature.
 final class HlsPlayerFailed extends HlsPlayerEvent {
   const HlsPlayerFailed(this.error);
 

@@ -351,6 +351,39 @@ void main() {
     expect(player.muted, isFalse);
   });
 
+  test('suspending the call audio mutes the player until it '
+      'resumes', () async {
+    final playback = createPlayback()..start();
+    final player = playerFactory.last;
+
+    playback.setAudioSuspended(true);
+    await pumpEventQueue();
+    expect(player.muted, isTrue);
+
+    // A playout resume does not unmute a suspended call.
+    playoutPaused
+      ..add(true)
+      ..add(false);
+    await pumpEventQueue();
+    expect(player.muted, isTrue);
+
+    playback.setAudioSuspended(false);
+    await pumpEventQueue();
+    expect(player.muted, isFalse);
+  });
+
+  test('a new player starts muted while the call audio is '
+      'suspended', () async {
+    createPlayback()
+      ..start()
+      ..setAudioSuspended(true);
+
+    setRunningEgress(stateManager, 'https://hls.example.com/restarted.m3u8');
+    await pumpEventQueue();
+
+    expect(playerFactory.last.muted, isTrue);
+  });
+
   test('a pause asked for before the player starts holds once it '
       'loads', () async {
     final playback = createPlayback()..start();
@@ -508,6 +541,40 @@ void main() {
     await playerFactory.last.start();
     await pumpEventQueue();
     expect(playerFactory.last.paused, isFalse);
+  });
+
+  test('a listener of the failed status no longer finds the '
+      'player', () async {
+    final playback = createPlayback()..start();
+    final player = playerFactory.last;
+    await player.start();
+    HlsPlayer? seen = player;
+    final sub = stateManager.callStateStream.listen((state) {
+      if (state.hlsPlaybackError != null) seen = playback.player;
+    });
+
+    player.emit(
+      const HlsPlayerFailed(
+        HlsPlaybackError(reason: HlsPlaybackErrorReason.network, code: 'x'),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(seen, isNull);
+    await sub.cancel();
+  });
+
+  test('a thrown player error leaves URLs out of the message', () async {
+    createPlayback().start();
+    final player = playerFactory.last;
+    await player.start();
+
+    player.emitError(StateError('could not load $_url?sig=secret'));
+    await pumpEventQueue();
+
+    final message = stateManager.callState.hlsPlaybackError?.message;
+    expect(message, contains('could not load <url>'));
+    expect(message, isNot(contains('secret')));
   });
 
   test('an error on the player events fails playback', () async {
