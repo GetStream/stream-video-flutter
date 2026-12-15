@@ -26,6 +26,16 @@ adds on top of `stream_video_flutter`. A variant's `main.dart` has to use the SD
 Otherwise tree shaking removes the Dart code, and only the native libraries are
 counted.
 
+`stream_video_flutter` comes in three sizes:
+
+- `stream_video_flutter`: one `StreamCallContainer`.
+- `stream_video_flutter_common`: a common app, with a home screen, ringing,
+  incoming calls, the lobby and `StreamCallContainer`.
+- `stream_video_flutter_all`: everything the library exports, an upper bound.
+  `tool/generate_all_code.dart` writes its `main.dart`, and `measure.dart` runs
+  it before the build, so it always covers the current API. Commit the file
+  when the generator changes it.
+
 The archive size is the `Total compressed archive size` that
 `flutter pub publish --dry-run` reports for each publishable package.
 
@@ -43,6 +53,12 @@ dart run metrics/sdk_size/tool/measure.dart --platform ios --variant stream_vide
 
 ```bash
 dart run metrics/sdk_size/tool/measure.dart --platform pub
+```
+
+To regenerate `stream_video_flutter_all` after an API change:
+
+```bash
+dart run metrics/sdk_size/tool/generate_all_code.dart
 ```
 
 Results are written to `build/sdk_size/results`. To drill down to single
