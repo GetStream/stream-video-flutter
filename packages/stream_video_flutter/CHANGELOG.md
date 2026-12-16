@@ -1,5 +1,9 @@
 ## Upcoming
 
+### 🔄 Changed
+
+- `StreamCallContainer` now logs a warning in debug builds when `pictureInPictureConfiguration` enables picture-in-picture but a `callContentWidgetBuilder` is set, since the setting only reaches the default `StreamCallContent`.
+
 ### 🐞 Fixed
 
 - `LivestreamPlayer` no longer lists the call's recordings again each time its ended view rebuilds.

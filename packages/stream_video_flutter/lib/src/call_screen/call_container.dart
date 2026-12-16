@@ -56,9 +56,17 @@ class StreamCallContainer extends StatefulWidget {
   final CallWidgetBuilder? outgoingCallWidgetBuilder;
 
   /// Builder used to create a custom call content widget.
+  ///
+  /// The widget it returns replaces the default [StreamCallContent], so
+  /// [onBackPressed], [onLeaveCallTap] and [pictureInPictureConfiguration] do
+  /// not reach it. Pass them to the [StreamCallContent] you build instead.
   final CallWidgetBuilder? callContentWidgetBuilder;
 
   /// Configuration for picture-in-picture mode.
+  ///
+  /// Applies only to the default [StreamCallContent]. When
+  /// [callContentWidgetBuilder] is set, pass the configuration to the
+  /// [StreamCallContent] it builds, or picture-in-picture stays off.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
 
   @override
@@ -79,6 +87,7 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
   @override
   void initState() {
     super.initState();
+    _warnIfPictureInPictureIgnored();
     _listenToCallStatus();
     _connect();
   }
@@ -103,6 +112,23 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
     _callStatusSubscription?.cancel();
     _callStatusSubscription = null;
     super.dispose();
+  }
+
+  /// Logs in debug builds when picture-in-picture is enabled on the
+  /// container but a custom content builder means it is never used.
+  void _warnIfPictureInPictureIgnored() {
+    assert(() {
+      if (widget.callContentWidgetBuilder != null &&
+          widget.pictureInPictureConfiguration.enablePictureInPicture) {
+        _logger.w(
+          () =>
+              'pictureInPictureConfiguration only reaches the default '
+              'StreamCallContent. With callContentWidgetBuilder, pass it to '
+              'the StreamCallContent you build.',
+        );
+      }
+      return true;
+    }());
   }
 
   void _listenToCallStatus() {
