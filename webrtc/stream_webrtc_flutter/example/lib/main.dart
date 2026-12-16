@@ -1,7 +1,7 @@
 import 'dart:core';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_background/flutter_background.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/adm_sample.dart';
 import 'src/capture_frame_sample.dart';
