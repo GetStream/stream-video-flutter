@@ -2,7 +2,7 @@
 
 ### 🔄 Changed
 
-- `permission_handler` 13.x is now supported alongside 12.x.
+- Removed the unused `permission_handler` dependency. Apps that import it must add it to their own `pubspec.yaml`.
 
 ### 🐞 Fixed
 
