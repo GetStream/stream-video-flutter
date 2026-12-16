@@ -33,16 +33,14 @@ class PictureInPictureWebWindow extends StatefulWidget {
 
 class _PictureInPictureWebWindowState extends State<PictureInPictureWebWindow> {
   // Holds the focus a click gives the window, which would otherwise go to its
-  // first button. Tab leaves the window after its last button, as it leaves a
-  // route on the web.
+  // first button. Tab leaves the window after its last button.
   final _focusScope = FocusScopeNode(
     debugLabel: 'PictureInPictureWebWindow',
     traversalEdgeBehavior: TraversalEdgeBehavior.leaveFlutterView,
   );
 
-  // What the window shows, in its own overlay so tooltips and menus open in
-  // the window rather than in the page behind it. The overlay keeps the
-  // entry, so it is built again when the call or the configuration changes.
+  // In the window's own overlay, so tooltips and menus open in the window
+  // rather than in the page behind it.
   late final _content = OverlayEntry(
     builder: (context) =>
         widget.configuration.webPiPConfiguration.windowBuilder?.call(
@@ -58,6 +56,7 @@ class _PictureInPictureWebWindowState extends State<PictureInPictureWebWindow> {
   @override
   void didUpdateWidget(covariant PictureInPictureWebWindow oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The overlay keeps its entries, so the content does not rebuild by itself.
     _content.markNeedsBuild();
   }
 
@@ -214,7 +213,10 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   }
 
   void _onParticipants(List<CallParticipantState> participants) {
-    if (_sort(participants) && mounted) setState(() {});
+    if (!_sort(participants) || !mounted) return;
+    setState(() {
+      // _sort has already updated _order.
+    });
   }
 
   bool _sort(Iterable<CallParticipantState> participants) => _order.update(

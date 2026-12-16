@@ -25,7 +25,7 @@ void main() {
 
   final sort = CallParticipantSorts.regular.compare;
 
-  test('keeps the order participants arrived in', () {
+  test('keeps the previous order when participants arrive reordered', () {
     final order = ParticipantOrder()
       ..update([participant('a'), participant('b')], sort: sort)
       ..update([participant('c'), participant('b'), participant('a')]);

@@ -215,7 +215,9 @@ void main() {
     expect(host.builds, buildsAfterFirst);
   });
 
-  testWidgets('follows the participant sharing their screen', (tester) async {
+  testWidgets('picks out the participant sharing their screen', (
+    tester,
+  ) async {
     final host = await _pumpHost(tester);
 
     host.recalculateParticipants([
@@ -223,10 +225,23 @@ void main() {
       _participant('b', isSharing: true),
     ]);
     await tester.pump();
+
     expect(host.screenShareParticipant?.userId, 'b');
+  });
+
+  testWidgets('clears the screen sharer when they stop sharing', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+    host.recalculateParticipants([
+      _participant('a'),
+      _participant('b', isSharing: true),
+    ]);
+    await tester.pump();
 
     host.recalculateParticipants([_participant('a'), _participant('b')]);
     await tester.pump();
+
     expect(host.screenShareParticipant, isNull);
   });
 }

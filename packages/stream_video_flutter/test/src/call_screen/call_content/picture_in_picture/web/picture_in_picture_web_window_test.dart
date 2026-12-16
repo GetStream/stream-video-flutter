@@ -351,115 +351,118 @@ void main() {
       });
     });
 
-    group('follows', () {
-      _FakeCall callOf(List<String> userIds) => _FakeCall(
-        CallState(
-          currentUserId: userIds.first,
-          callCid: StreamCallCid(cid: 'default:${userIds.first}'),
-          preferences: DefaultCallPreferences(),
-        ).copyWith(
-          callParticipants: [for (final id in userIds) participant(id)],
+    _FakeCall callOf(List<String> userIds) => _FakeCall(
+      CallState(
+        currentUserId: userIds.first,
+        callCid: StreamCallCid(cid: 'default:${userIds.first}'),
+        preferences: DefaultCallPreferences(),
+      ).copyWith(
+        callParticipants: [for (final id in userIds) participant(id)],
+      ),
+    );
+
+    // Room for two tiles side by side, or three in the wider window.
+    const narrow = Size(320, 200);
+    const wide = Size(480, 200);
+
+    Future<void> pumpWindow(
+      WidgetTester tester,
+      _FakeCall call, {
+      Size size = narrow,
+      PictureInPictureConfiguration configuration =
+          const PictureInPictureConfiguration(),
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        TestWrapper(
+          child: PictureInPictureWebWindow(
+            call: call,
+            configuration: configuration,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    // The users with a tile, from left to right.
+    List<String> shown(WidgetTester tester, List<String> userIds) => [
+      for (final id in userIds)
+        if (tileOf(id).evaluate().isNotEmpty) id,
+    ]..sort((a, b) => tile(tester, a).left.compareTo(tile(tester, b).left));
+
+    testWidgets('adds a tile when the window grows wide enough', (
+      tester,
+    ) async {
+      final users = ['alice', 'bob', 'carol'];
+      final call = callOf(users);
+      await pumpWindow(tester, call);
+      expect(shown(tester, users), ['alice', 'bob']);
+
+      await pumpWindow(tester, call, size: wide);
+
+      expect(shown(tester, users), ['alice', 'bob', 'carol']);
+
+      await unmount(tester);
+    });
+
+    testWidgets('drops the last tile when the window shrinks', (tester) async {
+      final users = ['alice', 'bob', 'carol'];
+      final call = callOf(users);
+      await pumpWindow(tester, call, size: wide);
+
+      await pumpWindow(tester, call);
+
+      expect(shown(tester, users), ['alice', 'bob']);
+
+      await unmount(tester);
+    });
+
+    testWidgets('shows the participants of a new call', (tester) async {
+      await pumpWindow(tester, callOf(['alice', 'bob']));
+
+      await pumpWindow(tester, callOf(['carol', 'dave']));
+
+      expect(shown(tester, ['alice', 'bob', 'carol', 'dave']), [
+        'carol',
+        'dave',
+      ]);
+
+      await unmount(tester);
+    });
+
+    testWidgets('ignores updates from the previous call', (tester) async {
+      final first = callOf(['alice', 'bob']);
+      await pumpWindow(tester, first);
+      await pumpWindow(tester, callOf(['carol', 'dave']));
+
+      first.emit(
+        first.state.value.copyWith(callParticipants: [participant('erin')]),
+      );
+      await tester.pump();
+
+      expect(shown(tester, ['carol', 'dave', 'erin']), ['carol', 'dave']);
+
+      await unmount(tester);
+    });
+
+    testWidgets('reorders the tiles when the sort changes', (tester) async {
+      final users = ['alice', 'bob'];
+      final call = callOf(users);
+      await pumpWindow(tester, call);
+
+      await pumpWindow(
+        tester,
+        call,
+        configuration: PictureInPictureConfiguration(
+          sort: CallParticipantSort((a, b) => b.userId.compareTo(a.userId)),
         ),
       );
 
-      Future<void> pumpWindow(
-        WidgetTester tester,
-        _FakeCall call, {
-        Size size = const Size(320, 200),
-        PictureInPictureConfiguration configuration =
-            const PictureInPictureConfiguration(),
-      }) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = size;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          TestWrapper(
-            child: PictureInPictureWebWindow(
-              call: call,
-              configuration: configuration,
-            ),
-          ),
-        );
-        await tester.pump();
-      }
+      expect(shown(tester, users), ['bob', 'alice']);
 
-      // The users with a tile, from left to right.
-      List<String> shown(WidgetTester tester, List<String> userIds) => [
-        for (final id in userIds)
-          if (tileOf(id).evaluate().isNotEmpty) id,
-      ]..sort((a, b) => tile(tester, a).left.compareTo(tile(tester, b).left));
-
-      // Room for two tiles side by side, or three in the wider window.
-      const narrow = Size(320, 200);
-      const wide = Size(480, 200);
-
-      testWidgets('a window grown wide enough by adding a tile', (
-        tester,
-      ) async {
-        final users = ['alice', 'bob', 'carol'];
-        final call = callOf(users);
-        await pumpWindow(tester, call);
-        expect(shown(tester, users), ['alice', 'bob']);
-
-        await pumpWindow(tester, call, size: wide);
-
-        expect(shown(tester, users), ['alice', 'bob', 'carol']);
-
-        await unmount(tester);
-      });
-
-      testWidgets('a window shrunk by dropping the last tile', (tester) async {
-        final users = ['alice', 'bob', 'carol'];
-        final call = callOf(users);
-        await pumpWindow(tester, call, size: wide);
-
-        await pumpWindow(tester, call, size: narrow);
-
-        expect(shown(tester, users), ['alice', 'bob']);
-
-        await unmount(tester);
-      });
-
-      testWidgets('another call, and no longer the one before', (
-        tester,
-      ) async {
-        final first = callOf(['alice', 'bob']);
-        await pumpWindow(tester, first);
-
-        final second = callOf(['carol', 'dave']);
-        await pumpWindow(tester, second);
-        expect(shown(tester, ['carol', 'dave']), ['carol', 'dave']);
-
-        first.emit(
-          first.state.value.copyWith(
-            callParticipants: [participant('erin')],
-          ),
-        );
-        await tester.pump();
-
-        expect(tileOf('erin'), findsNothing);
-        expect(shown(tester, ['carol', 'dave']), ['carol', 'dave']);
-
-        await unmount(tester);
-      });
-
-      testWidgets('a new sort', (tester) async {
-        final users = ['alice', 'bob'];
-        final call = callOf(users);
-        await pumpWindow(tester, call);
-
-        await pumpWindow(
-          tester,
-          call,
-          configuration: PictureInPictureConfiguration(
-            sort: CallParticipantSort((a, b) => b.userId.compareTo(a.userId)),
-          ),
-        );
-
-        expect(shown(tester, users), ['bob', 'alice']);
-
-        await unmount(tester);
-      });
+      await unmount(tester);
     });
   });
 }

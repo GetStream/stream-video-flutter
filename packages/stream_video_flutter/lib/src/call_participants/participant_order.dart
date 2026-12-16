@@ -4,15 +4,15 @@ import 'package:stream_video/stream_video.dart';
 
 /// The participants in the order their tiles are shown in.
 ///
-/// Each [update] starts from that order and sorts it with
-/// [sortParticipants], so the tiles on screen keep their places, and a
-/// participant off screen who sorts ahead of one on it takes the place of a
-/// single tile.
+/// Each [update] sorts from that order with [sortParticipants], so the tiles
+/// on screen keep their places. A participant off screen who sorts ahead of
+/// one on screen takes the place of a single tile.
 @internal
 class ParticipantOrder {
-  /// Whether two lists hold the same participant instances in the same
-  /// order. Call state hands back the same instance for a participant an
-  /// update leaves untouched, so that means there is nothing to redraw.
+  /// Whether two lists hold the same participant instances in the same order.
+  ///
+  /// The call reuses the instance of a participant an update leaves untouched,
+  /// so equal lists have nothing to redraw.
   static const sameInstances = ListEquality<CallParticipantState>(
     IdentityEquality(),
   );
@@ -41,7 +41,6 @@ class ParticipantOrder {
       for (final previous in _participants)
         if (byKey.remove(previous.uniqueParticipantKey) case final current?)
           current,
-      // Whoever the order has not had yet, in the order they arrived.
       ...byKey.values,
     ];
 

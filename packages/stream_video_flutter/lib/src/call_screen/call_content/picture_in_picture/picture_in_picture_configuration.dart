@@ -40,15 +40,14 @@ class PictureInPictureConfiguration {
   /// the screen share will be shown as a fallback.
   final PipTrackPriority pipTrackPriority;
 
-  /// Sorting function for participants in picture-in-picture mode.
-  /// The first participant will be displayed in the PiP view.
-  /// If not provided, [CallParticipantSorts.pictureInPicture] is used, except
-  /// by the web window's participants grid.
+  /// The order of the participants in picture-in-picture mode.
   ///
-  /// The web window's participants grid defaults to
-  /// [CallParticipantSorts.regular]. Its tiles keep their places only while
-  /// the sort's criteria other than pinned and screen sharing use
-  /// `ifInvisibleBy`, as regular's do.
+  /// The first participant is shown in the picture-in-picture view. Defaults
+  /// to [CallParticipantSorts.pictureInPicture], and to
+  /// [CallParticipantSorts.regular] in the web window's grid.
+  ///
+  /// The web window's tiles stay in place only for criteria wrapped in
+  /// [ifInvisibleBy], as [CallParticipantSorts.regular] does.
   final CallParticipantSort<CallParticipantState>? sort;
 
   /// Configuration for picture-in-picture mode on Android.

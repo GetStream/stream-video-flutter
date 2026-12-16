@@ -13,7 +13,6 @@ mixin CallParticipantsSortingMixin<T extends StatefulWidget> on State<T> {
   CallParticipantState? get screenShareParticipant => _screenShareParticipant;
   CallParticipantState? _screenShareParticipant;
 
-  /// The order the tiles are in, which the sort keeps the tiles on screen in.
   final _order = ParticipantOrder();
 
   /// The filter function to apply to participants.
@@ -34,8 +33,7 @@ mixin CallParticipantsSortingMixin<T extends StatefulWidget> on State<T> {
       filter == null ? newParticipants : newParticipants.where(filter),
       sort: participantSort?.compare,
     );
-    // Against the list shown rather than the order's last result, which
-    // [clearParticipantSortingCache] forgets.
+    // Not update's result: clearing the cache resets what it compares with.
     final participants = _order.participants;
     if (!mounted ||
         ParticipantOrder.sameInstances.equals(participants, _participants)) {
@@ -50,5 +48,7 @@ mixin CallParticipantsSortingMixin<T extends StatefulWidget> on State<T> {
     });
   }
 
+  /// Forgets the current order, so the next [recalculateParticipants] sorts
+  /// the participants in the order they arrive.
   void clearParticipantSortingCache() => _order.clear();
 }
