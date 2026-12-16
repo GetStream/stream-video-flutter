@@ -77,6 +77,18 @@ void main() {
     expect(ids(order), ['a', 'c', 'b']);
   });
 
+  test('fills the place of someone who left without reordering the rest', () {
+    final order = ParticipantOrder()
+      ..update(
+        [participant('a'), participant('b'), participant('c')],
+        sort: sort,
+        onScreen: 2,
+      )
+      ..update([participant('b'), participant('c')], sort: sort, onScreen: 2);
+
+    expect(ids(order), ['b', 'c']);
+  });
+
   test('hands back the participants themselves with onScreen', () {
     final c = participant('c', speaking: true);
     final order = ParticipantOrder()

@@ -30,13 +30,18 @@ mixin CallParticipantsSortingMixin<T extends StatefulWidget> on State<T> {
   /// a stream subscription or in [didUpdateWidget].
   void recalculateParticipants(List<CallParticipantState> newParticipants) {
     final filter = participantFilter;
-    final changed = _order.update(
+    _order.update(
       filter == null ? newParticipants : newParticipants.where(filter),
       sort: participantSort?.compare,
     );
-    if (!changed || !mounted) return;
-
+    // Against the list shown rather than the order's last result, which
+    // [clearParticipantSortingCache] forgets.
     final participants = _order.participants;
+    if (!mounted ||
+        ParticipantOrder.sameInstances.equals(participants, _participants)) {
+      return;
+    }
+
     setState(() {
       _participants = participants.toList();
       _screenShareParticipant = participants.firstWhereOrNull(

@@ -10,7 +10,10 @@ import 'package:stream_video/stream_video.dart';
 /// single tile.
 @internal
 class ParticipantOrder {
-  static const _sameInstances = ListEquality<CallParticipantState>(
+  /// Whether two lists hold the same participant instances in the same
+  /// order. Call state hands back the same instance for a participant an
+  /// update leaves untouched, so that means there is nothing to redraw.
+  static const sameInstances = ListEquality<CallParticipantState>(
     IdentityEquality(),
   );
 
@@ -24,9 +27,7 @@ class ParticipantOrder {
   /// [CallParticipantState.viewportVisibility], or, with [onScreen], from
   /// their place: the first [onScreen] are on screen and the rest are not.
   ///
-  /// Returns whether [participants] changed. The call hands back the same
-  /// instance for a participant an update leaves untouched, so the same
-  /// instances in the same order mean there is nothing to redraw.
+  /// Returns whether [participants] changed, by [sameInstances].
   bool update(
     Iterable<CallParticipantState> incoming, {
     Comparator<CallParticipantState>? sort,
@@ -50,7 +51,7 @@ class ParticipantOrder {
           : _sortWithOnScreen(ordered, sort, onScreen);
     }
 
-    if (_sameInstances.equals(ordered, _participants)) return false;
+    if (sameInstances.equals(ordered, _participants)) return false;
     _participants = ordered;
     return true;
   }
