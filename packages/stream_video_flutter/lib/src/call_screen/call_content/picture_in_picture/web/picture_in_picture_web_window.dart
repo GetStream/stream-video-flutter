@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart' show internal, visibleForTesting;
 import 'package:flutter/material.dart';
 
 import '../../../../../stream_video_flutter.dart';
+import '../../../../call_participants/participant_order.dart';
+
+final _logger = taggedLogger(tag: 'SV:PictureInPictureWebWindow');
 
 /// What the web picture-in-picture window shows: the call's participants in
 /// a grid sized from the window, and the microphone and camera buttons.
@@ -32,16 +35,13 @@ class PictureInPictureWebWindow extends StatelessWidget {
         context.streamColorScheme.backgroundApp;
     final builder = configuration.webPiPConfiguration.windowBuilder;
 
-    // A click in the window focuses the view the way a Tab into it does, and
-    // the view then focuses the first widget it can. The scope takes that
-    // focus, as a route does, so no button is focused until the user tabs to
-    // it.
-    //
-    // The window's own overlay, so tooltips and menus open in the window
-    // rather than in the page behind it.
     return Material(
       color: background,
+      // Holds the focus a click gives the window, which would otherwise go to
+      // its first button.
       child: FocusScope(
+        // The window's own overlay, so tooltips and menus open in the window
+        // rather than in the page behind it.
         child: Overlay(
           initialEntries: [
             OverlayEntry(
@@ -114,12 +114,11 @@ class _DefaultWindowContent extends StatelessWidget {
       state.localParticipant;
 }
 
-/// The participants in as many rows and columns as fill the window best,
-/// leaving out those that would make every tile too small to read.
-///
-/// Sorted with [sortParticipants], where a participant is on screen when
-/// their tile is in this grid: the tiles keep their places, and a participant
-/// left out who earns a place takes the place of a single tile.
+// The participants in as many rows and columns as fill the window best,
+// leaving out those that would make every tile too small to read.
+//
+// Tiles keep their places. A participant left out who sorts ahead of one
+// shown takes the place of a single tile.
 class _ParticipantGrid extends StatefulWidget {
   const _ParticipantGrid({
     required this.call,
@@ -142,11 +141,11 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   StreamSubscription<List<CallParticipantState>>? _subscription;
 
   // The participants of the call, in the order of the grid.
-  List<CallParticipantState> _participants = const [];
+  final _order = ParticipantOrder();
 
-  // How many of [_participants] the last layout showed. Until the first
-  // layout, none, so the sort orders everybody.
-  int _shown = 0;
+  // How many tiles the last layout had room for, which are the ones on
+  // screen. None until the first layout, so the first sort orders everybody.
+  int _capacity = 0;
 
   @override
   void initState() {
@@ -159,10 +158,10 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
     super.didUpdateWidget(oldWidget);
     if (widget.call != oldWidget.call) {
       unawaited(_subscription?.cancel());
-      _participants = const [];
+      _order.clear();
       _follow();
     } else if (widget.sort != oldWidget.sort) {
-      _participants = _sorted(_participants, _shown);
+      _sort(_order.participants);
     }
   }
 
@@ -173,64 +172,25 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   }
 
   void _follow() {
-    _participants = _sorted(widget.call.state.value.callParticipants, _shown);
-    _subscription = widget.call.participantsStream.listen(_onParticipants);
+    _sort(widget.call.state.value.callParticipants);
+    _subscription = widget.call.participantsStream.listen(
+      _onParticipants,
+      // Keeps the participants it has.
+      onError: (Object error, StackTrace stackTrace) => _logger.e(
+        () => '[participants] failed: $error\n$stackTrace',
+      ),
+    );
   }
 
   void _onParticipants(List<CallParticipantState> participants) {
-    final sorted = _sorted(participants, _shown);
-    // The call hands back the same instance for a participant an update
-    // leaves untouched, so the same instances in the same order mean the
-    // grid has nothing to redraw.
-    final unchanged =
-        sorted.length == _participants.length &&
-        sorted.indexed.every((it) => identical(it.$2, _participants[it.$1]));
-    if (unchanged || !mounted) return;
-    setState(() => _participants = sorted);
+    if (_sort(participants) && mounted) setState(() {});
   }
 
-  // [participants], from the order of the grid, sorted with the first [shown]
-  // of them on screen.
-  List<CallParticipantState> _sorted(
-    List<CallParticipantState> participants,
-    int shown,
-  ) {
-    final incoming = {
-      for (final participant in participants)
-        participant.uniqueParticipantKey: participant,
-    };
-    final placed = [
-      for (final participant in _participants)
-        if (incoming.remove(participant.uniqueParticipantKey)
-            case final participant?)
-          participant,
-      // Whoever the grid has not had yet, in the order they arrived.
-      ...incoming.values,
-    ];
-
-    // The grid's own visibility rather than the page's, which is hidden
-    // behind another tab while the window is open. Only those whose
-    // visibility differs are copied.
-    final originals = <String, CallParticipantState>{};
-    for (var i = 0; i < placed.length; i++) {
-      final participant = placed[i];
-      final visibility = i < shown
-          ? ViewportVisibility.visible
-          : ViewportVisibility.hidden;
-      if (participant.viewportVisibility == visibility) continue;
-      final copy = participant.copyWith(viewportVisibility: visibility);
-      originals[participant.uniqueParticipantKey] = participant;
-      placed[i] = copy;
-    }
-
-    return [
-      for (final participant in sortParticipants(
-        placed,
-        sort: widget.sort.compare,
-      ))
-        originals[participant.uniqueParticipantKey] ?? participant,
-    ];
-  }
+  bool _sort(Iterable<CallParticipantState> participants) => _order.update(
+    participants,
+    sort: widget.sort.compare,
+    onScreen: _capacity,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +200,7 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
         final size = constraints.biggest;
         final grid = pictureInPictureGrid(
           size: size,
-          count: _participants.length,
+          count: _order.participants.length,
           spacing: spacing,
           minTileSize: _minTileSize,
           tileAspectRatio: _tileAspectRatio,
@@ -250,11 +210,11 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
         // The grid holds a different number of tiles once the window or the
         // call changes size, which changes who is on screen.
         final capacity = grid.columns * grid.rows;
-        if (capacity != _shown) {
-          _shown = capacity;
-          _participants = _sorted(_participants, capacity);
+        if (capacity != _capacity) {
+          _capacity = capacity;
+          _sort(_order.participants);
         }
-        final shown = _participants.take(capacity).toList();
+        final shown = _order.participants.take(capacity).toList();
         final rows = shown.slices(grid.columns).toList();
 
         // A tile fills its cell's width, and is no taller than the picture

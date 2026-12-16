@@ -158,9 +158,11 @@ void main() {
       await tester.pump();
     }
 
-    Rect tile(WidgetTester tester, String userId) => tester.getRect(
-      find.byKey(ValueKey(participant(userId).uniqueParticipantKey)),
-    );
+    Finder tileOf(String userId) =>
+        find.byKey(ValueKey(participant(userId).uniqueParticipantKey));
+
+    Rect tile(WidgetTester tester, String userId) =>
+        tester.getRect(tileOf(userId));
 
     // The tiles release their viewports a moment after they go.
     Future<void> unmount(WidgetTester tester) async {
@@ -170,6 +172,34 @@ void main() {
 
     Rect button<T extends Widget>(WidgetTester tester) =>
         tester.getRect(find.byType(T));
+
+    testWidgets('lays the tiles and buttons out from the left', (
+      tester,
+    ) async {
+      await pump(tester, TextDirection.ltr);
+
+      expect(tile(tester, 'alice').left, lessThan(tile(tester, 'bob').left));
+      expect(
+        button<StreamMicrophoneButton>(tester).left,
+        lessThan(button<StreamCameraButton>(tester).left),
+      );
+
+      await unmount(tester);
+    });
+
+    testWidgets('lays the tiles and buttons out from the right in RTL', (
+      tester,
+    ) async {
+      await pump(tester, TextDirection.rtl);
+
+      expect(tile(tester, 'alice').left, greaterThan(tile(tester, 'bob').left));
+      expect(
+        button<StreamMicrophoneButton>(tester).left,
+        greaterThan(button<StreamCameraButton>(tester).left),
+      );
+
+      await unmount(tester);
+    });
 
     group('when the window gains focus', () {
       // What a click in the window reports on the web, like a Tab into it.
@@ -220,43 +250,26 @@ void main() {
       });
     });
 
-    testWidgets('lays the tiles and buttons out from the left', (
-      tester,
-    ) async {
-      await pump(tester, TextDirection.ltr);
-
-      expect(tile(tester, 'alice').left, lessThan(tile(tester, 'bob').left));
-      expect(
-        button<StreamMicrophoneButton>(tester).left,
-        lessThan(button<StreamCameraButton>(tester).left),
-      );
-
-      await unmount(tester);
-    });
-
     group('when someone speaks', () {
       // Room for two tiles side by side, and three participants.
-      late _FakeCall call;
-      late CallState state;
-
-      Future<void> pumpThree(WidgetTester tester) async {
+      Future<_FakeCall> pumpThree(WidgetTester tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 200);
         addTearDown(tester.view.reset);
 
-        state =
-            CallState(
-              currentUserId: 'bob',
-              callCid: StreamCallCid(cid: 'default:test'),
-              preferences: DefaultCallPreferences(),
-            ).copyWith(
-              callParticipants: [
-                participant('alice'),
-                participant('bob', isLocal: true),
-                participant('carol'),
-              ],
-            );
-        call = _FakeCall(state);
+        final call = _FakeCall(
+          CallState(
+            currentUserId: 'bob',
+            callCid: StreamCallCid(cid: 'default:test'),
+            preferences: DefaultCallPreferences(),
+          ).copyWith(
+            callParticipants: [
+              participant('alice'),
+              participant('bob', isLocal: true),
+              participant('carol'),
+            ],
+          ),
+        );
 
         await tester.pumpWidget(
           TestWrapper(
@@ -267,33 +280,37 @@ void main() {
           ),
         );
         await tester.pump();
+        return call;
       }
 
-      Future<void> speaking(WidgetTester tester, String userId) async {
-        state = state.copyWith(
-          callParticipants: [
-            for (final it in state.callParticipants)
-              it.copyWith(
-                isSpeaking: it.userId == userId,
-                isDominantSpeaker: it.userId == userId,
-              ),
-          ],
+      Future<void> speaking(
+        WidgetTester tester,
+        _FakeCall call,
+        String userId,
+      ) async {
+        final state = call.state.value;
+        call.emit(
+          state.copyWith(
+            callParticipants: [
+              for (final it in state.callParticipants)
+                it.copyWith(
+                  isSpeaking: it.userId == userId,
+                  isDominantSpeaker: it.userId == userId,
+                ),
+            ],
+          ),
         );
-        call.emit(state);
         await tester.pump();
       }
-
-      Finder tileOf(String userId) =>
-          find.byKey(ValueKey(participant(userId).uniqueParticipantKey));
 
       testWidgets('keeps the tiles in the window where they are', (
         tester,
       ) async {
-        await pumpThree(tester);
+        final call = await pumpThree(tester);
         expect(tileOf('carol'), findsNothing);
         final bob = tile(tester, 'bob');
 
-        await speaking(tester, 'bob');
+        await speaking(tester, call, 'bob');
 
         expect(tile(tester, 'bob'), bob);
         expect(tileOf('carol'), findsNothing);
@@ -304,11 +321,11 @@ void main() {
       testWidgets('gives a speaker left out the place of one tile', (
         tester,
       ) async {
-        await pumpThree(tester);
+        final call = await pumpThree(tester);
         final alice = tile(tester, 'alice');
         final bob = tile(tester, 'bob');
 
-        await speaking(tester, 'carol');
+        await speaking(tester, call, 'carol');
 
         expect(tile(tester, 'alice'), alice);
         expect(tile(tester, 'carol'), bob);
@@ -316,20 +333,6 @@ void main() {
 
         await unmount(tester);
       });
-    });
-
-    testWidgets('lays the tiles and buttons out from the right in RTL', (
-      tester,
-    ) async {
-      await pump(tester, TextDirection.rtl);
-
-      expect(tile(tester, 'alice').left, greaterThan(tile(tester, 'bob').left));
-      expect(
-        button<StreamMicrophoneButton>(tester).left,
-        greaterThan(button<StreamCameraButton>(tester).left),
-      );
-
-      await unmount(tester);
     });
   });
 }
