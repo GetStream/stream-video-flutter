@@ -385,12 +385,21 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     await _pushNotificationManager()?.onCallLeft(cid);
   }
 
+  /// Whether a ring in [state] can no longer be accepted: the call ended, or
+  /// its ring was rejected, missed or cancelled. A call this user already
+  /// accepted can still be.
+  static bool _isOverBeforeAccept(CallRingingState state) => switch (state) {
+    CallRingingState.ended || CallRingingState.rejected => true,
+    CallRingingState.ringing || CallRingingState.accepted => false,
+  };
+
   /// Consumes and accepts the call the user answered on the native call
   /// screen, and answers whether it did. [connectFirst] connects the user
   /// before consuming the call, and [joinAfter] joins it once accepted.
   ///
-  /// A call that cannot be set up has its native call ended. A call another
-  /// path on this client already accepted is handed to [onCallAccepted] as is.
+  /// A call that cannot be set up has its native call ended, without sending
+  /// the accept when the call is no longer ringing. A call another path on
+  /// this client already accepted is handed to [onCallAccepted] as is.
   Future<bool> _acceptRingingCall(
     String tag, {
     required String uuid,
@@ -434,10 +443,37 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         }
       }
 
+      CallMetadata? metadata;
+      if (_cachedRingingCall(cid) == null) {
+        final callResult = await _client.getCall(
+          callCid: StreamCallCid(cid: cid),
+        );
+        if (callResult is! Success<CallReceivedData>) {
+          _logger.w(
+            () =>
+                '[$tag] error getting call: '
+                '${callResult.getErrorOrNull()}',
+          );
+          await _endUnjoinableNativeCall(cid);
+          return false;
+        }
+
+        metadata = callResult.data.metadata;
+        final ringingState = metadata.ringingStateFor(_state.currentUser.id);
+        if (_isOverBeforeAccept(ringingState)) {
+          _logger.w(
+            () => '[$tag] call is no longer ringing ($ringingState): $cid',
+          );
+          await _endUnjoinableNativeCall(cid);
+          return false;
+        }
+      }
+
       final consumeResult = await consumeIncomingCall(
         uuid: uuid,
         cid: cid,
         preferences: callPreferences,
+        metadata: metadata,
       );
 
       if (consumeResult.isFailure) {
