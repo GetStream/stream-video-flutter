@@ -31,18 +31,28 @@ class PictureInPictureWebWindow extends StatelessWidget {
         context.streamColorScheme.backgroundApp;
     final builder = configuration.webPiPConfiguration.windowBuilder;
 
+    // A click in the window focuses the view the way a Tab into it does, and
+    // the view then focuses the first widget it can. The scope takes that
+    // focus, as a route does, so no button is focused until the user tabs to
+    // it.
+    //
     // The window's own overlay, so tooltips and menus open in the window
     // rather than in the page behind it.
     return Material(
       color: background,
-      child: Overlay(
-        initialEntries: [
-          OverlayEntry(
-            builder: (context) =>
-                builder?.call(context, call) ??
-                _DefaultWindowContent(call: call, configuration: configuration),
-          ),
-        ],
+      child: FocusScope(
+        child: Overlay(
+          initialEntries: [
+            OverlayEntry(
+              builder: (context) =>
+                  builder?.call(context, call) ??
+                  _DefaultWindowContent(
+                    call: call,
+                    configuration: configuration,
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }

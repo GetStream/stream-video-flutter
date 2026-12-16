@@ -1,9 +1,13 @@
+import 'dart:ui' show ViewFocusDirection, ViewFocusEvent, ViewFocusState;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_video_flutter/src/call_screen/call_content/picture_in_picture/web/picture_in_picture_web_window.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
+import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../../test_utils/test_wrapper.dart';
@@ -110,7 +114,11 @@ void main() {
           isLocal: isLocal,
         );
 
-    Future<void> pump(WidgetTester tester, TextDirection textDirection) async {
+    Future<void> pump(
+      WidgetTester tester,
+      TextDirection textDirection, {
+      bool asWindow = false,
+    }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(640, 320);
       addTearDown(tester.view.reset);
@@ -128,16 +136,24 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        TestWrapper(
-          child: Directionality(
-            textDirection: textDirection,
-            child: PictureInPictureWebWindow(
-              call: call,
-              configuration: const PictureInPictureConfiguration(),
-            ),
-          ),
+      final window = Directionality(
+        textDirection: textDirection,
+        child: PictureInPictureWebWindow(
+          call: call,
+          configuration: const PictureInPictureConfiguration(),
         ),
+      );
+      await tester.pumpWidget(
+        asWindow
+            // Built straight into its view, as in the browser's window: no
+            // navigator, and so no route to hold the focus.
+            ? MaterialApp(
+                theme: streamTestTheme(),
+                localizationsDelegates:
+                    StreamVideoFlutterLocalizations.localizationsDelegates,
+                builder: (context, _) => window,
+              )
+            : TestWrapper(child: window),
       );
       await tester.pump();
     }
@@ -154,6 +170,55 @@ void main() {
 
     Rect button<T extends Widget>(WidgetTester tester) =>
         tester.getRect(find.byType(T));
+
+    group('when the window gains focus', () {
+      // What a click in the window reports on the web, like a Tab into it.
+      void focusView(WidgetTester tester) =>
+          tester.binding.handleViewFocusChanged(
+            ViewFocusEvent(
+              viewId: tester.view.viewId,
+              state: ViewFocusState.focused,
+              direction: ViewFocusDirection.forward,
+            ),
+          );
+
+      bool buttonHasFocus<T extends Widget>() {
+        final focus = FocusManager.instance.primaryFocus?.context;
+        if (focus == null) return false;
+        return find
+            .descendant(
+              of: find.byType(T),
+              matching: find.byElementPredicate((e) => e == focus),
+            )
+            .evaluate()
+            .isNotEmpty;
+      }
+
+      testWidgets('focuses no button', (tester) async {
+        await pump(tester, TextDirection.ltr, asWindow: true);
+
+        focusView(tester);
+        await tester.pump();
+
+        expect(buttonHasFocus<StreamMicrophoneButton>(), isFalse);
+        expect(buttonHasFocus<StreamCameraButton>(), isFalse);
+
+        await unmount(tester);
+      });
+
+      testWidgets('reaches the microphone button with Tab', (tester) async {
+        await pump(tester, TextDirection.ltr, asWindow: true);
+
+        focusView(tester);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+
+        expect(buttonHasFocus<StreamMicrophoneButton>(), isTrue);
+
+        await unmount(tester);
+      });
+    });
 
     testWidgets('lays the tiles and buttons out from the left', (
       tester,
