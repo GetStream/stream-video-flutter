@@ -16,7 +16,7 @@ final _logger = taggedLogger(tag: 'SV:PictureInPictureWebWindow');
 /// Built in the window's own view, below the call screen, so it reads the
 /// same theme and localizations.
 @internal
-class PictureInPictureWebWindow extends StatelessWidget {
+class PictureInPictureWebWindow extends StatefulWidget {
   const PictureInPictureWebWindow({
     super.key,
     required this.call,
@@ -27,33 +27,62 @@ class PictureInPictureWebWindow extends StatelessWidget {
   final PictureInPictureConfiguration configuration;
 
   @override
+  State<PictureInPictureWebWindow> createState() =>
+      _PictureInPictureWebWindowState();
+}
+
+class _PictureInPictureWebWindowState extends State<PictureInPictureWebWindow> {
+  // Holds the focus a click gives the window, which would otherwise go to its
+  // first button. Tab leaves the window after its last button, as it leaves a
+  // route on the web.
+  final _focusScope = FocusScopeNode(
+    debugLabel: 'PictureInPictureWebWindow',
+    traversalEdgeBehavior: TraversalEdgeBehavior.leaveFlutterView,
+  );
+
+  // What the window shows, in its own overlay so tooltips and menus open in
+  // the window rather than in the page behind it. The overlay keeps the
+  // entry, so it is built again when the call or the configuration changes.
+  late final _content = OverlayEntry(
+    builder: (context) =>
+        widget.configuration.webPiPConfiguration.windowBuilder?.call(
+          context,
+          widget.call,
+        ) ??
+        _DefaultWindowContent(
+          call: widget.call,
+          configuration: widget.configuration,
+        ),
+  );
+
+  @override
+  void didUpdateWidget(covariant PictureInPictureWebWindow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _content.markNeedsBuild();
+  }
+
+  @override
+  void dispose() {
+    _content
+      ..remove()
+      ..dispose();
+    _focusScope.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final background =
         StreamVideoTheme.of(
           context,
         ).callContentTheme.callContentBackgroundColor ??
         context.streamColorScheme.backgroundApp;
-    final builder = configuration.webPiPConfiguration.windowBuilder;
 
     return Material(
       color: background,
-      // Holds the focus a click gives the window, which would otherwise go to
-      // its first button.
       child: FocusScope(
-        // The window's own overlay, so tooltips and menus open in the window
-        // rather than in the page behind it.
-        child: Overlay(
-          initialEntries: [
-            OverlayEntry(
-              builder: (context) =>
-                  builder?.call(context, call) ??
-                  _DefaultWindowContent(
-                    call: call,
-                    configuration: configuration,
-                  ),
-            ),
-          ],
-        ),
+        node: _focusScope,
+        child: Overlay(initialEntries: [_content]),
       ),
     );
   }
@@ -117,8 +146,9 @@ class _DefaultWindowContent extends StatelessWidget {
 // The participants in as many rows and columns as fill the window best,
 // leaving out those that would make every tile too small to read.
 //
-// Tiles keep their places. A participant left out who sorts ahead of one
-// shown takes the place of a single tile.
+// Tiles keep their places unless the sort puts someone first, such as a pin
+// or a screen share. A participant left out who sorts ahead of one shown
+// takes the place of a single tile.
 class _ParticipantGrid extends StatefulWidget {
   const _ParticipantGrid({
     required this.call,
@@ -159,6 +189,7 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
     if (widget.call != oldWidget.call) {
       unawaited(_subscription?.cancel());
       _order.clear();
+      _capacity = 0;
       _follow();
     } else if (widget.sort != oldWidget.sort) {
       _sort(_order.participants);

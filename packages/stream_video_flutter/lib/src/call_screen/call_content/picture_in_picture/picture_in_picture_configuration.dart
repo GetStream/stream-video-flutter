@@ -42,12 +42,13 @@ class PictureInPictureConfiguration {
 
   /// Sorting function for participants in picture-in-picture mode.
   /// The first participant will be displayed in the PiP view.
-  /// If not provided, the default sorting prioritising speaker / screen sharer will be used.
+  /// If not provided, [CallParticipantSorts.pictureInPicture] is used, except
+  /// by the web window's participants grid.
   ///
   /// The web window's participants grid defaults to
-  /// [CallParticipantSorts.regular] instead. Its tiles stay in place only with
-  /// a sort whose speaking and publishing criteria use `ifInvisibleBy`, as
-  /// that one does.
+  /// [CallParticipantSorts.regular]. Its tiles keep their places only while
+  /// the sort's criteria other than pinned and screen sharing use
+  /// `ifInvisibleBy`, as regular's do.
   final CallParticipantSort<CallParticipantState>? sort;
 
   /// Configuration for picture-in-picture mode on Android.
