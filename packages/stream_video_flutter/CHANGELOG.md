@@ -1,5 +1,9 @@
 ## Upcoming
 
+### 🔄 Changed
+
+- `permission_handler` 13.x is now supported alongside 12.x.
+
 ### 🐞 Fixed
 
 - `LivestreamPlayer` no longer lists the call's recordings again each time its ended view rebuilds.
