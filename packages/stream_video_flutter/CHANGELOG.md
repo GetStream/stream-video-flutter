@@ -351,6 +351,7 @@
 
 ### ⚠️ Breaking
 
+- `StreamCallContainer.callContentWidgetBuilder`, `incomingCallWidgetBuilder` and `outgoingCallWidgetBuilder` now take `(context, props)` instead of `(context, call)`. The props carry what the container gives its default screen: `StreamCallContainerContentProps` has `call`, `onBackPressed`, `onLeaveCallTap` and `pictureInPictureConfiguration`, so a custom call screen can pass the container's picture-in-picture setting on, which it never received before. `StreamCallContainerIncomingProps` and `StreamCallContainerOutgoingProps` carry the call and its accept, decline or cancel callbacks. `dart fix` can't migrate a closure's arguments: change `(context, call)` to `(context, props)` and use `props.call`.
 - [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
 - [Android] An app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the Android WebRTC build is only published to that repository.
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.

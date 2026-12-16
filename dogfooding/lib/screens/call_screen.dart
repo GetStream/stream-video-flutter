@@ -813,14 +813,16 @@ class _CallScreenState extends State<CallScreen>
               showFeedbackDialog(context, call: widget.call);
             }
           },
-          callContentWidgetBuilder: (BuildContext context, Call call) {
+          pictureInPictureConfiguration: const PictureInPictureConfiguration(
+            enablePictureInPicture: true,
+          ),
+          callContentWidgetBuilder: (BuildContext context, StreamCallContainerContentProps props) {
+            final call = props.call;
             return StreamCallContent(
               call: call,
               layoutMode: _currentLayoutMode,
               pictureInPictureConfiguration:
-                  const PictureInPictureConfiguration(
-                    enablePictureInPicture: true,
-                  ),
+                  props.pictureInPictureConfiguration,
               callParticipantsWidgetBuilder: (context, call) {
                 // A small window has no room beside the grid, so the panel
                 // covers it instead of docking next to it. A half-open
