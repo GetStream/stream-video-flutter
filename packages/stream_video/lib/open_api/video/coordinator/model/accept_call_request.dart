@@ -21,7 +21,7 @@ class AcceptCallRequest with _$AcceptCallRequest {
     this.ringId,
   });
 
-  @JsonKey(name: 'ring_id', includeIfNull: false)
+  @JsonKey(name: 'ring_id')
   final String? ringId;
 
   Map<String, dynamic> toJson() => _$AcceptCallRequestToJson(this);

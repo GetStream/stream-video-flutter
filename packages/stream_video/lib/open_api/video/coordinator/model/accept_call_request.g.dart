@@ -10,4 +10,4 @@ AcceptCallRequest _$AcceptCallRequestFromJson(Map<String, dynamic> json) =>
     AcceptCallRequest(ringId: json['ring_id'] as String?);
 
 Map<String, dynamic> _$AcceptCallRequestToJson(AcceptCallRequest instance) =>
-    <String, dynamic>{'ring_id': ?instance.ringId};
+    <String, dynamic>{'ring_id': instance.ringId};

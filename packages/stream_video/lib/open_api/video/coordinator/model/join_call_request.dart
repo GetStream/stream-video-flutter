@@ -80,7 +80,7 @@ class JoinCallRequest with _$JoinCallRequest {
   @JsonKey(name: 'ring')
   final bool? ring;
 
-  @JsonKey(name: 'ring_id', includeIfNull: false)
+  @JsonKey(name: 'ring_id')
   final String? ringId;
 
   @JsonKey(name: 'unified_session_id')

@@ -102,7 +102,7 @@ abstract class CoordinatorClient {
     /// The id that ties this join to the call's other sessions and stats.
     String? unifiedSessionId,
 
-    /// The id of the ring this join answers; nothing is sent when null.
+    /// The id of the ring this join answers, or null when it answers none.
     String? ringId,
   });
 
@@ -117,7 +117,7 @@ abstract class CoordinatorClient {
   Future<Result<None>> acceptCall({required StreamCallCid cid, String? ringId});
 
   /// Rejects the call for [reason]. [ringId] names the ring the reject
-  /// answers; nothing is sent for it when null.
+  /// answers, or is null when it answers none.
   Future<Result<None>> rejectCall({
     required StreamCallCid cid,
     String? reason,

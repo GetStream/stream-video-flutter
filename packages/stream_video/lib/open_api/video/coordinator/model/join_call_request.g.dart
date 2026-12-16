@@ -47,7 +47,7 @@ Map<String, dynamic> _$JoinCallRequestToJson(JoinCallRequest instance) =>
       'playback_capabilities': instance.playbackCapabilities,
       'prefer': instance.prefer,
       'ring': instance.ring,
-      'ring_id': ?instance.ringId,
+      'ring_id': instance.ringId,
       'unified_session_id': instance.unifiedSessionId,
       'video': instance.video,
     };

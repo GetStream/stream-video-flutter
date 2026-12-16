@@ -91,10 +91,10 @@ void main() {
     expect(body('reject'), {'reason': 'decline', 'ring_id': 'ring-1'});
   });
 
-  test('a reject without a ring id sends what it sent before', () async {
+  test('a reject without a ring id sends a null ring id', () async {
     await client.rejectCall(cid: cid, reason: 'decline');
 
-    expect(bodies['reject'], '{"reason":"decline"}');
+    expect(body('reject'), {'reason': 'decline', 'ring_id': null});
   });
 
   test('a join sends the ring id', () async {
@@ -103,9 +103,9 @@ void main() {
     expect(body('join')['ring_id'], 'ring-1');
   });
 
-  test('a join without a ring id sends no ring_id', () async {
+  test('a join without a ring id sends a null ring id', () async {
     await client.joinCall(callCid: cid);
 
-    expect(body('join').containsKey('ring_id'), isFalse);
+    expect(body('join'), containsPair('ring_id', null));
   });
 }

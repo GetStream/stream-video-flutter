@@ -13,4 +13,4 @@ RejectCallRequest _$RejectCallRequestFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$RejectCallRequestToJson(RejectCallRequest instance) =>
-    <String, dynamic>{'reason': instance.reason, 'ring_id': ?instance.ringId};
+    <String, dynamic>{'reason': instance.reason, 'ring_id': instance.ringId};

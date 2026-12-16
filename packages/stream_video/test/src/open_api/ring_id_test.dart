@@ -8,16 +8,15 @@ import '../fixtures/coordinator_json.dart';
 /// The ring id a call sends back on its accept, reject and join, and the one
 /// the ring, get-or-create and join responses carry.
 ///
-/// A request without a ring id leaves the key out rather than sending null,
-/// so it is what it was before the field existed. A regenerated client has
-/// to keep that.
+/// A request without a ring id sends `ring_id` as null, like every other
+/// unset optional field of a generated request.
 void main() {
   Map<String, dynamic> encoded(Map<String, dynamic> json) =>
       jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
 
   group('requests', () {
-    test('an accept without a ring id sends nothing', () {
-      expect(encoded(const AcceptCallRequest().toJson()), isEmpty);
+    test('an accept without a ring id sends a null ring id', () {
+      expect(encoded(const AcceptCallRequest().toJson()), {'ring_id': null});
     });
 
     test('an accept sends its ring id', () {
@@ -27,10 +26,10 @@ void main() {
       );
     });
 
-    test('a reject without a ring id sends only its reason', () {
+    test('a reject without a ring id sends a null ring id', () {
       expect(
         encoded(const RejectCallRequest(reason: 'decline').toJson()),
-        {'reason': 'decline'},
+        {'reason': 'decline', 'ring_id': null},
       );
     });
 
@@ -43,10 +42,10 @@ void main() {
       );
     });
 
-    test('a join without a ring id has no ring_id key', () {
+    test('a join without a ring id sends a null ring id', () {
       final json = encoded(const JoinCallRequest(location: 'AMS').toJson());
 
-      expect(json.containsKey('ring_id'), isFalse);
+      expect(json, containsPair('ring_id', null));
     });
 
     test('a join sends its ring id', () {
