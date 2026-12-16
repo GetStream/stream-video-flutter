@@ -1517,13 +1517,13 @@ packages:
     source: hosted
     version: "1.0.0"
   material_ui:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: material_ui
-      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.14.0"
   math_expressions:
     dependency: transitive
     description:
@@ -2445,8 +2445,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/stream_chat"
-      ref: ac39f898ba694a291f333ffbc1c7877b7107a616
-      resolved-ref: ac39f898ba694a291f333ffbc1c7877b7107a616
+      ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
+      resolved-ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
       url: "https://github.com/GetStream/stream-chat-flutter.git"
     source: git
     version: "10.8.0"
@@ -2454,8 +2454,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/stream_chat_flutter"
-      ref: ac39f898ba694a291f333ffbc1c7877b7107a616
-      resolved-ref: ac39f898ba694a291f333ffbc1c7877b7107a616
+      ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
+      resolved-ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
       url: "https://github.com/GetStream/stream-chat-flutter.git"
     source: git
     version: "10.8.0"
@@ -2463,8 +2463,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/stream_chat_flutter_core"
-      ref: ac39f898ba694a291f333ffbc1c7877b7107a616
-      resolved-ref: ac39f898ba694a291f333ffbc1c7877b7107a616
+      ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
+      resolved-ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
       url: "https://github.com/GetStream/stream-chat-flutter.git"
     source: git
     version: "10.8.0"
