@@ -189,7 +189,7 @@ together they make the next bug harder to see.
 
 ## CI and workflows
 
-- Every action except stream-core-flutter's own (called at `@main`) is pinned to a commit SHA with its version in a comment.
+- Every action is pinned to a commit SHA with its version in a comment.
 - A new gating job is added to its workflow's final check's `needs`
   (`sdk-verified`, or `webrtc-verified` in `webrtc.yml`), or it can't block a
   merge.
