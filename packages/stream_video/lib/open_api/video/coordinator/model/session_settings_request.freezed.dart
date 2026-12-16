@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SessionSettingsRequest {
-  /// Create a copy of SessionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SessionSettingsRequestCopyWith<SessionSettingsRequest> get copyWith =>
-      _$SessionSettingsRequestCopyWithImpl<SessionSettingsRequest>(
-        this as SessionSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SessionSettingsRequest;
@@ -48,39 +38,5 @@ mixin _$SessionSettingsRequest {
   String toString() {
     final _this = this as SessionSettingsRequest;
     return 'SessionSettingsRequest(inactivityTimeoutSeconds: ${_this.inactivityTimeoutSeconds})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SessionSettingsRequestCopyWith<$Res> {
-  factory $SessionSettingsRequestCopyWith(
-    SessionSettingsRequest value,
-    $Res Function(SessionSettingsRequest) _then,
-  ) = _$SessionSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({int inactivityTimeoutSeconds});
-}
-
-/// @nodoc
-class _$SessionSettingsRequestCopyWithImpl<$Res>
-    implements $SessionSettingsRequestCopyWith<$Res> {
-  _$SessionSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final SessionSettingsRequest _self;
-  final $Res Function(SessionSettingsRequest) _then;
-
-  /// Create a copy of SessionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? inactivityTimeoutSeconds = null}) {
-    return _then(
-      SessionSettingsRequest(
-        inactivityTimeoutSeconds: null == inactivityTimeoutSeconds
-            ? _self.inactivityTimeoutSeconds
-            : inactivityTimeoutSeconds // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

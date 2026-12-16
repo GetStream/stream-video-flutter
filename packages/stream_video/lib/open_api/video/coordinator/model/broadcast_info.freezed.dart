@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BroadcastInfo {
-  /// Create a copy of BroadcastInfo
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BroadcastInfoCopyWith<BroadcastInfo> get copyWith =>
-      _$BroadcastInfoCopyWithImpl<BroadcastInfo>(
-        this as BroadcastInfo,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BroadcastInfo;
@@ -73,91 +63,5 @@ mixin _$BroadcastInfo {
   String toString() {
     final _this = this as BroadcastInfo;
     return 'BroadcastInfo(appId: ${_this.appId}, callCid: ${_this.callCid}, callSessionId: ${_this.callSessionId}, callType: ${_this.callType}, creators: ${_this.creators}, durationMin: ${_this.durationMin}, endedAt: ${_this.endedAt}, sourceMode: ${_this.sourceMode}, startedAt: ${_this.startedAt})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BroadcastInfoCopyWith<$Res> {
-  factory $BroadcastInfoCopyWith(
-    BroadcastInfo value,
-    $Res Function(BroadcastInfo) _then,
-  ) = _$BroadcastInfoCopyWithImpl;
-  @useResult
-  $Res call({
-    int appId,
-    String callCid,
-    String callSessionId,
-    String callType,
-    List<String> creators,
-    double durationMin,
-    String endedAt,
-    String? sourceMode,
-    String startedAt,
-  });
-}
-
-/// @nodoc
-class _$BroadcastInfoCopyWithImpl<$Res>
-    implements $BroadcastInfoCopyWith<$Res> {
-  _$BroadcastInfoCopyWithImpl(this._self, this._then);
-
-  final BroadcastInfo _self;
-  final $Res Function(BroadcastInfo) _then;
-
-  /// Create a copy of BroadcastInfo
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? appId = null,
-    Object? callCid = null,
-    Object? callSessionId = null,
-    Object? callType = null,
-    Object? creators = null,
-    Object? durationMin = null,
-    Object? endedAt = null,
-    Object? sourceMode = freezed,
-    Object? startedAt = null,
-  }) {
-    return _then(
-      BroadcastInfo(
-        appId: null == appId
-            ? _self.appId
-            : appId // ignore: cast_nullable_to_non_nullable
-                  as int,
-        callCid: null == callCid
-            ? _self.callCid
-            : callCid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callSessionId: null == callSessionId
-            ? _self.callSessionId
-            : callSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        creators: null == creators
-            ? _self.creators
-            : creators // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        durationMin: null == durationMin
-            ? _self.durationMin
-            : durationMin // ignore: cast_nullable_to_non_nullable
-                  as double,
-        endedAt: null == endedAt
-            ? _self.endedAt
-            : endedAt // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sourceMode: freezed == sourceMode
-            ? _self.sourceMode
-            : sourceMode // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        startedAt: null == startedAt
-            ? _self.startedAt
-            : startedAt // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

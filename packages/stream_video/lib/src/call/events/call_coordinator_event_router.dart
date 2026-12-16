@@ -100,7 +100,9 @@ class CallCoordinatorEventRouter {
       case StreamCallReactionEvent _:
         return _reactions.onReaction(event);
       case StreamCallSessionParticipantCountUpdatedEvent _:
-        if (_stateManager.callState.status.isAlreadyJoined) return;
+        // Once joined, the SFU reports the counts. An HLS viewer has no SFU.
+        final state = _stateManager.callState;
+        if (state.status.isAlreadyJoined && !state.playbackType.isHls) return;
 
         final namedCount = event.participantsCountByRole.values.fold(
           0,

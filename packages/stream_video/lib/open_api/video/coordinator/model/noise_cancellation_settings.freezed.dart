@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$NoiseCancellationSettings {
-  /// Create a copy of NoiseCancellationSettings
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $NoiseCancellationSettingsCopyWith<NoiseCancellationSettings> get copyWith =>
-      _$NoiseCancellationSettingsCopyWithImpl<NoiseCancellationSettings>(
-        this as NoiseCancellationSettings,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as NoiseCancellationSettings;
@@ -43,39 +33,5 @@ mixin _$NoiseCancellationSettings {
   String toString() {
     final _this = this as NoiseCancellationSettings;
     return 'NoiseCancellationSettings(mode: ${_this.mode})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $NoiseCancellationSettingsCopyWith<$Res> {
-  factory $NoiseCancellationSettingsCopyWith(
-    NoiseCancellationSettings value,
-    $Res Function(NoiseCancellationSettings) _then,
-  ) = _$NoiseCancellationSettingsCopyWithImpl;
-  @useResult
-  $Res call({FeatureActivationMode mode});
-}
-
-/// @nodoc
-class _$NoiseCancellationSettingsCopyWithImpl<$Res>
-    implements $NoiseCancellationSettingsCopyWith<$Res> {
-  _$NoiseCancellationSettingsCopyWithImpl(this._self, this._then);
-
-  final NoiseCancellationSettings _self;
-  final $Res Function(NoiseCancellationSettings) _then;
-
-  /// Create a copy of NoiseCancellationSettings
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? mode = null}) {
-    return _then(
-      NoiseCancellationSettings(
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-      ),
-    );
   }
 }

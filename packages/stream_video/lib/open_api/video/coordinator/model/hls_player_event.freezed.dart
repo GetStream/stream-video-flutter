@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$HLSPlayerEvent {
-  /// Create a copy of HLSPlayerEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HLSPlayerEventCopyWith<HLSPlayerEvent> get copyWith =>
-      _$HLSPlayerEventCopyWithImpl<HLSPlayerEvent>(
-        this as HLSPlayerEvent,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as HLSPlayerEvent;
@@ -51,51 +41,5 @@ mixin _$HLSPlayerEvent {
   String toString() {
     final _this = this as HLSPlayerEvent;
     return 'HLSPlayerEvent(data: ${_this.data}, timestamp: ${_this.timestamp}, type: ${_this.type})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HLSPlayerEventCopyWith<$Res> {
-  factory $HLSPlayerEventCopyWith(
-    HLSPlayerEvent value,
-    $Res Function(HLSPlayerEvent) _then,
-  ) = _$HLSPlayerEventCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? data, int timestamp, String type});
-}
-
-/// @nodoc
-class _$HLSPlayerEventCopyWithImpl<$Res>
-    implements $HLSPlayerEventCopyWith<$Res> {
-  _$HLSPlayerEventCopyWithImpl(this._self, this._then);
-
-  final HLSPlayerEvent _self;
-  final $Res Function(HLSPlayerEvent) _then;
-
-  /// Create a copy of HLSPlayerEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? timestamp = null,
-    Object? type = null,
-  }) {
-    return _then(
-      HLSPlayerEvent(
-        data: freezed == data
-            ? _self.data
-            : data // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        timestamp: null == timestamp
-            ? _self.timestamp
-            : timestamp // ignore: cast_nullable_to_non_nullable
-                  as int,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

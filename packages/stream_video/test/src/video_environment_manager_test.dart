@@ -1,12 +1,18 @@
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_video/globals.dart';
 import 'package:stream_video/src/video_environment.dart';
 import 'package:stream_video/src/video_environment_collector.dart';
 import 'package:stream_video/src/video_environment_manager.dart';
+import 'package:stream_video/stream_video.dart';
+
+const _token =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidGVzdC11c2VyIn0.c2ln';
 
 const _collected = VideoEnvironment(
   sdkVersion: '1.0.0',
@@ -116,6 +122,60 @@ void main() {
         async.flushMicrotasks();
         expect(manager.environment, _collected);
       });
+    });
+  });
+
+  group('StreamVideo first connect', () {
+    late HttpServer server;
+    late Completer<Uri> wsRequest;
+
+    setUp(() async {
+      videoEnvironmentManager.resetCollection();
+      wsRequest = Completer<Uri>();
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        if (!wsRequest.isCompleted) wsRequest.complete(request.uri);
+        request.response.statusCode = HttpStatus.notFound;
+        unawaited(request.response.close());
+      });
+    });
+
+    tearDown(() async {
+      videoEnvironmentManager.resetCollection();
+      await StreamVideo.reset();
+      await server.close(force: true);
+    });
+
+    test('sends the collected environment in X-Stream-Client', () async {
+      final collection = Completer<VideoEnvironment>();
+      VideoEnvironmentCollector.override = () => collection.future;
+
+      final streamVideo = StreamVideo.create(
+        'test-api-key',
+        user: const User(id: 'test-user'),
+        userToken: _token,
+        options: StreamVideoOptions(
+          autoConnect: false,
+          coordinatorWsUrl:
+              'ws://${server.address.host}:${server.port}/video/connect',
+        ),
+      );
+
+      // Connect before the collection finishes.
+      unawaited(streamVideo.connect());
+      await pumpEventQueue();
+      // A WS request over loopback can take longer than the event queue.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(wsRequest.isCompleted, isFalse);
+
+      collection.complete(_collected);
+      final uri = await wsRequest.future.timeout(const Duration(seconds: 5));
+
+      final header = uri.queryParameters['X-Stream-Client'];
+      expect(header, contains('app=test-app'));
+      expect(header, contains('app_version=2.3.4'));
+      expect(header, contains('os=android 17'));
+      expect(header, contains('device_model=Google Pixel 8'));
     });
   });
 }

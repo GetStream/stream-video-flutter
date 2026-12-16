@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SharedLocationResponse {
-  /// Create a copy of SharedLocationResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SharedLocationResponseCopyWith<SharedLocationResponse> get copyWith =>
-      _$SharedLocationResponseCopyWithImpl<SharedLocationResponse>(
-        this as SharedLocationResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SharedLocationResponse;
@@ -80,109 +70,5 @@ mixin _$SharedLocationResponse {
   String toString() {
     final _this = this as SharedLocationResponse;
     return 'SharedLocationResponse(channel: ${_this.channel}, channelCid: ${_this.channelCid}, createdAt: ${_this.createdAt}, createdByDeviceId: ${_this.createdByDeviceId}, duration: ${_this.duration}, endAt: ${_this.endAt}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, message: ${_this.message}, messageId: ${_this.messageId}, updatedAt: ${_this.updatedAt}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SharedLocationResponseCopyWith<$Res> {
-  factory $SharedLocationResponseCopyWith(
-    SharedLocationResponse value,
-    $Res Function(SharedLocationResponse) _then,
-  ) = _$SharedLocationResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    String channelCid,
-    DateTime createdAt,
-    String createdByDeviceId,
-    String duration,
-    DateTime? endAt,
-    double latitude,
-    double longitude,
-    MessageResponse? message,
-    String messageId,
-    DateTime updatedAt,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$SharedLocationResponseCopyWithImpl<$Res>
-    implements $SharedLocationResponseCopyWith<$Res> {
-  _$SharedLocationResponseCopyWithImpl(this._self, this._then);
-
-  final SharedLocationResponse _self;
-  final $Res Function(SharedLocationResponse) _then;
-
-  /// Create a copy of SharedLocationResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? channelCid = null,
-    Object? createdAt = null,
-    Object? createdByDeviceId = null,
-    Object? duration = null,
-    Object? endAt = freezed,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? message = freezed,
-    Object? messageId = null,
-    Object? updatedAt = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      SharedLocationResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        channelCid: null == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        createdByDeviceId: null == createdByDeviceId
-            ? _self.createdByDeviceId
-            : createdByDeviceId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        endAt: freezed == endAt
-            ? _self.endAt
-            : endAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        latitude: null == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-        longitude: null == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }
