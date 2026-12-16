@@ -1,9 +1,9 @@
 // 🐦 Flutter imports:
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 // 📦 Package imports:
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+
 import 'dialog_anchor.dart';
 
 Future<void> showLoadingIndicator(BuildContext context) async {

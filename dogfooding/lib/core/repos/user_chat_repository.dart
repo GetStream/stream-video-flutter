@@ -31,9 +31,11 @@ class UserChatRepository {
   Future<OwnUser> connectUser(User user, Environment environment) {
     return chatClient.connectUserWithProvider(
       user,
-      (userId) => tokenService
-          .loadToken(userId: userId, environment: environment)
-          .then((response) => response.token),
+      TokenProvider.dynamic(
+        (userId) => tokenService
+            .loadToken(userId: userId, environment: environment)
+            .then((response) => UserToken(response.token)),
+      ),
     );
   }
 

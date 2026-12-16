@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:fluent_ui/fluent_ui.dart' as fluent show FluentLocalizations;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
-import 'package:flutter/material.dart';
 import 'package:foldable/foldable.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:shad/shad.dart' show GlobalShadLocalizations;
 import 'package:stream_chat_flutter/stream_chat_flutter.dart'

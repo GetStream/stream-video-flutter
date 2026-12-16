@@ -2,8 +2,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video_flutter/src/call_screen/call_diagnostics_content/call_diagnostics_content.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;

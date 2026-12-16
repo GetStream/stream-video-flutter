@@ -30,13 +30,21 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   intl: ">=0.18.1 <=0.21.0"
+  material_ui: ^1.0.0
   package_info_plus: ">=9.0.0 <11.0.0"
   permission_handler: ^12.0.1
   meta: ^1.16.0
   plugin_platform_interface: ^2.1.8
   rate_limiter: ^1.0.0
   rxdart: ^0.28.0
-  stream_core_flutter: ^0.5.5
+  # TODO: Swap back to a hosted version once core's material_ui migration is
+  # released.
+  stream_core_flutter:
+    # ignore: invalid_dependency
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core_flutter
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
   stream_dart_webrtc: ^1.0.0
   stream_video: ^2.0.0-alpha
   stream_webrtc_flutter: ^5.0.0
@@ -47,7 +55,7 @@ dependencies:
   web: ^1.1.1
 
 dev_dependencies:
-  alchemist: ^0.12.1
+  alchemist: ^0.15.0
   build_runner: ^2.8.0
   flutter_test:
     sdk: flutter

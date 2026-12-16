@@ -8,9 +8,9 @@ import 'dart:convert';
 // � Package imports:
 import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart';
-// �🐦 Flutter imports:
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+// �🐦 Flutter imports:
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform, StreamUserAvatar;
 import 'package:stream_video_filters/stream_video_filters.dart';

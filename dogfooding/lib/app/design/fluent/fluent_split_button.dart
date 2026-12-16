@@ -2,7 +2,7 @@
 // ignore_for_file: experimental_member_use
 
 import 'package:fluent_ui/fluent_ui.dart' as fluent;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/video.dart'
     show StreamSplitButtonProps, StreamSplitButtonVariant;
 import 'package:stream_video_flutter/stream_video_flutter.dart';

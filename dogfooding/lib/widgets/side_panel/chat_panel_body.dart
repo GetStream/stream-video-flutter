@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mime/mime.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -47,7 +47,7 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
       return _showAttachmentError(error);
     }
 
-    StreamChatError? firstError;
+    AttachmentValidationError? firstError;
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     for (final (index, image) in images.indexed) {
       final attachment = Attachment(
@@ -79,7 +79,7 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
     return '$fallbackStem.$extension';
   }
 
-  void _showAttachmentError(StreamChatError error) {
+  void _showAttachmentError(AttachmentValidationError error) {
     final translations = context.translations;
     final message = switch (error) {
       AttachmentBlockedError(:final fileExtension) =>
@@ -89,7 +89,6 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
       ),
       AttachmentLimitReachedError(:final maxCount) =>
         translations.attachmentLimitExceedError(maxCount),
-      _ => error.message,
     };
     ScaffoldMessenger.maybeOf(
       context,

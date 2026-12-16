@@ -3,7 +3,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../stream_video_flutter.dart';
 import '../widgets/avatar_size_from_constraints.dart';

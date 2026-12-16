@@ -1,7 +1,7 @@
 // These design system components are still experimental in stream_core_flutter.
 // ignore_for_file: experimental_member_use
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_video_flutter.dart';
 import '../../l10n/localization_extension.dart';

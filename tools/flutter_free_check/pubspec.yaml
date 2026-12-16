@@ -18,3 +18,10 @@ dependency_overrides:
     path: ../../webrtc/stream_dart_webrtc
   stream_webrtc_interface:
     path: ../../webrtc/stream_webrtc_interface
+  # TODO: Swap back to a hosted version once core's material_ui migration is
+  # released, together with the root pubspec.yaml.
+  stream_core:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14

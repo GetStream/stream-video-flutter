@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_video_flutter.dart';
 import 'ringing_call_style_defaults.dart';

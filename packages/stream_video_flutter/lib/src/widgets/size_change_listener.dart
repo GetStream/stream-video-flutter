@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rate_limiter/rate_limiter.dart';
 
 /// The action to perform when the size of child widget changes.

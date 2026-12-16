@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart';
 
 class DataChannelLoopBackSample extends StatefulWidget {

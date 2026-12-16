@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_redundant_argument_values
 
-import 'package:flutter/material.dart' hide TextTheme;
+import 'package:material_ui/material_ui.dart' hide TextTheme;
 
 import '../widgets/floating_view/floating_view_alignment.dart';
 import 'themes.dart';

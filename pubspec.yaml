@@ -34,6 +34,32 @@ dependency_overrides:
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
 
+  # yaru >=11 (dogfooding) depends on dbus ^0.8.0
+  # desktop_drop 0.8.4 (stream_chat_flutter) depends on dbus ^0.7.10
+  dbus: ^0.8.0
+
+  # stream_chat_flutter (git, dogfooding) depends on hosted chat packages.
+  # Swap back once chat v11 is released.
+  stream_chat:
+    git:
+      url: https://github.com/GetStream/stream-chat-flutter.git
+      path: packages/stream_chat
+      ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
+  stream_chat_flutter_core:
+    git:
+      url: https://github.com/GetStream/stream-chat-flutter.git
+      path: packages/stream_chat_flutter_core
+      ref: fd9cf0987ca3d503d68c499d546187daaed4fc87
+
+  # stream_core_flutter and stream_chat (git) depend on stream_core from git.
+  # Swap back to a hosted version once core's material_ui migration is
+  # released.
+  stream_core:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
+
 melos:
   ignore:
     - "**/build/**"
@@ -51,12 +77,11 @@ melos:
       # stream_webrtc_interface each have their own (e.g. webrtc-flutter-vX.Y.Z).
       dependencies:
         device_info_plus: ">=12.1.0 <14.0.0"
-        google_fonts: ^8.0.2
+        cupertino_ui: ^1.0.0
+        material_ui: ^1.0.0
         package_info_plus: ">=9.0.0 <11.0.0"
         share_plus: ^13.0.0
         stream_core: ^0.5.3
-        stream_core_flutter: ^0.5.5
-        stream_chat_flutter: ^10.6.0
         stream_dart_webrtc: ^1.0.0
         stream_webrtc_flutter: ^5.0.0
         stream_webrtc_interface: ^1.0.0

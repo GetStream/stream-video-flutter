@@ -1,7 +1,6 @@
 // These design system components are still experimental in stream_core_flutter.
 // ignore_for_file: experimental_member_use
 
-import 'package:flutter/material.dart';
 import 'package:flutter_dogfooding/app/app_accent_color.dart';
 import 'package:flutter_dogfooding/app/app_design.dart';
 import 'package:flutter_dogfooding/app/app_display_settings.dart';
@@ -11,6 +10,7 @@ import 'package:flutter_dogfooding/l10n/localizations/app_localizations.dart';
 import 'package:flutter_dogfooding/widgets/settings_window/language_tab.dart';
 import 'package:flutter_dogfooding/widgets/settings_window/theme_tab.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';

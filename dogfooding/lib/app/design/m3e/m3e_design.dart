@@ -1,7 +1,7 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:m3e_collection/m3e_collection.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../../app_accent_color.dart';
@@ -9,6 +9,7 @@ import '../app_design_spec.dart';
 import '../material_text_input.dart';
 import 'm3e_button.dart';
 import 'm3e_icons.dart';
+import 'm3e_material_theme.dart';
 import 'm3e_split_button.dart';
 
 /// Material 3 Expressive: a tonal palette seeded from the accent, large
@@ -135,7 +136,7 @@ class M3EDesign extends AppDesignSpec {
     StreamTheme streamTheme,
   ) {
     final colorScheme = _materialColorScheme(brightness, accent);
-    final base = designMaterialTheme(
+    return designMaterialTheme(
       streamTheme,
       materialColorScheme: colorScheme,
       textTheme: designGoogleFontsEnabled
@@ -144,15 +145,16 @@ class M3EDesign extends AppDesignSpec {
             )
           : null,
     );
-    return base.copyWith(extensions: [M3ETheme.defaults(colorScheme)]);
   }
 
   @override
   StreamComponentBuilders builders(
     Iterable<StreamComponentBuilderExtension<Object>> extensions,
   ) => StreamComponentBuilders(
-    button: (context, props) => M3EStreamButton(props: props),
-    splitButton: (context, props) => M3EStreamSplitButton(props: props),
+    button: (context, props) =>
+        M3EMaterialTheme(child: M3EStreamButton(props: props)),
+    splitButton: (context, props) =>
+        M3EMaterialTheme(child: M3EStreamSplitButton(props: props)),
     checkbox: (context, props) => Checkbox(
       value: props.value,
       semanticLabel: props.semanticLabel,
@@ -177,27 +179,31 @@ class M3EDesign extends AppDesignSpec {
     ),
     textInput: (context, props) =>
         MaterialStreamTextInput(props: props, outlined: true),
-    progressBar: (context, props) => LinearProgressIndicatorM3E(
-      value: props.value,
-      activeColor: props.fillColor,
-      trackColor: props.trackColor,
+    progressBar: (context, props) => M3EMaterialTheme(
+      child: LinearProgressIndicatorM3E(
+        value: props.value,
+        activeColor: props.fillColor,
+        trackColor: props.trackColor,
+      ),
     ),
     loadingSpinner: (context, props) {
       final dimension = spinnerDimension(props.size);
       return SizedBox.square(
         dimension: dimension,
-        child: FittedBox(
-          child: switch (props.value) {
-            // Without progress to show, the expressive loading indicator
-            // morphs between shapes.
-            null => LoadingIndicatorM3E(color: props.color),
-            final value => CircularProgressIndicatorM3E(
-              value: value,
-              size: CircularProgressM3ESize.s,
-              activeColor: props.color,
-              trackColor: props.trackColor,
-            ),
-          },
+        child: M3EMaterialTheme(
+          child: FittedBox(
+            child: switch (props.value) {
+              // Without progress to show, the expressive loading indicator
+              // morphs between shapes.
+              null => LoadingIndicatorM3E(color: props.color),
+              final value => CircularProgressIndicatorM3E(
+                value: value,
+                size: CircularProgressM3ESize.s,
+                activeColor: props.color,
+                trackColor: props.trackColor,
+              ),
+            },
+          ),
         ),
       );
     },

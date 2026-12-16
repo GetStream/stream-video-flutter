@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 /// The SDK icons, drawn from Material's rounded icons.

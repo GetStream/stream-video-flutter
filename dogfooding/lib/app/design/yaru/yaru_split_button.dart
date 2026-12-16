@@ -1,7 +1,7 @@
 // The split button is only exported through core's experimental video library.
 // ignore_for_file: experimental_member_use
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/video.dart'
     show StreamSplitButtonProps, StreamSplitButtonVariant;
 import 'package:yaru/yaru.dart';
