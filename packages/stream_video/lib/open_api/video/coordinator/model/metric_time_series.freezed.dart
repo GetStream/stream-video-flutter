@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MetricTimeSeries {
-  /// Create a copy of MetricTimeSeries
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MetricTimeSeriesCopyWith<MetricTimeSeries> get copyWith =>
-      _$MetricTimeSeriesCopyWithImpl<MetricTimeSeries>(
-        this as MetricTimeSeries,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MetricTimeSeries;
@@ -49,39 +39,5 @@ mixin _$MetricTimeSeries {
   String toString() {
     final _this = this as MetricTimeSeries;
     return 'MetricTimeSeries(dataPoints: ${_this.dataPoints})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MetricTimeSeriesCopyWith<$Res> {
-  factory $MetricTimeSeriesCopyWith(
-    MetricTimeSeries value,
-    $Res Function(MetricTimeSeries) _then,
-  ) = _$MetricTimeSeriesCopyWithImpl;
-  @useResult
-  $Res call({List<List<double>>? dataPoints});
-}
-
-/// @nodoc
-class _$MetricTimeSeriesCopyWithImpl<$Res>
-    implements $MetricTimeSeriesCopyWith<$Res> {
-  _$MetricTimeSeriesCopyWithImpl(this._self, this._then);
-
-  final MetricTimeSeries _self;
-  final $Res Function(MetricTimeSeries) _then;
-
-  /// Create a copy of MetricTimeSeries
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? dataPoints = freezed}) {
-    return _then(
-      MetricTimeSeries(
-        dataPoints: freezed == dataPoints
-            ? _self.dataPoints
-            : dataPoints // ignore: cast_nullable_to_non_nullable
-                  as List<List<double>>?,
-      ),
-    );
   }
 }

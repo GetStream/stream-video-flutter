@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Coverage {
-  /// Create a copy of Coverage
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CoverageCopyWith<Coverage> get copyWith =>
-      _$CoverageCopyWithImpl<Coverage>(this as Coverage, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Coverage;
@@ -53,52 +46,5 @@ mixin _$Coverage {
   String toString() {
     final _this = this as Coverage;
     return 'Coverage(absent: ${_this.absent}, metricsPct: ${_this.metricsPct}, publisherEncodingProfiles: ${_this.publisherEncodingProfiles})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CoverageCopyWith<$Res> {
-  factory $CoverageCopyWith(Coverage value, $Res Function(Coverage) _then) =
-      _$CoverageCopyWithImpl;
-  @useResult
-  $Res call({
-    List<AbsentMetric> absent,
-    MetricsPct metricsPct,
-    int publisherEncodingProfiles,
-  });
-}
-
-/// @nodoc
-class _$CoverageCopyWithImpl<$Res> implements $CoverageCopyWith<$Res> {
-  _$CoverageCopyWithImpl(this._self, this._then);
-
-  final Coverage _self;
-  final $Res Function(Coverage) _then;
-
-  /// Create a copy of Coverage
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? absent = null,
-    Object? metricsPct = null,
-    Object? publisherEncodingProfiles = null,
-  }) {
-    return _then(
-      Coverage(
-        absent: null == absent
-            ? _self.absent
-            : absent // ignore: cast_nullable_to_non_nullable
-                  as List<AbsentMetric>,
-        metricsPct: null == metricsPct
-            ? _self.metricsPct
-            : metricsPct // ignore: cast_nullable_to_non_nullable
-                  as MetricsPct,
-        publisherEncodingProfiles: null == publisherEncodingProfiles
-            ? _self.publisherEncodingProfiles
-            : publisherEncodingProfiles // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

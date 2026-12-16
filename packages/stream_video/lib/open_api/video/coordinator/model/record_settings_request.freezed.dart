@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RecordSettingsRequest {
-  /// Create a copy of RecordSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RecordSettingsRequestCopyWith<RecordSettingsRequest> get copyWith =>
-      _$RecordSettingsRequestCopyWithImpl<RecordSettingsRequest>(
-        this as RecordSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RecordSettingsRequest;
@@ -47,55 +37,5 @@ mixin _$RecordSettingsRequest {
   String toString() {
     final _this = this as RecordSettingsRequest;
     return 'RecordSettingsRequest(audioOnly: ${_this.audioOnly}, mode: ${_this.mode}, quality: ${_this.quality})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RecordSettingsRequestCopyWith<$Res> {
-  factory $RecordSettingsRequestCopyWith(
-    RecordSettingsRequest value,
-    $Res Function(RecordSettingsRequest) _then,
-  ) = _$RecordSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? audioOnly,
-    FeatureActivationMode mode,
-    RecordSettingsRequestQuality? quality,
-  });
-}
-
-/// @nodoc
-class _$RecordSettingsRequestCopyWithImpl<$Res>
-    implements $RecordSettingsRequestCopyWith<$Res> {
-  _$RecordSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final RecordSettingsRequest _self;
-  final $Res Function(RecordSettingsRequest) _then;
-
-  /// Create a copy of RecordSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audioOnly = freezed,
-    Object? mode = null,
-    Object? quality = freezed,
-  }) {
-    return _then(
-      RecordSettingsRequest(
-        audioOnly: freezed == audioOnly
-            ? _self.audioOnly
-            : audioOnly // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-        quality: freezed == quality
-            ? _self.quality
-            : quality // ignore: cast_nullable_to_non_nullable
-                  as RecordSettingsRequestQuality?,
-      ),
-    );
   }
 }

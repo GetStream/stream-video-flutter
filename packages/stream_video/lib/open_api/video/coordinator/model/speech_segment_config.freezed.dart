@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SpeechSegmentConfig {
-  /// Create a copy of SpeechSegmentConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SpeechSegmentConfigCopyWith<SpeechSegmentConfig> get copyWith =>
-      _$SpeechSegmentConfigCopyWithImpl<SpeechSegmentConfig>(
-        this as SpeechSegmentConfig,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SpeechSegmentConfig;
@@ -50,46 +40,5 @@ mixin _$SpeechSegmentConfig {
   String toString() {
     final _this = this as SpeechSegmentConfig;
     return 'SpeechSegmentConfig(maxSpeechCaptionMs: ${_this.maxSpeechCaptionMs}, silenceDurationMs: ${_this.silenceDurationMs})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SpeechSegmentConfigCopyWith<$Res> {
-  factory $SpeechSegmentConfigCopyWith(
-    SpeechSegmentConfig value,
-    $Res Function(SpeechSegmentConfig) _then,
-  ) = _$SpeechSegmentConfigCopyWithImpl;
-  @useResult
-  $Res call({int? maxSpeechCaptionMs, int? silenceDurationMs});
-}
-
-/// @nodoc
-class _$SpeechSegmentConfigCopyWithImpl<$Res>
-    implements $SpeechSegmentConfigCopyWith<$Res> {
-  _$SpeechSegmentConfigCopyWithImpl(this._self, this._then);
-
-  final SpeechSegmentConfig _self;
-  final $Res Function(SpeechSegmentConfig) _then;
-
-  /// Create a copy of SpeechSegmentConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? maxSpeechCaptionMs = freezed,
-    Object? silenceDurationMs = freezed,
-  }) {
-    return _then(
-      SpeechSegmentConfig(
-        maxSpeechCaptionMs: freezed == maxSpeechCaptionMs
-            ? _self.maxSpeechCaptionMs
-            : maxSpeechCaptionMs // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        silenceDurationMs: freezed == silenceDurationMs
-            ? _self.silenceDurationMs
-            : silenceDurationMs // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

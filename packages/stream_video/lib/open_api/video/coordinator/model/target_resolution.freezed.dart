@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$TargetResolution {
-  /// Create a copy of TargetResolution
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TargetResolutionCopyWith<TargetResolution> get copyWith =>
-      _$TargetResolutionCopyWithImpl<TargetResolution>(
-        this as TargetResolution,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as TargetResolution;
@@ -48,51 +38,5 @@ mixin _$TargetResolution {
   String toString() {
     final _this = this as TargetResolution;
     return 'TargetResolution(bitrate: ${_this.bitrate}, height: ${_this.height}, width: ${_this.width})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TargetResolutionCopyWith<$Res> {
-  factory $TargetResolutionCopyWith(
-    TargetResolution value,
-    $Res Function(TargetResolution) _then,
-  ) = _$TargetResolutionCopyWithImpl;
-  @useResult
-  $Res call({int? bitrate, int height, int width});
-}
-
-/// @nodoc
-class _$TargetResolutionCopyWithImpl<$Res>
-    implements $TargetResolutionCopyWith<$Res> {
-  _$TargetResolutionCopyWithImpl(this._self, this._then);
-
-  final TargetResolution _self;
-  final $Res Function(TargetResolution) _then;
-
-  /// Create a copy of TargetResolution
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bitrate = freezed,
-    Object? height = null,
-    Object? width = null,
-  }) {
-    return _then(
-      TargetResolution(
-        bitrate: freezed == bitrate
-            ? _self.bitrate
-            : bitrate // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        height: null == height
-            ? _self.height
-            : height // ignore: cast_nullable_to_non_nullable
-                  as int,
-        width: null == width
-            ? _self.width
-            : width // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

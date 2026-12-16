@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StopAllRTMPBroadcastsResponse {
-  /// Create a copy of StopAllRTMPBroadcastsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StopAllRTMPBroadcastsResponseCopyWith<StopAllRTMPBroadcastsResponse>
-  get copyWith =>
-      _$StopAllRTMPBroadcastsResponseCopyWithImpl<
-        StopAllRTMPBroadcastsResponse
-      >(this as StopAllRTMPBroadcastsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as StopAllRTMPBroadcastsResponse;
@@ -44,39 +34,5 @@ mixin _$StopAllRTMPBroadcastsResponse {
   String toString() {
     final _this = this as StopAllRTMPBroadcastsResponse;
     return 'StopAllRTMPBroadcastsResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StopAllRTMPBroadcastsResponseCopyWith<$Res> {
-  factory $StopAllRTMPBroadcastsResponseCopyWith(
-    StopAllRTMPBroadcastsResponse value,
-    $Res Function(StopAllRTMPBroadcastsResponse) _then,
-  ) = _$StopAllRTMPBroadcastsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$StopAllRTMPBroadcastsResponseCopyWithImpl<$Res>
-    implements $StopAllRTMPBroadcastsResponseCopyWith<$Res> {
-  _$StopAllRTMPBroadcastsResponseCopyWithImpl(this._self, this._then);
-
-  final StopAllRTMPBroadcastsResponse _self;
-  final $Res Function(StopAllRTMPBroadcastsResponse) _then;
-
-  /// Create a copy of StopAllRTMPBroadcastsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      StopAllRTMPBroadcastsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

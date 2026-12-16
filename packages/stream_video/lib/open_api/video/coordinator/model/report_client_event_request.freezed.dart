@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReportClientEventRequest {
-  /// Create a copy of ReportClientEventRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReportClientEventRequestCopyWith<ReportClientEventRequest> get copyWith =>
-      _$ReportClientEventRequestCopyWithImpl<ReportClientEventRequest>(
-        this as ReportClientEventRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ReportClientEventRequest;
@@ -46,39 +36,5 @@ mixin _$ReportClientEventRequest {
   String toString() {
     final _this = this as ReportClientEventRequest;
     return 'ReportClientEventRequest(events: ${_this.events})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReportClientEventRequestCopyWith<$Res> {
-  factory $ReportClientEventRequestCopyWith(
-    ReportClientEventRequest value,
-    $Res Function(ReportClientEventRequest) _then,
-  ) = _$ReportClientEventRequestCopyWithImpl;
-  @useResult
-  $Res call({List<ClientEvent> events});
-}
-
-/// @nodoc
-class _$ReportClientEventRequestCopyWithImpl<$Res>
-    implements $ReportClientEventRequestCopyWith<$Res> {
-  _$ReportClientEventRequestCopyWithImpl(this._self, this._then);
-
-  final ReportClientEventRequest _self;
-  final $Res Function(ReportClientEventRequest) _then;
-
-  /// Create a copy of ReportClientEventRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? events = null}) {
-    return _then(
-      ReportClientEventRequest(
-        events: null == events
-            ? _self.events
-            : events // ignore: cast_nullable_to_non_nullable
-                  as List<ClientEvent>,
-      ),
-    );
   }
 }

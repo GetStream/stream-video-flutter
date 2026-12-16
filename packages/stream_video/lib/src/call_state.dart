@@ -98,6 +98,7 @@ class CallState extends Equatable {
       isAudioInterrupted: false,
       isWebAudioPlaybackBlocked: false,
       isE2eeEnabled: false,
+      playbackType: const PlaybackType.webRtc(),
     );
   }
 
@@ -145,6 +146,7 @@ class CallState extends Equatable {
     required this.isAudioInterrupted,
     required this.isWebAudioPlaybackBlocked,
     required this.isE2eeEnabled,
+    required this.playbackType,
   });
 
   final CallPreferences preferences;
@@ -224,6 +226,30 @@ class CallState extends Equatable {
 
   /// Whether the SFU reports this call as end-to-end encrypted.
   final bool isE2eeEnabled;
+
+  /// How the call's media reaches this viewer: over WebRTC, or through an
+  /// HLS playlist the coordinator granted at join. Back to
+  /// [PlaybackType.webRtc] once the call is left.
+  ///
+  /// On HLS, [callParticipants] stays empty: show the HLS video instead.
+  final PlaybackType playbackType;
+
+  /// What the HLS player is doing, while the call is on HLS and its player
+  /// has started; null otherwise, and once playback failed.
+  HlsPlaybackState? get hlsPlaybackState => switch (playbackType) {
+    PlaybackTypeHls(status: HlsPlaybackActive(:final state)) => state,
+    _ => null,
+  };
+
+  /// The failure that stopped HLS playback, and null while the call is not
+  /// on HLS. The failed player is released; `Call.retryHlsPlayback` and a
+  /// broadcast restart clear the error and play again.
+  ///
+  /// The call stays joined after a failure; leaving is up to the app.
+  HlsPlaybackError? get hlsPlaybackError => switch (playbackType) {
+    PlaybackTypeHls(status: HlsPlaybackFailed(:final error)) => error,
+    _ => null,
+  };
 
   String get callId => callCid.id;
 
@@ -331,6 +357,7 @@ class CallState extends Equatable {
     bool? isAudioInterrupted,
     bool? isWebAudioPlaybackBlocked,
     bool? isE2eeEnabled,
+    PlaybackType? playbackType,
   }) {
     return CallState._(
       preferences: preferences ?? this.preferences,
@@ -382,6 +409,7 @@ class CallState extends Equatable {
       isWebAudioPlaybackBlocked:
           isWebAudioPlaybackBlocked ?? this.isWebAudioPlaybackBlocked,
       isE2eeEnabled: isE2eeEnabled ?? this.isE2eeEnabled,
+      playbackType: playbackType ?? this.playbackType,
     );
   }
 
@@ -394,7 +422,8 @@ class CallState extends Equatable {
     // Once joined, the SFU reports the counts; until then the coordinator's
     // session counts are the only source. Its count by role leaves anonymous
     // participants out, so they are added to match the SFU's total.
-    final countsFromSession = !status.isAlreadyJoined;
+    // An HLS viewer has no SFU, so the coordinator stays the source.
+    final countsFromSession = !status.isAlreadyJoined || playbackType.isHls;
 
     return copyWith(
       isBackstage: metadata.details.backstage,
@@ -489,6 +518,7 @@ class CallState extends Equatable {
       isAudioInterrupted: isAudioInterrupted,
       isWebAudioPlaybackBlocked: isWebAudioPlaybackBlocked,
       isE2eeEnabled: isE2eeEnabled,
+      playbackType: playbackType,
     );
   }
 
@@ -536,6 +566,7 @@ class CallState extends Equatable {
     isAudioInterrupted,
     isWebAudioPlaybackBlocked,
     isE2eeEnabled,
+    playbackType,
   ];
 
   @override
@@ -548,6 +579,7 @@ class CallState extends Equatable {
         ' isAudioInterrupted: $isAudioInterrupted,'
         ' isWebAudioPlaybackBlocked: $isWebAudioPlaybackBlocked,'
         ' isE2eeEnabled: $isE2eeEnabled,'
+        ' playbackType: $playbackType,'
         ' settings: $settings, egress: $egress, '
         ' videoInputDevice: $videoInputDevice,'
         ' audioInputDevice: $audioInputDevice,'
