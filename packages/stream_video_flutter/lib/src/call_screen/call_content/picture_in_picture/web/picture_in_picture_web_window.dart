@@ -172,9 +172,10 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   // The participants of the call, in the order of the grid.
   final _order = ParticipantOrder();
 
-  // How many tiles the last layout had room for, which are the ones on
-  // screen. None until the first layout, so the first sort orders everybody.
-  int _capacity = 0;
+  // How many tiles the window has room for at their smallest. The first of
+  // the participants up to that many are on screen, however many there are.
+  // None until the first layout, so the first sort orders everybody.
+  int _room = 0;
 
   @override
   void initState() {
@@ -188,7 +189,7 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
     if (widget.call != oldWidget.call) {
       unawaited(_subscription?.cancel());
       _order.clear();
-      _capacity = 0;
+      _room = 0;
       _follow();
     } else if (widget.sort != oldWidget.sort) {
       _sort(_order.participants);
@@ -222,7 +223,7 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   bool _sort(Iterable<CallParticipantState> participants) => _order.update(
     participants,
     sort: widget.sort.compare,
-    onScreen: _capacity,
+    onScreen: _room,
   );
 
   @override
@@ -231,6 +232,19 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
+
+        // The window has room for a different number of tiles once it
+        // changes size, which changes who is on screen.
+        final room = pictureInPictureRoom(
+          size: size,
+          spacing: spacing,
+          minTileSize: _minTileSize,
+        );
+        if (room != _room) {
+          _room = room;
+          _sort(_order.participants);
+        }
+
         final grid = pictureInPictureGrid(
           size: size,
           count: _order.participants.length,
@@ -240,14 +254,9 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
         );
         if (grid.columns == 0) return const SizedBox.shrink();
 
-        // The grid holds a different number of tiles once the window or the
-        // call changes size, which changes who is on screen.
-        final capacity = grid.columns * grid.rows;
-        if (capacity != _capacity) {
-          _capacity = capacity;
-          _sort(_order.participants);
-        }
-        final shown = _order.participants.take(capacity).toList();
+        final shown = _order.participants
+            .take(grid.columns * grid.rows)
+            .toList();
         final rows = shown.slices(grid.columns).toList();
 
         // A tile fills its cell's width, and is no taller than the picture
@@ -293,6 +302,37 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   }
 }
 
+/// How many tiles of at least [minTileSize] fit in [size]: none in an empty
+/// [size], and otherwise at least one.
+@internal
+@visibleForTesting
+int pictureInPictureRoom({
+  required Size size,
+  required double spacing,
+  required Size minTileSize,
+}) {
+  if (size.isEmpty) return 0;
+  final (:columns, :rows) = _maxGrid(size, spacing, minTileSize);
+  return columns * rows;
+}
+
+// The most columns and rows of tiles of at least [minTileSize] in [size],
+// and at least one of each.
+({int columns, int rows}) _maxGrid(
+  Size size,
+  double spacing,
+  Size minTileSize,
+) => (
+  columns: math.max(
+    1,
+    ((size.width + spacing) / (minTileSize.width + spacing)).floor(),
+  ),
+  rows: math.max(
+    1,
+    ((size.height + spacing) / (minTileSize.height + spacing)).floor(),
+  ),
+);
+
 /// The columns and rows to lay [count] tiles out in within [size].
 ///
 /// Picks the grid whose tiles hold the largest picture of [tileAspectRatio],
@@ -310,13 +350,10 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
 }) {
   if (count == 0 || size.isEmpty) return (columns: 0, rows: 0);
 
-  final maxColumns = math.max(
-    1,
-    ((size.width + spacing) / (minTileSize.width + spacing)).floor(),
-  );
-  final maxRows = math.max(
-    1,
-    ((size.height + spacing) / (minTileSize.height + spacing)).floor(),
+  final (columns: maxColumns, rows: maxRows) = _maxGrid(
+    size,
+    spacing,
+    minTileSize,
   );
   final shown = math.min(count, maxColumns * maxRows);
 

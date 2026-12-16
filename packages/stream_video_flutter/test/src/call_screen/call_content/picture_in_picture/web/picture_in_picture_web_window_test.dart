@@ -90,6 +90,27 @@ void main() {
       expect(grid(const Size(80, 60), 3), (columns: 1, rows: 1));
     });
   });
+  group('pictureInPictureRoom', () {
+    int room(Size size) => pictureInPictureRoom(
+      size: size,
+      spacing: 8,
+      minTileSize: const Size(120, 90),
+    );
+
+    test('has no room in an empty window', () {
+      expect(room(Size.zero), 0);
+    });
+
+    test('counts the tiles that fit at their smallest', () {
+      // 2 columns of 120 and 4 rows of 90.
+      expect(room(const Size(260, 400)), 8);
+    });
+
+    test('has room for one tile in a window smaller than a tile', () {
+      expect(room(const Size(80, 60)), 1);
+    });
+  });
+
   group('PictureInPictureWebWindow', () {
     // Process-wide, so it goes back to what it was for whatever runs next.
     late Duration updateInterval;
@@ -415,6 +436,31 @@ void main() {
       await pumpWindow(tester, call);
 
       expect(shown(tester, users), ['alice', 'bob']);
+
+      await unmount(tester);
+    });
+
+    testWidgets('moves no tile for a speaker who joins with room to spare', (
+      tester,
+    ) async {
+      final users = ['alice', 'bob', 'carol'];
+      final call = callOf(['alice', 'bob']);
+      await pumpWindow(tester, call, size: wide);
+
+      call.emit(
+        call.state.value.copyWith(
+          callParticipants: [
+            participant('alice'),
+            participant('bob'),
+            participant(
+              'carol',
+            ).copyWith(isSpeaking: true, isDominantSpeaker: true),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(shown(tester, users), ['alice', 'bob', 'carol']);
 
       await unmount(tester);
     });
