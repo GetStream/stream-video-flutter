@@ -506,7 +506,11 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
     CallMetadata? metadata;
     if (_cachedRingingCall(cid) == null) {
-      metadata = await _readRingingCall(tag, cid);
+      metadata = await _readRingingCall(
+        tag,
+        cid,
+        isOver: _isOverBeforeAccept,
+      );
       if (metadata == null) return null;
     }
 
@@ -529,8 +533,12 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   }
 
   /// The metadata of the call with [cid], or `null` when it cannot be read
-  /// or is no longer ringing for the current user.
-  Future<CallMetadata?> _readRingingCall(String tag, String cid) async {
+  /// or its ringing state for the current user [isOver].
+  Future<CallMetadata?> _readRingingCall(
+    String tag,
+    String cid, {
+    required bool Function(CallRingingState) isOver,
+  }) async {
     final callResult = await _client.getCall(callCid: StreamCallCid(cid: cid));
     if (callResult is! Success<CallReceivedData>) {
       _logger.w(
@@ -541,7 +549,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
     final metadata = callResult.data.metadata;
     final ringingState = metadata.ringingStateFor(_state.currentUser.id);
-    if (_isOverBeforeAccept(ringingState)) {
+    if (isOver(ringingState)) {
       _logger.d(() => '[$tag] call is no longer ringing ($ringingState): $cid');
       return null;
     }
@@ -818,22 +826,12 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     // still open, so that echo does not reject it again through a new call.
     CallMetadata? metadata;
     if (_cachedRingingCall(cid) == null) {
-      final callResult = await _client.getCall(
-        callCid: StreamCallCid(cid: cid),
+      metadata = await _readRingingCall(
+        'onCallDecline',
+        cid,
+        isOver: (state) => !state.isRinging,
       );
-      if (callResult is! Success<CallReceivedData>) {
-        _logger.d(() => '[onCallDecline] failed to get call: $callResult');
-        return;
-      }
-
-      metadata = callResult.data.metadata;
-      final ringingState = metadata.ringingStateFor(_state.currentUser.id);
-      if (!ringingState.isRinging) {
-        _logger.d(
-          () => '[onCallDecline] skipped, no longer ringing ($ringingState)',
-        );
-        return;
-      }
+      if (metadata == null) return;
     }
 
     final call = await consumeIncomingCall(
