@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
@@ -76,14 +77,10 @@ class _DefaultWindowContent extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: CallParticipantsBuilder(
+            child: _ParticipantGrid(
               call: call,
-              builder: (context, participants) => _ParticipantGrid(
-                call: call,
-                participants: participants,
-                sort: configuration.sort ?? CallParticipantSorts.regular,
-                spacing: spacing.sm,
-              ),
+              sort: configuration.sort ?? CallParticipantSorts.regular,
+              spacing: spacing.sm,
             ),
           ),
           SizedBox(height: spacing.sm),
@@ -126,13 +123,11 @@ class _DefaultWindowContent extends StatelessWidget {
 class _ParticipantGrid extends StatefulWidget {
   const _ParticipantGrid({
     required this.call,
-    required this.participants,
     required this.sort,
     required this.spacing,
   });
 
   final Call call;
-  final List<CallParticipantState> participants;
   final CallParticipantSort<CallParticipantState> sort;
   final double spacing;
 
@@ -144,46 +139,97 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
   static const _minTileSize = Size(120, 90);
   static const _tileAspectRatio = 4 / 3;
 
-  // The order of the last layout, by participant key.
-  List<String> _order = const [];
+  StreamSubscription<List<CallParticipantState>>? _subscription;
 
-  // [participants], from the order of the last layout, sorted with the first
-  // [shown] of them on screen.
+  // The participants of the call, in the order of the grid.
+  List<CallParticipantState> _participants = const [];
+
+  // How many of [_participants] the last layout showed. Until the first
+  // layout, none, so the sort orders everybody.
+  int _shown = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ParticipantGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.call != oldWidget.call) {
+      unawaited(_subscription?.cancel());
+      _participants = const [];
+      _follow();
+    } else if (widget.sort != oldWidget.sort) {
+      _participants = _sorted(_participants, _shown);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  void _follow() {
+    _participants = _sorted(widget.call.state.value.callParticipants, _shown);
+    _subscription = widget.call.participantsStream.listen(_onParticipants);
+  }
+
+  void _onParticipants(List<CallParticipantState> participants) {
+    final sorted = _sorted(participants, _shown);
+    // The call hands back the same instance for a participant an update
+    // leaves untouched, so the same instances in the same order mean the
+    // grid has nothing to redraw.
+    final unchanged =
+        sorted.length == _participants.length &&
+        sorted.indexed.every((it) => identical(it.$2, _participants[it.$1]));
+    if (unchanged || !mounted) return;
+    setState(() => _participants = sorted);
+  }
+
+  // [participants], from the order of the grid, sorted with the first [shown]
+  // of them on screen.
   List<CallParticipantState> _sorted(
     List<CallParticipantState> participants,
     int shown,
   ) {
-    final byKey = {
+    final incoming = {
       for (final participant in participants)
         participant.uniqueParticipantKey: participant,
     };
-    final incoming = {...byKey};
-    final previous = [
-      for (final key in _order)
-        if (incoming.remove(key) case final participant?) participant,
-      // Whoever the last layout has not seen, in the order they arrived.
+    final placed = [
+      for (final participant in _participants)
+        if (incoming.remove(participant.uniqueParticipantKey)
+            case final participant?)
+          participant,
+      // Whoever the grid has not had yet, in the order they arrived.
       ...incoming.values,
     ];
 
     // The grid's own visibility rather than the page's, which is hidden
-    // behind another tab while the window is open.
-    final placed = [
-      for (final (index, participant) in previous.indexed)
-        participant.copyWith(
-          viewportVisibility: index < shown
-              ? ViewportVisibility.visible
-              : ViewportVisibility.hidden,
-        ),
-    ];
-    final sorted = [
+    // behind another tab while the window is open. Only those whose
+    // visibility differs are copied.
+    final originals = <String, CallParticipantState>{};
+    for (var i = 0; i < placed.length; i++) {
+      final participant = placed[i];
+      final visibility = i < shown
+          ? ViewportVisibility.visible
+          : ViewportVisibility.hidden;
+      if (participant.viewportVisibility == visibility) continue;
+      final copy = participant.copyWith(viewportVisibility: visibility);
+      originals[participant.uniqueParticipantKey] = participant;
+      placed[i] = copy;
+    }
+
+    return [
       for (final participant in sortParticipants(
         placed,
         sort: widget.sort.compare,
       ))
-        byKey[participant.uniqueParticipantKey]!,
+        originals[participant.uniqueParticipantKey] ?? participant,
     ];
-    _order = [for (final it in sorted) it.uniqueParticipantKey];
-    return sorted;
   }
 
   @override
@@ -194,18 +240,21 @@ class _ParticipantGridState extends State<_ParticipantGrid> {
         final size = constraints.biggest;
         final grid = pictureInPictureGrid(
           size: size,
-          count: widget.participants.length,
+          count: _participants.length,
           spacing: spacing,
           minTileSize: _minTileSize,
           tileAspectRatio: _tileAspectRatio,
         );
         if (grid.columns == 0) return const SizedBox.shrink();
 
+        // The grid holds a different number of tiles once the window or the
+        // call changes size, which changes who is on screen.
         final capacity = grid.columns * grid.rows;
-        final shown = _sorted(
-          widget.participants,
-          capacity,
-        ).take(capacity).toList();
+        if (capacity != _shown) {
+          _shown = capacity;
+          _participants = _sorted(_participants, capacity);
+        }
+        final shown = _participants.take(capacity).toList();
         final rows = shown.slices(grid.columns).toList();
 
         // A tile fills its cell's width, and is no taller than the picture
