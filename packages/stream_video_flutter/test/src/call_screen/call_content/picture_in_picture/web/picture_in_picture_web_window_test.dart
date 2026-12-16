@@ -20,6 +20,9 @@ class _FakeCall extends Mock implements Call {
   }
 
   final BehaviorSubject<CallState> _changes;
+
+  void emit(CallState state) => _changes.add(state);
+
   final _emitter = MockStateEmitter<CallState>();
 
   @override
@@ -164,6 +167,90 @@ void main() {
       );
 
       await unmount(tester);
+    });
+
+    group('when someone speaks', () {
+      // Room for two tiles side by side, and three participants.
+      late _FakeCall call;
+      late CallState state;
+
+      Future<void> pumpThree(WidgetTester tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 200);
+        addTearDown(tester.view.reset);
+
+        state =
+            CallState(
+              currentUserId: 'bob',
+              callCid: StreamCallCid(cid: 'default:test'),
+              preferences: DefaultCallPreferences(),
+            ).copyWith(
+              callParticipants: [
+                participant('alice'),
+                participant('bob', isLocal: true),
+                participant('carol'),
+              ],
+            );
+        call = _FakeCall(state);
+
+        await tester.pumpWidget(
+          TestWrapper(
+            child: PictureInPictureWebWindow(
+              call: call,
+              configuration: const PictureInPictureConfiguration(),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      Future<void> speaking(WidgetTester tester, String userId) async {
+        state = state.copyWith(
+          callParticipants: [
+            for (final it in state.callParticipants)
+              it.copyWith(
+                isSpeaking: it.userId == userId,
+                isDominantSpeaker: it.userId == userId,
+              ),
+          ],
+        );
+        call.emit(state);
+        await tester.pump();
+      }
+
+      Finder tileOf(String userId) =>
+          find.byKey(ValueKey(participant(userId).uniqueParticipantKey));
+
+      testWidgets('keeps the tiles in the window where they are', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        expect(tileOf('carol'), findsNothing);
+        final bob = tile(tester, 'bob');
+
+        await speaking(tester, 'bob');
+
+        expect(tile(tester, 'bob'), bob);
+        expect(tileOf('carol'), findsNothing);
+
+        await unmount(tester);
+      });
+
+      testWidgets('gives a speaker left out the place of one tile', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        final alice = tile(tester, 'alice');
+        final bob = tile(tester, 'bob');
+
+        await speaking(tester, 'carol');
+
+        expect(tile(tester, 'alice'), alice);
+        expect(tile(tester, 'carol'), bob);
+        expect(tileOf('bob'), findsNothing);
+
+        await unmount(tester);
+      });
     });
 
     testWidgets('lays the tiles and buttons out from the right in RTL', (

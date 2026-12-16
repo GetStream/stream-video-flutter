@@ -70,7 +70,8 @@ class _DefaultWindowContent extends StatelessWidget {
               call: call,
               builder: (context, participants) => _ParticipantGrid(
                 call: call,
-                participants: _sorted(participants),
+                participants: participants,
+                sort: configuration.sort ?? CallParticipantSorts.regular,
                 spacing: spacing.sm,
               ),
             ),
@@ -104,49 +105,97 @@ class _DefaultWindowContent extends StatelessWidget {
 
   static CallParticipantState? _localParticipant(CallState state) =>
       state.localParticipant;
-
-  List<CallParticipantState> _sorted(List<CallParticipantState> participants) {
-    final sorted = [...participants];
-    mergeSort(
-      sorted,
-      compare:
-          (configuration.sort ?? CallParticipantSorts.pictureInPicture).compare,
-    );
-    return sorted;
-  }
 }
 
 /// The participants in as many rows and columns as fill the window best,
 /// leaving out those that would make every tile too small to read.
-class _ParticipantGrid extends StatelessWidget {
+///
+/// Sorted with [sortParticipants], where a participant is on screen when
+/// their tile is in this grid: the tiles keep their places, and a participant
+/// left out who earns a place takes the place of a single tile.
+class _ParticipantGrid extends StatefulWidget {
   const _ParticipantGrid({
     required this.call,
     required this.participants,
+    required this.sort,
     required this.spacing,
   });
 
   final Call call;
   final List<CallParticipantState> participants;
+  final CallParticipantSort<CallParticipantState> sort;
   final double spacing;
 
+  @override
+  State<_ParticipantGrid> createState() => _ParticipantGridState();
+}
+
+class _ParticipantGridState extends State<_ParticipantGrid> {
   static const _minTileSize = Size(120, 90);
   static const _tileAspectRatio = 4 / 3;
 
+  // The order of the last layout, by participant key.
+  List<String> _order = const [];
+
+  // [participants], from the order of the last layout, sorted with the first
+  // [shown] of them on screen.
+  List<CallParticipantState> _sorted(
+    List<CallParticipantState> participants,
+    int shown,
+  ) {
+    final byKey = {
+      for (final participant in participants)
+        participant.uniqueParticipantKey: participant,
+    };
+    final incoming = {...byKey};
+    final previous = [
+      for (final key in _order)
+        if (incoming.remove(key) case final participant?) participant,
+      // Whoever the last layout has not seen, in the order they arrived.
+      ...incoming.values,
+    ];
+
+    // The grid's own visibility rather than the page's, which is hidden
+    // behind another tab while the window is open.
+    final placed = [
+      for (final (index, participant) in previous.indexed)
+        participant.copyWith(
+          viewportVisibility: index < shown
+              ? ViewportVisibility.visible
+              : ViewportVisibility.hidden,
+        ),
+    ];
+    final sorted = [
+      for (final participant in sortParticipants(
+        placed,
+        sort: widget.sort.compare,
+      ))
+        byKey[participant.uniqueParticipantKey]!,
+    ];
+    _order = [for (final it in sorted) it.uniqueParticipantKey];
+    return sorted;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final spacing = widget.spacing;
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
         final grid = pictureInPictureGrid(
           size: size,
-          count: participants.length,
+          count: widget.participants.length,
           spacing: spacing,
           minTileSize: _minTileSize,
           tileAspectRatio: _tileAspectRatio,
         );
         if (grid.columns == 0) return const SizedBox.shrink();
 
-        final shown = participants.take(grid.columns * grid.rows).toList();
+        final capacity = grid.columns * grid.rows;
+        final shown = _sorted(
+          widget.participants,
+          capacity,
+        ).take(capacity).toList();
         final rows = shown.slices(grid.columns).toList();
 
         // A tile fills its cell's width, and is no taller than the picture
@@ -173,7 +222,7 @@ class _ParticipantGrid extends StatelessWidget {
                         height: tileHeight,
                         child: StreamParticipantTile(
                           key: ValueKey(participant.uniqueParticipantKey),
-                          call: call,
+                          call: widget.call,
                           participant: participant,
                           rendererScopePrefix: 'web-pip-',
                           videoFit: VideoFit.cover,
