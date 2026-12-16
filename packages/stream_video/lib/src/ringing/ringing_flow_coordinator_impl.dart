@@ -461,7 +461,7 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         metadata = callResult.data.metadata;
         final ringingState = metadata.ringingStateFor(_state.currentUser.id);
         if (_isOverBeforeAccept(ringingState)) {
-          _logger.w(
+          _logger.d(
             () => '[$tag] call is no longer ringing ($ringingState): $cid',
           );
           await _endUnjoinableNativeCall(cid);

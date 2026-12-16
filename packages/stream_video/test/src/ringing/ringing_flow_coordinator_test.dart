@@ -1177,6 +1177,30 @@ void main() {
       },
     );
 
+    test(
+      'consumeAndAcceptActiveCall ends the native call without accepting when '
+      'the call cannot be read',
+      () async {
+        acceptSucceeds();
+        nativeCallAccepted();
+        when(
+          () => fixture.client.getCall(
+            callCid: any(named: 'callCid'),
+            membersLimit: any(named: 'membersLimit'),
+            ringing: any(named: 'ringing'),
+            notify: any(named: 'notify'),
+            video: any(named: 'video'),
+          ),
+        ).thenAnswer((_) async => failureWithError('get refused'));
+
+        final accepted = await ringing().consumeAndAcceptActiveCall();
+
+        expect(accepted, isFalse);
+        verifyNever(() => fixture.client.acceptCall(cid: any(named: 'cid')));
+        verify(() => push.onCallLeft(cid)).called(1);
+      },
+    );
+
     test('consumeAndAcceptActiveCall reads the call once', () async {
       acceptSucceeds();
       nativeCallAccepted();
