@@ -7,7 +7,7 @@ import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart' show CompositeSubscription, Rx;
 import 'package:stream_core/stream_core.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart'
-    show AudioProcessor;
+    show AudioProcessor, AudioProcessorConfiguration;
 
 import '../globals.dart';
 import '../open_api/video/coordinator/api.dart' hide User;
@@ -1071,6 +1071,16 @@ class StreamVideo extends Disposable implements CallHost {
   @internal
   bool isAudioProcessorConfigured() {
     return _options.audioProcessor != null;
+  }
+
+  @override
+  @internal
+  void configureAudioProcessor(AudioProcessorConfiguration configuration) {
+    try {
+      _options.audioProcessor?.configure(configuration);
+    } catch (e, stk) {
+      _logger.e(() => '[audioProcessor] configure failed: $e\n$stk');
+    }
   }
 
   @internal

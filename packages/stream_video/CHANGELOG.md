@@ -119,6 +119,7 @@
 
 ### ✅ Added
 
+- Added `CallSettings.extraOptions`, the client options of the call type, which a call hands to its audio processor through `AudioProcessor.configure` as it joins.
 - Added `StreamVideoPlatform`, `DeviceThermalStatus` and `PlatformEnvironment`, for the platform services `stream_video` cannot provide in plain Dart.
 - End-to-end encryption works on web, in browsers with encoded transforms.
 - `CallMetrics.subscriber.latency` holds the round-trip time of the connection this client subscribes on.
