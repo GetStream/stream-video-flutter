@@ -626,7 +626,7 @@ class _ReactionIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = StreamVideoTheme.of(context).callControlsTheme.callReactions
+    final icon = StreamCallControlsTheme.of(context).callReactions
         .firstWhereOrNull((it) => it.emojiCode == reaction.emojiCode)
         ?.icon;
 
