@@ -1222,6 +1222,7 @@ class CallConnectionCoordinator {
       e2ee: _call._e2ee.manager != null,
       enableHlsPlayback: allowHlsPlayback,
       unifiedSessionId: _unifiedSessionId,
+      ringId: _call.state.value.ringId,
     );
 
     if (joinResult is! Success<CoordinatorJoined>) {
@@ -1264,6 +1265,8 @@ class CallConnectionCoordinator {
       );
       return Result.failure(playbackError);
     }
+
+    _call._stateManager.updateRingId(joinResult.data.ringId);
 
     // Server call_session_id is now known; stamp it on subsequent stages.
     reporter
@@ -2661,6 +2664,7 @@ class CallConnectionCoordinator {
       final result = await _call._coordinatorClient.rejectCall(
         cid: _call.callCid,
         reason: CallRejectReason.cancel().value,
+        ringId: state.ringId,
       );
       if (result is Failure) {
         _call._logger.w(() => '[leave] cancelling the ring failed: $result');
@@ -2695,6 +2699,8 @@ class CallConnectionCoordinator {
         ),
       );
     }
+    // After the cancel, which names the ring: nothing answers it from here.
+    _call._stateManager.clearRingId();
 
     _call._ringing.release();
     client.state.removeWatchedCall(_call);
@@ -2790,6 +2796,8 @@ class CallConnectionCoordinator {
     if (!remote && !_isLeftOrLeaving && reason is! DisconnectReasonRejected) {
       await _cancelUnansweredRing();
     }
+    // After the cancel, which names the ring: nothing answers it from here.
+    _call._stateManager.clearRingId();
 
     // Read before the disconnect moves the phase on and drops the accept. A
     // join still waiting for the ring to be answered has not joined either.

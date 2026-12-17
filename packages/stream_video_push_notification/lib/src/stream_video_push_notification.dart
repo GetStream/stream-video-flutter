@@ -204,6 +204,7 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
     String? callerName,
     bool hasVideo = true,
     Duration? ringTimeout,
+    String? ringId,
   }) {
     return _controller.showIncomingCall(
       uuid: uuid,
@@ -213,6 +214,7 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
       callerName: callerName,
       hasVideo: hasVideo,
       ringTimeout: ringTimeout,
+      ringId: ringId,
     );
   }
 

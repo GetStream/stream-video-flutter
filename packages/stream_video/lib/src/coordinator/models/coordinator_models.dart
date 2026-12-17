@@ -26,6 +26,7 @@ class CoordinatorJoined extends CoordinatorModel {
     required this.duration,
     required this.statsOptions,
     required this.ownCapabilities,
+    this.ringId,
   });
 
   final bool wasCreated;
@@ -40,6 +41,9 @@ class CoordinatorJoined extends CoordinatorModel {
   final StatsOptions statsOptions;
   final List<CallPermission> ownCapabilities;
 
+  /// The id of the ring the join sent, or null when it sent none.
+  final String? ringId;
+
   @override
   List<Object?> get props => [
     wasCreated,
@@ -49,7 +53,25 @@ class CoordinatorJoined extends CoordinatorModel {
     users,
     duration,
     statsOptions,
+    ringId,
   ];
+}
+
+/// What the coordinator answered to a ring request.
+class CoordinatorRingSent extends CoordinatorModel {
+  const CoordinatorRingSent({
+    required this.membersIds,
+    this.ringId,
+  });
+
+  /// The members the ring was sent to.
+  final List<String> membersIds;
+
+  /// The id the server gave the ring, or null when it sent none.
+  final String? ringId;
+
+  @override
+  List<Object?> get props => [membersIds, ringId];
 }
 
 class SfuServerSelected extends CoordinatorModel {

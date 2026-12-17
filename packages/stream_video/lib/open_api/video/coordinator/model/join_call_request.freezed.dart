@@ -49,6 +49,8 @@ mixin _$JoinCallRequest {
             (identical(other.prefer, _this.prefer) ||
                 other.prefer == _this.prefer) &&
             (identical(other.ring, _this.ring) || other.ring == _this.ring) &&
+            (identical(other.ringId, _this.ringId) ||
+                other.ringId == _this.ringId) &&
             (identical(other.unifiedSessionId, _this.unifiedSessionId) ||
                 other.unifiedSessionId == _this.unifiedSessionId) &&
             (identical(other.video, _this.video) ||
@@ -72,6 +74,7 @@ mixin _$JoinCallRequest {
       const DeepCollectionEquality().hash(_this.playbackCapabilities),
       _this.prefer,
       _this.ring,
+      _this.ringId,
       _this.unifiedSessionId,
       _this.video,
     );
@@ -80,6 +83,6 @@ mixin _$JoinCallRequest {
   @override
   String toString() {
     final _this = this as JoinCallRequest;
-    return 'JoinCallRequest(create: ${_this.create}, data: ${_this.data}, e2ee: ${_this.e2ee}, hintHighScaleLivestreamPublisher: ${_this.hintHighScaleLivestreamPublisher}, location: ${_this.location}, membersLimit: ${_this.membersLimit}, migratingFrom: ${_this.migratingFrom}, migratingFromList: ${_this.migratingFromList}, notify: ${_this.notify}, playbackCapabilities: ${_this.playbackCapabilities}, prefer: ${_this.prefer}, ring: ${_this.ring}, unifiedSessionId: ${_this.unifiedSessionId}, video: ${_this.video})';
+    return 'JoinCallRequest(create: ${_this.create}, data: ${_this.data}, e2ee: ${_this.e2ee}, hintHighScaleLivestreamPublisher: ${_this.hintHighScaleLivestreamPublisher}, location: ${_this.location}, membersLimit: ${_this.membersLimit}, migratingFrom: ${_this.migratingFrom}, migratingFromList: ${_this.migratingFromList}, notify: ${_this.notify}, playbackCapabilities: ${_this.playbackCapabilities}, prefer: ${_this.prefer}, ring: ${_this.ring}, ringId: ${_this.ringId}, unifiedSessionId: ${_this.unifiedSessionId}, video: ${_this.video})';
   }
 }

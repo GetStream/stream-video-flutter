@@ -26,6 +26,7 @@ class JoinCallResponse with _$JoinCallResponse {
     this.membership,
     required this.ownCapabilities,
     this.playback,
+    this.ringId,
     required this.statsOptions,
   });
 
@@ -52,6 +53,9 @@ class JoinCallResponse with _$JoinCallResponse {
 
   @JsonKey(name: 'playback')
   final PlaybackResponse? playback;
+
+  @JsonKey(name: 'ring_id')
+  final String? ringId;
 
   @JsonKey(name: 'stats_options')
   final StatsOptions statsOptions;

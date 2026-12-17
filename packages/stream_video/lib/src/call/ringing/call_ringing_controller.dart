@@ -150,7 +150,10 @@ class CallRingingController {
     _acceptReachedServer = false;
     final Result<None> result;
     try {
-      final accepting = _coordinatorClient.acceptCall(cid: state.callCid);
+      final accepting = _coordinatorClient.acceptCall(
+        cid: state.callCid,
+        ringId: state.ringId,
+      );
       // A join that waited for the answer goes on from here, so the server
       // gets the accept before the join.
       sending.complete();
@@ -212,6 +215,7 @@ class CallRingingController {
     final result = await _coordinatorClient.rejectCall(
       cid: state.callCid,
       reason: reason?.value,
+      ringId: state.ringId,
     );
 
     // Always leave the call after rejecting it.

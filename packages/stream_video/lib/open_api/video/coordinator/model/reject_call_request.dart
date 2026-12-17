@@ -19,10 +19,14 @@ part 'reject_call_request.freezed.dart';
 class RejectCallRequest with _$RejectCallRequest {
   const RejectCallRequest({
     this.reason,
+    this.ringId,
   });
 
   @JsonKey(name: 'reason')
   final String? reason;
+
+  @JsonKey(name: 'ring_id')
+  final String? ringId;
 
   Map<String, dynamic> toJson() => _$RejectCallRequestToJson(this);
 

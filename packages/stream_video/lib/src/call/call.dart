@@ -1056,6 +1056,22 @@ class Call {
     _session?.trace(tag, data);
   }
 
+  /// Keeps [ringId] as the id of this call's latest ring, as
+  /// [CallState.ringId]; a null [ringId] keeps the one held.
+  @internal
+  void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
+
+  /// Takes the id of a newer ring of this call from a ring event; a ring
+  /// without one clears the id held.
+  @internal
+  void updateRingIdFromRing(String? ringId) =>
+      _stateManager.updateRingIdFromRing(ringId);
+
+  /// Keeps [ringId] only when this call holds no ring id, for an id from the
+  /// native call screen or a push, which can be older than the one held.
+  @internal
+  void fillRingId(String? ringId) => _stateManager.fillRingId(ringId);
+
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');
     _stateManager.updateCallPreferences(preferences);
@@ -1663,12 +1679,14 @@ class Call {
         custom: custom,
       ),
       onSuccess: (data) {
-        _stateManager.updateFromCallCreatedData(
-          data.data,
-          ringing: ringing,
-          video: video,
-          callConnectOptions: connectOptions,
-        );
+        _stateManager
+          ..updateFromCallCreatedData(
+            data.data,
+            ringing: ringing,
+            video: video,
+            callConnectOptions: connectOptions,
+          )
+          ..updateRingId(data.ringId);
 
         _ringing.startRingStatePollingIfNeeded(data.data.metadata);
         return data.data.metadata;
@@ -1685,12 +1703,17 @@ class Call {
   Future<Result<List<String>>> ring({
     List<String> userIds = const [],
     bool video = false,
-  }) {
-    return _coordinatorClient.ringCall(
+  }) async {
+    final result = await _coordinatorClient.ringCall(
       callCid: callCid,
       membersIds: userIds,
       video: video,
     );
+    if (result case Success(:final data)) {
+      _stateManager.updateRingId(data.ringId);
+      return Result.success(data.membersIds);
+    }
+    return result as Failure;
   }
 
   /// Whether the client was given an audio processor, without which

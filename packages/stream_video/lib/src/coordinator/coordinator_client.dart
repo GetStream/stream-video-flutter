@@ -101,17 +101,28 @@ abstract class CoordinatorClient {
 
     /// The id that ties this join to the call's other sessions and stats.
     String? unifiedSessionId,
+
+    /// The id of the ring this join answers, or null when it answers none.
+    String? ringId,
   });
 
-  Future<Result<List<String>>> ringCall({
+  Future<Result<models.CoordinatorRingSent>> ringCall({
     required StreamCallCid callCid,
     required List<String> membersIds,
     bool? video,
   });
 
-  Future<Result<None>> acceptCall({required StreamCallCid cid});
+  /// Accepts the call. [ringId] names the ring the accept answers; nothing
+  /// is sent for it when null.
+  Future<Result<None>> acceptCall({required StreamCallCid cid, String? ringId});
 
-  Future<Result<None>> rejectCall({required StreamCallCid cid, String? reason});
+  /// Rejects the call for [reason]. [ringId] names the ring the reject
+  /// answers, or is null when it answers none.
+  Future<Result<None>> rejectCall({
+    required StreamCallCid cid,
+    String? reason,
+    String? ringId,
+  });
 
   /// Sends a custom event to the API to notify if we've changed something
   /// in the state of the call.

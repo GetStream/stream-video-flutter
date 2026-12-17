@@ -126,7 +126,10 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
   ) {
     _logWithState('lifecycleCallRinging');
 
-    final newState = state.copyFromMetadata(data.metadata);
+    final ringId = data.ringId;
+    final newState = ringId == null
+        ? state.copyFromMetadata(data.metadata)
+        : state.copyWithRingId(ringId).copyFromMetadata(data.metadata);
 
     state = newState.copyWith(
       status: data.toCallStatus(state: newState),
@@ -137,6 +140,46 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       ),
       callParticipants: data.metadata.toCallParticipants(newState),
     );
+  }
+
+  /// Whether a ring event has set the ring id since it was last cleared. The
+  /// native call screen's id can then be older, so it no longer fills in.
+  bool _ringIdFromRingEvent = false;
+
+  /// Takes the id of a newer ring of the call, from a ring event: it replaces
+  /// the one held, and a ring that carried none clears it, since sending no id
+  /// falls back safely on the server while an older ring's id does not.
+  void updateRingIdFromRing(String? ringId) {
+    _ringIdFromRingEvent = true;
+    if (ringId == state.ringId) return;
+    _logWithState('updateRingIdFromRing', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
+  /// Keeps [ringId], from a response to a request that rang, as the id of the
+  /// call's latest ring. A response without one sent no ring and keeps it.
+  void updateRingId(String? ringId) {
+    if (ringId == null || ringId == state.ringId) return;
+    _logWithState('updateRingId', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
+  /// Keeps [ringId] only when the call holds no ring id and no ring event has
+  /// set one. For an id from the native call screen or a push: Android shows a
+  /// cid once, so its call keeps the first ring's id, while the ring event
+  /// carries the latest, or none when it cleared it.
+  void fillRingId(String? ringId) {
+    if (ringId == null || state.ringId != null || _ringIdFromRingEvent) return;
+    _logWithState('fillRingId', 'ringId: $ringId');
+    state = state.copyWithRingId(ringId);
+  }
+
+  /// Forgets the id of the call's ring, as the call is left.
+  void clearRingId() {
+    _ringIdFromRingEvent = false;
+    if (state.ringId == null) return;
+    _logWithState('clearRingId');
+    state = state.copyWithRingId(null);
   }
 
   void lifecycleCallJoining() {

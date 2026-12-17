@@ -257,6 +257,7 @@ MockCoordinatorClient setupMockCoordinatorClient({
       e2ee: any(named: 'e2ee'),
       enableHlsPlayback: any(named: 'enableHlsPlayback'),
       unifiedSessionId: any(named: 'unifiedSessionId'),
+      ringId: any(named: 'ringId'),
     ),
   ).thenAnswer(
     (_) => Future.value(

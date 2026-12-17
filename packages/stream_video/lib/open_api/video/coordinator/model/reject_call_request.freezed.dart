@@ -21,18 +21,20 @@ mixin _$RejectCallRequest {
         (other.runtimeType == runtimeType &&
             other is RejectCallRequest &&
             (identical(other.reason, _this.reason) ||
-                other.reason == _this.reason));
+                other.reason == _this.reason) &&
+            (identical(other.ringId, _this.ringId) ||
+                other.ringId == _this.ringId));
   }
 
   @override
   int get hashCode {
     final _this = this as RejectCallRequest;
-    return Object.hash(runtimeType, _this.reason);
+    return Object.hash(runtimeType, _this.reason, _this.ringId);
   }
 
   @override
   String toString() {
     final _this = this as RejectCallRequest;
-    return 'RejectCallRequest(reason: ${_this.reason})';
+    return 'RejectCallRequest(reason: ${_this.reason}, ringId: ${_this.ringId})';
   }
 }

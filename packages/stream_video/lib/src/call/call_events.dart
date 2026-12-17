@@ -343,6 +343,7 @@ class StreamCallRingingEvent extends StreamCallEvent {
     required this.sessionId,
     required this.createdAt,
     required this.video,
+    this.ringId,
   });
 
   final bool ringing;
@@ -352,6 +353,9 @@ class StreamCallRingingEvent extends StreamCallEvent {
 
   /// Whether the call is ringing as a video call.
   final bool video;
+
+  /// The id the server gave this ring, or null when the server sent none.
+  final String? ringId;
 
   @Deprecated('Use callCid, ringing and metadata instead.')
   CallRingingData get data => CallRingingData(
@@ -368,6 +372,7 @@ class StreamCallRingingEvent extends StreamCallEvent {
     createdAt,
     metadata,
     video,
+    ringId,
   ];
 }
 

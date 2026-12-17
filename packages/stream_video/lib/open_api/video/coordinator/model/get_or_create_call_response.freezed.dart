@@ -34,7 +34,9 @@ mixin _$GetOrCreateCallResponse {
             const DeepCollectionEquality().equals(
               other.ownCapabilities,
               _this.ownCapabilities,
-            ));
+            ) &&
+            (identical(other.ringId, _this.ringId) ||
+                other.ringId == _this.ringId));
   }
 
   @override
@@ -48,12 +50,13 @@ mixin _$GetOrCreateCallResponse {
       const DeepCollectionEquality().hash(_this.members),
       _this.membership,
       const DeepCollectionEquality().hash(_this.ownCapabilities),
+      _this.ringId,
     );
   }
 
   @override
   String toString() {
     final _this = this as GetOrCreateCallResponse;
-    return 'GetOrCreateCallResponse(call: ${_this.call}, created: ${_this.created}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities})';
+    return 'GetOrCreateCallResponse(call: ${_this.call}, created: ${_this.created}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities}, ringId: ${_this.ringId})';
   }
 }

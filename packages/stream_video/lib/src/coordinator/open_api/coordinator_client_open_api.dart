@@ -706,6 +706,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
         onSuccess: (data) => Result.success(
           CallReceivedOrCreatedData(
             wasCreated: data.created,
+            ringId: data.ringId,
             data: CallCreatedData(
               callCid: callCid,
               metadata: data.call.toCallMetadata(
@@ -767,13 +768,15 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     bool? e2ee,
     bool enableHlsPlayback = false,
     String? unifiedSessionId,
+    String? ringId,
   }) async {
     try {
       _logger.d(
         () =>
             '[joinCall] cid: $callCid'
             ', ringing: $ringing, create: $create , migratingFrom: $migratingFrom'
-            ', video: $video, enableHlsPlayback: $enableHlsPlayback',
+            ', video: $video, enableHlsPlayback: $enableHlsPlayback'
+            ', ringId: $ringId',
       );
       final location = await _locationService.getLocation();
       _logger.v(() => '[joinCall] location: $location');
@@ -795,6 +798,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
               ? const [open.JoinCallRequestPlaybackCapabilities.hls]
               : null,
           unifiedSessionId: unifiedSessionId,
+          ringId: ringId,
         ),
       );
 
@@ -823,6 +827,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
             ownCapabilities: data.ownCapabilities
                 .map(CallPermission.fromAlias)
                 .toList(),
+            ringId: data.ringId,
           ),
         ),
         onFailure: (error, stackTrace) => Result.failure(
@@ -837,7 +842,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   }
 
   @override
-  Future<Result<List<String>>> ringCall({
+  Future<Result<CoordinatorRingSent>> ringCall({
     required StreamCallCid callCid,
     required List<String> membersIds,
     bool? video,
@@ -859,8 +864,10 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
 
       _logger.v(() => '[ringCall] completed: $result');
 
-      return result.fold<Result<List<String>>>(
-        onSuccess: (data) => Result.success(data.membersIds),
+      return result.fold<Result<CoordinatorRingSent>>(
+        onSuccess: (data) => Result.success(
+          CoordinatorRingSent(membersIds: data.membersIds, ringId: data.ringId),
+        ),
         onFailure: (error, stackTrace) => Result.failure(
           StreamVideoExceptions.compose(error, stackTrace),
           stackTrace,
@@ -1783,11 +1790,16 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   @override
   Future<Result<None>> acceptCall({
     required StreamCallCid cid,
+    String? ringId,
   }) async {
     try {
+      _logger.d(() => '[acceptCall] cid: $cid, ringId: $ringId');
       final result = await _defaultApi.acceptCall(
         type: cid.type.value,
         id: cid.id,
+        acceptCallRequest: ringId == null
+            ? null
+            : open.AcceptCallRequest(ringId: ringId),
       );
 
       return result.fold<Result<None>>(
@@ -1809,13 +1821,18 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   Future<Result<None>> rejectCall({
     required StreamCallCid cid,
     String? reason,
+    String? ringId,
   }) async {
     try {
+      _logger.d(
+        () => '[rejectCall] cid: $cid, reason: $reason, ringId: $ringId',
+      );
       final result = await _defaultApi.rejectCall(
         type: cid.type.value,
         id: cid.id,
         rejectCallRequest: open.RejectCallRequest(
           reason: reason,
+          ringId: ringId,
         ),
       );
 

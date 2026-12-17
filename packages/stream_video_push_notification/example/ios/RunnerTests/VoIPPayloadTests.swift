@@ -35,6 +35,24 @@ final class VoIPPayloadTests: XCTestCase {
         XCTAssertEqual(data.extra["callCid"] as? String, "default:ada")
     }
 
+    func testTheRingIdIsKeptNextToTheCallCid() {
+        var payload = self.payload
+        payload["ring_id"] = "ring-1"
+
+        let data = callData(payload)
+
+        XCTAssertEqual(data.extra["callCid"] as? String, "default:ada")
+        XCTAssertEqual(data.extra["ringId"] as? String, "ring-1")
+    }
+
+    func testAPushWithoutARingIdKeepsNone() {
+        XCTAssertNil(callData(payload).extra["ringId"])
+
+        var empty = payload
+        empty["ring_id"] = ""
+        XCTAssertNil(callData(empty).extra["ringId"])
+    }
+
     func testAnEmptyCallDisplayNameFallsBackToTheCreatorName() {
         var payload = self.payload
         payload["call_display_name"] = ""

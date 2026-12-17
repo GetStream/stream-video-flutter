@@ -175,4 +175,38 @@ void main() {
     expect(stateManager.callState, same(before));
     expect(calls, isEmpty);
   });
+
+  group('a ring', () {
+    StreamCallRingingEvent ring({String? ringId}) => StreamCallRingingEvent(
+      cid,
+      ringing: true,
+      metadata: SampleCallData.defaultCallMetadata,
+      sessionId: 'session-id',
+      createdAt: DateTime.now(),
+      video: false,
+      ringId: ringId,
+    );
+
+    setUp(() => setUpRouter(CallStatus.incoming()));
+
+    test('keeps its ring id', () async {
+      await router.route(ring(ringId: 'ring-1'));
+
+      expect(stateManager.callState.ringId, 'ring-1');
+    });
+
+    test('a newer ring replaces the ring id', () async {
+      await router.route(ring(ringId: 'ring-1'));
+      await router.route(ring(ringId: 'ring-2'));
+
+      expect(stateManager.callState.ringId, 'ring-2');
+    });
+
+    test('a newer ring without a ring id clears the one held', () async {
+      await router.route(ring(ringId: 'ring-1'));
+      await router.route(ring());
+
+      expect(stateManager.callState.ringId, isNull);
+    });
+  });
 }

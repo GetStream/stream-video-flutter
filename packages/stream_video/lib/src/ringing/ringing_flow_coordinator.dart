@@ -105,11 +105,14 @@ abstract interface class RingingFlowCoordinator {
   /// the same ringing flow is reused, with [preferences] applied to it.
   ///
   /// Pass [metadata] when the caller already fetched the call state to avoid
-  /// requesting it a second time.
+  /// requesting it a second time. [ringId] is the id of the ring the native
+  /// call UI shows; it becomes the call's `CallState.ringId` when the call
+  /// holds none, since a ring event can carry a newer one.
   Future<Result<Call>> consumeIncomingCall({
     required String uuid,
     required String cid,
     CallPreferences? preferences,
     CallMetadata? metadata,
+    String? ringId,
   });
 }

@@ -1,6 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
-import 'package:stream_video/stream_video.dart' show StreamVideoOptions;
+import 'package:stream_video/stream_video.dart'
+    show CallData, StreamVideoOptions;
 
 import '../stream_video_push_notification.dart';
 import 'stream_video_push_configuration.dart';
@@ -38,7 +39,8 @@ class StreamVideoPushParams {
 
   /// The params for one call: [configuration]'s defaults with the call's own
   /// fields on top. The avatar goes into the Android params; without them it
-  /// is dropped. [ringTimeout] becomes [duration].
+  /// is dropped. [ringTimeout] becomes [duration]. [ringId] goes into [extra]
+  /// next to the cid, which the native call reports back with its events.
   @internal
   factory StreamVideoPushParams.forCall(
     StreamVideoPushConfiguration configuration, {
@@ -49,6 +51,7 @@ class StreamVideoPushParams {
     String? callerName,
     bool hasVideo = true,
     Duration? ringTimeout,
+    String? ringId,
   }) {
     final fromConfiguration = StreamVideoPushParams.fromPushConfiguration(
       configuration,
@@ -59,7 +62,10 @@ class StreamVideoPushParams {
       callerName: callerName,
       type: hasVideo ? 1 : 0,
       duration: ringTimeout?.inMilliseconds,
-      extra: {'callCid': callCid},
+      extra: {
+        'callCid': callCid,
+        if (ringId != null) CallData.ringIdExtraKey: ringId,
+      },
       android: fromConfiguration.android?.copyWith(avatar: avatar),
     );
   }
