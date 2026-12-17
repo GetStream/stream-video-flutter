@@ -33,6 +33,9 @@ final class ThermalStatusHandler: NSObject, FlutterStreamHandler {
         eventSink events: @escaping FlutterEventSink
     ) -> FlutterError? {
         sink = events
+        if let name = Self.thermalStatusName(ProcessInfo.processInfo.thermalState) {
+            events(name)
+        }
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(thermalStateDidChange),

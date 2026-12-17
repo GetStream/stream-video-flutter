@@ -142,13 +142,12 @@ void main() {
     test(
       'reports thermal status changes, starting with the current one',
       () async {
-        mockChannel(thermalChannel, (_) => 'light');
         messenger.setMockStreamHandler(
           thermalEvents,
           MockStreamHandler.inline(
             onListen: (_, sink) {
               sink
-                // Android repeats the current status when listening starts.
+                // The current status, sent when listening starts.
                 ..success('light')
                 ..success('severe')
                 ..success('overheating')
@@ -166,23 +165,6 @@ void main() {
         ]);
       },
     );
-
-    test('reports only changes while the current status is unknown', () async {
-      mockChannel(thermalChannel, (_) => null);
-      messenger.setMockStreamHandler(
-        thermalEvents,
-        MockStreamHandler.inline(
-          onListen: (_, sink) => sink
-            ..success('moderate')
-            ..endOfStream(),
-        ),
-      );
-      final platform = FlutterVideoPlatform();
-
-      expect(await platform.thermalStatusChanges().toList(), [
-        DeviceThermalStatus.moderate,
-      ]);
-    });
 
     test('reads only the battery on macOS', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.macOS;

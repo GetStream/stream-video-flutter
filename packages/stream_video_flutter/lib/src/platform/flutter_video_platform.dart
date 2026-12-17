@@ -102,21 +102,15 @@ final class FlutterVideoPlatform extends StreamVideoPlatform {
     return _thermalStatusByName[name];
   }
 
-  // Android reports the current status again when the listener is added.
+  // Both platforms send the current status first when listening starts.
   @override
-  Stream<DeviceThermalStatus> thermalStatusChanges() =>
-      _thermalStatuses().distinct();
-
-  Stream<DeviceThermalStatus> _thermalStatuses() async* {
-    if (!_readsThermal) return;
-
-    final current = await thermalStatus();
-    if (current != null) yield current;
-
-    await for (final name in _thermalEvents.receiveBroadcastStream()) {
-      final status = _thermalStatusByName[name];
-      if (status != null) yield status;
-    }
+  Stream<DeviceThermalStatus> thermalStatusChanges() {
+    if (!_readsThermal) return const Stream.empty();
+    return _thermalEvents
+        .receiveBroadcastStream()
+        .map((name) => _thermalStatusByName[name])
+        .where((status) => status != null)
+        .cast();
   }
 
   static final _thermalStatusByName = DeviceThermalStatus.values.asNameMap();

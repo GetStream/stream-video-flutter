@@ -22,7 +22,7 @@ internal class ThermalStatusHandler(
 ) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
     private val powerManager =
-        context.applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
     private val methodChannel = MethodChannel(messenger, METHOD_CHANNEL)
     private val eventChannel = EventChannel(messenger, EVENT_CHANNEL)
@@ -59,15 +59,13 @@ internal class ThermalStatusHandler(
 
     private fun currentStatus(): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        val powerManager = powerManager ?: return null
         return thermalStatusName(powerManager.currentThermalStatus)
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun addListener(events: EventChannel.EventSink) {
-        val powerManager = powerManager ?: return
-        removeListener()
-        // Called on the main thread, where the event sink has to be used.
+        // Called with the current status when added, then on each change, on
+        // the main thread, where the event sink has to be used.
         val listener = PowerManager.OnThermalStatusChangedListener { status ->
             thermalStatusName(status)?.let(events::success)
         }
@@ -78,7 +76,7 @@ internal class ThermalStatusHandler(
     private fun removeListener() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val listener = listener as? PowerManager.OnThermalStatusChangedListener ?: return
-        powerManager?.removeThermalStatusListener(listener)
+        powerManager.removeThermalStatusListener(listener)
         this.listener = null
     }
 
