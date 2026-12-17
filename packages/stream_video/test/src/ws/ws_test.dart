@@ -85,6 +85,131 @@ void main() {
 
     expect(receivedMessage, 'test');
   });
+
+  group('one socket at a time', () {
+    late List<WebSocketSink> sinks;
+    late List<StreamController<String>> servers;
+
+    Future<WebSocketChannel> newChannelProvider(
+      Uri uri, {
+      Iterable<String>? protocols,
+    }) async {
+      final server = StreamController<String>();
+      final channel = MockWebSocketChannel();
+      final sink = MockWebSocketSink();
+      when(() => channel.stream).thenAnswer((_) => server.stream);
+      when(() => channel.sink).thenReturn(sink);
+      when(() => channel.closeCode).thenReturn(1006);
+      when(() => channel.closeReason).thenReturn(null);
+      when(() => sink.close(any(), any())).thenAnswer((_) async {});
+      servers.add(server);
+      sinks.add(sink);
+      return channel;
+    }
+
+    setUp(() {
+      sinks = [];
+      servers = [];
+    });
+
+    test('connect closes the previous socket', () async {
+      final closes = <int?>[];
+      webSocket = TestWebSocket(
+        'ws://<local-ip>:8800',
+        webSocketChannelConnector: newChannelProvider,
+        onCloseCallback: (code, _) => closes.add(code),
+      );
+
+      await webSocket.connect();
+      await webSocket.connect();
+
+      verify(
+        () => sinks[0].close(StreamWebSocketCloseCode.disposeOldSocket.value),
+      ).called(1);
+      verifyNever(() => sinks[1].close(any(), any()));
+
+      // The replaced socket no longer reports to the socket.
+      await servers[0].close();
+      await Future<void>.delayed(Duration.zero);
+      expect(closes, isEmpty);
+
+      await webSocket.disconnect();
+      verify(() => sinks[1].close(any(), any())).called(1);
+    });
+
+    test('a socket opened after disconnect is closed', () async {
+      final opening = Completer<void>();
+      webSocket = TestWebSocket(
+        'ws://<local-ip>:8800',
+        webSocketChannelConnector: (uri, {protocols}) async {
+          await opening.future;
+          return newChannelProvider(uri, protocols: protocols);
+        },
+      );
+
+      final connecting = webSocket.connect();
+      await webSocket.disconnect();
+      opening.complete();
+
+      expect(await connecting, isA<Failure>());
+      verify(
+        () => sinks.single.close(StreamWebSocketCloseCode.normalClosure.value),
+      ).called(1);
+    });
+
+    test('a connect after disconnect keeps the socket being opened', () async {
+      final opening = Completer<void>();
+      webSocket = TestWebSocket(
+        'ws://<local-ip>:8800',
+        webSocketChannelConnector: (uri, {protocols}) async {
+          await opening.future;
+          return newChannelProvider(uri, protocols: protocols);
+        },
+      );
+
+      final connecting = webSocket.connect();
+      await webSocket.disconnect();
+      // Finds the first connect in progress and relies on it.
+      await webSocket.connect();
+      opening.complete();
+
+      expect(await connecting, isA<Success<None>>());
+      verifyNever(() => sinks.single.close(any(), any()));
+    });
+
+    test('a connect while disconnect is closing keeps its socket', () async {
+      final closes = <int?>[];
+      webSocket = TestWebSocket(
+        'ws://<local-ip>:8800',
+        webSocketChannelConnector: newChannelProvider,
+        onCloseCallback: (code, _) => closes.add(code),
+      );
+      await webSocket.connect();
+      final closing = Completer<void>();
+      when(() => sinks[0].close(any(), any())).thenAnswer(
+        (_) => closing.future,
+      );
+
+      final disconnecting = webSocket.disconnect();
+      await webSocket.connect();
+      // The old socket finishes closing after the new one is open, and
+      // doesn't report to it.
+      await servers[0].close();
+      await Future<void>.delayed(Duration.zero);
+      closing.complete();
+      await disconnecting;
+      expect(closes, isEmpty);
+
+      verifyNever(() => sinks[1].close(any(), any()));
+      webSocket.send('still here');
+      verify(() => sinks[1].add('still here')).called(1);
+
+      // The current socket closing still does.
+      await servers[1].close();
+      await Future<void>.delayed(Duration.zero);
+      expect(closes, [1006]);
+    });
+  });
 }
 
 class TestWebSocket extends StreamWebSocket {
