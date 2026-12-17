@@ -1,5 +1,9 @@
 ## Upcoming
 
+### 🔄 Changed
+
+- Removed the unused `permission_handler` dependency. Apps that import it must add it to their own `pubspec.yaml`.
+
 ### 🐞 Fixed
 
 - `LivestreamPlayer` no longer lists the call's recordings again each time its ended view rebuilds.
