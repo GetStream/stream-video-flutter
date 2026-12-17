@@ -74,8 +74,7 @@ class LivestreamInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final streamVideoTheme = StreamVideoTheme.of(context);
-    final theme = streamVideoTheme.livestreamTheme;
+    final theme = StreamLivestreamTheme.of(context);
     final colorTheme = StreamVideoTheme.of(context).colorTheme;
     final translations = context.translations;
 
