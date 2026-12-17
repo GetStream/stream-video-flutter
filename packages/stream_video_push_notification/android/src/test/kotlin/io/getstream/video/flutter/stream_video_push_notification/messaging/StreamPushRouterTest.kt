@@ -34,7 +34,6 @@ class StreamPushRouterTest {
     private val claims = PushClaims(Handler(Looper.getMainLooper()), { 0L }, waitTimeoutMs = 1_000)
     private val enqueued = mutableListOf<Map<String, String>>()
     private val enqueuedClaims = mutableListOf<Long?>()
-    private var foreground = false
 
     private class FakeTarget(override var isReady: Boolean) : ForegroundPushTarget {
         val pushes = mutableListOf<Map<String, String>>()
@@ -61,7 +60,6 @@ class StreamPushRouterTest {
             enqueued += data
             enqueuedClaims += claim
         }
-        StreamPushRouter.isForeground = { foreground }
     }
 
     @After
@@ -93,7 +91,7 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `in the background a push goes to the background engine, claimed`() {
+    fun `with no engine attached to the app's activity a push goes to the background engine, claimed`() {
         assertTrue(StreamPushRouter.handle(context, ring))
 
         assertEquals(listOf(ring), enqueued)
@@ -101,8 +99,7 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `in the foreground a push goes to the ready engine, and its answer settles the claim`() {
-        foreground = true
+    fun `a push goes to the engine attached to the app's activity, in the background too, and its answer settles the claim`() {
         val idle = FakeTarget(isReady = false)
         val ready = FakeTarget(isReady = true)
         ForegroundPushTargets.add(ready)
@@ -119,8 +116,7 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `a foreground engine that does not take the push hands it to the background engine, still claimed`() {
-        foreground = true
+    fun `an app engine that does not take the push hands it to the background engine, still claimed`() {
         val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
 
         StreamPushRouter.handle(context, ring)
@@ -132,8 +128,7 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `a push the foreground Dart failed on is settled as not handled, not run again`() {
-        foreground = true
+    fun `a push the app's Dart failed on is settled as not handled, not run again`() {
         val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
 
         StreamPushRouter.handle(context, ring)
@@ -144,13 +139,12 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `a foreground engine that never answers hands the push to the background engine in time`() {
-        foreground = true
+    fun `an app engine that never answers hands the push to the background engine in time`() {
         val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
 
         StreamPushRouter.handle(context, ring)
         shadowOf(Looper.getMainLooper())
-            .idleFor(Duration.ofMillis(StreamPushRouter.FOREGROUND_TIMEOUT_MS - 1))
+            .idleFor(Duration.ofMillis(StreamPushRouter.APP_ENGINE_TIMEOUT_MS - 1))
         assertTrue(enqueued.isEmpty())
 
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1))
@@ -163,14 +157,13 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `a foreground engine that answers in time cancels the fallback`() {
-        foreground = true
+    fun `an app engine that answers in time cancels the fallback`() {
         val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
 
         StreamPushRouter.handle(context, ring)
         ready.answers.single()(Result.success(true))
         shadowOf(Looper.getMainLooper())
-            .idleFor(Duration.ofMillis(StreamPushRouter.FOREGROUND_TIMEOUT_MS))
+            .idleFor(Duration.ofMillis(StreamPushRouter.APP_ENGINE_TIMEOUT_MS))
 
         assertTrue(enqueued.isEmpty())
         assertEquals(PushClaims.State.HANDLED, claimOf())
@@ -195,8 +188,7 @@ class StreamPushRouterTest {
     }
 
     @Test
-    fun `in the foreground with no ready engine a push goes to the background engine`() {
-        foreground = true
+    fun `with only engines not attached to an activity a push goes to the background engine`() {
         ForegroundPushTargets.add(FakeTarget(isReady = false))
 
         StreamPushRouter.handle(context, ring)
