@@ -27,23 +27,29 @@ class ProductVideoApi {
   /// * [String] type (required):
   ///
   /// * [String] id (required):
+  ///
+  /// * [AcceptCallRequest] acceptCallRequest:
   Future<Response> acceptCallWithHttpInfo(
     String type,
-    String id,
-  ) async {
+    String id, {
+    AcceptCallRequest? acceptCallRequest,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/video/call/{type}/{id}/accept'
         .replaceAll('{type}', type)
         .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
-    Object? postBody;
+    Object? postBody = acceptCallRequest;
 
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    const contentTypes = <String>[];
+    // MANUAL_EDIT: without a ring id the accept is sent as before, with no body and no JSON type.
+    final contentTypes = <String>[
+      if (acceptCallRequest != null) 'application/json',
+    ];
 
     return apiClient.invokeAPI(
       path,
@@ -65,13 +71,17 @@ class ProductVideoApi {
   /// * [String] type (required):
   ///
   /// * [String] id (required):
+  ///
+  /// * [AcceptCallRequest] acceptCallRequest:
   Future<AcceptCallResponse?> acceptCall(
     String type,
-    String id,
-  ) async {
+    String id, {
+    AcceptCallRequest? acceptCallRequest,
+  }) async {
     final response = await acceptCallWithHttpInfo(
       type,
       id,
+      acceptCallRequest: acceptCallRequest,
     );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));

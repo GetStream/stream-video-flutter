@@ -322,12 +322,16 @@ class StreamCallRingingEvent extends StreamCallEvent {
     required this.metadata,
     required this.sessionId,
     required this.createdAt,
+    this.ringId,
   });
 
   final bool ringing;
   final CallMetadata metadata;
   final String sessionId;
   final DateTime createdAt;
+
+  /// The id the server gave this ring, or null when it sent none.
+  final String? ringId;
 
   @override
   List<Object?> get props => [
@@ -336,6 +340,7 @@ class StreamCallRingingEvent extends StreamCallEvent {
     sessionId,
     createdAt,
     metadata,
+    ringId,
   ];
 }
 
@@ -1670,6 +1675,7 @@ extension CoordinatorCallEventX on CoordinatorCallEvent {
         metadata: event.metadata,
         sessionId: event.sessionId,
         createdAt: event.createdAt,
+        ringId: event.ringId,
       ),
       final CoordinatorCallUpdatedEvent event => StreamCallUpdatedEvent(
         event.callCid,

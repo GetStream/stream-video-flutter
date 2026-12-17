@@ -632,7 +632,8 @@ class StreamVideo extends Disposable {
       // we want to use the same Call instance.
       if (state.outgoingCall.valueOrNull?.callCid.value ==
           event.data.callCid.value) {
-        _state.incomingCall.value = state.outgoingCall.valueOrNull;
+        _state.incomingCall.value = state.outgoingCall.valueOrNull
+          ?..updateRingIdFromRing(event.ringId);
         return;
       }
 
@@ -648,7 +649,8 @@ class StreamVideo extends Disposable {
         _logger.v(
           () => '[onCoordinatorEvent] reusing consumed call: ${event.data}',
         );
-        _state.incomingCall.value = consumedCall;
+        _state.incomingCall.value = consumedCall
+          ..updateRingIdFromRing(event.ringId);
         return;
       }
 

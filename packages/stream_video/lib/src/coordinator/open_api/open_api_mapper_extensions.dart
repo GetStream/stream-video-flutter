@@ -53,6 +53,7 @@ extension WebsocketEventMapperExt on OpenApiEvent {
             callCid: StreamCallCid(cid: call.cid),
             ringing: true,
             metadata: call.toCallMetadata(members: event.members),
+            ringId: event.ringId,
           ),
           video: event.video,
           sessionId: event.sessionId,

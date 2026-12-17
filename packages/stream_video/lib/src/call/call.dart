@@ -981,6 +981,7 @@ class Call {
       case StreamCallLiveStartedEvent _:
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallRingingEvent _:
+        _stateManager.updateRingIdFromRing(event.ringId);
         return _stateManager.callMetadataChanged(event.metadata);
       case StreamCallMissedEvent _:
         return _stateManager.callMetadataChanged(event.metadata);
@@ -1113,6 +1114,17 @@ class Call {
   void traceSessionLog(String tag, dynamic data) {
     _session?.trace(tag, data);
   }
+
+  /// Keeps [ringId] as the id of this call's latest ring, as
+  /// [CallState.ringId]; a null [ringId] keeps the one held.
+  @internal
+  void updateRingId(String? ringId) => _stateManager.updateRingId(ringId);
+
+  /// Takes the id of a newer ring of this call from a ring event; a ring
+  /// without one clears the id held.
+  @internal
+  void updateRingIdFromRing(String? ringId) =>
+      _stateManager.updateRingIdFromRing(ringId);
 
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');
@@ -1251,7 +1263,10 @@ class Call {
     _stateManager.lifecycleCallAccepted();
     _streamVideo.markCallAcceptedOnThisDevice(callCid, this);
 
-    final result = await _coordinatorClient.acceptCall(cid: state.callCid);
+    final result = await _coordinatorClient.acceptCall(
+      cid: state.callCid,
+      ringId: state.ringId,
+    );
     if (result is Failure) {
       // Revert the optimistic acceptance so the user can retry or reject.
       _stateManager.lifecycleCallAccepted(accepted: false);
@@ -1270,6 +1285,7 @@ class Call {
     final result = await _coordinatorClient.rejectCall(
       cid: state.callCid,
       reason: reason?.value,
+      ringId: state.ringId,
     );
 
     // Always leave the call after rejecting it.
@@ -2174,6 +2190,7 @@ class Call {
       membersLimit: membersLimit,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
       e2ee: _e2eeManager != null,
+      ringId: state.value.ringId,
     );
 
     if (joinResult is! Success<CoordinatorJoined>) {
@@ -2185,6 +2202,11 @@ class Call {
       );
       _logger.e(() => '[joinCall] join failed: $joinResult');
       return failure;
+    }
+
+    // A leave during the request has cleared the ring id: keep it cleared.
+    if (!_callLifecycleCompleter.isCompleted) {
+      _stateManager.updateRingId(joinResult.data.ringId);
     }
 
     // Server call_session_id is now known; stamp it on subsequent stages.
@@ -3153,6 +3175,9 @@ class Call {
   Future<void> _clear(String src) async {
     _logger.d(() => '[clear] src: $src');
 
+    // Left or ended: nothing answers the call's ring from here.
+    _stateManager.clearRingId();
+
     for (final timer in [
       ..._reactionTimers.values,
       ..._captionsTimers.values,
@@ -3867,11 +3892,13 @@ class Call {
         custom: custom,
       ),
       onSuccess: (data) {
-        _stateManager.updateFromCallCreatedData(
-          data.data,
-          ringing: ringing,
-          callConnectOptions: connectOptions,
-        );
+        _stateManager
+          ..updateFromCallCreatedData(
+            data.data,
+            ringing: ringing,
+            callConnectOptions: connectOptions,
+          )
+          ..updateRingId(data.ringId);
 
         return data.data.metadata;
       },
@@ -3887,12 +3914,17 @@ class Call {
   Future<Result<List<String>>> ring({
     List<String> userIds = const [],
     bool video = false,
-  }) {
-    return _coordinatorClient.ringCall(
+  }) async {
+    final result = await _coordinatorClient.ringCall(
       callCid: callCid,
       membersIds: userIds,
       video: video,
     );
+    if (result case Success(:final data)) {
+      _stateManager.updateRingId(data.ringId);
+      return Result.success(data.membersIds);
+    }
+    return result as Failure;
   }
 
   /// Returns true if the current user has the [CallPermission] supplied.

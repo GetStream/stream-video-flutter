@@ -141,6 +141,7 @@ class CallState extends Equatable {
     required this.isAudioSuspended,
     required this.isWebAudioPlaybackBlocked,
     required this.isE2eeEnabled,
+    this.ringId,
   });
 
   final CallPreferences preferences;
@@ -148,6 +149,11 @@ class CallState extends Equatable {
   final StreamCallCid callCid;
   final CallUser createdByUser;
   final bool isRingingFlow;
+
+  /// The id the server gave the latest ring of this call, sent back on the
+  /// call's accept, reject and join. Null when the call knows of no ring, and
+  /// once the call is left.
+  final String? ringId;
   final String sessionId;
   final CallStatus status;
   final CallSettings settings;
@@ -309,6 +315,7 @@ class CallState extends Equatable {
       callCid: callCid ?? this.callCid,
       createdByUser: createdByUser ?? this.createdByUser,
       isRingingFlow: isRingingFlow ?? this.isRingingFlow,
+      ringId: ringId,
       sessionId: sessionId ?? this.sessionId,
       status: status ?? this.status,
       isRecording: isRecording ?? this.isRecording,
@@ -351,6 +358,56 @@ class CallState extends Equatable {
       isWebAudioPlaybackBlocked:
           isWebAudioPlaybackBlocked ?? this.isWebAudioPlaybackBlocked,
       isE2eeEnabled: isE2eeEnabled ?? this.isE2eeEnabled,
+    );
+  }
+
+  /// A copy with [ringId] as the ring id, which may be null: [copyWith]
+  /// keeps the held one for a null.
+  @internal
+  CallState copyWithRingId(String? ringId) {
+    return CallState._(
+      preferences: preferences,
+      currentUserId: currentUserId,
+      callCid: callCid,
+      createdByUser: createdByUser,
+      isRingingFlow: isRingingFlow,
+      sessionId: sessionId,
+      status: status,
+      isRecording: isRecording,
+      isBroadcasting: isBroadcasting,
+      isTranscribing: isTranscribing,
+      isCaptioning: isCaptioning,
+      isBackstage: isBackstage,
+      isAudioProcessing: isAudioProcessing,
+      audioBitrateProfile: audioBitrateProfile,
+      settings: settings,
+      egress: egress,
+      rtmpIngress: rtmpIngress,
+      ownCapabilities: ownCapabilities,
+      callParticipants: callParticipants,
+      callMembers: callMembers,
+      capabilitiesByRole: capabilitiesByRole,
+      videoInputDevice: videoInputDevice,
+      audioInputDevice: audioInputDevice,
+      audioOutputDevice: audioOutputDevice,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      startsAt: startsAt,
+      endedAt: endedAt,
+      startedAt: startedAt,
+      liveStartedAt: liveStartedAt,
+      liveEndedAt: liveEndedAt,
+      timerEndsAt: timerEndsAt,
+      blockedUserIds: blockedUserIds,
+      participantCount: participantCount,
+      anonymousParticipantCount: anonymousParticipantCount,
+      iOSMultitaskingCameraAccessEnabled: iOSMultitaskingCameraAccessEnabled,
+      custom: custom,
+      isVideoModerated: isVideoModerated,
+      isAudioSuspended: isAudioSuspended,
+      isWebAudioPlaybackBlocked: isWebAudioPlaybackBlocked,
+      isE2eeEnabled: isE2eeEnabled,
+      ringId: ringId,
     );
   }
 
@@ -450,13 +507,15 @@ class CallState extends Equatable {
     isAudioSuspended,
     isWebAudioPlaybackBlocked,
     isE2eeEnabled,
+    ringId,
   ];
 
   @override
   String toString() {
     return 'CallState(status: $status, currentUserId: $currentUserId,'
         ' callCid: $callCid, createdByUser: $createdByUser,'
-        ' sessionId: $sessionId, isRecording: $isRecording,'
+        ' sessionId: $sessionId, ringId: $ringId,'
+        ' isRecording: $isRecording,'
         ' isVideoModerated: $isVideoModerated,'
         ' isAudioSuspended: $isAudioSuspended,'
         ' isWebAudioPlaybackBlocked: $isWebAudioPlaybackBlocked,'

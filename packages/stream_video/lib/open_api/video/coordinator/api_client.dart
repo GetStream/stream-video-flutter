@@ -231,6 +231,8 @@ class ApiClient {
           return value is DateTime ? value : DateTime.tryParse(value);
         case 'APIError':
           return APIError.fromJson(value);
+        case 'AcceptCallRequest':
+          return AcceptCallRequest.fromJson(value);
         case 'AcceptCallResponse':
           return AcceptCallResponse.fromJson(value);
         case 'AppEventResponse':

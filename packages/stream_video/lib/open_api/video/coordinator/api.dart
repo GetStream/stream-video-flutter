@@ -31,6 +31,7 @@ part 'auth/http_bearer_auth.dart';
 part 'api/product_video_api.dart';
 
 part 'model/api_error.dart';
+part 'model/accept_call_request.dart';
 part 'model/accept_call_response.dart';
 part 'model/app_event_response.dart';
 part 'model/app_updated_event.dart';

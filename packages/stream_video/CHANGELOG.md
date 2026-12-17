@@ -1,5 +1,13 @@
 ## Upcoming
 
+### ✅ Added
+
+- `CallState.ringId` holds the id of the call's latest ring, from the `call.ring` event and the responses to `Call.ring` and `Call.getOrCreate(ringing: true)` and the join. A newer `call.ring` event without an id clears it, so the call never names an older ring; the server then falls back to the user's newest pending ring. The call sends it on its accept, reject and join, so the server knows which ring they answer, and forgets it once the call is left. A call that knows of no ring sends what it sent before.
+
+### 🔄 Changed
+
+- `CoordinatorClient.ringCall` returns a `CoordinatorRingSent`, with the members rung and the ring's id, instead of the list of members; `acceptCall`, `rejectCall` and `joinCall` take an optional `ringId`. Only a class that implements `CoordinatorClient` has to change; `Call.ring` still returns the members rung.
+
 ### 🐞 Fixed
 
 - The coordinator WebSocket no longer reconnects forever when the server refuses a static token (for example an expired one). It now stays disconnected until the next `connect()`. To refresh expired tokens, use a token loader.
