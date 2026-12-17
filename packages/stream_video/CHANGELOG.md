@@ -7,6 +7,7 @@
 - The first coordinator connect now sends the full device and app info in the `X-Stream-Client` header.
 - The coordinator WebSocket no longer leaves connections open after a connection error, and `disconnect()` now stops a pending reconnect.
 - The coordinator WebSocket now reconnects after a dropped connection when it was reopened after `closeConnection()`.
+- A call now reconnects about 30 seconds sooner after a network outage longer than the fast-reconnect deadline.
 
 ## 1.8.0
 
