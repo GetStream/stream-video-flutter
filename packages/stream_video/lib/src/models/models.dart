@@ -24,6 +24,7 @@ export 'guest_created_data.dart';
 export 'moderation_blur_config.dart';
 export 'multi_call_audio_policy.dart';
 export 'participants_throttle.dart';
+export 'playback_type.dart';
 export 'push_device.dart';
 export 'push_provider.dart';
 export 'queried_calls.dart';

@@ -13,33 +13,70 @@ part of openapi.api;
 class StatsOptions {
   /// Returns a new [StatsOptions] instance.
   StatsOptions({
+    this.enableHlsStats,
     required this.enableRtcStats,
+    this.reportingHlsIntervalMs,
     required this.reportingIntervalMs,
   });
 
+  /// Whether to send HLS stats reports when playing the call over HLS (beta)
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? enableHlsStats;
+
+  /// Whether to send WebRTC stats reports
   bool enableRtcStats;
 
+  /// How often to send HLS stats reports when playing the call over HLS, in milliseconds (beta)
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? reportingHlsIntervalMs;
+
+  /// How often to send WebRTC stats reports, in milliseconds
   int reportingIntervalMs;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is StatsOptions &&
+          other.enableHlsStats == enableHlsStats &&
           other.enableRtcStats == enableRtcStats &&
+          other.reportingHlsIntervalMs == reportingHlsIntervalMs &&
           other.reportingIntervalMs == reportingIntervalMs;
 
   @override
   int get hashCode =>
       // ignore: unnecessary_parenthesis
-      (enableRtcStats.hashCode) + (reportingIntervalMs.hashCode);
+      (enableHlsStats == null ? 0 : enableHlsStats!.hashCode) +
+      (enableRtcStats.hashCode) +
+      (reportingHlsIntervalMs == null ? 0 : reportingHlsIntervalMs!.hashCode) +
+      (reportingIntervalMs.hashCode);
 
   @override
   String toString() =>
-      'StatsOptions[enableRtcStats=$enableRtcStats, reportingIntervalMs=$reportingIntervalMs]';
+      'StatsOptions[enableHlsStats=$enableHlsStats, enableRtcStats=$enableRtcStats, reportingHlsIntervalMs=$reportingHlsIntervalMs, reportingIntervalMs=$reportingIntervalMs]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
+    if (this.enableHlsStats != null) {
+      json[r'enable_hls_stats'] = this.enableHlsStats;
+    } else {
+      json[r'enable_hls_stats'] = null;
+    }
     json[r'enable_rtc_stats'] = this.enableRtcStats;
+    if (this.reportingHlsIntervalMs != null) {
+      json[r'reporting_hls_interval_ms'] = this.reportingHlsIntervalMs;
+    } else {
+      json[r'reporting_hls_interval_ms'] = null;
+    }
     json[r'reporting_interval_ms'] = this.reportingIntervalMs;
     return json;
   }
@@ -67,7 +104,10 @@ class StatsOptions {
       }());
 
       return StatsOptions(
+        enableHlsStats: mapValueOfType<bool>(json, r'enable_hls_stats'),
         enableRtcStats: mapValueOfType<bool>(json, r'enable_rtc_stats')!,
+        reportingHlsIntervalMs:
+            mapValueOfType<int>(json, r'reporting_hls_interval_ms'),
         reportingIntervalMs:
             mapValueOfType<int>(json, r'reporting_interval_ms')!,
       );

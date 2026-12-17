@@ -75,6 +75,8 @@ void main() {
       video: any(named: 'video'),
       membersLimit: any(named: 'membersLimit'),
       e2ee: any(named: 'e2ee'),
+      enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      unifiedSessionId: any(named: 'unifiedSessionId'),
     );
 
     /// Drops the network for [outage], then waits [after] for the reconnect.

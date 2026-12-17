@@ -376,8 +376,16 @@ mixin StateCoordinatorMixin on StateNotifier<CallState> {
       return;
     }
 
-    state = state.copyWith(
+    // The event's call may not carry the playlist yet.
+    final metadata = event.metadata;
+    final updated = metadata == null
+        ? state
+        : state.copyFromMetadata(metadata, updateMembers: false);
+    state = updated.copyWith(
       isBroadcasting: true,
+      egress: updated.egress.hlsPlaylistUrl == null
+          ? updated.egress.copyWith(hlsPlaylistUrl: event.hlsPlaylistUrl)
+          : null,
     );
   }
 

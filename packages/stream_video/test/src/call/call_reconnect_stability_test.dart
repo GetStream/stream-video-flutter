@@ -259,6 +259,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -279,6 +281,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         );
       },
@@ -309,6 +313,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(2);
       },
@@ -336,6 +342,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -358,6 +366,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         );
 
@@ -376,6 +386,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },
@@ -413,6 +425,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -440,6 +454,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         );
 
@@ -479,6 +495,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -497,6 +515,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         );
       },
@@ -555,6 +575,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -586,6 +608,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },
@@ -642,6 +666,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
 
@@ -671,6 +697,8 @@ void main() {
             video: any(named: 'video'),
             membersLimit: any(named: 'membersLimit'),
             e2ee: any(named: 'e2ee'),
+            enableHlsPlayback: any(named: 'enableHlsPlayback'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
           ),
         ).called(1);
       },

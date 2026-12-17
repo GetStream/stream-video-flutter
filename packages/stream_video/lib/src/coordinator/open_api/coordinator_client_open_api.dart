@@ -43,7 +43,9 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     required InternetConnection networkMonitor,
     this.isAnonymous = false,
     ClientEventReporter clientEventReporter = const ClientEventReporter.noOp(),
+    LocationService? locationService,
   }) : _rpcUrl = rpcUrl,
+       _locationService = locationService ?? LocationService(),
        _wsUrl = wsUrl,
        _apiKey = apiKey,
        _tokenManager = tokenManager,
@@ -80,7 +82,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     ),
   );
   late final _defaultApi = open.ProductVideoApi(_apiClient);
-  late final _locationService = LocationService();
+  final LocationService _locationService;
 
   @override
   SharedEmitter<CoordinatorEvent> get events => _events;
@@ -526,13 +528,16 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
     String? ringId,
+    bool enableHlsPlayback = false,
+    String? unifiedSessionId,
   }) async {
     try {
       _logger.d(
         () =>
             '[joinCall] cid: $callCid'
             ', ringing: $ringing, create: $create , migratingFrom: $migratingFrom'
-            ', video: $video, ringId: $ringId',
+            ', video: $video, ringId: $ringId'
+            ', enableHlsPlayback: $enableHlsPlayback',
       );
       final connectionResult = await _waitUntilConnected();
       if (connectionResult is Failure) {
@@ -555,6 +560,10 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
           e2ee: e2ee,
           ringId: ringId,
+          playbackCapabilities: enableHlsPlayback
+              ? const [open.JoinCallRequestPlaybackCapabilitiesEnum.hls]
+              : const [],
+          unifiedSessionId: unifiedSessionId,
         ),
       );
       _logger.v(() => '[joinCall] completed: $result');
@@ -581,6 +590,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
               )
               .toList(),
           ringId: result.ringId,
+          playback: result.playback,
         ),
       );
     } catch (e, stk) {
@@ -634,6 +644,25 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
   }
 
   /// Sends a custom event with encoded JSON data.
+  @override
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  }) async {
+    try {
+      _logger.v(() => '[reportHlsStats] cid: $callCid, type: ${request.type}');
+      await _defaultApi.reportHLSStats(
+        callCid.type.value,
+        callCid.id,
+        request,
+      );
+      return const Result.success(none);
+    } catch (e, stk) {
+      _logger.w(() => '[reportHlsStats] failed: $e\n$stk');
+      return Result.failure(VideoErrors.compose(e, stk));
+    }
+  }
+
   @override
   Future<Result<None>> sendCustomEvent({
     required StreamCallCid callCid,
