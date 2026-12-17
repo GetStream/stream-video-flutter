@@ -7,20 +7,23 @@ import 'package:rxdart/rxdart.dart';
 
 import '../../stream_video_flutter.dart';
 
-typedef LivestreamEndedWidgetBuilder = Widget Function(
-  BuildContext context,
-  Call call,
-);
+typedef LivestreamEndedWidgetBuilder =
+    Widget Function(
+      BuildContext context,
+      Call call,
+    );
 
-typedef LivestreamBackstageWidgetBuilder = Widget Function(
-  BuildContext context,
-  Call call,
-);
+typedef LivestreamBackstageWidgetBuilder =
+    Widget Function(
+      BuildContext context,
+      Call call,
+    );
 
-typedef LivestreamControlsWidgetBuilder = Widget Function(
-  BuildContext context,
-  Call call,
-);
+typedef LivestreamControlsWidgetBuilder =
+    Widget Function(
+      BuildContext context,
+      Call call,
+    );
 
 enum LivestreamJoinBehaviour {
   /// Automatically join the livestream backstage or live call when the widget is initialized. Depending on permissions.
@@ -71,8 +74,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.showParticipantCount,
     this.includeAnonymousParticipants = true,
     this.showLiveIndicator,
-    bool? showMuteToggle,
-    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
+    this.showMuteToggle,
     this.showRecordingsWhenEnded = false,
     this.backButtonBuilder,
     this.livestreamEndedWidgetBuilder,
@@ -98,11 +100,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
     this.hls,
     this.leaveCallOnDispose = true,
-  }) : assert(
-         showMuteToggle == null || showSpeakerphoneToggle == null,
-         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
-       ),
-       showMuteToggle = showMuteToggle ?? showSpeakerphoneToggle;
+  });
 
   /// The livestream call to display.
   final Call call;
@@ -153,10 +151,6 @@ class LivestreamPlayer extends StatefulWidget {
   /// Falls back to [StreamLivestreamTileStyle.showMuteToggle], then
   /// false.
   final bool? showMuteToggle;
-
-  /// Whether the toolbar shows the mute toggle.
-  @Deprecated('Use showMuteToggle instead.')
-  bool? get showSpeakerphoneToggle => showMuteToggle;
 
   /// Whether the livestream's recordings are listed when it has ended.
   ///

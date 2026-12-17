@@ -97,7 +97,7 @@ void main() {
   testWidgets('LivestreamPlayer builds the livestream widgets it covers', (
     tester,
   ) async {
-    // The speakerphone toggle only shows where playout can be paused.
+    // The mute toggle only shows where playout can be paused.
     CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
     addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
     overrideAudioPlayoutPauseSupport(supported: true);

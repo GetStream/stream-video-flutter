@@ -335,7 +335,7 @@
 ### ⚠️ Deprecated
 
 - Deprecated `LivestreamInfo`; use `StreamLivestreamTile` instead.
-- Deprecated `LivestreamSpeakerphoneOption` and `showSpeakerphoneToggle`; use `StreamLivestreamMuteButton` and `showMuteToggle` instead, which `dart fix --apply` migrates.
+- Deprecated `LivestreamSpeakerphoneOption`, `enabledSpeakerphoneIconTheme` and `disabledSpeakerphoneIconTheme`; use `StreamLivestreamMuteButton`, `unmutedIconTheme` and `mutedIconTheme` instead, which `dart fix --apply` migrates.
 - Deprecated the `StreamLivestreamThemeData` colours, text styles, icon themes and `playPauseIconSize`.
 - Deprecated `StreamColorTheme.livestreamBackground`.
 - `StreamIncomingOutgoingCallThemeData`, `StreamIncomingOutgoingCallTheme` and `StreamVideoTheme.incomingCallTheme` / `outgoingCallTheme` are deprecated in favour of `StreamIncomingCallThemeData` and `StreamOutgoingCallThemeData`. The ringing screens are built on the design system now and no longer read them, so a theme set through them has no effect. The old pair also shared one inherited widget, so the two screens could never be themed apart.

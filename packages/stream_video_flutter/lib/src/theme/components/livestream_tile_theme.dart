@@ -73,13 +73,8 @@ class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
     this.buttonSize,
     this.showLiveIndicator,
     this.showSpectatorsIndicator,
-    bool? showMuteToggle,
-    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
-  }) : assert(
-         showMuteToggle == null || showSpeakerphoneToggle == null,
-         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
-       ),
-       showMuteToggle = showMuteToggle ?? showSpeakerphoneToggle;
+    this.showMuteToggle,
+  });
 
   /// Padding around the toolbar at the bottom of the tile.
   final EdgeInsetsGeometry? toolbarPadding;
@@ -114,10 +109,6 @@ class StreamLivestreamTileStyle with _$StreamLivestreamTileStyle {
   ///
   /// [StreamLivestreamTileProps.showMuteToggle] wins over this.
   final bool? showMuteToggle;
-
-  /// Whether the toolbar shows [StreamLivestreamMuteButton].
-  @Deprecated('Use showMuteToggle instead.')
-  bool? get showSpeakerphoneToggle => showMuteToggle;
 
   /// Linearly interpolates between two [StreamLivestreamTileStyle]s.
   static StreamLivestreamTileStyle? lerp(

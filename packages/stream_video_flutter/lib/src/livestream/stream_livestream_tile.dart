@@ -31,13 +31,8 @@ class StreamLivestreamTile extends StatelessWidget {
     bool? showSpectatorsIndicator,
     bool includeAnonymousParticipants = true,
     bool? showMuteToggle,
-    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
     StreamLivestreamTileStyle? style,
-  }) : assert(
-         showMuteToggle == null || showSpeakerphoneToggle == null,
-         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
-       ),
-       props = .new(
+  }) : props = .new(
          call: call,
          child: child,
          onFullscreenTapped: onFullscreenTapped,
@@ -45,7 +40,7 @@ class StreamLivestreamTile extends StatelessWidget {
          showLiveIndicator: showLiveIndicator,
          showSpectatorsIndicator: showSpectatorsIndicator,
          includeAnonymousParticipants: includeAnonymousParticipants,
-         showMuteToggle: showMuteToggle ?? showSpeakerphoneToggle,
+         showMuteToggle: showMuteToggle,
          style: style,
        );
 
@@ -77,14 +72,9 @@ class StreamLivestreamTileProps {
     this.showLiveIndicator,
     this.showSpectatorsIndicator,
     this.includeAnonymousParticipants = true,
-    bool? showMuteToggle,
-    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
+    this.showMuteToggle,
     this.style,
-  }) : assert(
-         showMuteToggle == null || showSpeakerphoneToggle == null,
-         'Pass showMuteToggle only; showSpeakerphoneToggle is deprecated.',
-       ),
-       showMuteToggle = showMuteToggle ?? showSpeakerphoneToggle;
+  });
 
   /// The livestream shown.
   final Call call;
@@ -123,10 +113,6 @@ class StreamLivestreamTileProps {
   /// false.
   final bool? showMuteToggle;
 
-  /// Whether the toolbar shows [StreamLivestreamMuteButton].
-  @Deprecated('Use showMuteToggle instead.')
-  bool? get showSpeakerphoneToggle => showMuteToggle;
-
   /// Overrides for this tile's appearance.
   ///
   /// Merged over the ambient [StreamLivestreamTileTheme].
@@ -142,7 +128,6 @@ class StreamLivestreamTileProps {
     bool? showSpectatorsIndicator,
     bool? includeAnonymousParticipants,
     bool? showMuteToggle,
-    @Deprecated('Use showMuteToggle instead.') bool? showSpeakerphoneToggle,
     StreamLivestreamTileStyle? style,
   }) {
     return StreamLivestreamTileProps(
@@ -155,8 +140,7 @@ class StreamLivestreamTileProps {
           showSpectatorsIndicator ?? this.showSpectatorsIndicator,
       includeAnonymousParticipants:
           includeAnonymousParticipants ?? this.includeAnonymousParticipants,
-      showMuteToggle:
-          showMuteToggle ?? showSpeakerphoneToggle ?? this.showMuteToggle,
+      showMuteToggle: showMuteToggle ?? this.showMuteToggle,
       style: style ?? this.style,
     );
   }

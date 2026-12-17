@@ -362,35 +362,6 @@ void main() {
 
       expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
     });
-
-    testWidgets('still shows for the deprecated showSpeakerphoneToggle', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        StreamLivestreamTile(
-          call: call,
-          // ignore: deprecated_member_use_from_same_package
-          showSpeakerphoneToggle: true,
-          child: const SizedBox(),
-        ),
-      );
-
-      expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
-    });
-  });
-
-  test('the deprecated showSpeakerphoneToggle forwards to showMuteToggle', () {
-    // ignore: deprecated_member_use_from_same_package
-    const style = StreamLivestreamTileStyle(showSpeakerphoneToggle: true);
-    expect(style.showMuteToggle, isTrue);
-
-    final props = StreamLivestreamTileProps(
-      call: call,
-      child: const SizedBox(),
-      // ignore: deprecated_member_use_from_same_package
-    ).copyWith(showSpeakerphoneToggle: true);
-    expect(props.showMuteToggle, isTrue);
   });
 
   testWidgets('the widget style beats the local theme', (tester) async {
