@@ -1,12 +1,23 @@
-## Upcoming
+## 1.9.0
+
+### ✅ Added
+
+- `CallState.ringId` holds the id of the call's latest ring. The call sends it when it accepts, rejects or joins, so the server knows which ring is being answered.
 
 ### 🔄 Changed
 
 - Removed the unused `permission_handler` dependency. Apps that import it must add it to their own `pubspec.yaml`.
+- `CoordinatorClient.ringCall` returns a `CoordinatorRingSent`, with the members rung and the ring's id, instead of the list of members; `acceptCall`, `rejectCall` and `joinCall` take an optional `ringId`. Only a class that implements `CoordinatorClient` has to change; `Call.ring` still returns the members rung.
 
 ### 🐞 Fixed
 
 - `LivestreamPlayer` no longer lists the call's recordings again each time its ended view rebuilds.
+- The coordinator WebSocket no longer reconnects forever when the server refuses a static token (for example an expired one). It now stays disconnected until the next `connect()`. To refresh expired tokens, use a token loader.
+- `Call.callDurationStream` now emits the current duration as soon as it is listened to.
+- The first coordinator connect now sends the full device and app info in the `X-Stream-Client` header.
+- The coordinator WebSocket no longer leaves connections open after a connection error, and `disconnect()` now stops a pending reconnect.
+- The coordinator WebSocket now reconnects after a dropped connection when it was reopened after `closeConnection()`.
+- A call now reconnects about 30 seconds sooner after a network outage longer than the fast-reconnect deadline.
 
 ## 1.8.0
 
