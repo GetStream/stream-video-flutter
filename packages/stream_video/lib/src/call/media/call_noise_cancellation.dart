@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart'
+    show AudioProcessorConfiguration;
 import 'package:synchronized/synchronized.dart';
 
 import '../../../open_api/video/coordinator/api.dart'
@@ -96,11 +98,16 @@ class CallNoiseCancellation {
   /// Stops noise cancellation, after the start or stop that is running.
   Future<Result<None>> stop() => _lock.synchronized(_stop);
 
-  /// The coordinator joined the call with [settings]. Starts noise
-  /// cancellation if they say `autoOn`, or, in music, has leaving music
-  /// start it. A rejoin or migration keeps what was recorded before music.
+  /// The coordinator joined the call with [settings]. Hands them to the
+  /// audio processor, then starts noise cancellation if they say `autoOn`,
+  /// or, in music, has leaving music start it. A rejoin or migration keeps
+  /// what was recorded before music.
   void onCoordinatorJoined(CallSettings settings, {required bool isFirstJoin}) {
-    if (!isConfigured || !isAutoOn(settings)) return;
+    if (!isConfigured) return;
+    _host.configureAudioProcessor(
+      AudioProcessorConfiguration(callExtraOptions: settings.extraOptions),
+    );
+    if (!isAutoOn(settings)) return;
 
     if (_stateManager.callState.audioBitrateProfile ==
         SfuAudioBitrateProfile.musicHighQuality) {

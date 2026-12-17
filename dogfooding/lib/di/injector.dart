@@ -193,9 +193,16 @@ StreamVideo _initStreamVideo(
             ? null
             : locator<SimulatedInternetConnection>(),
       ),
-      // The noise cancellation plugin only runs on Android and iOS.
-      audioProcessor: CurrentPlatform.isAndroid || CurrentPlatform.isIos
-          ? NoiseCancellationAudioProcessor()
+      // Noise cancellation runs on Android, iOS and web.
+      audioProcessor:
+          kIsWeb || CurrentPlatform.isAndroid || CurrentPlatform.isIos
+          // On web, the Stream engine unless the call type selects one,
+          // like the React dogfooding app.
+          ? NoiseCancellationAudioProcessor(
+              webOptions: const WebNoiseCancellationOptions(
+                defaultEngine: WebNoiseCancellationEngine.stream,
+              ),
+            )
           : null,
       hlsPlayerFactory: const StreamHlsPlayerFactory(),
       defaultCallPreferences: DefaultCallPreferences(
