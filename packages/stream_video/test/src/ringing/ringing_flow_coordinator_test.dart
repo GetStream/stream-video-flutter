@@ -1127,6 +1127,112 @@ void main() {
       );
     });
 
+    group('consumeAndAcceptActiveCall of a call that is no longer ringing', () {
+      final noLongerRinging = <String, CallSessionData Function()>{
+        'ended': () => CallSessionData(endedAt: DateTime.now()),
+        'cancelled by the caller': () =>
+            CallSessionData(rejectedBy: {caller: DateTime.now()}),
+        'missed': () => CallSessionData(
+          missedBy: {fixture.streamVideo.currentUser.id: DateTime.now()},
+        ),
+        'rejected by this user': () => CallSessionData(
+          rejectedBy: {fixture.streamVideo.currentUser.id: DateTime.now()},
+        ),
+      };
+
+      for (final MapEntry(key: name, value: session)
+          in noLongerRinging.entries) {
+        test('ends the native call without accepting when $name', () async {
+          acceptSucceeds();
+          nativeCallAccepted();
+          getCallReturns(metadata(session: session()));
+
+          final accepted = await ringing().consumeAndAcceptActiveCall();
+
+          expect(accepted, isFalse);
+          verifyNever(() => fixture.client.acceptCall(cid: any(named: 'cid')));
+          verify(() => push.onCallLeft(cid)).called(1);
+        });
+      }
+    });
+
+    test(
+      'consumeAndAcceptActiveCall accepts a call this user already accepted',
+      () async {
+        acceptSucceeds();
+        nativeCallAccepted();
+        getCallReturns(
+          metadata(
+            session: CallSessionData(
+              acceptedBy: {fixture.streamVideo.currentUser.id: DateTime.now()},
+            ),
+          ),
+        );
+
+        final accepted = await ringing().consumeAndAcceptActiveCall();
+
+        expect(accepted, isTrue);
+        verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+        verifyNever(() => push.onCallLeft(cid));
+      },
+    );
+
+    test(
+      'consumeAndAcceptActiveCall ends the native call without accepting when '
+      'the call cannot be read',
+      () async {
+        acceptSucceeds();
+        nativeCallAccepted();
+        when(
+          () => fixture.client.getCall(
+            callCid: any(named: 'callCid'),
+            membersLimit: any(named: 'membersLimit'),
+            ringing: any(named: 'ringing'),
+            notify: any(named: 'notify'),
+            video: any(named: 'video'),
+          ),
+        ).thenAnswer((_) async => failureWithError('get refused'));
+
+        final accepted = await ringing().consumeAndAcceptActiveCall();
+
+        expect(accepted, isFalse);
+        verifyNever(() => fixture.client.acceptCall(cid: any(named: 'cid')));
+        verify(() => push.onCallLeft(cid)).called(1);
+      },
+    );
+
+    test('consumeAndAcceptActiveCall reads the call once', () async {
+      acceptSucceeds();
+      nativeCallAccepted();
+
+      await ringing().consumeAndAcceptActiveCall();
+
+      verify(
+        () => fixture.client.getCall(
+          callCid: any(named: 'callCid'),
+          membersLimit: any(named: 'membersLimit'),
+          ringing: any(named: 'ringing'),
+          notify: any(named: 'notify'),
+          video: any(named: 'video'),
+        ),
+      ).called(1);
+    });
+
+    test('an accept event of a call that ended ends the native call without '
+        'accepting', () async {
+      acceptSucceeds();
+      getCallReturns(
+        metadata(session: CallSessionData(endedAt: DateTime.now())),
+      );
+      ringing().observeCallAcceptRingingEvent();
+
+      accept();
+      await pumpEventQueue();
+
+      verifyNever(() => fixture.client.acceptCall(cid: any(named: 'cid')));
+      verify(() => push.onCallLeft(cid)).called(1);
+    });
+
     test(
       'consumeAndAcceptActiveCall ends the native call when connecting fails',
       () async {
