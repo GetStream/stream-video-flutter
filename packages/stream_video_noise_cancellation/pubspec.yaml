@@ -29,7 +29,6 @@ dev_dependencies:
 platforms:
   android:
   ios:
-  web:
 
 flutter:
   plugin:
