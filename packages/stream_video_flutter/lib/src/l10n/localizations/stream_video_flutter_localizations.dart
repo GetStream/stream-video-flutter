@@ -167,6 +167,24 @@ abstract class StreamVideoFlutterLocalizations {
   /// **'The host\'s video is not available.'**
   String get livestreamHostNotAvailable;
 
+  /// Shown over the livestream when its HLS playback failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The livestream could not be played.'**
+  String get livestreamPlaybackFailed;
+
+  /// Button under a failed livestream that starts its playback again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get livestreamRetry;
+
+  /// Label of the icon shown over a paused livestream; tapping the video plays it.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get livestreamPlay;
+
   /// The badge text shown when the call mode is backstage
   ///
   /// In en, this message translates to:

@@ -4,6 +4,7 @@ import '../../stream_video_flutter.dart';
 import '../call_participants/screen_share_call_participants_content.dart';
 import '../call_screen/call_diagnostics_content/call_diagnostics_content.dart';
 import '../l10n/localization_extension.dart';
+import 'livestream_hls_content.dart';
 
 typedef LivestreamHostsUnavailableBuilder =
     Widget Function(
@@ -120,10 +121,16 @@ class LivestreamContent extends StatefulWidget {
     this.layoutMode = ParticipantLayoutMode.grid,
     this.screenShareMode = LivestreamScreenShareMode.spotlight,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hls,
   });
 
   /// Represents a call.
   final Call call;
+
+  /// How the livestream is shown while the call plays it over HLS, when the
+  /// call has no participants to show. A call on HLS without it shows that
+  /// the livestream cannot be played, and reports the missing options.
+  final LivestreamHlsOptions? hls;
 
   /// Holds information about the call.
   @Deprecated(PartialStateDeprecationMessage.callState)
@@ -161,6 +168,7 @@ class LivestreamContent extends StatefulWidget {
   final LivestreamHostsParticipantsFilter? livestreamHostsParticipantsFilter;
 
   /// Boolean to allow a user to double-tap a call to see diagnostic data.
+  /// The diagnostics are only shown while the call plays over WebRTC.
   ///
   /// Defaults to false.
   final bool displayDiagnostics;
@@ -249,6 +257,20 @@ class _LivestreamContentState extends State<LivestreamContent> {
 
   static CallStatus _status(CallState state) => state.status;
 
+  static bool _isHls(CallState state) => state.playbackType.isHls;
+
+  /// The livestream of a call on HLS.
+  Widget _hlsBody() {
+    final hls = widget.hls;
+    if (hls == null) return const _HlsWithoutOptions();
+    return LivestreamHlsContent(
+      call: call,
+      hls: hls,
+      videoFit: widget.videoFit,
+      pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = StreamVideoTheme.of(context);
@@ -262,14 +284,20 @@ class _LivestreamContentState extends State<LivestreamContent> {
     return PartialCallStateBuilder(
       call: call,
       selector: _status,
-      builder: (context, status) {
-        return CallParticipantsBuilder(
+      builder: (context, status) => PartialCallStateBuilder(
+        call: call,
+        selector: _isHls,
+        builder: (context, isHls) => CallParticipantsBuilder(
           call: call,
           builder: (context, participants) {
             late Widget bodyWidget;
-            if (status.isConnected ||
+            final isLive =
+                status.isConnected ||
                 status.isFastReconnecting ||
-                status.isMigrating) {
+                status.isMigrating;
+            if (isLive && isHls) {
+              bodyWidget = _hlsBody();
+            } else if (isLive) {
               final streamingParticipants =
                   widget.livestreamHostsParticipantsFilter?.call(
                     participants,
@@ -374,14 +402,53 @@ class _LivestreamContentState extends State<LivestreamContent> {
               body: Stack(
                 children: [
                   bodyWidget,
-                  if (widget.displayDiagnostics)
+                  // The diagnostics show WebRTC stats, which HLS has none of.
+                  if (widget.displayDiagnostics && !isHls)
                     CallDiagnosticsContent(call: call),
                 ],
               ),
             );
           },
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// The body of a call on HLS while the content has no HLS options: says the
+/// livestream cannot be played and reports the missing options once.
+class _HlsWithoutOptions extends StatefulWidget {
+  const _HlsWithoutOptions();
+
+  @override
+  State<_HlsWithoutOptions> createState() => _HlsWithoutOptionsState();
+}
+
+class _HlsWithoutOptionsState extends State<_HlsWithoutOptions> {
+  static const _message =
+      'The call plays the livestream over HLS, but LivestreamContent has no '
+      '`hls` options to show it. Pass LivestreamHlsOptions as '
+      '`LivestreamPlayer.hls` or `LivestreamContent.hls`.';
+
+  @override
+  void initState() {
+    super.initState();
+    streamLog.e('SV:LivestreamContent', () => _message);
+    assert(() {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: FlutterError(_message),
+          library: 'stream_video_flutter',
+        ),
+      );
+      return true;
+    }());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LivestreamHlsMessage(
+      message: context.translations.livestreamPlaybackFailed,
     );
   }
 }
