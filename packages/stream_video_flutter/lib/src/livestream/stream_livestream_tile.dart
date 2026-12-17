@@ -4,7 +4,7 @@ import '../../stream_video_flutter.dart';
 import '../l10n/localization_extension.dart';
 
 /// The livestream's video with its toolbar: whether the stream is live, how
-/// many people watch it and a fullscreen button, plus a speakerphone toggle
+/// many people watch it and a fullscreen button, plus a mute toggle
 /// when one is asked for.
 ///
 /// Used by both the host and the viewers. [StreamLivestreamTileProps.child]
@@ -30,7 +30,7 @@ class StreamLivestreamTile extends StatelessWidget {
     bool? showLiveIndicator,
     bool? showSpectatorsIndicator,
     bool includeAnonymousParticipants = true,
-    bool? showSpeakerphoneToggle,
+    bool? showMuteToggle,
     StreamLivestreamTileStyle? style,
   }) : props = .new(
          call: call,
@@ -40,7 +40,7 @@ class StreamLivestreamTile extends StatelessWidget {
          showLiveIndicator: showLiveIndicator,
          showSpectatorsIndicator: showSpectatorsIndicator,
          includeAnonymousParticipants: includeAnonymousParticipants,
-         showSpeakerphoneToggle: showSpeakerphoneToggle,
+         showMuteToggle: showMuteToggle,
          style: style,
        );
 
@@ -72,7 +72,7 @@ class StreamLivestreamTileProps {
     this.showLiveIndicator,
     this.showSpectatorsIndicator,
     this.includeAnonymousParticipants = true,
-    this.showSpeakerphoneToggle,
+    this.showMuteToggle,
     this.style,
   });
 
@@ -107,11 +107,11 @@ class StreamLivestreamTileProps {
   /// Defaults to true.
   final bool includeAnonymousParticipants;
 
-  /// Whether the toolbar shows [LivestreamSpeakerphoneOption].
+  /// Whether the toolbar shows [StreamLivestreamMuteButton].
   ///
-  /// Falls back to [StreamLivestreamTileStyle.showSpeakerphoneToggle], then
+  /// Falls back to [StreamLivestreamTileStyle.showMuteToggle], then
   /// false.
-  final bool? showSpeakerphoneToggle;
+  final bool? showMuteToggle;
 
   /// Overrides for this tile's appearance.
   ///
@@ -127,7 +127,7 @@ class StreamLivestreamTileProps {
     bool? showLiveIndicator,
     bool? showSpectatorsIndicator,
     bool? includeAnonymousParticipants,
-    bool? showSpeakerphoneToggle,
+    bool? showMuteToggle,
     StreamLivestreamTileStyle? style,
   }) {
     return StreamLivestreamTileProps(
@@ -140,8 +140,7 @@ class StreamLivestreamTileProps {
           showSpectatorsIndicator ?? this.showSpectatorsIndicator,
       includeAnonymousParticipants:
           includeAnonymousParticipants ?? this.includeAnonymousParticipants,
-      showSpeakerphoneToggle:
-          showSpeakerphoneToggle ?? this.showSpeakerphoneToggle,
+      showMuteToggle: showMuteToggle ?? this.showMuteToggle,
       style: style ?? this.style,
     );
   }
@@ -198,12 +197,12 @@ class DefaultStreamLivestreamTile extends StatelessWidget {
     ];
 
     final trailing = [
-      if ((props.showSpeakerphoneToggle ?? resolved.showSpeakerphoneToggle) &&
+      if ((props.showMuteToggle ?? resolved.showMuteToggle) &&
           PlatformAudioController.instance.isAudioPlayoutPauseSupported)
-        LivestreamSpeakerphoneOption(
+        StreamLivestreamMuteButton(
           call: props.call,
-          enabledSpeakerphoneIconTheme: const IconThemeData(),
-          disabledSpeakerphoneIconTheme: const IconThemeData(),
+          unmutedIconTheme: const IconThemeData(),
+          mutedIconTheme: const IconThemeData(),
           type: StreamButtonType.solid,
           size: resolved.buttonSize,
         ),
@@ -296,5 +295,5 @@ class _StreamLivestreamTileStyleDefaults extends StreamLivestreamTileStyle {
   bool get showSpectatorsIndicator => _style?.showSpectatorsIndicator ?? true;
 
   @override
-  bool get showSpeakerphoneToggle => _style?.showSpeakerphoneToggle ?? false;
+  bool get showMuteToggle => _style?.showMuteToggle ?? false;
 }

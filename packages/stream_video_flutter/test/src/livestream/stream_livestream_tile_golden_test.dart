@@ -54,7 +54,7 @@ void main() {
     return StreamLivestreamTile(
       call: it,
       onFullscreenTapped: () {},
-      showSpeakerphoneToggle: true,
+      showMuteToggle: true,
       child: StreamParticipantTile(
         call: it,
         participant: host(video: video),
@@ -77,7 +77,7 @@ void main() {
   const webrtcEvents = EventChannel('FlutterWebRTC.Event');
 
   setUp(() {
-    // The speakerphone toggle only shows where playout can be paused.
+    // The mute toggle only shows where playout can be paused.
     CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
     overrideAudioPlayoutPauseSupport(supported: true);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
