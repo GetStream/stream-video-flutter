@@ -72,9 +72,7 @@ class _PictureInPictureWebWindowState extends State<PictureInPictureWebWindow> {
   @override
   Widget build(BuildContext context) {
     final background =
-        StreamVideoTheme.of(
-          context,
-        ).callContentTheme.callContentBackgroundColor ??
+        StreamCallContentTheme.of(context).callContentBackgroundColor ??
         context.streamColorScheme.backgroundApp;
 
     return Material(

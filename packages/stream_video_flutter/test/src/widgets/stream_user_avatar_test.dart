@@ -198,6 +198,33 @@ void main() {
       expect(avatar.props.foregroundColor, const Color(0xFFFFFFFF));
     });
 
+    testWidgets(
+      'a deprecated theme that sets only the fill takes the app-wide initials '
+      'colour',
+      (tester) async {
+        // StreamUserAvatarTheme merges over StreamVideoTheme.userAvatarTheme,
+        // so the text colour it leaves unset is the app's, not white.
+        await tester.pumpWidget(
+          TestWrapper(
+            brightness: Brightness.dark,
+            child: StreamUserAvatarTheme(
+              data: const StreamUserAvatarThemeData(
+                initialsBackground: Color(0xFF6E4BB4),
+              ),
+              child: StreamUserAvatar(user: _user),
+            ),
+          ),
+        );
+
+        final avatar = tester.widget<StreamAvatar>(find.byType(StreamAvatar));
+        expect(avatar.props.backgroundColor, const Color(0xFF6E4BB4));
+        expect(
+          avatar.props.foregroundColor,
+          StreamVideoTheme.dark().userAvatarTheme.initialsTextStyle.color,
+        );
+      },
+    );
+
     testWidgets('reports taps with the user', (tester) async {
       UserInfo? tapped;
 
