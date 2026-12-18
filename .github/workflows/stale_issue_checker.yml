@@ -11,7 +11,8 @@ jobs:
   main:
     name: Close Stale Issues
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 10
     steps:
       - name: 🧹 Close Stale Issues
