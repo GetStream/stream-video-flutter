@@ -928,6 +928,17 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       return;
     }
 
+    // On iOS, the SDK ends the CallKit ring of a call accepted in the app,
+    // which comes back as an end while another call is active. The user
+    // cannot hang up a native call they never answered there.
+    if (CurrentPlatform.isIos &&
+        !event.data.isAccepted &&
+        status is CallStatusIncoming &&
+        status.acceptedByMe) {
+      _logger.v(() => '[onCallEnded] skip reject: accepted in the app');
+      return;
+    }
+
     final result = await call.reject(
       reason: CallRejectReason.callEnded(),
       initiator: LeaveInitiator.callkit,

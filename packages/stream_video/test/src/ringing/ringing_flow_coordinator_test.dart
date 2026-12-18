@@ -452,12 +452,43 @@ void main() {
       ringing().observeCallEndedRingingEvent();
 
       expect(await ringing().consumeAndAcceptActiveCall(), isTrue);
-      end();
+      // CallKit answered it, so its end carries the accept.
+      nativeEvents.add(
+        const ActionCallEnded(
+          data: CallData(uuid: uuid, callCid: cid, isAccepted: true),
+        ),
+      );
       await pumpEventQueue();
 
       verifyRejected(CallRejectReason.callEnded()).called(1);
       expect(ringing().isCallAcceptedOnThisDevice(cid), isFalse);
     });
+
+    // With another call active, iOS reports the end of the CallKit ring the
+    // app's accept dismissed as an end, not a decline.
+    test(
+      'an end on iOS of a ring accepted in the app leaves it alone',
+      () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+        acceptSucceeds();
+        final call = ring();
+        ringing().observeCallEndedRingingEvent();
+        await call.accept();
+
+        end();
+        await pumpEventQueue();
+
+        verifyNeverRejected(CallRejectReason.callEnded());
+        expect(
+          call.state.value.status,
+          isA<CallStatusIncoming>().having(
+            (status) => status.acceptedByMe,
+            'acceptedByMe',
+            isTrue,
+          ),
+        );
+      },
+    );
 
     test('an end on Android is ignored unless the system ended it', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
