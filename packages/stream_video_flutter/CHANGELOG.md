@@ -1,3 +1,16 @@
+## Upcoming
+
+### ✅ Added
+
+- Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
+- On HLS, the livestream UI's picture-in-picture window shows the HLS video.
+- Added `copyWith` to `PictureInPictureConfiguration` and `AndroidPictureInPictureConfiguration`.
+- Added `livestreamPlaybackFailed`, `livestreamRetry` and `livestreamPlay` to the localizations, in English and Dutch.
+
+### 🔄 Changed
+
+- Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
+
 ## 1.9.0
 
 ### ✅ Added

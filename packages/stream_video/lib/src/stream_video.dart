@@ -16,6 +16,7 @@ import 'call/call.dart';
 import 'call/call_reject_reason.dart';
 import 'call/call_ringing_state.dart';
 import 'call/call_type.dart';
+import 'call/hls/hls_player.dart';
 import 'coordinator/coordinator_client.dart';
 import 'coordinator/models/coordinator_events.dart';
 import 'coordinator/open_api/coordinator_client_open_api.dart';
@@ -1846,6 +1847,7 @@ class StreamVideoOptions {
     )
     this.androidAudioConfiguration,
     AudioConfigurationPolicy? audioConfigurationPolicy,
+    this.hlsPlayerFactory,
   }) : audioConfigurationPolicy = androidAudioConfiguration == null
            ? audioConfigurationPolicy ?? const BroadcasterAudioPolicy()
            : CustomAudioPolicy(androidConfiguration: androidAudioConfiguration);
@@ -1881,6 +1883,13 @@ class StreamVideoOptions {
 
   /// Whether to report join-lifecycle telemetry
   final bool clientEventsReportingEnabled;
+
+  /// Plays the calls the coordinator sends to HLS. Pass
+  /// `StreamHlsPlayerFactory()` from the `stream_video_hls` package.
+  ///
+  /// A join asks for HLS only when it passes `enableHlsPlayback` and this is
+  /// set on a platform it supports.
+  final HlsPlayerFactory? hlsPlayerFactory;
 
   /// Returns the current [NetworkMonitorSettings].
   final NetworkMonitorSettings networkMonitorSettings;

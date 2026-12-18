@@ -2893,6 +2893,86 @@ class ProductVideoApi {
     return null;
   }
 
+  /// Report HLS playback stats
+  ///
+  /// Reports HLS player lifecycle and playback stats for a viewer that join call sent to HLS playback
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] type (required):
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ReportHLSStatsRequest] reportHLSStatsRequest (required):
+  Future<Response> reportHLSStatsWithHttpInfo(
+    String type,
+    String id,
+    ReportHLSStatsRequest reportHLSStatsRequest,
+  ) async {
+    // ignore: prefer_const_declarations
+    final path = r'/video/call/{type}/{id}/hls_stats'
+        .replaceAll('{type}', type)
+        .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = reportHLSStatsRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Report HLS playback stats
+  ///
+  /// Reports HLS player lifecycle and playback stats for a viewer that join call sent to HLS playback
+  ///
+  /// Parameters:
+  ///
+  /// * [String] type (required):
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ReportHLSStatsRequest] reportHLSStatsRequest (required):
+  Future<ReportHLSStatsResponse?> reportHLSStats(
+    String type,
+    String id,
+    ReportHLSStatsRequest reportHLSStatsRequest,
+  ) async {
+    final response = await reportHLSStatsWithHttpInfo(
+      type,
+      id,
+      reportHLSStatsRequest,
+    );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'ReportHLSStatsResponse',
+      ) as ReportHLSStatsResponse;
+    }
+    return null;
+  }
+
   /// Request permission
   ///
   /// Request permission to perform an action  Sends events: - call.permission_request

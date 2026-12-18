@@ -286,6 +286,8 @@ class CoordinatorClientRetry extends CoordinatorClient {
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
     String? ringId,
+    bool enableHlsPlayback = false,
+    String? unifiedSessionId,
   }) {
     return _retryManager.execute(
       () => _delegate.joinCall(
@@ -298,6 +300,8 @@ class CoordinatorClientRetry extends CoordinatorClient {
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         e2ee: e2ee,
         ringId: ringId,
+        enableHlsPlayback: enableHlsPlayback,
+        unifiedSessionId: unifiedSessionId,
       ),
       (error, nextAttemptDelay) async {
         _logRetry('joinCall', error, nextAttemptDelay);
@@ -528,6 +532,15 @@ class CoordinatorClientRetry extends CoordinatorClient {
         _logRetry('videoUnpin', error, nextAttemptDelay);
       },
     );
+  }
+
+  /// Not retried here: the HLS stats reporter retries on its own.
+  @override
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  }) {
+    return _delegate.reportHlsStats(callCid: callCid, request: request);
   }
 
   @override

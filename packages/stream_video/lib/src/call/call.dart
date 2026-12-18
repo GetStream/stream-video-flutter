@@ -12,6 +12,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../globals.dart';
 import '../../open_api/video/coordinator/api.dart';
@@ -69,6 +70,9 @@ import 'call_events.dart';
 import 'call_reject_reason.dart';
 import 'call_type.dart';
 import 'permissions/permissions_manager.dart';
+import 'hls/call_hls_playback.dart';
+import 'hls/hls_player.dart';
+import 'hls/hls_stats_reporter.dart';
 import 'session/call_session.dart';
 import 'session/call_session_factory.dart';
 import 'session/dynascale_manager.dart';
@@ -420,6 +424,7 @@ class Call {
   }
 
   Future<void> suspendAudio() async {
+    _setAudioSuspended(true);
     final factory = _pcFactory;
     if (factory == null) {
       _logger.w(() => '[suspendAudio] no factory yet');
@@ -470,6 +475,7 @@ class Call {
   }
 
   Future<void> resumeAudio() async {
+    _setAudioSuspended(false);
     final factory = _pcFactory;
     if (factory == null) {
       _logger.w(() => '[resumeAudio] no factory yet');
@@ -511,6 +517,22 @@ class Call {
   StatsOptions? _sfuStatsOptions;
   SfuStatsReporter? _sfuStatsReporter;
   String? _unifiedSessionId;
+
+  /// The HLS playback of a call the coordinator sent to HLS at join.
+  CallHlsPlayback? _hls;
+
+  /// How long the leave waits for the HLS player to be released.
+  static const _hlsDisposeTimeout = Duration(seconds: 5);
+
+  /// Whether the call's audio is suspended, such as while another call is
+  /// active. Kept apart from the call state, which only records a suspension
+  /// once WebRTC is set up, so an HLS player created later starts muted.
+  bool _audioSuspended = false;
+
+  void _setAudioSuspended(bool suspended) {
+    _audioSuspended = suspended;
+    _hls?.setAudioSuspended(suspended);
+  }
 
   int _reconnectAttempts = 0;
   Duration _fastReconnectDeadline = Duration.zero;
@@ -949,7 +971,11 @@ class Call {
         );
         return _stateManager.coordinatorCallReaction(event);
       case StreamCallSessionParticipantCountUpdatedEvent _:
-        if (state.value.status.isAlreadyJoined) return;
+        // Once joined, the SFU reports the counts. An HLS viewer has no SFU.
+        if (state.value.status.isAlreadyJoined &&
+            !state.value.playbackType.isHls) {
+          return;
+        }
 
         return _stateManager.setParticipantsCount(
           totalCount: event.participantsCountByRole.values.fold(
@@ -1566,6 +1592,12 @@ class Call {
   /// - [connectOptions]: optional initial call configuration
   /// - [membersLimit]: Sets the maximum number of members to return as part of the response.
   /// - [hintHighScaleLivestreamPublisher]: Whether the local user is a high-scale livestream publisher.
+  /// - [enableHlsPlayback]: Whether the coordinator may send this viewer to
+  ///   HLS instead of WebRTC. Takes effect only with a
+  ///   [StreamVideoOptions.hlsPlayerFactory]. When it does, the call joins
+  ///   without an SFU: [CallState.playbackType] is [PlaybackTypeHls], and
+  ///   the call shows the HLS video instead of participants. Rejoins and
+  ///   migrations never switch between WebRTC and HLS.
   ///
   /// Calling [join] again while a join on this call is still in flight
   /// returns the same result as that join instead of starting another one.
@@ -1574,6 +1606,7 @@ class Call {
     int? membersLimit,
     int maxJoinRetries = 3,
     bool? hintHighScaleLivestreamPublisher,
+    bool enableHlsPlayback = false,
   }) {
     final pendingJoin = _pendingJoin;
     if (pendingJoin != null) {
@@ -1581,11 +1614,13 @@ class Call {
       return pendingJoin;
     }
 
+    if (enableHlsPlayback) _warnIfHlsUnavailable();
     final joinFuture = _joinOnce(
       connectOptions: connectOptions,
       membersLimit: membersLimit,
       maxJoinRetries: maxJoinRetries,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
+      enableHlsPlayback: enableHlsPlayback,
     );
 
     _pendingJoin = joinFuture;
@@ -1594,11 +1629,59 @@ class Call {
     });
   }
 
+  /// Logs that a join asking for HLS will stay on WebRTC: there is no
+  /// supported HLS player.
+  void _warnIfHlsUnavailable() {
+    final factory = _streamVideo.options.hlsPlayerFactory;
+    if (factory == null) {
+      _logger.w(
+        () => '[join] enableHlsPlayback is ignored: no hlsPlayerFactory',
+      );
+    } else if (!factory.isSupported) {
+      _logger.w(
+        () =>
+            '[join] enableHlsPlayback is ignored: the hlsPlayerFactory does '
+            'not support this platform',
+      );
+    }
+  }
+
+  /// Pauses or resumes the HLS playback of a call joined over HLS. Resuming
+  /// jumps to the live edge. Does nothing when the call is not on HLS.
+  ///
+  /// [CallState.hlsPlaybackState] reports [HlsPlaybackState.paused] once the
+  /// player paused. Fails when the player could not pause or resume.
+  Future<Result<None>> setHlsPlaybackPaused(bool paused) async {
+    try {
+      await _hls?.setPaused(paused);
+      return const Result.success(none);
+    } catch (error, stackTrace) {
+      _logger.e(
+        () => '[setHlsPlaybackPaused] failed: $error\n$stackTrace',
+      );
+      return Result.failure(VideoErrors.compose(error, stackTrace));
+    }
+  }
+
+  /// Plays the HLS stream again with a new player after its playback
+  /// failed, as [CallState.hlsPlaybackError] reports. Does nothing when the
+  /// call is not on HLS or its playback has not failed.
+  ///
+  /// A failure to play again shows in [CallState.hlsPlaybackError].
+  Future<void> retryHlsPlayback() async {
+    await _hls?.retry();
+  }
+
+  /// The HLS player of a call joined over HLS, for the HLS renderer.
+  @internal
+  HlsPlayer? get hlsPlayer => _hls?.player;
+
   Future<Result<None>> _joinOnce({
     CallConnectOptions? connectOptions,
     int? membersLimit,
     int maxJoinRetries = 3,
     bool? hintHighScaleLivestreamPublisher,
+    bool enableHlsPlayback = false,
   }) async {
     await _init();
 
@@ -1668,6 +1751,7 @@ class Call {
               maxJoinRetries: maxJoinRetries,
               hintHighScaleLivestreamPublisher:
                   hintHighScaleLivestreamPublisher,
+              enableHlsPlayback: enableHlsPlayback,
             )
             .asCancelable()
             .storeIn(_idConnect, _cancelables)
@@ -1695,6 +1779,7 @@ class Call {
     String? reconnectReason,
     bool? hintHighScaleLivestreamPublisher,
     bool disconnectOnMaxRetries = true,
+    bool enableHlsPlayback = false,
   }) async {
     if (_callJoinLock.locked) {
       _logger.w(() => '[join] rejected (already joining)');
@@ -1716,6 +1801,7 @@ class Call {
             reconnectReason: reconnectReason,
             hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
             joinAttempt: attempt,
+            enableHlsPlayback: enableHlsPlayback,
           ),
         );
 
@@ -1729,6 +1815,12 @@ class Call {
           );
 
           final error = result.getErrorOrNull();
+
+          if (error is UnsupportedPlaybackError) {
+            _logger.e(() => '[join] unusable playback grant, not retrying');
+            await leave(reason: DisconnectReason.failure(error));
+            return result;
+          }
 
           if (_isUnrecoverableCoordinatorError(error)) {
             _logger.e(
@@ -1853,6 +1945,7 @@ class Call {
     String? reconnectReason,
     bool? hintHighScaleLivestreamPublisher,
     int joinAttempt = 0,
+    bool enableHlsPlayback = false,
   }) async {
     _logger.d(() => '[join] options: $_connectOptions');
     final connectionTimeStopwatch = Stopwatch()..start();
@@ -1903,9 +1996,10 @@ class Call {
       migratingFromList: sfusToExclude,
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
       clientEventRetryCount: clientEventRetryCount,
+      enableHlsPlayback: enableHlsPlayback,
     );
 
-    if (joinedResult is! Success<CallCredentials>) {
+    if (joinedResult is! Success<_CoordinatorJoinResult>) {
       _logger.e(() => '[join] coordinator joining failed: $joinedResult');
 
       final error = (joinedResult as Failure).error;
@@ -1913,13 +2007,18 @@ class Call {
       return joinedResult;
     }
 
-    _credentials = joinedResult.data;
-    _previousSession = _session;
-
     if (_callLifecycleCompleter.isCompleted) {
       _logger.w(() => '[join] rejected (call was left during joining)');
       return Result.error('call was left');
     }
+
+    switch (joinedResult.data) {
+      case final _HlsGrant grant:
+        return _joinHls(grant);
+      case _SfuJoin(:final credentials):
+        _credentials = credentials;
+    }
+    _previousSession = _session;
 
     final reconnectDetails =
         _reconnectStrategy == SfuReconnectionStrategy.unspecified
@@ -1939,7 +2038,11 @@ class Call {
       _session = await _sessionFactory.makeCallSession(
         // a new session_id is necessary for the REJOIN strategy.
         // we use the previous session_id if available
-        sessionId: performingRejoin ? null : _previousSession?.sessionId,
+        // The first session takes the unified session id the coordinator
+        // join sent.
+        sessionId: performingRejoin
+            ? null
+            : _previousSession?.sessionId ?? _unifiedSessionId,
         sessionSeq: _reconnectAttempts,
         credentials: _credentials!,
         stateManager: _stateManager,
@@ -2080,13 +2183,14 @@ class Call {
     return const Result.success(none);
   }
 
-  Future<Result<CallCredentials>> _joinIfNeeded({
+  Future<Result<_CoordinatorJoinResult>> _joinIfNeeded({
     CallConnectOptions? connectOptions,
     int? membersLimit,
     String? forceMigratingFrom,
     List<String> migratingFromList = const [],
     bool? hintHighScaleLivestreamPublisher,
     int clientEventRetryCount = 0,
+    bool enableHlsPlayback = false,
   }) async {
     _logger.d(
       () =>
@@ -2126,12 +2230,24 @@ class Call {
         membersLimit: membersLimit,
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         clientEventRetryCount: clientEventRetryCount,
+        enableHlsPlayback: enableHlsPlayback,
       );
 
       return joinedResult.fold(
         success: (success) {
-          _credentials = success.data.credentials;
           _sfuStatsOptions = success.data.statsOptions;
+
+          // A grant comes with blank credentials.
+          final playback = success.data.playback;
+          if (playback != null) {
+            return Result.success(
+              _HlsGrant(
+                playback: playback,
+                callSessionId: success.data.metadata.session.id,
+              ),
+            );
+          }
+          _credentials = success.data.credentials;
 
           _session?.rtcManager?.subscriber.tracer.setEnabled(
             _sfuStatsOptions!.enableRtcStats,
@@ -2141,7 +2257,7 @@ class Call {
           );
           _session?.setTraceEnabled(_sfuStatsOptions!.enableRtcStats);
 
-          return Result.success(success.data.credentials);
+          return Result.success(_SfuJoin(success.data.credentials));
         },
         failure: (failure) {
           _logger.e(() => '[joinIfNeeded] failed: $failure');
@@ -2152,7 +2268,7 @@ class Call {
     }
 
     _logger.w(() => '[joinIfNeeded] rejected (already joined): $_credentials');
-    return Result.success(credentials);
+    return Result.success(_SfuJoin(credentials));
   }
 
   Future<Result<CallJoinedData>> _performJoinCallRequest({
@@ -2164,6 +2280,7 @@ class Call {
     CallConnectOptions? connectOptions,
     bool? hintHighScaleLivestreamPublisher,
     int clientEventRetryCount = 0,
+    bool enableHlsPlayback = false,
   }) async {
     _logger.d(
       () =>
@@ -2174,6 +2291,9 @@ class Call {
       _logger.w(() => '[joinCall] rejected (call was left)');
       return Result.error('call was left');
     }
+
+    final allowHlsPlayback = _allowsHlsPlayback(enabled: enableHlsPlayback);
+    _unifiedSessionId ??= const Uuid().v4();
 
     final reporter = _streamVideo.clientEventReporter;
     final joinStageId = reporter.beginStage(
@@ -2191,6 +2311,8 @@ class Call {
       hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
       e2ee: _e2eeManager != null,
       ringId: state.value.ringId,
+      enableHlsPlayback: allowHlsPlayback,
+      unifiedSessionId: _unifiedSessionId,
     );
 
     if (joinResult is! Success<CoordinatorJoined>) {
@@ -2207,6 +2329,20 @@ class Call {
     // A leave during the request has cleared the ring id: keep it cleared.
     if (!_callLifecycleCompleter.isCompleted) {
       _stateManager.updateRingId(joinResult.data.ringId);
+    }
+
+    final playback = joinResult.data.playback;
+    final playbackError = playback == null
+        ? null
+        : _validatePlayback(playback, allowed: allowHlsPlayback);
+    if (playbackError != null) {
+      _logger.e(() => '[joinCall] ${playbackError.message}');
+      reporter.failStageWithError(
+        joinStageId,
+        playbackError,
+        retryCount: clientEventRetryCount,
+      );
+      return Result.failure(playbackError);
     }
 
     // Server call_session_id is now known; stamp it on subsequent stages.
@@ -2226,8 +2362,10 @@ class Call {
       ),
     );
 
-    // Apply call settings to connect options only when not reconnecting.
-    if (_reconnectStrategy == SfuReconnectionStrategy.unspecified) {
+    // Apply call settings to connect options only when not reconnecting. An
+    // HLS viewer publishes nothing, so its devices are left alone.
+    if (_reconnectStrategy == SfuReconnectionStrategy.unspecified &&
+        playback == null) {
       await _applyCallSettingsToConnectOptions(
         receivedOrCreated.data.metadata.settings,
       );
@@ -2250,6 +2388,7 @@ class Call {
       metadata: joinResult.data.metadata,
       credentials: joinResult.data.credentials,
       statsOptions: joinResult.data.statsOptions,
+      playback: playback,
     );
 
     _stateManager.lifecycleCallJoined(
@@ -2257,7 +2396,9 @@ class Call {
       callConnectOptions: connectOptions,
     );
 
-    if (_streamVideo.isAudioProcessorConfigured() &&
+    // An HLS viewer sends no audio, so noise cancellation stays off.
+    if (playback == null &&
+        _streamVideo.isAudioProcessorConfigured() &&
         joinResult.data.metadata.settings.audio.noiseCancellation?.mode ==
             NoiseCancellationSettingsMode.autoOn) {
       if (_stateManager.callState.audioBitrateProfile ==
@@ -2283,6 +2424,124 @@ class Call {
 
     _logger.v(() => '[joinCall] completed: $joined');
     return Result.success(joined);
+  }
+
+  /// Whether this join may ask for HLS: when [enabled], with a supported HLS
+  /// player. Only a first join may move the viewer to HLS, and only before it
+  /// set up an SFU session: a retry after a failed SFU connection, a rejoin
+  /// and a migration stay on WebRTC.
+  bool _allowsHlsPlayback({required bool enabled}) =>
+      enabled &&
+      _reconnectStrategy == SfuReconnectionStrategy.unspecified &&
+      _session == null &&
+      (_streamVideo.options.hlsPlayerFactory?.isSupported ?? false);
+
+  /// Why the join cannot use [playback], or null when it can. A grant comes
+  /// without SFU credentials, so the join cannot fall back to WebRTC.
+  UnsupportedPlaybackError? _validatePlayback(
+    PlaybackResponse playback, {
+    required bool allowed,
+  }) {
+    if (!allowed || playback.type != PlaybackResponseTypeEnum.hls) {
+      return UnsupportedPlaybackError(
+        message:
+            'received a ${playback.type} playback grant that this join did '
+            'not ask for',
+      );
+    }
+    // The message does not echo the URL: it may carry a signature.
+    if (!isHttpsUrl(playback.playlistUrl)) {
+      return const UnsupportedPlaybackError(
+        message: 'received an HLS playback grant without an https URL',
+      );
+    }
+    return null;
+  }
+
+  /// Completes a join the coordinator sent to HLS: no SFU session, peer
+  /// connections, local media or RTC stats. The coordinator socket keeps
+  /// delivering the call's events.
+  Result<None> _joinHls(_HlsGrant grant) {
+    _logger.i(
+      () => '[join] joined over HLS (reason: ${grant.playback.reason})',
+    );
+
+    CallHlsPlayback? hls;
+    try {
+      hls = CallHlsPlayback(
+        stateManager: _stateManager,
+        playerFactory: _streamVideo.options.hlsPlayerFactory!,
+        playlistUrl: grant.playback.playlistUrl,
+        callEvents: _callEvents.asStream(),
+        audioPlayoutPaused: _rtcMediaDeviceNotifier.audioPlayoutPausedChanges,
+        createStatsReporter: _hlsStatsReporterFactory(grant),
+      );
+      // Set before starting: the state stream is synchronous, so a listener
+      // that reacts to the first status reads the player through `_hls`.
+      _hls = hls;
+      // A call joined while another one is active may already be suspended.
+      hls
+        ..setAudioSuspended(_audioSuspended)
+        ..start();
+    } catch (error, stackTrace) {
+      final message = 'creating the HLS player failed: ${redactUrls(error)}';
+      _logger.e(() => '[join] $message\n$stackTrace');
+      _hls = null;
+      if (hls != null) unawaited(hls.dispose());
+      // The grant comes without SFU credentials, so there is nothing to
+      // retry with. No cause: the error itself may print the playlist URL.
+      return Result.failure(
+        UnsupportedPlaybackError(message: message, stackTrace: stackTrace),
+      );
+    }
+
+    _stateManager.lifecycleCallConnected();
+    return const Result.success(none);
+  }
+
+  /// Creates the `hls_stats` reporter of each player, or null when the call
+  /// sends no HLS stats.
+  HlsStatsReporterFactory? _hlsStatsReporterFactory(_HlsGrant grant) {
+    final statsOptions = _sfuStatsOptions;
+    final unifiedSessionId = _unifiedSessionId;
+    if (statsOptions == null || unifiedSessionId == null) {
+      _logger.w(
+        () => '[join] no stats options or session id, not reporting HLS stats',
+      );
+      return null;
+    }
+    final environment = videoEnvironmentManager.environment;
+    return HlsStatsReporter.factoryFor(
+      send: (request) => _coordinatorClient.reportHlsStats(
+        callCid: callCid,
+        request: request,
+      ),
+      statsOptions: statsOptions,
+      statsToken: grant.playback.statsToken,
+      callSessionId: grant.callSessionId,
+      unifiedSessionId: unifiedSessionId,
+      client: (
+        sdk: streamSdkName,
+        sdkVersion: environment.sdkVersion,
+        os: environment.osName,
+        osVersion: environment.osVersion,
+        browser: environment.browserName,
+        browserVersion: environment.browserVersion,
+      ),
+    );
+  }
+
+  /// Releases the HLS player, if any, waiting at most
+  /// [_hlsDisposeTimeout] so a stuck player cannot hold up the leave.
+  Future<void> _disposeHls() async {
+    final hls = _hls;
+    _hls = null;
+    if (hls == null) return;
+    try {
+      await hls.dispose().timeout(_hlsDisposeTimeout);
+    } catch (e, stk) {
+      _logger.w(() => '[clear] HLS dispose failed: $e\n$stk');
+    }
   }
 
   /// Updates the configuration of the call.
@@ -2601,6 +2860,12 @@ class Call {
     String? reconnectReason,
     bool triggeredByNetwork = false,
   }) async {
+    // An HLS viewer has no SFU session; its player retries on its own.
+    if (_hls != null) {
+      _logger.v(() => '[reconnect] rejected $strategy (HLS playback)');
+      return;
+    }
+
     if (_callJoinLock.locked) {
       if (strategy == SfuReconnectionStrategy.rejoin) _isRejoinPending = true;
       _logger.w(() => '[_reconnect] skipping reconnect (join in progress)');
@@ -3177,6 +3442,9 @@ class Call {
 
     // Left or ended: nothing answers the call's ring from here.
     _stateManager.clearRingId();
+
+    // Released first, so the player's timers stop with the call.
+    await _disposeHls();
 
     for (final timer in [
       ..._reactionTimers.values,
@@ -5178,4 +5446,25 @@ class _E2eeClaim {
 
   final WeakReference<Call> call;
   final WeakReference<EncryptionManager> manager;
+}
+
+/// What a coordinator join gave: an SFU to connect to, or an HLS grant.
+sealed class _CoordinatorJoinResult {
+  const _CoordinatorJoinResult();
+}
+
+/// The credentials of the SFU to connect to.
+final class _SfuJoin extends _CoordinatorJoinResult {
+  const _SfuJoin(this.credentials);
+
+  final CallCredentials credentials;
+}
+
+/// The HLS playback the coordinator granted at join, with the call session
+/// it was granted in.
+final class _HlsGrant extends _CoordinatorJoinResult {
+  const _HlsGrant({required this.playback, required this.callSessionId});
+
+  final PlaybackResponse playback;
+  final String callSessionId;
 }

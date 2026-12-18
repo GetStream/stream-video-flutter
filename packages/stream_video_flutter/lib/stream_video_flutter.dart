@@ -45,13 +45,15 @@ export 'src/call_screen/lobby_view.dart';
 export 'src/call_screen/outgoing_call/outgoing_call_content.dart';
 export 'src/livestream/livestream_backstage_content.dart';
 export 'src/livestream/livestream_content.dart';
+export 'src/livestream/livestream_hls_content.dart'
+    hide LivestreamHlsMessage, hlsPictureInPictureConfiguration;
 export 'src/livestream/livestream_ended_content.dart';
 export 'src/livestream/livestream_info.dart';
 export 'src/livestream/livestream_player.dart';
 export 'src/livestream/livestream_speakerphone_option.dart';
 export 'src/models/mute_toggle_titles.dart';
 export 'src/models/stream_icon_toggle.dart';
-export 'src/renderer/video_renderer.dart';
+export 'src/renderer/video_renderer.dart' hide resolveVideoFit;
 export 'src/screen_share/screen_share.dart';
 export 'src/theme/themes.dart';
 export 'src/utils/device_segmentation.dart';

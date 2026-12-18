@@ -1032,16 +1032,21 @@ class StreamCallBroadcastingStartedEvent extends StreamCallEvent {
     super.callCid, {
     required this.hlsPlaylistUrl,
     required this.createdAt,
+    this.metadata,
   });
 
   final String hlsPlaylistUrl;
   final DateTime createdAt;
+
+  /// The call as the event reports it.
+  final CallMetadata? metadata;
 
   @override
   List<Object?> get props => [
     ...super.props,
     hlsPlaylistUrl,
     createdAt,
+    metadata,
   ];
 }
 
@@ -1790,6 +1795,7 @@ extension CoordinatorCallEventX on CoordinatorCallEvent {
           event.callCid,
           hlsPlaylistUrl: event.hlsPlaylistUrl,
           createdAt: event.createdAt,
+          metadata: event.metadata,
         ),
       final CoordinatorCallBroadcastingStoppedEvent event =>
         StreamCallBroadcastingStoppedEvent(
