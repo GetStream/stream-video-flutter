@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RejectCallResponse {
-  /// Create a copy of RejectCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RejectCallResponseCopyWith<RejectCallResponse> get copyWith =>
-      _$RejectCallResponseCopyWithImpl<RejectCallResponse>(
-        this as RejectCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RejectCallResponse;
@@ -44,39 +34,5 @@ mixin _$RejectCallResponse {
   String toString() {
     final _this = this as RejectCallResponse;
     return 'RejectCallResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RejectCallResponseCopyWith<$Res> {
-  factory $RejectCallResponseCopyWith(
-    RejectCallResponse value,
-    $Res Function(RejectCallResponse) _then,
-  ) = _$RejectCallResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$RejectCallResponseCopyWithImpl<$Res>
-    implements $RejectCallResponseCopyWith<$Res> {
-  _$RejectCallResponseCopyWithImpl(this._self, this._then);
-
-  final RejectCallResponse _self;
-  final $Res Function(RejectCallResponse) _then;
-
-  /// Create a copy of RejectCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      RejectCallResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

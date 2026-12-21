@@ -40,7 +40,7 @@ enum LivestreamJoinBehaviour {
 ///
 /// The call duration sits in the app bar. The video is shown in a
 /// [StreamLivestreamTile], whose toolbar shows whether the call is live, the
-/// viewer count and a fullscreen button, plus a speakerphone toggle when one
+/// viewer count and a fullscreen button, plus a mute toggle when one
 /// is asked for. Before the call goes live and after it ends, a status card
 /// takes the video's place.
 class LivestreamPlayer extends StatefulWidget {
@@ -64,7 +64,8 @@ class LivestreamPlayer extends StatefulWidget {
   ///
   /// * [videoRendererBuilder] allows you to build a custom video renderer
   ///
-  /// * [allowDiagnostics] displays call diagnostics when the widget is double-tapped.
+  /// * [allowDiagnostics] displays call diagnostics when the widget is
+  ///   double-tapped, while the call plays over WebRTC.
   const LivestreamPlayer({
     super.key,
     required this.call,
@@ -73,7 +74,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.showParticipantCount,
     this.includeAnonymousParticipants = true,
     this.showLiveIndicator,
-    this.showSpeakerphoneToggle,
+    this.showMuteToggle,
     this.showRecordingsWhenEnded = false,
     this.backButtonBuilder,
     this.livestreamEndedWidgetBuilder,
@@ -97,6 +98,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.videoFit = VideoFit.adaptive,
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hls,
     this.leaveCallOnDispose = true,
   });
 
@@ -144,11 +146,11 @@ class LivestreamPlayer extends StatefulWidget {
   /// Falls back to [StreamLivestreamTileStyle.showLiveIndicator], then true.
   final bool? showLiveIndicator;
 
-  /// Whether the toolbar shows the speakerphone toggle.
+  /// Whether the toolbar shows the mute toggle.
   ///
-  /// Falls back to [StreamLivestreamTileStyle.showSpeakerphoneToggle], then
+  /// Falls back to [StreamLivestreamTileStyle.showMuteToggle], then
   /// false.
-  final bool? showSpeakerphoneToggle;
+  final bool? showMuteToggle;
 
   /// Whether the livestream's recordings are listed when it has ended.
   ///
@@ -264,12 +266,21 @@ class LivestreamPlayer extends StatefulWidget {
   final VideoFit fullscreenVideoFit;
 
   /// Boolean to allow a user to double-tap a call to see diagnostic data.
+  /// Diagnostics are only shown over WebRTC: over HLS a double tap does
+  /// nothing.
   ///
   /// Defaults to false.
   final bool allowDiagnostics;
 
   /// Configuration for picture-in-picture mode.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
+
+  /// How the player shows a livestream the call plays over HLS. When set,
+  /// the backend may also send this viewer to HLS instead of WebRTC when the
+  /// player joins the call; that takes effect only with a
+  /// `StreamVideoOptions.hlsPlayerFactory`, such as `StreamHlsPlayerFactory`
+  /// from the `stream_video_hls` package.
+  final LivestreamHlsOptions? hls;
 
   @override
   State<LivestreamPlayer> createState() => _LivestreamPlayerState();
@@ -550,6 +561,7 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       layoutMode: widget.layoutMode,
       screenShareMode: widget.screenShareMode,
       pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
+      hls: widget.hls,
     );
 
     // Wrapped in both modes, so toggling fullscreen keeps the video's
@@ -570,43 +582,51 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
       call,
     );
 
-    return GestureDetector(
-      onDoubleTap: () {
-        if (widget.allowDiagnostics) {
-          setState(() {
-            _isStatsVisible = !_isStatsVisible;
-          });
-        }
-      },
-      child: controls != null
-          // Custom controls take the toolbar's place over the video.
-          ? Stack(
-              children: [
-                SizedBox.expand(child: content),
-                controls,
-              ],
-            )
-          : StreamLivestreamTile(
-              call: call,
-              style: _fullscreen ? _fullscreenTileStyle(context) : null,
-              isFullscreen: _fullscreen,
-              showLiveIndicator: widget.showLiveIndicator,
-              showSpectatorsIndicator: widget.showParticipantCount,
-              includeAnonymousParticipants: widget.includeAnonymousParticipants,
-              showSpeakerphoneToggle: widget.showSpeakerphoneToggle,
-              onFullscreenTapped: () {
-                if (widget.onFullscreenTapped != null) {
-                  widget.onFullscreenTapped?.call();
-                } else {
-                  setState(() {
-                    _fullscreen = !_fullscreen;
-                  });
-                }
-              },
-              child: content,
-            ),
+    final tile = controls != null
+        // Custom controls take the toolbar's place over the video.
+        ? Stack(
+            children: [
+              SizedBox.expand(child: content),
+              controls,
+            ],
+          )
+        : StreamLivestreamTile(
+            call: call,
+            style: _fullscreen ? _fullscreenTileStyle(context) : null,
+            isFullscreen: _fullscreen,
+            showLiveIndicator: widget.showLiveIndicator,
+            showSpectatorsIndicator: widget.showParticipantCount,
+            includeAnonymousParticipants: widget.includeAnonymousParticipants,
+            showMuteToggle: widget.showMuteToggle,
+            onFullscreenTapped: () {
+              if (widget.onFullscreenTapped != null) {
+                widget.onFullscreenTapped?.call();
+              } else {
+                setState(() {
+                  _fullscreen = !_fullscreen;
+                });
+              }
+            },
+            child: content,
+          );
+
+    // The diagnostics show WebRTC stats, so a call on HLS has none. A
+    // double-tap recognizer holds every single tap, such as tap-to-pause on
+    // HLS, for the double-tap timeout, so it is only there when it toggles
+    // something.
+    return PartialCallStateBuilder(
+      call: call,
+      selector: _isHls,
+      builder: (context, isHls) => GestureDetector(
+        onDoubleTap: widget.allowDiagnostics && !isHls
+            ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+            : null,
+        child: tile,
+      ),
     );
   }
+
+  static bool _isHls(CallState state) => state.playbackType.isHls;
 
   /// Insets the toolbar by `md` at the start and `md - xs` at the end when
   /// the tile fills the screen, unless the theme sets its own padding. The
@@ -709,7 +729,10 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
           );
 
       _joinedCall = call;
-      final result = await call.join(connectOptions: connectOptions);
+      final result = await call.join(
+        connectOptions: connectOptions,
+        enableHlsPlayback: widget.hls != null,
+      );
       if (result case Failure(:final error)) {
         _logger.w(() => '[connect] failed: $error');
       } else {

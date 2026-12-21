@@ -6,6 +6,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../../logger/impl/tagged_logger.dart';
+import '../../logger/logger_api.dart';
 import '../../sfu/data/events/sfu_events.dart';
 import '../../sfu/data/models/sfu_call_state.dart';
 import '../../sfu/sfu_extensions.dart';
@@ -32,6 +33,7 @@ class SfuEventRouter {
     required this._statsReporter,
     required this._tracer,
     required String logTag,
+    required this._isLeavingOrClosed,
   }) : _logger = taggedLogger(tag: logTag);
 
   final CallStateNotifier _stateManager;
@@ -41,6 +43,10 @@ class SfuEventRouter {
   final StatsReporter? Function() _statsReporter;
   final Tracer _tracer;
   final TaggedLogger _logger;
+
+  /// Whether this client sent leave or closed the session, after which the
+  /// socket closing is expected.
+  final bool Function() _isLeavingOrClosed;
 
   /// Handles one event at a time. A subscriber offer holds it while its
   /// answer is sent, so ICE candidates wait behind that request.
@@ -106,12 +112,20 @@ class SfuEventRouter {
 
   /// Hands [event] to its media handler, then to the call state.
   Future<void> onEvent(SfuEvent event) async {
-    _logger.log(event.logPriority, () => '[onSfuEvent] event: $event');
+    _logger.log(_priorityOf(event), () => '[onSfuEvent] event: $event');
 
     await _sfuEventsLock.synchronized(() async {
       await _handleMedia(event);
       await _forwardToState(event);
     });
+  }
+
+  Priority _priorityOf(SfuEvent event) {
+    // The socket closing after this client left is the expected outcome.
+    if (event is SfuSocketDisconnected && _isLeavingOrClosed()) {
+      return Priority.debug;
+    }
+    return event.logPriority;
   }
 
   Future<void> _handleMedia(SfuEvent event) async {

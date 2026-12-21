@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BlockUsersResponse {
-  /// Create a copy of BlockUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockUsersResponseCopyWith<BlockUsersResponse> get copyWith =>
-      _$BlockUsersResponseCopyWithImpl<BlockUsersResponse>(
-        this as BlockUsersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BlockUsersResponse;
@@ -56,61 +46,5 @@ mixin _$BlockUsersResponse {
   String toString() {
     final _this = this as BlockUsersResponse;
     return 'BlockUsersResponse(blockedByUserId: ${_this.blockedByUserId}, blockedUserId: ${_this.blockedUserId}, createdAt: ${_this.createdAt}, duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockUsersResponseCopyWith<$Res> {
-  factory $BlockUsersResponseCopyWith(
-    BlockUsersResponse value,
-    $Res Function(BlockUsersResponse) _then,
-  ) = _$BlockUsersResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String blockedByUserId,
-    String blockedUserId,
-    DateTime createdAt,
-    String duration,
-  });
-}
-
-/// @nodoc
-class _$BlockUsersResponseCopyWithImpl<$Res>
-    implements $BlockUsersResponseCopyWith<$Res> {
-  _$BlockUsersResponseCopyWithImpl(this._self, this._then);
-
-  final BlockUsersResponse _self;
-  final $Res Function(BlockUsersResponse) _then;
-
-  /// Create a copy of BlockUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? blockedByUserId = null,
-    Object? blockedUserId = null,
-    Object? createdAt = null,
-    Object? duration = null,
-  }) {
-    return _then(
-      BlockUsersResponse(
-        blockedByUserId: null == blockedByUserId
-            ? _self.blockedByUserId
-            : blockedByUserId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        blockedUserId: null == blockedUserId
-            ? _self.blockedUserId
-            : blockedUserId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

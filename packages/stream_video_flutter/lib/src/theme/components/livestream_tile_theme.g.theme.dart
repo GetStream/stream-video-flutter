@@ -112,9 +112,7 @@ mixin _$StreamLivestreamTileStyle {
       showSpectatorsIndicator: t < 0.5
           ? a.showSpectatorsIndicator
           : b.showSpectatorsIndicator,
-      showSpeakerphoneToggle: t < 0.5
-          ? a.showSpeakerphoneToggle
-          : b.showSpeakerphoneToggle,
+      showMuteToggle: t < 0.5 ? a.showMuteToggle : b.showMuteToggle,
     );
   }
 
@@ -126,7 +124,7 @@ mixin _$StreamLivestreamTileStyle {
     StreamButtonSize? buttonSize,
     bool? showLiveIndicator,
     bool? showSpectatorsIndicator,
-    bool? showSpeakerphoneToggle,
+    bool? showMuteToggle,
   }) {
     final _this = (this as StreamLivestreamTileStyle);
 
@@ -139,8 +137,7 @@ mixin _$StreamLivestreamTileStyle {
       showLiveIndicator: showLiveIndicator ?? _this.showLiveIndicator,
       showSpectatorsIndicator:
           showSpectatorsIndicator ?? _this.showSpectatorsIndicator,
-      showSpeakerphoneToggle:
-          showSpeakerphoneToggle ?? _this.showSpeakerphoneToggle,
+      showMuteToggle: showMuteToggle ?? _this.showMuteToggle,
     );
   }
 
@@ -163,7 +160,7 @@ mixin _$StreamLivestreamTileStyle {
       buttonSize: other.buttonSize,
       showLiveIndicator: other.showLiveIndicator,
       showSpectatorsIndicator: other.showSpectatorsIndicator,
-      showSpeakerphoneToggle: other.showSpeakerphoneToggle,
+      showMuteToggle: other.showMuteToggle,
     );
   }
 
@@ -187,7 +184,7 @@ mixin _$StreamLivestreamTileStyle {
         _other.buttonSize == _this.buttonSize &&
         _other.showLiveIndicator == _this.showLiveIndicator &&
         _other.showSpectatorsIndicator == _this.showSpectatorsIndicator &&
-        _other.showSpeakerphoneToggle == _this.showSpeakerphoneToggle;
+        _other.showMuteToggle == _this.showMuteToggle;
   }
 
   @override
@@ -203,7 +200,7 @@ mixin _$StreamLivestreamTileStyle {
       _this.buttonSize,
       _this.showLiveIndicator,
       _this.showSpectatorsIndicator,
-      _this.showSpeakerphoneToggle,
+      _this.showMuteToggle,
     );
   }
 }

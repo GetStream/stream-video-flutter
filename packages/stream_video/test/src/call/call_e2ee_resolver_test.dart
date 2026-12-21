@@ -181,6 +181,8 @@ void main() {
             named: 'hintHighScaleLivestreamPublisher',
           ),
           e2ee: false,
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).called(1);
     });

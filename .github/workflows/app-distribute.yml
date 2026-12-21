@@ -278,7 +278,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: video
           flavor: ${{ github.event_name == 'release' && 'prod' || inputs.flavor || 'beta' }}
@@ -292,7 +292,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-deploy@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}

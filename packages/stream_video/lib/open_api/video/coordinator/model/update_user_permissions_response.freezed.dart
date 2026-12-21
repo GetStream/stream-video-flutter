@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UpdateUserPermissionsResponse {
-  /// Create a copy of UpdateUserPermissionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateUserPermissionsResponseCopyWith<UpdateUserPermissionsResponse>
-  get copyWith =>
-      _$UpdateUserPermissionsResponseCopyWithImpl<
-        UpdateUserPermissionsResponse
-      >(this as UpdateUserPermissionsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as UpdateUserPermissionsResponse;
@@ -44,39 +34,5 @@ mixin _$UpdateUserPermissionsResponse {
   String toString() {
     final _this = this as UpdateUserPermissionsResponse;
     return 'UpdateUserPermissionsResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateUserPermissionsResponseCopyWith<$Res> {
-  factory $UpdateUserPermissionsResponseCopyWith(
-    UpdateUserPermissionsResponse value,
-    $Res Function(UpdateUserPermissionsResponse) _then,
-  ) = _$UpdateUserPermissionsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$UpdateUserPermissionsResponseCopyWithImpl<$Res>
-    implements $UpdateUserPermissionsResponseCopyWith<$Res> {
-  _$UpdateUserPermissionsResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateUserPermissionsResponse _self;
-  final $Res Function(UpdateUserPermissionsResponse) _then;
-
-  /// Create a copy of UpdateUserPermissionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      UpdateUserPermissionsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

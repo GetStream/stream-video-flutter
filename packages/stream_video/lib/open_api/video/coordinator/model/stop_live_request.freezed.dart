@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StopLiveRequest {
-  /// Create a copy of StopLiveRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StopLiveRequestCopyWith<StopLiveRequest> get copyWith =>
-      _$StopLiveRequestCopyWithImpl<StopLiveRequest>(
-        this as StopLiveRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StopLiveRequest;
@@ -88,85 +78,5 @@ mixin _$StopLiveRequest {
   String toString() {
     final _this = this as StopLiveRequest;
     return 'StopLiveRequest(continueClosedCaption: ${_this.continueClosedCaption}, continueCompositeRecording: ${_this.continueCompositeRecording}, continueHls: ${_this.continueHls}, continueIndividualRecording: ${_this.continueIndividualRecording}, continueRawRecording: ${_this.continueRawRecording}, continueRecording: ${_this.continueRecording}, continueRtmpBroadcasts: ${_this.continueRtmpBroadcasts}, continueTranscription: ${_this.continueTranscription})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StopLiveRequestCopyWith<$Res> {
-  factory $StopLiveRequestCopyWith(
-    StopLiveRequest value,
-    $Res Function(StopLiveRequest) _then,
-  ) = _$StopLiveRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? continueClosedCaption,
-    bool? continueCompositeRecording,
-    bool? continueHls,
-    bool? continueIndividualRecording,
-    bool? continueRawRecording,
-    bool? continueRecording,
-    bool? continueRtmpBroadcasts,
-    bool? continueTranscription,
-  });
-}
-
-/// @nodoc
-class _$StopLiveRequestCopyWithImpl<$Res>
-    implements $StopLiveRequestCopyWith<$Res> {
-  _$StopLiveRequestCopyWithImpl(this._self, this._then);
-
-  final StopLiveRequest _self;
-  final $Res Function(StopLiveRequest) _then;
-
-  /// Create a copy of StopLiveRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? continueClosedCaption = freezed,
-    Object? continueCompositeRecording = freezed,
-    Object? continueHls = freezed,
-    Object? continueIndividualRecording = freezed,
-    Object? continueRawRecording = freezed,
-    Object? continueRecording = freezed,
-    Object? continueRtmpBroadcasts = freezed,
-    Object? continueTranscription = freezed,
-  }) {
-    return _then(
-      StopLiveRequest(
-        continueClosedCaption: freezed == continueClosedCaption
-            ? _self.continueClosedCaption
-            : continueClosedCaption // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueCompositeRecording: freezed == continueCompositeRecording
-            ? _self.continueCompositeRecording
-            : continueCompositeRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueHls: freezed == continueHls
-            ? _self.continueHls
-            : continueHls // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueIndividualRecording: freezed == continueIndividualRecording
-            ? _self.continueIndividualRecording
-            : continueIndividualRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueRawRecording: freezed == continueRawRecording
-            ? _self.continueRawRecording
-            : continueRawRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueRecording: freezed == continueRecording
-            ? _self.continueRecording
-            : continueRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueRtmpBroadcasts: freezed == continueRtmpBroadcasts
-            ? _self.continueRtmpBroadcasts
-            : continueRtmpBroadcasts // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        continueTranscription: freezed == continueTranscription
-            ? _self.continueTranscription
-            : continueTranscription // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

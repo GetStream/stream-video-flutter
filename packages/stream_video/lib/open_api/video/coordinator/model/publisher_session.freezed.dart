@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PublisherSession {
-  /// Create a copy of PublisherSession
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PublisherSessionCopyWith<PublisherSession> get copyWith =>
-      _$PublisherSessionCopyWithImpl<PublisherSession>(
-        this as PublisherSession,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PublisherSession;
@@ -78,109 +68,5 @@ mixin _$PublisherSession {
   String toString() {
     final _this = this as PublisherSession;
     return 'PublisherSession(avgJitterMs: ${_this.avgJitterMs}, browser: ${_this.browser}, deliveryZone: ${_this.deliveryZone}, durationMin: ${_this.durationMin}, encoding: ${_this.encoding}, ingest: ${_this.ingest}, os: ${_this.os}, sendQualityScore: ${_this.sendQualityScore}, startedOffsetMin: ${_this.startedOffsetMin}, tool: ${_this.tool}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PublisherSessionCopyWith<$Res> {
-  factory $PublisherSessionCopyWith(
-    PublisherSession value,
-    $Res Function(PublisherSession) _then,
-  ) = _$PublisherSessionCopyWithImpl;
-  @useResult
-  $Res call({
-    double? avgJitterMs,
-    String? browser,
-    String? deliveryZone,
-    double durationMin,
-    EncodingProfile? encoding,
-    String? ingest,
-    String? os,
-    double? sendQualityScore,
-    double startedOffsetMin,
-    String? tool,
-    String userId,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$PublisherSessionCopyWithImpl<$Res>
-    implements $PublisherSessionCopyWith<$Res> {
-  _$PublisherSessionCopyWithImpl(this._self, this._then);
-
-  final PublisherSession _self;
-  final $Res Function(PublisherSession) _then;
-
-  /// Create a copy of PublisherSession
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? avgJitterMs = freezed,
-    Object? browser = freezed,
-    Object? deliveryZone = freezed,
-    Object? durationMin = null,
-    Object? encoding = freezed,
-    Object? ingest = freezed,
-    Object? os = freezed,
-    Object? sendQualityScore = freezed,
-    Object? startedOffsetMin = null,
-    Object? tool = freezed,
-    Object? userId = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      PublisherSession(
-        avgJitterMs: freezed == avgJitterMs
-            ? _self.avgJitterMs
-            : avgJitterMs // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        browser: freezed == browser
-            ? _self.browser
-            : browser // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        deliveryZone: freezed == deliveryZone
-            ? _self.deliveryZone
-            : deliveryZone // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        durationMin: null == durationMin
-            ? _self.durationMin
-            : durationMin // ignore: cast_nullable_to_non_nullable
-                  as double,
-        encoding: freezed == encoding
-            ? _self.encoding
-            : encoding // ignore: cast_nullable_to_non_nullable
-                  as EncodingProfile?,
-        ingest: freezed == ingest
-            ? _self.ingest
-            : ingest // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        os: freezed == os
-            ? _self.os
-            : os // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sendQualityScore: freezed == sendQualityScore
-            ? _self.sendQualityScore
-            : sendQualityScore // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        startedOffsetMin: null == startedOffsetMin
-            ? _self.startedOffsetMin
-            : startedOffsetMin // ignore: cast_nullable_to_non_nullable
-                  as double,
-        tool: freezed == tool
-            ? _self.tool
-            : tool // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

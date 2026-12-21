@@ -7,7 +7,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - **Dependencies.** The package no longer depends on `firebase_core`, `firebase_messaging` or `stream_video_flutter`; add the ones you use to your own `pubspec.yaml`. It requires `stream_webrtc_flutter` `^5.0.0`.
 - **Build.** Android `minSdk` is 23, up from 21. On iOS, CocoaPods is no longer supported: enable Flutter's Swift Package Manager. The iOS plugin no longer brings in Firebase or CryptoSwift.
 - **Android background ringing.** Register `StreamVideoPushHandler.registerBackgroundHandler` at every start-up, or keep `firebase_messaging` and its background handler. With neither, the app rings only while open.
-- **Ending a native ring.** `stream_video` ends the CallKit call or Android notification, and only for a `Call` it has, so call `streamVideo.ringing.observeCoreRingingEvents` at app start. Any other ring ends at its native timeout.
+- **Ending a native ring.** `stream_video` ends the CallKit call or Android notification, and only for a `Call` it has, so call `streamVideo.ringing.observeCoreRingingEvents` at app start. Any other ring ends at its native timeout. A participant count of zero no longer ends an outgoing ring, or an incoming one accepted and not yet joined.
 - **Firebase on iOS.** `StreamVideoPushProvider.firebase` registers the FCM token on Android only. An iOS app that rings over Firebase passes its own `tokenStreamProvider`.
 - **APNs token.** With `registerApnDeviceToken` on, the app delegate has to be a `FlutterAppDelegate`, and an override of `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` has to call `super`.
 - **iOS audio session.** The plugin no longer activates or configures `AVAudioSession`. CallKit activates it, and CallKit calls use `StreamVideoOptions.ringingAudioConfigurationPolicy`; `configureAudioSession: false` has no equivalent.
@@ -56,6 +56,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - [Android] Accepting or declining from the notification after the app was killed dismisses the incoming call UI, and accepting no longer starts a background service Android refuses.
 - [Android] Two calls ringing at once keep their own notification and avatar, and the full-screen screen acts on the call it shows.
 - [Android] `Call.setAudioOutputDevice` also moves the audio route of a call Telecom holds; picking the speaker used to leave it on the earpiece.
+- [Android 17+] The incoming call heads-up no longer blinks as a ring starts, and a ring accepted, declined or cancelled before its ringing service started no longer crashes the app.
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
 

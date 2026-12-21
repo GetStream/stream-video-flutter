@@ -9,7 +9,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Dependencies.** Requires `stream_core_flutter` `^0.5.5` and `stream_webrtc_flutter` `^5.0.0`. `dart_webrtc` and `webrtc_interface` are now `stream_dart_webrtc` and `stream_webrtc_interface`.
 - **Theme.** `StreamVideoTheme.colorTheme` and `textTheme` no longer drive most of the UI, with no compile error. Add `StreamTheme.light()` or `.dark()` to `ThemeData.extensions` and set brand colours and typography there.
 - **Barrel exports.** The barrel re-exports the design system (`StreamButton`, `StreamAvatar`, `StreamIcons` and about 200 more names), which can clash with names in the app or in `stream_chat_flutter`. Rename, or import with `hide`.
-- **Localizations.** `StreamVideoFlutterLocalizations` grew from 13 to 165 abstract members. A custom implementation has to add them, or extend `StreamVideoFlutterLocalizationsEn`.
+- **Localizations.** `StreamVideoFlutterLocalizations` grew from 13 to 170 abstract members. A custom implementation has to add them, or extend `StreamVideoFlutterLocalizationsEn`.
 - **Participant theme.** `StreamVideoTheme.callParticipantTheme` is nullable and only applied when passed to the `StreamVideoTheme(...)` constructor. `StreamCallParticipantThemeData.copyWith` takes `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor` (`dart fix --apply`).
 - **Call ends on dispose.** `StreamCallContainer` leaves its call when disposed, or rejects an unaccepted incoming call; `LivestreamPlayer` leaves a call it joined itself. A left call cannot be rejoined: keep the widget mounted, or pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
 - **Reconnect UI.** `callFastReconnectingOverlayBuilder` and its types are removed; use `callConnectionBannerBuilder`. `CallNotConnectedProperties.isMigrating` and `isReconnecting` are removed. The centred "Connecting" and "Reconnecting" text is gone.
@@ -30,6 +30,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Desktop screen share picker.** `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier` and `ScreenShareThumbnailWidget` are replaced by `StreamDesktopScreenShareSelector`, `DesktopScreenShareSourceController` and related. `showDefaultScreenSelectionDialog` is unchanged.
 - **Web picture-in-picture.** An app with `enablePictureInPicture: true` gets automatic picture-in-picture on web. Opt out with `WebPictureInPictureConfiguration(enableAutomaticPictureInPicture: false)`.
 - **Android picture-in-picture.** The overlay is built in the root overlay and does not see inherited widgets below the root navigator. Custom app bar and controls builders are disposed while in picture-in-picture.
+- **Nullable fields.** `CallParticipantsSpotlightView.padding` (now `EdgeInsetsGeometry?`), `StreamCallContentThemeData.callContentBackgroundColor` and `LivestreamPlayer.showParticipantCount` are nullable and fall back to the theme, which breaks code that reads them.
 - **Smaller removals.** `isMobileLandscape`, `isMobilePortrait`, the `OutgoingCallBackground` typedef and the package's own `StreamIcons` font are removed. `StreamVideoRenderer` is a `StatelessWidget`. Deep `src/` imports of renamed files break.
 
 ### ⚠️ Deprecated
@@ -40,7 +41,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Participant tile.** `StreamCallParticipant` is `StreamParticipantTile`, which takes one `style`. `StreamCallParticipantThemeData` is split into `StreamParticipantTileThemeData`, `StreamParticipantLabelThemeData`, `StreamConnectionQualityIndicatorThemeData` and `StreamCallParticipantsGridThemeData`.
 - **Self-view theme.** `StreamLocalVideoThemeData` and `StreamVideoTheme.localVideoTheme` are no longer read; use `StreamFloatingParticipantTileThemeData`.
 - **Ringing themes.** `StreamIncomingOutgoingCallThemeData`, `incomingCallTheme` and `outgoingCallTheme` are no longer read; use `incomingCallContentTheme` and `outgoingCallContentTheme`.
-- **Livestream.** `LivestreamInfo` (use `StreamLivestreamTile`), most `StreamLivestreamThemeData` fields and `StreamColorTheme.livestreamBackground`.
+- **Livestream.** `LivestreamInfo` (use `StreamLivestreamTile`), most `StreamLivestreamThemeData` fields and `StreamColorTheme.livestreamBackground`. `LivestreamSpeakerphoneOption` is `StreamLivestreamMuteButton`, and its `enabledSpeakerphoneIconTheme` and `disabledSpeakerphoneIconTheme` are `unmutedIconTheme` and `mutedIconTheme` (`dart fix --apply`).
 
 ### ✅ Added
 
@@ -69,10 +70,11 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - `StreamMicrophoneButton` and `StreamCameraButton` take `onError` and `devices`. Also `StreamFlipCameraButton.isSupported` and `toggleScreenShare`.
 - Speaker layouts `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`. `StreamLayoutButton` offers `layouts` in a menu, and `StreamCallParticipantsGridThemeData` takes `pageSize` and `columnResolver`.
 - Foldables: layouts, app bar, control bar, lobby and ringing screens keep off the fold of a half-open device. `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold` expose it.
-- Livestream: `StreamLivestreamTile`, `StreamLiveIndicator` and `StreamSpectatorsIndicator`. `LivestreamPlayer` takes `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle`.
+- Livestream: `StreamLivestreamTile`, `StreamLiveIndicator`, `StreamSpectatorsIndicator` and `StreamLivestreamMuteButton`. `LivestreamPlayer` takes `includeAnonymousParticipants`, `showLiveIndicator` and `showMuteToggle`.
+- HLS livestreams: with `LivestreamHlsOptions` as `LivestreamPlayer.hls` or `LivestreamContent.hls`, a viewer the backend sends to HLS watches through `LivestreamHlsContent`. Picture-in-picture shows the HLS video in the stream's shape, and on the web Chrome and Edge open it when the viewer switches tabs.
 - Settings tabs: `StreamDeviceSettingsTab`, `StreamEffectsSettingsTab`, `StreamCaptionsSettingsTab` and `StreamRecordingsSettingsTab`, and `StreamIncomingVideoQualityButton`.
 - Desktop screen share: `StreamDesktopScreenShareDialog` and `StreamDesktopScreenShareSelector`. `StreamScreenShareButton.desktopScreenPickerType` can use the macOS system picker (macOS 14 or newer).
-- Picture-in-picture on web through `PictureInPictureConfiguration.webPiPConfiguration`, with `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`.
+- Picture-in-picture on web through `PictureInPictureConfiguration.webPiPConfiguration`, with `StreamPictureInPictureWebView` and `StreamPictureInPictureWebController`. `PictureInPictureConfiguration` and `AndroidPictureInPictureConfiguration` have `copyWith`.
 - Badges: `StreamCallDurationBadge`, `StreamCallParticipantsBadge` and `StreamCallLatencyBadge`, themed together through `StreamCallBadgeTheme`.
 - `StreamCallConnectionBanner`, which says what the connection is doing while a call joins, reconnects or migrates.
 - Localizations: `context.streamVideoTranslations`, and English and Dutch strings for the lobby, ringing screens, controls, layouts, badges, connection states, settings, livestream, screen share and picture-in-picture.
@@ -85,11 +87,12 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - `StreamAddReactionButton` opens its picker in the design system's menu, a bottom sheet on Android and iOS.
 - `StreamCallContainer` and `LivestreamPlayer` pop on disconnect only when their route is on top, and call `onCallDisconnected` at most once.
 - `StreamCallContent` keeps the participants on screen during a reconnect, and no longer opens the debug diagnostics overlay on a double tap.
-- `LivestreamPlayer` puts every state under a `CallAppBar` with a live duration badge. `backButtonBuilder` lands in the app bar, and hosts without video show as avatars.
+- `LivestreamPlayer` puts every state under a `CallAppBar` with a live duration badge. `backButtonBuilder` lands in the app bar, and hosts without video show as avatars. Taps are handled at once without `allowDiagnostics` or over HLS, which shows no diagnostics.
 - [Android] On Android 12 and above the system enters picture-in-picture itself. The window takes the video's aspect ratio, and dialogs or permission prompts no longer trigger it.
 - [Android] A call runs in the foreground service of its `audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`.
 - The desktop screen share picker reads sources once and on refresh instead of every two seconds.
 - [Windows, Linux] libwebrtc is m150.7871.09, downloaded from `github.com/webrtc-sdk/webrtc-build`.
+- [Android] The thermal status is read without the `thermal` package, so builds no longer show Flutter's Kotlin Gradle Plugin warning for it. Below Android 10 the status is unknown instead of none.
 
 ### 🐞 Fixed
 
@@ -97,7 +100,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - A long participant name no longer overlaps the connection quality indicator.
 - A participant's video no longer throws when the track changes before its renderer is ready, and keeps its picture when the participant moves between the spotlight and the bar.
 - The grid no longer rearranges when a participant who is not on screen starts speaking.
-- [iOS] Picture-in-picture opens in the video's aspect ratio, shows rotated video upright, and no longer leaves the video black on return.
+- [iOS] Picture-in-picture opens in the video's aspect ratio, shows rotated video upright, no longer leaves the video black on return, and no longer opens without a participant right after the call is joined.
 - The incoming call screen shows the microphone and camera as the call settings set them, and toggling the microphone there no longer turns the camera off on join.
 - The microphone and camera controls no longer flash as muted while a call is being joined.
 - `StreamCallContent`, the floating self-view and `OverlayAppBar` keep clear of the safe-area insets.

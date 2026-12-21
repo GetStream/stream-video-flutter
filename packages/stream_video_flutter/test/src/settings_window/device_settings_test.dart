@@ -300,6 +300,56 @@ void main() {
 
         verify(() => call.setIncomingVideoEnabled(false)).called(1);
       });
+
+      group('a quality the call fails to send', () {
+        late List<(Priority, String)> logs;
+
+        setUp(() {
+          logs = [];
+          StreamLog()
+            ..logger = _RecordingLogger(logs)
+            ..priority = Priority.verbose;
+          addTearDown(
+            () => StreamLog()
+              ..logger = const SilentStreamLogger()
+              ..priority = Priority.none,
+          );
+          when(
+            () => call.setPreferredIncomingVideoResolution(any()),
+          ).thenAnswer((_) async => failureWithError('reconnecting'));
+        });
+
+        Future<void> pick720p(WidgetTester tester) async {
+          await pump(tester);
+          await tester.tap(find.text('Auto'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('HD 720p'));
+          await tester.pumpAndSettle();
+        }
+
+        List<Priority> qualityLogs() => [
+          for (final (priority, message) in logs)
+            if (message.contains('ncoming video quality')) priority,
+        ];
+
+        testWidgets('is an error while the call is connected', (tester) async {
+          when(() => callState.status).thenReturn(CallStatus.connected());
+
+          await pick720p(tester);
+
+          expect(qualityLogs(), [Priority.error]);
+        });
+
+        testWidgets('is not an error while the call reconnects', (
+          tester,
+        ) async {
+          when(() => callState.status).thenReturn(CallStatus.reconnecting(1));
+
+          await pick720p(tester);
+
+          expect(qualityLogs(), [Priority.info]);
+        });
+      });
     });
 
     testWidgets('right to left, the device icons are at the right edge', (
@@ -403,4 +453,19 @@ void main() {
       );
     }
   });
+}
+
+class _RecordingLogger extends StreamLogger {
+  _RecordingLogger(this.logs);
+
+  final List<(Priority, String)> logs;
+
+  @override
+  void log(
+    Priority priority,
+    String tag,
+    MessageBuilder message, [
+    Object? error,
+    StackTrace? stk,
+  ]) => logs.add((priority, message()));
 }
