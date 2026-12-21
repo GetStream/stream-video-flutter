@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartClosedCaptionsResponse {
-  /// Create a copy of StartClosedCaptionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartClosedCaptionsResponseCopyWith<StartClosedCaptionsResponse>
-  get copyWith =>
-      _$StartClosedCaptionsResponseCopyWithImpl<StartClosedCaptionsResponse>(
-        this as StartClosedCaptionsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartClosedCaptionsResponse;
@@ -45,39 +34,5 @@ mixin _$StartClosedCaptionsResponse {
   String toString() {
     final _this = this as StartClosedCaptionsResponse;
     return 'StartClosedCaptionsResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartClosedCaptionsResponseCopyWith<$Res> {
-  factory $StartClosedCaptionsResponseCopyWith(
-    StartClosedCaptionsResponse value,
-    $Res Function(StartClosedCaptionsResponse) _then,
-  ) = _$StartClosedCaptionsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$StartClosedCaptionsResponseCopyWithImpl<$Res>
-    implements $StartClosedCaptionsResponseCopyWith<$Res> {
-  _$StartClosedCaptionsResponseCopyWithImpl(this._self, this._then);
-
-  final StartClosedCaptionsResponse _self;
-  final $Res Function(StartClosedCaptionsResponse) _then;
-
-  /// Create a copy of StartClosedCaptionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      StartClosedCaptionsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

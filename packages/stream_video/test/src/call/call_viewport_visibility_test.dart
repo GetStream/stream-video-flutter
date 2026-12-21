@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/protobuf/video/sfu/signal_rpc/signal.pb.dart'
@@ -6,7 +8,9 @@ import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../../test_helpers.dart';
+import '../logger/impl/test_logger.dart';
 import 'fixtures/call_test_helpers.dart';
+import 'fixtures/connection_harness.dart';
 
 // The registry answers for a track; this is the call acting on that answer.
 // What every viewport adds up to has to reach the call state the UI reads and
@@ -306,7 +310,7 @@ void main() {
     );
   });
 
-  test('leaving a call forgets what its viewports measured', () async {
+  test('a call that was left acts on no viewport again', () async {
     final stateManager = CallStateNotifier(
       createActiveCallState().copyWith(
         callParticipants: [
@@ -335,12 +339,8 @@ void main() {
 
     await leaving.leave();
 
-    // What the registry holds only tells once the call is not disconnected:
-    // every path out of a disconnected one returns early whatever it says. So
-    // this puts the state back where a reapply would be acted on, and takes
-    // back what the report recorded.
+    // Takes back what the report recorded, so a reapply acted on would show.
     stateManager.state = stateManager.state.copyWith(
-      status: CallStatus.connected(),
       callParticipants: [
         participant(sessionId: aliceSession, userId: 'alice'),
       ],
@@ -373,6 +373,106 @@ void main() {
     expect(
       call.state.value.callParticipants.map((it) => it.sessionId),
       isNot(contains('ghost-session')),
+    );
+  });
+
+  group('once the participant or the call is gone', () {
+    late ConnectionHarness harness;
+    late MockSfuClient sessionSfu;
+
+    setUp(() {
+      harness = ConnectionHarness();
+      sessionSfu = harness.session.sfuClient as MockSfuClient;
+      when(() => sessionSfu.updateSubscriptions(any())).thenAnswer(
+        (_) async => Result.success(sfu.UpdateSubscriptionsResponse()),
+      );
+    });
+    tearDown(() => harness.dispose());
+
+    /// A joined call with Alice in it.
+    Future<Call> joinedWithAlice() async {
+      final joined = harness.buildCall();
+      await joined.join();
+      harness.stateManager.state = harness.stateManager.state.copyWith(
+        callParticipants: [
+          participant(sessionId: aliceSession, userId: 'alice'),
+        ],
+      );
+      return joined;
+    }
+
+    test(
+      'a track hidden as its participant leaves is dropped quietly',
+      () async {
+        final joined = await joinedWithAlice();
+        final tile = joined.viewportVisibility.attach()
+          ..report(trackOf(aliceSession, 'alice'), showing(640, 360));
+        await settle();
+        verify(() => sessionSfu.updateSubscriptions(any())).called(1);
+        final logger = installRecordingLogger();
+
+        // Alice leaves, and her tile goes with her.
+        harness.stateManager.state = harness.stateManager.state.copyWith(
+          callParticipants: [],
+        );
+        tile.release();
+        await Future<void>.delayed(
+          joined.viewportVisibility.releaseGrace +
+              const Duration(milliseconds: 400),
+        );
+
+        verifyNever(() => sessionSfu.updateSubscriptions(any()));
+        expect(logger.warnings, isEmpty);
+      },
+    );
+
+    test('a viewport update while the call leaves sends nothing', () async {
+      final joined = await joinedWithAlice();
+      final tile = joined.viewportVisibility.attach();
+      final logger = installRecordingLogger();
+
+      // The leave is held in the session's dispose, with the status still
+      // connected, as on a device while the SFU says goodbye.
+      final disposeGate = Completer<void>();
+      when(harness.session.dispose).thenAnswer((_) => disposeGate.future);
+      final left = joined.leave();
+      await pumpEventQueue();
+      expect(joined.state.value.status.isDisconnected, isFalse);
+
+      tile.report(trackOf(aliceSession, 'alice'), showing(640, 360));
+      await settle();
+      // Nothing is written into a call that is leaving either.
+      expect(
+        participantOf(aliceSession, joined)!.viewportVisibility,
+        ViewportVisibility.unknown,
+      );
+      disposeGate.complete();
+      await left;
+
+      verifyNever(() => sessionSfu.updateSubscriptions(any()));
+      expect(logger.warnings, isEmpty);
+    });
+
+    test(
+      'a change waiting to be sent when the call leaves is not sent',
+      () async {
+        final joined = await joinedWithAlice();
+        final tile = joined.viewportVisibility.attach();
+        final logger = installRecordingLogger();
+        final disposeGate = Completer<void>();
+        when(harness.session.dispose).thenAnswer((_) => disposeGate.future);
+
+        // Measured just before the leave, so the change is still debounced.
+        tile.report(trackOf(aliceSession, 'alice'), showing(640, 360));
+        await pumpEventQueue();
+        final left = joined.leave();
+        await settle();
+        disposeGate.complete();
+        await left;
+
+        verifyNever(() => sessionSfu.updateSubscriptions(any()));
+        expect(logger.warnings, isEmpty);
+      },
     );
   });
 }

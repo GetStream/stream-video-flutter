@@ -57,9 +57,6 @@ void main() {
       mockCoordinatorClient = MockCoordinatorClient();
       mockPushManager = MockPushNotificationManager();
 
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(
@@ -123,10 +120,6 @@ void main() {
 
         expect(await joining, isA<Failure>());
         verify(() => mockPushManager.onRingEnded(cid)).called(1);
-        verifyNever(
-          () =>
-              mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-        );
       },
     );
 

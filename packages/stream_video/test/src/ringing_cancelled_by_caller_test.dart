@@ -78,9 +78,6 @@ void main() {
       mockCoordinatorClient = MockCoordinatorClient();
       mockPushManager = MockPushNotificationManager();
 
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(

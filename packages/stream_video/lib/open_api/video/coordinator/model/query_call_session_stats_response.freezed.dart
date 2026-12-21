@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallSessionStatsResponse {
-  /// Create a copy of QueryCallSessionStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallSessionStatsResponseCopyWith<QueryCallSessionStatsResponse>
-  get copyWith =>
-      _$QueryCallSessionStatsResponseCopyWithImpl<
-        QueryCallSessionStatsResponse
-      >(this as QueryCallSessionStatsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallSessionStatsResponse;
@@ -56,61 +46,5 @@ mixin _$QueryCallSessionStatsResponse {
   String toString() {
     final _this = this as QueryCallSessionStatsResponse;
     return 'QueryCallSessionStatsResponse(callStats: ${_this.callStats}, duration: ${_this.duration}, next: ${_this.next}, prev: ${_this.prev})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallSessionStatsResponseCopyWith<$Res> {
-  factory $QueryCallSessionStatsResponseCopyWith(
-    QueryCallSessionStatsResponse value,
-    $Res Function(QueryCallSessionStatsResponse) _then,
-  ) = _$QueryCallSessionStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<CallStatsSessionResponse> callStats,
-    String duration,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryCallSessionStatsResponseCopyWithImpl<$Res>
-    implements $QueryCallSessionStatsResponseCopyWith<$Res> {
-  _$QueryCallSessionStatsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryCallSessionStatsResponse _self;
-  final $Res Function(QueryCallSessionStatsResponse) _then;
-
-  /// Create a copy of QueryCallSessionStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callStats = null,
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryCallSessionStatsResponse(
-        callStats: null == callStats
-            ? _self.callStats
-            : callStats // ignore: cast_nullable_to_non_nullable
-                  as List<CallStatsSessionResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

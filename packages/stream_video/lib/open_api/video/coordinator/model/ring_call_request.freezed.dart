@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RingCallRequest {
-  /// Create a copy of RingCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RingCallRequestCopyWith<RingCallRequest> get copyWith =>
-      _$RingCallRequestCopyWithImpl<RingCallRequest>(
-        this as RingCallRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RingCallRequest;
@@ -54,55 +44,5 @@ mixin _$RingCallRequest {
   String toString() {
     final _this = this as RingCallRequest;
     return 'RingCallRequest(custom: ${_this.custom}, membersIds: ${_this.membersIds}, video: ${_this.video})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RingCallRequestCopyWith<$Res> {
-  factory $RingCallRequestCopyWith(
-    RingCallRequest value,
-    $Res Function(RingCallRequest) _then,
-  ) = _$RingCallRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? custom,
-    List<String>? membersIds,
-    bool? video,
-  });
-}
-
-/// @nodoc
-class _$RingCallRequestCopyWithImpl<$Res>
-    implements $RingCallRequestCopyWith<$Res> {
-  _$RingCallRequestCopyWithImpl(this._self, this._then);
-
-  final RingCallRequest _self;
-  final $Res Function(RingCallRequest) _then;
-
-  /// Create a copy of RingCallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? membersIds = freezed,
-    Object? video = freezed,
-  }) {
-    return _then(
-      RingCallRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        membersIds: freezed == membersIds
-            ? _self.membersIds
-            : membersIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        video: freezed == video
-            ? _self.video
-            : video // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

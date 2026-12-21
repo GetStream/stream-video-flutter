@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ResolveSipAuthResponse {
-  /// Create a copy of ResolveSipAuthResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ResolveSipAuthResponseCopyWith<ResolveSipAuthResponse> get copyWith =>
-      _$ResolveSipAuthResponseCopyWithImpl<ResolveSipAuthResponse>(
-        this as ResolveSipAuthResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ResolveSipAuthResponse;
@@ -59,67 +49,5 @@ mixin _$ResolveSipAuthResponse {
   String toString() {
     final _this = this as ResolveSipAuthResponse;
     return 'ResolveSipAuthResponse(authResult: ${_this.authResult}, duration: ${_this.duration}, password: ${_this.password}, trunkId: ${_this.trunkId}, username: ${_this.username})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ResolveSipAuthResponseCopyWith<$Res> {
-  factory $ResolveSipAuthResponseCopyWith(
-    ResolveSipAuthResponse value,
-    $Res Function(ResolveSipAuthResponse) _then,
-  ) = _$ResolveSipAuthResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String authResult,
-    String duration,
-    String? password,
-    String? trunkId,
-    String? username,
-  });
-}
-
-/// @nodoc
-class _$ResolveSipAuthResponseCopyWithImpl<$Res>
-    implements $ResolveSipAuthResponseCopyWith<$Res> {
-  _$ResolveSipAuthResponseCopyWithImpl(this._self, this._then);
-
-  final ResolveSipAuthResponse _self;
-  final $Res Function(ResolveSipAuthResponse) _then;
-
-  /// Create a copy of ResolveSipAuthResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? authResult = null,
-    Object? duration = null,
-    Object? password = freezed,
-    Object? trunkId = freezed,
-    Object? username = freezed,
-  }) {
-    return _then(
-      ResolveSipAuthResponse(
-        authResult: null == authResult
-            ? _self.authResult
-            : authResult // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        password: freezed == password
-            ? _self.password
-            : password // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        trunkId: freezed == trunkId
-            ? _self.trunkId
-            : trunkId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        username: freezed == username
-            ? _self.username
-            : username // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

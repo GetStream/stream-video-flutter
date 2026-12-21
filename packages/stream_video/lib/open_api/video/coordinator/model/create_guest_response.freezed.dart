@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CreateGuestResponse {
-  /// Create a copy of CreateGuestResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateGuestResponseCopyWith<CreateGuestResponse> get copyWith =>
-      _$CreateGuestResponseCopyWithImpl<CreateGuestResponse>(
-        this as CreateGuestResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CreateGuestResponse;
@@ -52,51 +42,5 @@ mixin _$CreateGuestResponse {
   String toString() {
     final _this = this as CreateGuestResponse;
     return 'CreateGuestResponse(accessToken: ${_this.accessToken}, duration: ${_this.duration}, user: ${_this.user})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateGuestResponseCopyWith<$Res> {
-  factory $CreateGuestResponseCopyWith(
-    CreateGuestResponse value,
-    $Res Function(CreateGuestResponse) _then,
-  ) = _$CreateGuestResponseCopyWithImpl;
-  @useResult
-  $Res call({String accessToken, String duration, UserResponse user});
-}
-
-/// @nodoc
-class _$CreateGuestResponseCopyWithImpl<$Res>
-    implements $CreateGuestResponseCopyWith<$Res> {
-  _$CreateGuestResponseCopyWithImpl(this._self, this._then);
-
-  final CreateGuestResponse _self;
-  final $Res Function(CreateGuestResponse) _then;
-
-  /// Create a copy of CreateGuestResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? accessToken = null,
-    Object? duration = null,
-    Object? user = null,
-  }) {
-    return _then(
-      CreateGuestResponse(
-        accessToken: null == accessToken
-            ? _self.accessToken
-            : accessToken // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

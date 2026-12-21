@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import '../../../../test_utils/test_wrapper.dart';
 import '../../../mocks.dart';
+import 'fake_platform_views.dart';
 
 class _MockRtcTrack extends Mock implements RtcTrack {}
 
@@ -27,6 +30,7 @@ class _FakeMediaStreamTrack extends Fake implements rtc.MediaStreamTrack {
 
 void main() {
   const channel = MethodChannel('stream_video_flutter_pip');
+  final platformViews = FakePlatformViews();
 
   late MockCall call;
   late MockCallState callState;
@@ -48,8 +52,22 @@ void main() {
     });
   }
 
+  /// A call state with these participants, which the stream passes on as new.
+  CallState stateWith({
+    CallStatus? status,
+    required List<CallParticipantState> participants,
+  }) {
+    final state = MockCallState();
+    when(() => state.status).thenReturn(status ?? CallStatus.connected());
+    when(() => state.callParticipants).thenReturn(participants);
+    when(() => state.localParticipant).thenReturn(null);
+    when(() => state.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
+    return state;
+  }
+
   setUp(() {
     ViewportVisibilityRegistry.defaultReleaseGrace = Duration.zero;
+    platformViews.install();
 
     call = MockCall();
     callState = MockCallState();
@@ -99,6 +117,7 @@ void main() {
   });
 
   tearDown(() {
+    platformViews.uninstall();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
   });
@@ -245,12 +264,7 @@ void main() {
 
     // Puts [first] on top of the window, with Alice still in the call.
     void rank(CallParticipantState first) {
-      final state = MockCallState();
-      when(() => state.status).thenReturn(CallStatus.connected());
-      when(() => state.callParticipants).thenReturn([participant, first]);
-      when(() => state.localParticipant).thenReturn(null);
-      when(() => state.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
-      emitter.value = state;
+      emitter.value = stateWith(participants: [participant, first]);
     }
 
     setUp(() {
@@ -441,11 +455,7 @@ void main() {
     final rebuilt = _MockRtcTrack();
     when(() => rebuilt.mediaTrack).thenReturn(_FakeMediaStreamTrack());
     when(() => call.getTrack(any(), any())).thenReturn(rebuilt);
-    final rejoined = MockCallState();
-    when(() => rejoined.status).thenReturn(CallStatus.connected());
-    when(() => rejoined.callParticipants).thenReturn([participant]);
-    when(() => rejoined.iOSMultitaskingCameraAccessEnabled).thenReturn(true);
-    emitter.value = rejoined;
+    emitter.value = stateWith(participants: [participant]);
     await tester.pump();
 
     final updates = nativeCalls.where(
@@ -487,5 +497,256 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(mediaTrack.enabled, isTrue);
+  });
+
+  Iterable<MethodCall> updates() =>
+      nativeCalls.where((call) => call.method == 'updateParticipant');
+
+  Iterable<MethodCall> callsEnded() =>
+      nativeCalls.where((call) => call.method == 'callEnded');
+
+  /// The same participants again, as a new state the stream passes on.
+  Future<void> emitAgain(WidgetTester tester) async {
+    emitter.value = stateWith(participants: [participant]);
+    await tester.pump();
+  }
+
+  group('before the native view is created', () {
+    testWidgets('sends nothing until the native view is created', (
+      tester,
+    ) async {
+      // The native side handles the channel only from the view's creation,
+      // which comes after the participants are first emitted.
+      platformViews.holdCreation();
+      await pumpPip(tester);
+      await emitAgain(tester);
+
+      expect(updates(), isEmpty);
+    });
+
+    testWidgets('sends the latest participant once the view is created', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+      await emitAgain(tester);
+      expect(updates(), isEmpty, reason: 'precondition: nothing sent yet');
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), hasLength(1));
+      expect(
+        (updates().single.arguments as Map<Object?, Object?>)['trackId'],
+        'alice-video',
+      );
+    });
+
+    testWidgets('sends nobody who left before the view exists', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+
+      emitter.value = stateWith(participants: []);
+      await tester.pump();
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), isEmpty);
+    });
+
+    testWidgets('sends nothing when the call ends before the view exists', (
+      tester,
+    ) async {
+      platformViews.holdCreation();
+      await pumpPip(tester);
+
+      emitter.value = stateWith(
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+        participants: [participant],
+      );
+      await tester.pump();
+
+      platformViews.finishCreation();
+      await tester.pump();
+
+      expect(updates(), isEmpty);
+      expect(callsEnded(), isEmpty);
+    });
+
+    testWidgets('keeps the view created for a new call', (tester) async {
+      await pumpPip(tester);
+      expect(updates(), hasLength(1), reason: 'precondition: sent');
+
+      final other = MockCall();
+      final otherState = stateWith(participants: [participant]);
+      when(() => other.state).thenAnswer(
+        (_) => MutableStateEmitter<CallState>(otherState, sync: true),
+      );
+      when(
+        () => other.participantsStream,
+      ).thenAnswer((_) => Stream.value([participant]));
+      when(() => other.viewportVisibility).thenReturn(
+        ViewportVisibilityRegistry(onAggregate: (_) async => true),
+      );
+      when(
+        () => other.getTrack(any(), any()),
+      ).thenAnswer(
+        (i) => call.getTrack(
+          i.positionalArguments[0] as String,
+          i.positionalArguments[1] as SfuTrackTypeVideo,
+        ),
+      );
+
+      await tester.pumpWidget(
+        TestWrapper(
+          child: StreamPictureInPictureUiKitView(
+            call: other,
+            pictureInPictureConfiguration: const PictureInPictureConfiguration(
+              enablePictureInPicture: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        updates(),
+        hasLength(2),
+        reason: 'the native view is the same, so the new call is sent at once',
+      );
+    });
+  });
+
+  group('while a send is in flight', () {
+    // Each `updateParticipant` waits here for its reply.
+    late List<Completer<void>> replies;
+
+    setUp(() {
+      replies = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (methodCall) async {
+            nativeCalls.add(methodCall);
+            if (methodCall.method != 'updateParticipant') return null;
+            final reply = Completer<void>();
+            replies.add(reply);
+            await reply.future;
+            return null;
+          });
+    });
+
+    Future<void> replyToAll(WidgetTester tester) async {
+      for (final reply in replies) {
+        if (!reply.isCompleted) reply.complete();
+      }
+      await tester.pump();
+    }
+
+    bool? sentAudio(MethodCall update) =>
+        (update.arguments as Map<Object?, Object?>)['isAudioEnabled'] as bool?;
+
+    testWidgets('sends a participant that comes back before the reply', (
+      tester,
+    ) async {
+      await pumpPip(tester);
+      await replyToAll(tester);
+      expect(updates(), hasLength(1), reason: 'precondition: A delivered');
+
+      // B goes out, and A comes back before B's reply.
+      when(() => participant.isAudioEnabled).thenReturn(false);
+      await emitAgain(tester);
+      when(() => participant.isAudioEnabled).thenReturn(true);
+      await emitAgain(tester);
+
+      expect(updates(), hasLength(3));
+      expect(sentAudio(updates().last), isTrue);
+
+      await replyToAll(tester);
+      await emitAgain(tester);
+      expect(updates(), hasLength(3), reason: 'A is the one recorded');
+    });
+
+    testWidgets('a failed send leaves a newer one recorded', (tester) async {
+      await pumpPip(tester);
+
+      // B goes out before A's reply, which then fails.
+      when(() => participant.isAudioEnabled).thenReturn(false);
+      await emitAgain(tester);
+      expect(updates(), hasLength(2), reason: 'precondition: A and B sent');
+
+      replies.first.completeError(PlatformException(code: 'unavailable'));
+      await replyToAll(tester);
+
+      await emitAgain(tester);
+      expect(updates(), hasLength(2), reason: 'B was delivered');
+    });
+  });
+
+  testWidgets('sends a participant again after a failed send', (
+    tester,
+  ) async {
+    var failures = 1;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (methodCall) async {
+          nativeCalls.add(methodCall);
+          if (methodCall.method == 'updateParticipant' && failures-- > 0) {
+            throw PlatformException(code: 'unavailable');
+          }
+          return null;
+        });
+
+    await pumpPip(tester);
+    expect(updates(), hasLength(1), reason: 'precondition: the first failed');
+
+    // The same participant on the next emission, sent again because the
+    // failed one was forgotten.
+    await emitAgain(tester);
+    expect(updates(), hasLength(2));
+
+    // Delivered this time, so not sent a third time.
+    await emitAgain(tester);
+    expect(updates(), hasLength(2));
+  });
+
+  group('callEnded', () {
+    testWidgets('is sent when the call ends', (tester) async {
+      await pumpPip(tester);
+
+      emitter.value = stateWith(
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+        participants: [participant],
+      );
+      await tester.pump();
+
+      expect(callsEnded(), hasLength(1));
+    });
+
+    testWidgets('is sent when the widget is disposed', (tester) async {
+      await pumpPip(tester);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      expect(callsEnded(), hasLength(1));
+    });
+
+    testWidgets('does not throw when the native side fails', (tester) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (methodCall) async {
+            nativeCalls.add(methodCall);
+            if (methodCall.method == 'callEnded') {
+              throw PlatformException(code: 'unavailable');
+            }
+            return null;
+          });
+      await pumpPip(tester);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(callsEnded(), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

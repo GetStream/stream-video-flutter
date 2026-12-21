@@ -5,6 +5,7 @@ import 'package:stream_video_flutter/stream_video_flutter.dart';
 CallParticipantState _participant(
   String userId, {
   bool isSpeaking = false,
+  bool isSharing = false,
 }) {
   return CallParticipantState(
     userId: userId,
@@ -14,6 +15,9 @@ CallParticipantState _participant(
     sessionId: '$userId-session',
     trackIdPrefix: '$userId-prefix',
     isSpeaking: isSpeaking,
+    publishedTracks: {
+      if (isSharing) SfuTrackType.screenShare: TrackState.remote(),
+    },
   );
 }
 
@@ -176,5 +180,68 @@ void main() {
     await tester.pump();
 
     expect(host.builds, greaterThan(buildsAfterFirst));
+  });
+
+  testWidgets('empties the list when the last participant leaves after a '
+      'cleared cache', (tester) async {
+    final host = await _pumpHost(tester);
+
+    host.recalculateParticipants([_participant('a')]);
+    await tester.pump();
+
+    host
+      ..clearParticipantSortingCache()
+      ..recalculateParticipants(const []);
+    await tester.pump();
+
+    expect(host.sortedParticipants, isEmpty);
+  });
+
+  testWidgets('does not repaint for the same instances after a cleared cache', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+    final participants = [_participant('a'), _participant('b')];
+
+    host.recalculateParticipants(participants);
+    await tester.pump();
+    final buildsAfterFirst = host.builds;
+
+    host
+      ..clearParticipantSortingCache()
+      ..recalculateParticipants([...participants]);
+    await tester.pump();
+
+    expect(host.builds, buildsAfterFirst);
+  });
+
+  testWidgets('picks out the participant sharing their screen', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+
+    host.recalculateParticipants([
+      _participant('a'),
+      _participant('b', isSharing: true),
+    ]);
+    await tester.pump();
+
+    expect(host.screenShareParticipant?.userId, 'b');
+  });
+
+  testWidgets('clears the screen sharer when they stop sharing', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+    host.recalculateParticipants([
+      _participant('a'),
+      _participant('b', isSharing: true),
+    ]);
+    await tester.pump();
+
+    host.recalculateParticipants([_participant('a'), _participant('b')]);
+    await tester.pump();
+
+    expect(host.screenShareParticipant, isNull);
   });
 }

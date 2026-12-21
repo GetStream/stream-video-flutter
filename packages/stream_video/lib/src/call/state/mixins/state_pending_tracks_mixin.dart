@@ -13,29 +13,28 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
   final Map<String, Map<SfuTrackType, RemoteTrackState>> _pendingRemoteTracks =
       {};
 
-  void addPendingTrack(
-    String trackIdPrefix,
-    SfuTrackType trackType, {
-    bool muted = false,
-  }) {
-    _pendingRemoteTracks.putIfAbsent(
+  /// Buffers the track [trackIdPrefix]:[trackType] as published. A track
+  /// whose media arrived first keeps what that recorded, such as being
+  /// received, as for a participant already known.
+  void addPendingTrack(String trackIdPrefix, SfuTrackType trackType) {
+    final pendingForPrefix = _pendingRemoteTracks.putIfAbsent(
       trackIdPrefix,
       () => {},
-    )[trackType] = TrackState.remote(
-          muted: muted,
-        )
-        as RemoteTrackState;
+    );
+    pendingForPrefix[trackType] =
+        pendingForPrefix[trackType]?.copyWith(muted: false) ??
+        (TrackState.remote() as RemoteTrackState);
 
     _logger.d(
-      () =>
-          '[addPendingTrack] Buffered: $trackIdPrefix:$trackType (muted: $muted)',
+      () => '[addPendingTrack] Buffered: $trackIdPrefix:$trackType',
     );
   }
 
   void updatePendingSubscriberTrack(
     String trackIdPrefix,
-    SfuTrackType trackType,
-  ) {
+    SfuTrackType trackType, {
+    required String receivedMediaId,
+  }) {
     final pendingForPrefix = _pendingRemoteTracks.putIfAbsent(
       trackIdPrefix,
       () => {},
@@ -47,6 +46,7 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
         subscribed: true,
         received: true,
         muted: false,
+        receivedMediaId: receivedMediaId,
       );
 
       _logger.d(
@@ -58,6 +58,7 @@ mixin StatePendingTracksMixin on StateNotifier<CallState> {
           TrackState.remote(
                 subscribed: true,
                 received: true,
+                receivedMediaId: receivedMediaId,
               )
               as RemoteTrackState;
 

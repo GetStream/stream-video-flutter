@@ -15,6 +15,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart'
     hide CurrentPlatform, StreamUserAvatar;
 import 'package:stream_video_filters/stream_video_filters.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide User;
+import 'package:stream_video_flutter/stream_video_flutter_l10n.dart';
 
 // 🌎 Project imports:
 import '../app/user_auth_controller.dart';
@@ -89,7 +90,6 @@ class _CallScreenState extends State<CallScreen>
   static const _snackbarCooldown = Duration(seconds: 5);
 
   Channel? _channel;
-  StreamSubscription<Event>? _chatConnectionRecoverySubscription;
   ParticipantLayoutMode _currentLayoutMode = ParticipantLayoutMode.auto;
 
   /// The panel the user asked for, or null once it starts closing.
@@ -186,7 +186,6 @@ class _CallScreenState extends State<CallScreen>
     _speakingWhileMutedSubscription.cancel();
     _speakingWhileMuted.dispose();
     _controlsMessenger.dispose();
-    _chatConnectionRecoverySubscription?.cancel();
     _devices.dispose();
     _panelAnimation.dispose();
     _panelController.dispose();
@@ -261,30 +260,14 @@ class _CallScreenState extends State<CallScreen>
       );
     }
 
-    // Create and watch channel for the call.
+    // Create and watch channel for the call. The repository re-watches it
+    // after a chat reconnect.
     _channel = await _userChatRepo.createChannel(
       widget.call.id,
       appPreferences.environment,
     );
 
     if (!mounted) return;
-
-    // A channel watch is bound to the chat websocket connection id, and
-    // StreamChatCore disables the client-level state recovery. After a
-    // reconnect (e.g. the network blip that also triggers a video fast
-    // reconnect) nothing re-watches the channel, so new messages silently stop
-    // reaching the device. Re-watch it ourselves.
-    _chatConnectionRecoverySubscription = _userChatRepo.chatClient
-        .on(EventType.connectionRecovered)
-        .listen((_) async {
-          try {
-            await _channel?.watch();
-          } catch (e) {
-            _logger.e(
-              () => 'Failed to re-watch chat channel after reconnect: $e',
-            );
-          }
-        });
 
     // Rebuild the widget to enable the chat button.
     setState(() {});
@@ -689,7 +672,10 @@ class _CallScreenState extends State<CallScreen>
           _microphoneButton(call),
           _cameraButton(call),
         ],
-        trailing: panels,
+        trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
+          ...panels,
+        ],
       ),
       large: CallControlBarLayout(
         // The settings window takes over from the more menu here, and the
@@ -723,6 +709,7 @@ class _CallScreenState extends State<CallScreen>
           ),
         ],
         trailing: [
+          if (CurrentPlatform.isWeb) const _PictureInPictureButton(),
           CallFeatureButton(
             icon: Icon(context.streamIcons.statsFill),
             tooltip: 'Stats',
@@ -978,6 +965,30 @@ class _CurrentUserLabel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Opens and closes the call's picture-in-picture window on the web.
+class _PictureInPictureButton extends StatelessWidget {
+  const _PictureInPictureButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = StreamPictureInPictureWebController.maybeOf(context);
+    if (controller == null || !controller.isSupported) {
+      return const SizedBox.shrink();
+    }
+
+    final isOpen = controller.isOpen;
+    final strings = context.streamVideoTranslations;
+    return CallFeatureButton(
+      icon: Icon(context.streamIcons.pipFill),
+      tooltip: isOpen
+          ? strings.pictureInPictureClose
+          : strings.pictureInPictureOpen,
+      selected: isOpen,
+      onPressed: isOpen ? controller.close : () => unawaited(controller.open()),
     );
   }
 }

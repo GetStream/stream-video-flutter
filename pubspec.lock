@@ -793,30 +793,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.8.24"
-  firebase_messaging:
-    dependency: transitive
-    description:
-      name: firebase_messaging
-      sha256: ce21a510e5a9aed67a0404476981e19ec0361a0301eeba547dc93dc2e7dec99a
-      url: "https://pub.dev"
-    source: hosted
-    version: "16.4.1"
-  firebase_messaging_platform_interface:
-    dependency: transitive
-    description:
-      name: firebase_messaging_platform_interface
-      sha256: e10f6d521e7ed663d0ea2f4ec7de4c6729f8c2ce25d32faf6d6b4219da8515c2
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.9.0"
-  firebase_messaging_web:
-    dependency: transitive
-    description:
-      name: firebase_messaging_web
-      sha256: "7ab45dfaf8efcd1a769baa9b8debbd0da281f5d3fc07274296b564396a980292"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.2.1"
   fixnum:
     dependency: transitive
     description:

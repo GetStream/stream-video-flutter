@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReportResponse {
-  /// Create a copy of ReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReportResponseCopyWith<ReportResponse> get copyWith =>
-      _$ReportResponseCopyWithImpl<ReportResponse>(
-        this as ReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ReportResponse;
@@ -52,55 +42,5 @@ mixin _$ReportResponse {
   String toString() {
     final _this = this as ReportResponse;
     return 'ReportResponse(call: ${_this.call}, participants: ${_this.participants}, userRatings: ${_this.userRatings})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReportResponseCopyWith<$Res> {
-  factory $ReportResponseCopyWith(
-    ReportResponse value,
-    $Res Function(ReportResponse) _then,
-  ) = _$ReportResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    CallReportResponse call,
-    ParticipantReportResponse participants,
-    UserRatingReportResponse userRatings,
-  });
-}
-
-/// @nodoc
-class _$ReportResponseCopyWithImpl<$Res>
-    implements $ReportResponseCopyWith<$Res> {
-  _$ReportResponseCopyWithImpl(this._self, this._then);
-
-  final ReportResponse _self;
-  final $Res Function(ReportResponse) _then;
-
-  /// Create a copy of ReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? call = null,
-    Object? participants = null,
-    Object? userRatings = null,
-  }) {
-    return _then(
-      ReportResponse(
-        call: null == call
-            ? _self.call
-            : call // ignore: cast_nullable_to_non_nullable
-                  as CallReportResponse,
-        participants: null == participants
-            ? _self.participants
-            : participants // ignore: cast_nullable_to_non_nullable
-                  as ParticipantReportResponse,
-        userRatings: null == userRatings
-            ? _self.userRatings
-            : userRatings // ignore: cast_nullable_to_non_nullable
-                  as UserRatingReportResponse,
-      ),
-    );
   }
 }

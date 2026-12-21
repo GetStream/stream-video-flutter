@@ -6,7 +6,7 @@ import 'package:stream_video/stream_video.dart';
 import 'package:stream_video_push_notification/src/outgoing_call_reporter.dart';
 import 'package:stream_video_push_notification/stream_video_push_notification.dart';
 
-class _MockManager extends Mock implements PushNotificationManager {}
+class _MockManager extends Mock implements StreamVideoPushNotificationManager {}
 
 class _MockCall extends Mock implements Call {}
 

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MetricThreshold {
-  /// Create a copy of MetricThreshold
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MetricThresholdCopyWith<MetricThreshold> get copyWith =>
-      _$MetricThresholdCopyWithImpl<MetricThreshold>(
-        this as MetricThreshold,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MetricThreshold;
@@ -59,67 +49,5 @@ mixin _$MetricThreshold {
   String toString() {
     final _this = this as MetricThreshold;
     return 'MetricThreshold(level: ${_this.level}, operator: ${_this.operator}, value: ${_this.value}, valueUnit: ${_this.valueUnit}, windowSeconds: ${_this.windowSeconds})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MetricThresholdCopyWith<$Res> {
-  factory $MetricThresholdCopyWith(
-    MetricThreshold value,
-    $Res Function(MetricThreshold) _then,
-  ) = _$MetricThresholdCopyWithImpl;
-  @useResult
-  $Res call({
-    String level,
-    String operator,
-    double value,
-    String? valueUnit,
-    int? windowSeconds,
-  });
-}
-
-/// @nodoc
-class _$MetricThresholdCopyWithImpl<$Res>
-    implements $MetricThresholdCopyWith<$Res> {
-  _$MetricThresholdCopyWithImpl(this._self, this._then);
-
-  final MetricThreshold _self;
-  final $Res Function(MetricThreshold) _then;
-
-  /// Create a copy of MetricThreshold
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? level = null,
-    Object? operator = null,
-    Object? value = null,
-    Object? valueUnit = freezed,
-    Object? windowSeconds = freezed,
-  }) {
-    return _then(
-      MetricThreshold(
-        level: null == level
-            ? _self.level
-            : level // ignore: cast_nullable_to_non_nullable
-                  as String,
-        operator: null == operator
-            ? _self.operator
-            : operator // ignore: cast_nullable_to_non_nullable
-                  as String,
-        value: null == value
-            ? _self.value
-            : value // ignore: cast_nullable_to_non_nullable
-                  as double,
-        valueUnit: freezed == valueUnit
-            ? _self.valueUnit
-            : valueUnit // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        windowSeconds: freezed == windowSeconds
-            ? _self.windowSeconds
-            : windowSeconds // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

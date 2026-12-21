@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ListTranscriptionsResponse {
-  /// Create a copy of ListTranscriptionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ListTranscriptionsResponseCopyWith<ListTranscriptionsResponse>
-  get copyWith =>
-      _$ListTranscriptionsResponseCopyWithImpl<ListTranscriptionsResponse>(
-        this as ListTranscriptionsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ListTranscriptionsResponse;
@@ -53,43 +42,5 @@ mixin _$ListTranscriptionsResponse {
   String toString() {
     final _this = this as ListTranscriptionsResponse;
     return 'ListTranscriptionsResponse(duration: ${_this.duration}, transcriptions: ${_this.transcriptions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ListTranscriptionsResponseCopyWith<$Res> {
-  factory $ListTranscriptionsResponseCopyWith(
-    ListTranscriptionsResponse value,
-    $Res Function(ListTranscriptionsResponse) _then,
-  ) = _$ListTranscriptionsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<CallTranscription> transcriptions});
-}
-
-/// @nodoc
-class _$ListTranscriptionsResponseCopyWithImpl<$Res>
-    implements $ListTranscriptionsResponseCopyWith<$Res> {
-  _$ListTranscriptionsResponseCopyWithImpl(this._self, this._then);
-
-  final ListTranscriptionsResponse _self;
-  final $Res Function(ListTranscriptionsResponse) _then;
-
-  /// Create a copy of ListTranscriptionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? transcriptions = null}) {
-    return _then(
-      ListTranscriptionsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        transcriptions: null == transcriptions
-            ? _self.transcriptions
-            : transcriptions // ignore: cast_nullable_to_non_nullable
-                  as List<CallTranscription>,
-      ),
-    );
   }
 }

@@ -219,7 +219,9 @@ class ViewportVisibilityRegistry {
       onAggregate(aggregate).then((applied) {
         if (applied) return;
 
-        _logger.w(() => '[emit] not applied, forgetting: $aggregate');
+        // The call logs why, at the level it deserves: the call or the
+        // participant may simply be gone.
+        _logger.d(() => '[emit] not applied, forgetting: $aggregate');
         if (_reported[track] == aggregate) _reported.remove(track);
       }),
     );

@@ -40,17 +40,14 @@ void main() {
       expect(harness.reporter.aborts, [ClientEventStandardCode.clientAborted]);
     });
 
-    test('a second leave reports another abort', () async {
+    test('a second leave reports no other abort', () async {
       final call = harness.buildCall();
       await call.join();
 
       await call.leave();
       await call.leave();
 
-      expect(harness.reporter.aborts, [
-        ClientEventStandardCode.clientAborted,
-        ClientEventStandardCode.clientAborted,
-      ]);
+      expect(harness.reporter.aborts, [ClientEventStandardCode.clientAborted]);
     });
 
     test('a leave with an ended reason reports a backend leave', () async {

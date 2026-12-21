@@ -103,6 +103,8 @@ void main() {
         named: 'hintHighScaleLivestreamPublisher',
       ),
       e2ee: any(named: 'e2ee'),
+      enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      unifiedSessionId: any(named: 'unifiedSessionId'),
     ),
   );
 
@@ -158,6 +160,8 @@ void main() {
           named: 'hintHighScaleLivestreamPublisher',
         ),
         e2ee: any(named: 'e2ee'),
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+        unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     ).thenAnswer((_) async => failureWithError('join refused'));
     return fixture;
@@ -170,9 +174,6 @@ void main() {
     when(push.dispose).thenAnswer((_) async {});
     when(push.unregisterDevice).thenAnswer((_) async {});
     when(push.activeCalls).thenAnswer((_) async => []);
-    when(
-      () => push.endCallByCid(any(), silent: any(named: 'silent')),
-    ).thenAnswer((_) async {});
     when(() => push.onRingEnded(any())).thenAnswer((_) async {});
     when(() => push.onCallLeft(any())).thenAnswer((_) async {});
     when(() => push.onCallAccepted(any())).thenAnswer((_) async {});
@@ -1120,6 +1121,8 @@ void main() {
             named: 'hintHighScaleLivestreamPublisher',
           ),
           e2ee: any(named: 'e2ee'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       );
     });

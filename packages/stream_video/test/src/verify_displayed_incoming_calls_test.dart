@@ -49,9 +49,6 @@ void main() {
         (_) => coordinatorEvents,
       );
 
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(
@@ -160,6 +157,8 @@ void main() {
           video: any(named: 'video'),
           membersLimit: any(named: 'membersLimit'),
           e2ee: any(named: 'e2ee'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).thenAnswer((_) async => failureWithError('join rejected'));
 
@@ -559,9 +558,6 @@ void main() {
       when(() => mockCoordinatorClient.events).thenAnswer(
         (_) => coordinatorEvents,
       );
-      when(
-        () => mockPushManager.endCallByCid(any(), silent: any(named: 'silent')),
-      ).thenAnswer((_) async {});
       when(() => mockPushManager.onRingEnded(any())).thenAnswer((_) async {});
       when(() => mockPushManager.onCallLeft(any())).thenAnswer((_) async {});
       when(

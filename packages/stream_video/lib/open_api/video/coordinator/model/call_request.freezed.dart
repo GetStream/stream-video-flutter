@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallRequest {
-  /// Create a copy of CallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallRequestCopyWith<CallRequest> get copyWith =>
-      _$CallRequestCopyWithImpl<CallRequest>(this as CallRequest, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallRequest;
@@ -62,78 +55,5 @@ mixin _$CallRequest {
   String toString() {
     final _this = this as CallRequest;
     return 'CallRequest(channelCid: ${_this.channelCid}, custom: ${_this.custom}, members: ${_this.members}, settingsOverride: ${_this.settingsOverride}, startsAt: ${_this.startsAt}, team: ${_this.team}, video: ${_this.video})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallRequestCopyWith<$Res> {
-  factory $CallRequestCopyWith(
-    CallRequest value,
-    $Res Function(CallRequest) _then,
-  ) = _$CallRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String? channelCid,
-    Map<String, Object?>? custom,
-    List<MemberRequest>? members,
-    CallSettingsRequest? settingsOverride,
-    DateTime? startsAt,
-    String? team,
-    bool? video,
-  });
-}
-
-/// @nodoc
-class _$CallRequestCopyWithImpl<$Res> implements $CallRequestCopyWith<$Res> {
-  _$CallRequestCopyWithImpl(this._self, this._then);
-
-  final CallRequest _self;
-  final $Res Function(CallRequest) _then;
-
-  /// Create a copy of CallRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelCid = freezed,
-    Object? custom = freezed,
-    Object? members = freezed,
-    Object? settingsOverride = freezed,
-    Object? startsAt = freezed,
-    Object? team = freezed,
-    Object? video = freezed,
-  }) {
-    return _then(
-      CallRequest(
-        channelCid: freezed == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        members: freezed == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberRequest>?,
-        settingsOverride: freezed == settingsOverride
-            ? _self.settingsOverride
-            : settingsOverride // ignore: cast_nullable_to_non_nullable
-                  as CallSettingsRequest?,
-        startsAt: freezed == startsAt
-            ? _self.startsAt
-            : startsAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        team: freezed == team
-            ? _self.team
-            : team // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        video: freezed == video
-            ? _self.video
-            : video // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }
