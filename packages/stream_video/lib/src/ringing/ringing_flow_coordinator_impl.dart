@@ -84,16 +84,19 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   /// again.
   static const _duplicatePushLimit = Duration(seconds: 60);
   final Set<String> _handledIncomingCallCids = {};
-  final Set<String> _acceptingCallCids = {};
+
+  /// The accepts of calls answered on the native call screen in flight, by
+  /// call cid. Each accept removes its own entry once it settles.
+  final Map<String, _NativeAccept> _nativeAccepts = {};
 
   List<Call> get _activeCalls => _state.activeCalls.value;
 
   /// Drops the per-connection ringing bookkeeping. The auto-reject timers
-  /// keep running; [dispose] cancels them.
+  /// keep running; [dispose] cancels them. An accept in flight keeps its
+  /// entry until it settles.
   void clear() {
     _state.ringingCalls.clear();
     _state.locallyAcceptedCalls.clear();
-    _acceptingCallCids.clear();
     _handledIncomingCallCids.clear();
   }
 
@@ -398,8 +401,13 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
   /// before consuming the call, and [joinAfter] joins it once accepted.
   ///
   /// A call that cannot be set up has its native call ended, without sending
-  /// the accept when the call is no longer ringing. A call another path on
-  /// this client already accepted is handed to [onCallAccepted] as is.
+  /// the accept when the call is no longer ringing. A call the user ends on
+  /// the native call screen before the accept settles is rejected instead of
+  /// joined. A call another path on this client already accepted is handed to
+  /// [onCallAccepted] as is.
+  ///
+  /// The auto-reject timer keeps running: once it fires, it waits for the
+  /// accept, and rejects only a ring the accept left unanswered.
   Future<bool> _acceptRingingCall(
     String tag, {
     required String uuid,
@@ -409,72 +417,128 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     void Function(Call)? onCallAccepted,
     CallPreferences? callPreferences,
   }) async {
-    // Before the dedupe guard and before connecting: the user has answered, so
-    // the call must not be auto-rejected no matter which path ends up handling
-    // it, and on a cold start connecting is the slow part.
-    _cancelIncomingAutoRejectTimerByCid(cid);
-
-    if (!_acceptingCallCids.add(cid)) {
+    if (_nativeAccepts.containsKey(cid)) {
       _logger.v(() => '[$tag] already accepting: $cid');
       return false;
     }
+    final accept = _nativeAccepts[cid] = _NativeAccept();
 
     try {
-      final accepted = _state.locallyAcceptedCalls[cid];
-      if (accepted != null) {
-        _logger.v(() => '[$tag] already accepted: $cid');
-        onCallAccepted?.call(accepted);
-        return true;
-      }
-
-      final call = await _consumeAnsweredCall(
+      final accepted = await _consumeAndAccept(
         tag,
         uuid: uuid,
         cid: cid,
         connectFirst: connectFirst,
         callPreferences: callPreferences,
+        accept: accept,
       );
-      if (call == null) {
-        await _endUnjoinableNativeCall(cid);
+
+      // Whether or not the accept went through, and also for the end the
+      // native side reports for the native call a failed accept ends.
+      if (accept.ended) {
+        await _rejectEndedWhileAccepting(tag, cid, accepted?.call);
         return false;
       }
+      if (accepted == null) return false;
 
-      // Accepted in the app while the native side is told of it: that accept
-      // goes on, and the native call stays once it succeeds.
-      final status = call.state.value.status;
-      if (status is CallStatusIncoming && status.acceptedByMe) {
-        _logger.v(() => '[$tag] being accepted in the app: $cid');
-        final inAppResult = await call.acceptInProgress;
-        if (inAppResult != null && inAppResult.isFailure) {
-          _logger.w(
-            () =>
-                '[$tag] the accept in the app failed ($call): '
-                '${inAppResult.getErrorOrNull()}',
-          );
-          await _endUnjoinableNativeCall(cid);
-          return false;
-        }
-        onCallAccepted?.call(call);
-        return true;
-      }
-
-      final acceptResult = await call.accept();
-      if (acceptResult.isFailure) {
-        _logger.w(
-          () =>
-              '[$tag] error accepting call ($call): '
-              '${acceptResult.getErrorOrNull()}',
-        );
-        await _endUnjoinableNativeCall(cid);
-        return false;
-      }
-
-      if (joinAfter) unawaited(call.join());
-      onCallAccepted?.call(call);
-
+      _cancelIncomingAutoRejectTimerByCid(cid);
+      if (joinAfter && accepted.joinNeeded) unawaited(accepted.call.join());
+      onCallAccepted?.call(accepted.call);
       return true;
     } finally {
-      _acceptingCallCids.remove(cid);
+      if (identical(_nativeAccepts[cid], accept)) _nativeAccepts.remove(cid);
+      accept.settled.complete();
+    }
+  }
+
+  /// The steps of [_acceptRingingCall]. Returns `null` when the call is not
+  /// accepted.
+  Future<_AcceptedCall?> _consumeAndAccept(
+    String tag, {
+    required String uuid,
+    required String cid,
+    required bool connectFirst,
+    required _NativeAccept accept,
+    CallPreferences? callPreferences,
+  }) async {
+    final accepted = _state.locallyAcceptedCalls[cid];
+    if (accepted != null) {
+      _logger.v(() => '[$tag] already accepted: $cid');
+      return _AcceptedCall(accepted, joinNeeded: false);
+    }
+
+    final call = await _consumeAnsweredCall(
+      tag,
+      uuid: uuid,
+      cid: cid,
+      connectFirst: connectFirst,
+      callPreferences: callPreferences,
+    );
+    if (call == null) {
+      await _endUnjoinableNativeCall(cid);
+      return null;
+    }
+
+    // Ended while connecting or consuming: not accepted, so the caller does
+    // not see an answer before the reject.
+    if (accept.ended) return null;
+
+    // Accepted in the app while the native side is told of it: that accept
+    // goes on, and the native call stays once it succeeds.
+    final status = call.state.value.status;
+    if (status is CallStatusIncoming && status.acceptedByMe) {
+      _logger.v(() => '[$tag] being accepted in the app: $cid');
+      final inAppResult = await call.acceptInProgress;
+      if (inAppResult != null && inAppResult.isFailure) {
+        _logger.w(
+          () =>
+              '[$tag] the accept in the app failed ($call): '
+              '${inAppResult.getErrorOrNull()}',
+        );
+        await _endUnjoinableNativeCall(cid);
+        return null;
+      }
+      return _AcceptedCall(call, joinNeeded: false);
+    }
+
+    final acceptResult = await call.accept();
+    if (acceptResult.isFailure) {
+      _logger.w(
+        () =>
+            '[$tag] error accepting call ($call): '
+            '${acceptResult.getErrorOrNull()}',
+      );
+      await _endUnjoinableNativeCall(cid);
+      return null;
+    }
+
+    return _AcceptedCall(call, joinNeeded: true);
+  }
+
+  /// Rejects the call of [cid], which the user ended on the native call
+  /// screen while it was being accepted: [call] when the accept got that far,
+  /// otherwise the ring this client holds, or the cid alone.
+  Future<void> _rejectEndedWhileAccepting(
+    String tag,
+    String cid,
+    Call? call,
+  ) async {
+    _logger.i(() => '[$tag] ended while accepting, rejecting: $cid');
+    final toReject =
+        call ?? _cachedRingingCall(cid) ?? _state.locallyAcceptedCalls[cid];
+    if (toReject != null && toReject.state.value.status.isDisconnected) return;
+
+    final result = toReject != null
+        ? await toReject.reject(
+            reason: CallRejectReason.callEnded(),
+            initiator: LeaveInitiator.callkit,
+          )
+        : await _client.rejectCall(
+            cid: StreamCallCid(cid: cid),
+            reason: CallRejectReason.callEnded().value,
+          );
+    if (result is Failure) {
+      _logger.w(() => '[$tag] error rejecting the ended call: $result');
     }
   }
 
@@ -506,11 +570,12 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
 
     CallMetadata? metadata;
     if (_cachedRingingCall(cid) == null) {
-      metadata = await _readRingingCall(
+      final read = await _readRingingCall(
         tag,
         cid,
         isOver: _isOverBeforeAccept,
       );
+      metadata = read.getDataOrNull();
       if (metadata == null) return null;
     }
 
@@ -532,28 +597,26 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     return call;
   }
 
-  /// The metadata of the call with [cid], or `null` when it cannot be read
-  /// or its ringing state for the current user [isOver].
-  Future<CallMetadata?> _readRingingCall(
+  /// The metadata of the call with [cid]: a [Failure] when it cannot be
+  /// read, and `null` when its ringing state for the current user [isOver].
+  Future<Result<CallMetadata?>> _readRingingCall(
     String tag,
     String cid, {
     required bool Function(CallRingingState) isOver,
   }) async {
     final callResult = await _client.getCall(callCid: StreamCallCid(cid: cid));
     if (callResult is! Success<CallReceivedData>) {
-      _logger.w(
-        () => '[$tag] error getting call: ${callResult.getErrorOrNull()}',
-      );
-      return null;
+      _logger.w(() => '[$tag] error getting call: $callResult');
+      return callResult as Failure;
     }
 
     final metadata = callResult.data.metadata;
     final ringingState = metadata.ringingStateFor(_state.currentUser.id);
     if (isOver(ringingState)) {
       _logger.d(() => '[$tag] call is no longer ringing ($ringingState): $cid');
-      return null;
+      return const Result.success(null);
     }
-    return metadata;
+    return Result.success(metadata);
   }
 
   Future<void> _onCallIncoming(ActionCallIncoming event) async {
@@ -826,11 +889,26 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     // still open, so that echo does not reject it again through a new call.
     CallMetadata? metadata;
     if (_cachedRingingCall(cid) == null) {
-      metadata = await _readRingingCall(
+      final read = await _readRingingCall(
         'onCallDecline',
         cid,
         isOver: (state) => !state.isRinging,
       );
+      if (read is Failure) {
+        // The ring cannot be checked, but the user declined it: reject by
+        // cid, so the caller does not ring on with no timer here to end it.
+        _logger.w(() => '[onCallDecline] rejecting by cid: $cid');
+        final result = await _client.rejectCall(
+          cid: StreamCallCid(cid: cid),
+          reason: CallRejectReason.decline().value,
+        );
+        if (result is Failure) {
+          _logger.w(() => '[onCallDecline] error rejecting call: $result');
+        }
+        return;
+      }
+
+      metadata = read.getDataOrNull();
       if (metadata == null) return;
     }
 
@@ -872,32 +950,54 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     final activeCall = _activeCalls.firstWhereOrNull(
       (call) => call.callCid.value == cid,
     );
-    final incomingCall = _state.incomingCall.value;
-
-    if (activeCall?.callCid.value == cid) {
-      final result = await activeCall?.leave(
+    if (activeCall != null) {
+      final result = await activeCall.leave(
         reason: DisconnectReason.nativeCallEnded(),
       );
 
       if (result is Failure) {
         _logger.d(() => '[onCallEnded] error leaving call: ${result.error}');
       }
-    } else if (incomingCall?.callCid.value == cid) {
-      final status = incomingCall?.state.value.status;
-      if (status is CallStatusIncoming && !status.acceptedByMe) {
-        final result = await incomingCall?.reject(
-          reason: CallRejectReason.callEnded(),
-          initiator: LeaveInitiator.callkit,
-        );
-        if (result is Failure) {
-          _logger.d(
-            () =>
-                '[onCallEnded] error rejecting incoming call: ${result.error}',
-          );
-        }
-      } else {
-        _logger.v(() => '[onCallEnded] skip reject (status: $status)');
-      }
+      return;
+    }
+
+    // Answered on the native call screen and still being accepted: the call
+    // may not exist here yet, so the accept rejects it once it settles.
+    final accept = _nativeAccepts[cid];
+    if (accept != null) {
+      _logger.d(() => '[onCallEnded] ended while accepting: $cid');
+      accept.ended = true;
+      return;
+    }
+
+    // A ring, or a call accepted but not joined yet, as after
+    // consumeAndAcceptActiveCall: the user hung up before the join.
+    final call = _cachedRingingCall(cid) ?? _state.locallyAcceptedCalls[cid];
+    final status = call?.state.value.status;
+    if (call == null || status == null || status.isDisconnected) {
+      _logger.v(() => '[onCallEnded] skip reject (status: $status)');
+      return;
+    }
+
+    // On iOS, the SDK ends the CallKit ring of a call accepted in the app,
+    // which comes back as an end while another call is active. The user
+    // cannot hang up a native call they never answered there.
+    if (CurrentPlatform.isIos &&
+        !event.data.isAccepted &&
+        status is CallStatusIncoming &&
+        status.acceptedByMe) {
+      _logger.v(() => '[onCallEnded] skip reject: accepted in the app');
+      return;
+    }
+
+    final result = await call.reject(
+      reason: CallRejectReason.callEnded(),
+      initiator: LeaveInitiator.callkit,
+    );
+    if (result is Failure) {
+      _logger.d(
+        () => '[onCallEnded] error rejecting incoming call: ${result.error}',
+      );
     }
   }
 
@@ -906,8 +1006,19 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     final cid = call.callCid.value;
 
     _incomingAutoRejectTimers[cid]?.cancel();
-    _incomingAutoRejectTimers[cid] = Timer(timeout, () async {
+    late final Timer timer;
+    timer = Timer(timeout, () async {
       try {
+        // An accept in flight decides first: a successful one, or a hang-up,
+        // cancels this timer meanwhile; a failed one leaves the ring
+        // unanswered, which is rejected here. The accept can hold another
+        // Call for the cid, so the cancel is what tells.
+        final accept = _nativeAccepts[cid];
+        if (accept != null) {
+          await accept.settled.future;
+          if (!identical(_incomingAutoRejectTimers[cid], timer)) return;
+        }
+
         // Also guards against a stale timer: an accepted call is never
         // rejected here, whoever forgot to cancel.
         final status = call.state.value.status;
@@ -917,9 +1028,12 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       } catch (e) {
         _logger.e(() => '[incomingTimeout] failed cid: $cid: $e');
       } finally {
-        _incomingAutoRejectTimers.remove(cid);
+        if (identical(_incomingAutoRejectTimers[cid], timer)) {
+          _incomingAutoRejectTimers.remove(cid);
+        }
       }
     });
+    _incomingAutoRejectTimers[cid] = timer;
   }
 
   void _cancelIncomingAutoRejectTimerByCid(String cid) {
@@ -1227,4 +1341,23 @@ class _RecentPush {
     return now.difference(startedAt) >=
         RingingFlowCoordinatorImpl._duplicatePushLimit;
   }
+}
+
+/// An accept of a call answered on the native call screen, while it runs.
+class _NativeAccept {
+  /// Completes once the accept has settled.
+  final settled = Completer<void>();
+
+  /// Whether the user ended the call on the native call screen meanwhile.
+  bool ended = false;
+}
+
+/// A call accepted after the user answered it on the native call screen.
+/// [joinNeeded] is `false` for a call another path accepted, which joins it
+/// itself.
+class _AcceptedCall {
+  const _AcceptedCall(this.call, {required this.joinNeeded});
+
+  final Call call;
+  final bool joinNeeded;
 }

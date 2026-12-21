@@ -128,6 +128,32 @@ void main() {
     ),
   );
 
+  void end() => nativeEvents.add(
+    const ActionCallEnded(
+      data: CallData(uuid: uuid, callCid: cid),
+    ),
+  );
+
+  /// Holds every `getCall` until the returned completer completes.
+  Completer<void> getCallWaits() {
+    final fetching = Completer<void>();
+    when(
+      () => fixture.client.getCall(
+        callCid: any(named: 'callCid'),
+        membersLimit: any(named: 'membersLimit'),
+        ringing: any(named: 'ringing'),
+        notify: any(named: 'notify'),
+        video: any(named: 'video'),
+      ),
+    ).thenAnswer((_) async {
+      await fetching.future;
+      return Result.success(
+        CallReceivedData(callCid: callCid, metadata: metadata()),
+      );
+    });
+    return fetching;
+  }
+
   /// Builds the client the tests ring, with the accept and the join
   /// refused unless a test stubs them otherwise.
   StreamVideoFixture buildFixture({bool allowMultipleActiveCalls = true}) {
@@ -236,6 +262,28 @@ void main() {
       verifyRejected(CallRejectReason.decline()).called(1);
     });
 
+    test('a decline rejects by cid when the call cannot be read', () async {
+      when(
+        () => fixture.client.getCall(
+          callCid: any(named: 'callCid'),
+          membersLimit: any(named: 'membersLimit'),
+          ringing: any(named: 'ringing'),
+          notify: any(named: 'notify'),
+          video: any(named: 'video'),
+        ),
+      ).thenAnswer((_) async => failureWithError('offline'));
+      ringing().observeCallDeclinedRingingEvent();
+
+      nativeEvents.add(
+        const ActionCallDecline(
+          data: CallData(uuid: uuid, callCid: cid),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyRejected(CallRejectReason.decline()).called(1);
+    });
+
     test(
       'the decline the native side echoes after the app rejected the ring '
       'does not reject it again',
@@ -310,6 +358,138 @@ void main() {
       expect(call.state.value.status, _rejectedBy(LeaveInitiator.callkit));
     });
 
+    test('an end while the accept is sent rejects the call instead of '
+        'joining it', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      final accepting = Completer<Result<None>>();
+      when(
+        () => fixture.client.acceptCall(cid: any(named: 'cid')),
+      ).thenAnswer((_) => accepting.future);
+      final call = ring();
+      Call? handed;
+      ringing()
+        ..observeCallAcceptRingingEvent(onCallAccepted: (call) => handed = call)
+        ..observeCallEndedRingingEvent();
+
+      accept();
+      await pumpEventQueue();
+      end();
+      await pumpEventQueue();
+      verifyNeverRejected(CallRejectReason.callEnded());
+
+      accepting.complete(const Result.success(none));
+      await pumpEventQueue();
+
+      verifyRejected(CallRejectReason.callEnded()).called(1);
+      verifyNever(
+        () => fixture.client.joinCall(
+          callCid: any(named: 'callCid'),
+          ringing: any(named: 'ringing'),
+          create: any(named: 'create'),
+          migratingFrom: any(named: 'migratingFrom'),
+          migratingFromList: any(named: 'migratingFromList'),
+          video: any(named: 'video'),
+          membersLimit: any(named: 'membersLimit'),
+          hintHighScaleLivestreamPublisher: any(
+            named: 'hintHighScaleLivestreamPublisher',
+          ),
+          e2ee: any(named: 'e2ee'),
+        ),
+      );
+      expect(handed, isNull);
+      expect(call.state.value.status, _rejectedBy(LeaveInitiator.callkit));
+    });
+
+    test('an end while a pushed ring is consumed rejects it without '
+        'accepting', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      acceptSucceeds();
+      final fetching = getCallWaits();
+      ringing()
+        ..observeCallAcceptRingingEvent()
+        ..observeCallEndedRingingEvent();
+
+      accept();
+      await pumpEventQueue();
+      end();
+      await pumpEventQueue();
+      fetching.complete();
+      await pumpEventQueue();
+
+      verifyNever(() => fixture.client.acceptCall(cid: any(named: 'cid')));
+      verifyRejected(CallRejectReason.callEnded()).called(1);
+    });
+
+    // On iOS, ending the native call of a failed accept comes back as an
+    // end, here while the accept is still settling.
+    test('an end the failed accept caused rejects the ring', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      when(() => push.onCallLeft(any())).thenAnswer((_) async {
+        end();
+        await pumpEventQueue();
+      });
+      final call = ring();
+      ringing()
+        ..observeCallAcceptRingingEvent()
+        ..observeCallEndedRingingEvent();
+
+      // The accept is refused. The end runs inside onCallLeft, which pumps
+      // the queue itself, so it takes a second pump to settle.
+      accept();
+      await pumpEventQueue();
+      await pumpEventQueue();
+
+      verify(() => push.onCallLeft(cid)).called(1);
+      verifyRejected(CallRejectReason.callEnded()).called(1);
+      expect(call.state.value.status, _rejectedBy(LeaveInitiator.callkit));
+    });
+
+    test('an end after consumeAndAcceptActiveCall, before the app joins, '
+        'rejects the call', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+      acceptSucceeds();
+      nativeCallAccepted();
+      ringing().observeCallEndedRingingEvent();
+
+      expect(await ringing().consumeAndAcceptActiveCall(), isTrue);
+      // CallKit answered it, so its end carries the accept.
+      nativeEvents.add(
+        const ActionCallEnded(
+          data: CallData(uuid: uuid, callCid: cid, isAccepted: true),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyRejected(CallRejectReason.callEnded()).called(1);
+      expect(ringing().isCallAcceptedOnThisDevice(cid), isFalse);
+    });
+
+    // With another call active, iOS reports the end of the CallKit ring the
+    // app's accept dismissed as an end, not a decline.
+    test(
+      'an end on iOS of a ring accepted in the app leaves it alone',
+      () async {
+        CurrentPlatform.debugCurrentPlatformOverride = PlatformType.ios;
+        acceptSucceeds();
+        final call = ring();
+        ringing().observeCallEndedRingingEvent();
+        await call.accept();
+
+        end();
+        await pumpEventQueue();
+
+        verifyNeverRejected(CallRejectReason.callEnded());
+        expect(
+          call.state.value.status,
+          isA<CallStatusIncoming>().having(
+            (status) => status.acceptedByMe,
+            'acceptedByMe',
+            isTrue,
+          ),
+        );
+      },
+    );
+
     test('an end on Android is ignored unless the system ended it', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
       ring();
@@ -380,6 +560,26 @@ void main() {
       verifyRejected(CallRejectReason.timeout()).called(1);
     });
 
+    test('rejects a ring whose accept failed once it times out', () async {
+      getCallReturns(
+        metadata(autoRejectTimeout: const Duration(milliseconds: 300)),
+      );
+      ringing()
+        ..observeCallIncomingRingingEvent()
+        ..observeCallAcceptRingingEvent();
+      incoming();
+      await pumpEventQueue();
+
+      // The accept is refused.
+      accept();
+      await pumpEventQueue();
+      verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+      verifyNeverRejected(CallRejectReason.timeout());
+
+      await Future<void>.delayed(const Duration(seconds: 1));
+      verifyRejected(CallRejectReason.timeout()).called(1);
+    });
+
     test('rejects a ring nobody answers', () async {
       getCallReturns(
         metadata(autoRejectTimeout: const Duration(milliseconds: 50)),
@@ -428,8 +628,9 @@ void main() {
       });
     });
 
-    test('is cancelled by an accept while the user is connecting', () {
+    test('waits for an accept while the user is connecting', () {
       fakeAsync((async) {
+        acceptSucceeds();
         ringing().observeCallIncomingRingingEvent();
         incoming();
         async.flushMicrotasks();
@@ -461,6 +662,8 @@ void main() {
 
         connecting.complete(const Result.success(none));
         async.flushMicrotasks();
+        verify(() => fixture.client.acceptCall(cid: callCid)).called(1);
+        verifyNeverRejected(CallRejectReason.timeout());
       });
     });
   });
