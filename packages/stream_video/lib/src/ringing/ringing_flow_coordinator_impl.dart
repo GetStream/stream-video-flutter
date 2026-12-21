@@ -388,14 +388,23 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     await _pushNotificationManager()?.onCallLeft(cid);
   }
 
+  /// Whether a ring in [state] can no longer be accepted: the call ended, or
+  /// its ring was rejected, missed or cancelled. A call this user already
+  /// accepted can still be.
+  static bool _isOverBeforeAccept(CallRingingState state) => switch (state) {
+    CallRingingState.ended || CallRingingState.rejected => true,
+    CallRingingState.ringing || CallRingingState.accepted => false,
+  };
+
   /// Consumes and accepts the call the user answered on the native call
   /// screen, and answers whether it did. [connectFirst] connects the user
   /// before consuming the call, and [joinAfter] joins it once accepted.
   ///
-  /// A call that cannot be set up has its native call ended. A call the user
-  /// ends on the native call screen before the accept settles is rejected
-  /// instead of joined. A call another path on this client already accepted
-  /// is handed to [onCallAccepted] as is.
+  /// A call that cannot be set up has its native call ended, without sending
+  /// the accept when the call is no longer ringing. A call the user ends on
+  /// the native call screen before the accept settles is rejected instead of
+  /// joined. A call another path on this client already accepted is handed to
+  /// [onCallAccepted] as is.
   ///
   /// The auto-reject timer keeps running: once it fires, it waits for the
   /// accept, and rejects only a ring the accept left unanswered.
@@ -458,41 +467,14 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
       return _AcceptedCall(accepted, joinNeeded: false);
     }
 
-    if (connectFirst) {
-      final connectResult = await _ensureConnected(
-        includeUserDetails: true,
-        registerPushDevice: true,
-      );
-      if (connectResult.isFailure) {
-        _logger.e(
-          () =>
-              '[$tag] failed to connect: '
-              '${connectResult.getErrorOrNull()}',
-        );
-        await _endUnjoinableNativeCall(cid);
-        return null;
-      }
-    }
-
-    final consumeResult = await consumeIncomingCall(
+    final call = await _consumeAnsweredCall(
+      tag,
       uuid: uuid,
       cid: cid,
-      preferences: callPreferences,
+      connectFirst: connectFirst,
+      callPreferences: callPreferences,
     );
-
-    if (consumeResult.isFailure) {
-      _logger.w(
-        () =>
-            '[$tag] error consuming incoming call: '
-            '${consumeResult.getErrorOrNull()}',
-      );
-      await _endUnjoinableNativeCall(cid);
-      return null;
-    }
-
-    final call = consumeResult.getDataOrNull();
     if (call == null) {
-      _logger.e(() => '[$tag] no call consumed: $cid');
       await _endUnjoinableNativeCall(cid);
       return null;
     }
@@ -558,6 +540,83 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     if (result is Failure) {
       _logger.w(() => '[$tag] error rejecting the ended call: $result');
     }
+  }
+
+  /// The call the user answered on the native call screen, ready to accept,
+  /// or `null` when it cannot be: connecting or reading it failed, or it is
+  /// no longer ringing. [connectFirst] connects the user first.
+  ///
+  /// A call no ringing [Call] is cached for is read first, and its metadata
+  /// is reused to consume it.
+  Future<Call?> _consumeAnsweredCall(
+    String tag, {
+    required String uuid,
+    required String cid,
+    required bool connectFirst,
+    CallPreferences? callPreferences,
+  }) async {
+    if (connectFirst) {
+      final connectResult = await _ensureConnected(
+        includeUserDetails: true,
+        registerPushDevice: true,
+      );
+      if (connectResult.isFailure) {
+        _logger.e(
+          () => '[$tag] failed to connect: ${connectResult.getErrorOrNull()}',
+        );
+        return null;
+      }
+    }
+
+    CallMetadata? metadata;
+    if (_cachedRingingCall(cid) == null) {
+      final read = await _readRingingCall(
+        tag,
+        cid,
+        isOver: _isOverBeforeAccept,
+      );
+      metadata = read.getDataOrNull();
+      if (metadata == null) return null;
+    }
+
+    final consumeResult = await consumeIncomingCall(
+      uuid: uuid,
+      cid: cid,
+      preferences: callPreferences,
+      metadata: metadata,
+    );
+
+    final call = consumeResult.getDataOrNull();
+    if (call == null) {
+      _logger.w(
+        () =>
+            '[$tag] error consuming incoming call: '
+            '${consumeResult.getErrorOrNull() ?? 'no call consumed'}',
+      );
+    }
+    return call;
+  }
+
+  /// The metadata of the call with [cid]: a [Failure] when it cannot be
+  /// read, and `null` when its ringing state for the current user [isOver].
+  Future<Result<CallMetadata?>> _readRingingCall(
+    String tag,
+    String cid, {
+    required bool Function(CallRingingState) isOver,
+  }) async {
+    final callResult = await _client.getCall(callCid: StreamCallCid(cid: cid));
+    if (callResult is! Success<CallReceivedData>) {
+      _logger.w(() => '[$tag] error getting call: $callResult');
+      return callResult as Failure;
+    }
+
+    final metadata = callResult.data.metadata;
+    final ringingState = metadata.ringingStateFor(_state.currentUser.id);
+    if (isOver(ringingState)) {
+      _logger.d(() => '[$tag] call is no longer ringing ($ringingState): $cid');
+      return const Result.success(null);
+    }
+    return Result.success(metadata);
   }
 
   Future<void> _onCallIncoming(ActionCallIncoming event) async {
@@ -830,17 +889,15 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
     // still open, so that echo does not reject it again through a new call.
     CallMetadata? metadata;
     if (_cachedRingingCall(cid) == null) {
-      final callResult = await _client.getCall(
-        callCid: StreamCallCid(cid: cid),
+      final read = await _readRingingCall(
+        'onCallDecline',
+        cid,
+        isOver: (state) => !state.isRinging,
       );
-      if (callResult is! Success<CallReceivedData>) {
+      if (read is Failure) {
         // The ring cannot be checked, but the user declined it: reject by
         // cid, so the caller does not ring on with no timer here to end it.
-        _logger.w(
-          () =>
-              '[onCallDecline] failed to get call, rejecting by cid: '
-              '$callResult',
-        );
+        _logger.w(() => '[onCallDecline] rejecting by cid: $cid');
         final result = await _client.rejectCall(
           cid: StreamCallCid(cid: cid),
           reason: CallRejectReason.decline().value,
@@ -851,14 +908,8 @@ class RingingFlowCoordinatorImpl implements RingingFlowCoordinator {
         return;
       }
 
-      metadata = callResult.data.metadata;
-      final ringingState = metadata.ringingStateFor(_state.currentUser.id);
-      if (!ringingState.isRinging) {
-        _logger.d(
-          () => '[onCallDecline] skipped, no longer ringing ($ringingState)',
-        );
-        return;
-      }
+      metadata = read.getDataOrNull();
+      if (metadata == null) return;
     }
 
     final call = await consumeIncomingCall(
