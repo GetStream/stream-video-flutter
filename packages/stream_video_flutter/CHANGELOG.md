@@ -41,7 +41,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Participant tile.** `StreamCallParticipant` is `StreamParticipantTile`, which takes one `style`. `StreamCallParticipantThemeData` is split into `StreamParticipantTileThemeData`, `StreamParticipantLabelThemeData`, `StreamConnectionQualityIndicatorThemeData` and `StreamCallParticipantsGridThemeData`.
 - **Self-view theme.** `StreamLocalVideoThemeData` and `StreamVideoTheme.localVideoTheme` are no longer read; use `StreamFloatingParticipantTileThemeData`.
 - **Ringing themes.** `StreamIncomingOutgoingCallThemeData`, `incomingCallTheme` and `outgoingCallTheme` are no longer read; use `incomingCallContentTheme` and `outgoingCallContentTheme`.
-- **Livestream.** `LivestreamInfo` (use `StreamLivestreamTile`), most `StreamLivestreamThemeData` fields and `StreamColorTheme.livestreamBackground`.
+- **Livestream.** `LivestreamInfo` (use `StreamLivestreamTile`), most `StreamLivestreamThemeData` fields and `StreamColorTheme.livestreamBackground`. `LivestreamSpeakerphoneOption` is `StreamLivestreamMuteButton`, and its `enabledSpeakerphoneIconTheme` and `disabledSpeakerphoneIconTheme` are `unmutedIconTheme` and `mutedIconTheme` (`dart fix --apply`).
 
 ### ✅ Added
 
@@ -70,7 +70,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - `StreamMicrophoneButton` and `StreamCameraButton` take `onError` and `devices`. Also `StreamFlipCameraButton.isSupported` and `toggleScreenShare`.
 - Speaker layouts `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`. `StreamLayoutButton` offers `layouts` in a menu, and `StreamCallParticipantsGridThemeData` takes `pageSize` and `columnResolver`.
 - Foldables: layouts, app bar, control bar, lobby and ringing screens keep off the fold of a half-open device. `StreamDisplayFold`, `StreamFoldBuilder` and `SplitAtFold` expose it.
-- Livestream: `StreamLivestreamTile`, `StreamLiveIndicator` and `StreamSpectatorsIndicator`. `LivestreamPlayer` takes `includeAnonymousParticipants`, `showLiveIndicator` and `showSpeakerphoneToggle`.
+- Livestream: `StreamLivestreamTile`, `StreamLiveIndicator`, `StreamSpectatorsIndicator` and `StreamLivestreamMuteButton`. `LivestreamPlayer` takes `includeAnonymousParticipants`, `showLiveIndicator` and `showMuteToggle`.
 - HLS livestreams: with `LivestreamHlsOptions` as `LivestreamPlayer.hls` or `LivestreamContent.hls`, a viewer the backend sends to HLS watches through `LivestreamHlsContent`. Picture-in-picture shows the HLS video in the stream's shape, and on the web Chrome and Edge open it when the viewer switches tabs.
 - Settings tabs: `StreamDeviceSettingsTab`, `StreamEffectsSettingsTab`, `StreamCaptionsSettingsTab` and `StreamRecordingsSettingsTab`, and `StreamIncomingVideoQualityButton`.
 - Desktop screen share: `StreamDesktopScreenShareDialog` and `StreamDesktopScreenShareSelector`. `StreamScreenShareButton.desktopScreenPickerType` can use the macOS system picker (macOS 14 or newer).
@@ -92,6 +92,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - [Android] A call runs in the foreground service of its `audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`.
 - The desktop screen share picker reads sources once and on refresh instead of every two seconds.
 - [Windows, Linux] libwebrtc is m150.7871.09, downloaded from `github.com/webrtc-sdk/webrtc-build`.
+- [Android] The thermal status is read without the `thermal` package, so builds no longer show Flutter's Kotlin Gradle Plugin warning for it. Below Android 10 the status is unknown instead of none.
 
 ### 🐞 Fixed
 

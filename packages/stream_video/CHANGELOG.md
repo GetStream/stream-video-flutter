@@ -80,12 +80,15 @@
 
 - The camera, microphone and screen share are no longer reopened when a call rejoins or moves to another SFU, and joining from the lobby keeps the tracks it opened.
 - A reconnect no longer drops the video of participants whose tracks had not arrived, hangs when the network drops mid-attempt, or reorders participant tiles.
+- A participant's video no longer shows a placeholder when its media arrived before the participant was known.
 - The client reconnects after a network loss or a quick trip to the background, instead of the coordinator connection staying closed.
 - A muted or recaptured microphone or camera is announced correctly to the SFU. On web, joining with the microphone on could leave it muted for everyone else.
 - A ring accepted, declined or ended elsewhere now ends on this device too, including one handled in the background, and a socket drop while ringing no longer leaves the ring stale.
+- Hanging up on the native call screen after answering, before the call is joined, rejects the call instead of joining it. Declining there rejects the call even when it can't be fetched, a failed accept no longer keeps the caller ringing, and a call answered there that is no longer ringing is ended without sending an accept.
 - `Call.accept()` succeeds when the server applied the accept but its response was lost.
 - [iOS] A screen share broadcast started from Control Center is shared in the active call, and one that cannot be shared ends with an error.
 - [iOS] The speaker or receiver the user chose is put back when the system moves audio on its own, such as after a CallKit hold.
+- [Android] A headset that connects during a call takes over its audio, as on iOS, and the call goes back to its default output once the headset disconnects.
 - [Web] Remote audio on Safari no longer goes silent when another participant joins, and stopping a screen share also stops its tab audio.
 - The participant sort no longer reorders tiles that are visible on screen.
 - `Call.setCameraTargetResolution` is kept across sessions, `Call.update` no longer clears custom data, and the incoming video settings can be set before joining.
