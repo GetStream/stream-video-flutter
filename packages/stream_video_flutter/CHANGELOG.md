@@ -229,7 +229,7 @@
 
 ### 🔄 Changed
 
-- `StreamCallControlsTheme`, `StreamLivestreamTheme`, `StreamCallContentTheme` and `StreamUserAvatarTheme` merge with the ambient theme instead of replacing it, and `StreamCallContentTheme` now takes effect. Passing one of their data classes to `StreamVideoTheme(...)` or `copyWith` changes only the properties it sets. A `StreamUserAvatarTheme` that sets `initialsBackground` without `initialsTextStyle` now draws the initials in the app-wide `initialsTextStyle` colour rather than white.
+- `StreamCallControlsTheme`, `StreamLivestreamTheme`, `StreamCallContentTheme` and `StreamUserAvatarTheme` merge with the ambient theme instead of replacing it, and `StreamCallContentTheme` now takes effect. Passing one of their data classes to `StreamVideoTheme(...)` or `copyWith` changes only the properties it sets. A `StreamUserAvatarTheme` that sets `initialsBackground` without `initialsTextStyle` now draws the initials in the app-wide `initialsTextStyle` colour rather than always white, and in the dark theme that colour is near-black. Set `initialsTextStyle` alongside `initialsBackground` to keep white initials.
 - Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
