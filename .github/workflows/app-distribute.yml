@@ -89,7 +89,7 @@ jobs:
           echo "$APPSTORE_API_KEY" | base64 --decode > ~/.ssh/appstore_api_key
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           working-directory: dogfooding/ios
           bundler-cache: true
@@ -158,7 +158,7 @@ jobs:
         uses: ./.github/actions/setup-melos
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           working-directory: dogfooding/macos
           bundler-cache: true
@@ -213,7 +213,7 @@ jobs:
           echo "$CREDENTIAL_FILE_CONTENT" | base64 --decode | jq > dogfooding/android/google-play-service-account.json
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           working-directory: dogfooding/android
           bundler-cache: true
