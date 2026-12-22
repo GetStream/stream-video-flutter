@@ -7,7 +7,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **CocoaPods.** [iOS, macOS] No longer supported. Enable Flutter's Swift Package Manager (`flutter config --enable-swift-package-manager`) and rebuild.
 - **Android WebRTC.** The classes moved from `org.webrtc` to `io.getstream.webrtc`; update imports and R8 rules in native code. An app that declares repositories in `settings.gradle` has to add `maven { url "https://stream-io-repo.com" }` there.
 - **Dependencies.** Requires `stream_core_flutter` `^0.5.5` and `stream_webrtc_flutter` `^5.0.0`. `dart_webrtc` and `webrtc_interface` are now `stream_dart_webrtc` and `stream_webrtc_interface`.
-- **Theme.** `StreamVideoTheme.colorTheme` and `textTheme` no longer drive most of the UI, with no compile error. Add `StreamTheme.light()` or `.dark()` to `ThemeData.extensions` and set brand colours and typography there.
+- **Theme.** `StreamVideoTheme.colorTheme` and `textTheme` no longer drive most of the UI, with no compile error. Add `StreamTheme.light()` or `.dark()` to `ThemeData.extensions` and set brand colours and typography there. `localVideoTheme`, `incomingCallTheme` and `outgoingCallTheme` are no longer read; the replacements are under Deprecated.
 - **Barrel exports.** The barrel re-exports the design system (`StreamButton`, `StreamAvatar`, `StreamIcons` and about 200 more names), which can clash with names in the app or in `stream_chat_flutter`. Rename, or import with `hide`.
 - **Localizations.** `StreamVideoFlutterLocalizations` grew from 13 to 170 abstract members. A custom implementation has to add them, or extend `StreamVideoFlutterLocalizationsEn`.
 - **Participant theme.** `StreamVideoTheme.callParticipantTheme` is nullable and only applied when passed to the `StreamVideoTheme(...)` constructor. `StreamCallParticipantThemeData.copyWith` takes `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor` (`dart fix --apply`).
@@ -26,8 +26,8 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **`StreamLobbyView`.** It builds no `Scaffold`, app bar or background. `onCloseTap`, `streamVideo` and the colour and avatar theme parameters are removed. `onJoinCallPressed` returns whether the join happened (`return true`). It no longer creates a missing call.
 - **Lobby theme and parts.** `StreamLobbyViewThemeData` takes a single `style`; its old properties are removed. `StreamLobbyVideo` and `StreamLobbyParticipantsView` are removed; build a custom lobby on `StreamLobbyController`.
 - **Ringing screens.** `StreamIncomingCallContent` and `StreamOutgoingCallContent` lose their avatar theme and text style parameters; pass a `StreamRingingCallStyle`. The outgoing screen opens the camera while ringing when the connect options enable it.
-- **Livestream.** The deprecated `livestreamEndedBuilder`, `livestreamBackstageBuilder`, `livestreamControlsBuilder` and `LivestreamContent.callState` are removed. `showRecordingsWhenEnded` defaults to false and `videoFit` to `VideoFit.adaptive`. The player stays on the ended screen instead of popping, and the content widgets build no `Scaffold`.
-- **Desktop screen share picker.** `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier` and `ScreenShareThumbnailWidget` are replaced by `StreamDesktopScreenShareSelector`, `DesktopScreenShareSourceController` and related. `showDefaultScreenSelectionDialog` is unchanged.
+- **Livestream.** The deprecated `livestreamEndedBuilder`, `livestreamBackstageBuilder`, `livestreamControlsBuilder` and `LivestreamContent.callState` are removed. `showRecordingsWhenEnded` and `LivestreamEndedContent.showRecordings` default to false and `videoFit` to `VideoFit.adaptive`. The player stays on the ended screen instead of popping, and the content widgets build no `Scaffold`.
+- **Desktop screen share picker.** `TabbedScreenSelectWidget`, `ThumbnailGrid`, `ScreenSelectorStateNotifier`, `ScreenSelectorState` and `ScreenShareThumbnailWidget` are replaced by `StreamDesktopScreenShareSelector`, `DesktopScreenShareSourceController` and related. `showDefaultScreenSelectionDialog` keeps its signature and shows the redesigned dialog.
 - **Web picture-in-picture.** An app with `enablePictureInPicture: true` gets automatic picture-in-picture on web. Opt out with `WebPictureInPictureConfiguration(enableAutomaticPictureInPicture: false)`.
 - **Android picture-in-picture.** The overlay is built in the root overlay and does not see inherited widgets below the root navigator. Custom app bar and controls builders are disposed while in picture-in-picture.
 - **Nullable fields.** `CallParticipantsSpotlightView.padding` (now `EdgeInsetsGeometry?`), `StreamCallContentThemeData.callContentBackgroundColor` and `LivestreamPlayer.showParticipantCount` are nullable and fall back to the theme, which breaks code that reads them.
@@ -91,8 +91,8 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - [Android] On Android 12 and above the system enters picture-in-picture itself. The window takes the video's aspect ratio, and dialogs or permission prompts no longer trigger it.
 - [Android] A call runs in the foreground service of its `audioConfigurationPolicy`, so a ringing call follows `StreamVideoOptions.ringingAudioConfigurationPolicy`.
 - The desktop screen share picker reads sources once and on refresh instead of every two seconds.
-- [Windows, Linux] libwebrtc is m150.7871.09, downloaded from `github.com/webrtc-sdk/webrtc-build`.
-- [Android] The thermal status is read without the `thermal` package, so builds no longer show Flutter's Kotlin Gradle Plugin warning for it. Below Android 10 the status is unknown instead of none.
+- [Windows, Linux] libwebrtc is m150.7871.09.
+- [Android] Builds no longer show Flutter's Kotlin Gradle Plugin warning for the `thermal` package. Below Android 10 the thermal status is unknown instead of none.
 
 ### 🐞 Fixed
 
