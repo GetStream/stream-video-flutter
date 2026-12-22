@@ -1,6 +1,6 @@
 ## Upcoming (major)
 
-The push and ringing integration was redesigned. `stream_video` now decides when a native ring or call ends and tells this package, and the SDK builds and disposes the background client through a factory the app provides. On Android the plugin can receive Stream's ring pushes without `firebase_messaging`, and Telecom drives ring timeouts, holds and audio routes; on iOS CallKit owns the audio session. An app has to revisit its dependencies, its Android background handler and its iOS `AppDelegate`. The migration guide has the details.
+The push and ringing integration was redesigned. `stream_video` now decides when a native ring or call ends and tells this package, and the SDK builds and disposes the background client through a factory the app provides. On Android the plugin can receive Stream's ring pushes without `firebase_messaging`, and, with the Telecom integration (on by default from Android 17), Telecom drives ring timeouts, holds and audio routes; on iOS CallKit owns the audio session. An app has to revisit its dependencies, its Android background handler and its iOS `AppDelegate`. The migration guide has the details.
 
 ### ⚠️ Breaking
 
@@ -13,7 +13,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - **iOS audio session.** The plugin no longer activates or configures `AVAudioSession`. CallKit activates it, and CallKit calls use `StreamVideoOptions.ringingAudioConfigurationPolicy`; `configureAudioSession: false` has no equivalent.
 - **CallKit options.** `supportsDTMF` defaults to `false`, was `true`; turn it on only if the app handles `ActionCallToggleDtmf`. Calls are never grouped, and `ActionCallToggleGroup` is no longer sent.
 - **Ringing events on Android.** A dismissed ring and a call accepted in the app report the new `ActionCallDismissed` with a `CallDismissReason`, not `ActionCallEnded`, and an unanswered ring reports `ActionCallTimeout`. Exhaustive switches over `RingingEvent` need the new case.
-- **Mute and hold on Android.** `muteCall` does nothing; use `call.setMicrophoneEnabled`. `holdCall` goes through Telecom, and a call Telecom holds, such as for a phone call, is left unless `allowMultipleActiveCalls` is on.
+- **Mute and hold on Android.** `muteCall` does nothing; use `call.setMicrophoneEnabled`. `holdCall` goes through Telecom and does nothing while the Telecom integration is off (the default below Android 17), and a call Telecom holds, such as for a phone call, is left unless `allowMultipleActiveCalls` is on.
 - **Outgoing calls on iOS.** A `CXStartCallAction` from the app's own `CXCallController` is failed; use the plugin's `startOutgoingCall`. An app that calls it itself also has to call `setCallConnected`.
 - **iOS native API.** `StreamVideoCallkitManager`, `StreamVideoPushConfiguration`, `EventCallbackHandler` and `Call` are no longer public; use the statics on `StreamVideoPushNotificationPlugin`. The PushKit handler is no longer a `UNUserNotificationCenterDelegate`, and its `initChannel` is removed.
 - **Android native API.** The Kotlin surface is reduced to the plugin class, the incoming call activity, receiver and service, `IncomingCallConstants` and `StreamPushMessageHandler`; drive calls from Dart. The three components are no longer exported.
@@ -21,7 +21,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - **Android resources.** `androidx.localbroadcastmanager` is no longer a transitive dependency. The strings `text_calling`, `text_hang_up` and `explanation_for_special_use` are removed, and `activity_incoming_call.xml` was restructured; re-check what the app overrides.
 - **Incoming call screen.** The Android full-screen screen follows the redesigned ringing screen. `fullScreenBackgroundColor` no longer defaults to `#0955fa`; set it and `fullScreenTextColor: '#ffffff'` on `IncomingCallNotificationParams` for the old look.
 - **Removed Dart API.** `removedStoredTokens` (`unregisterDevice` clears tokens), `currentActiveCalls` (read `StreamVideo.state.activeCalls`) and the `isAcceptedOnThisDevice` export (use `streamVideo.ringing.isCallAcceptedOnThisDevice`).
-- **Custom platforms.** A `StreamVideoPushNotificationPlatform` has to implement `getPushToken` and `onPushTokenUpdated`. `activeCalls()` returns `List<CallData>`, `dismissRingingCall` takes a `reason`, and `hideIncomingCall` is removed.
+- **Custom platforms.** A `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, and on Android also `requestAudioEndpoint`, `registerBackgroundHandler` and `unregisterBackgroundHandler`. It should send the tokens the platform issues on `onPushTokenUpdated`. `activeCalls()` returns `List<CallData>`, `dismissRingingCall` takes a `reason`, and `hideIncomingCall` and the `BackgroundVoipCallHandler` typedef are removed.
 
 ### ⚠️ Deprecated
 
@@ -55,7 +55,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - [iOS] With several calls ringing or active, mute, accept, decline, timeout and end are reported for the right call, and an `endCall` id that is not a uuid no longer crashes.
 - [Android] Accepting or declining from the notification after the app was killed dismisses the incoming call UI, and accepting no longer starts a background service Android refuses.
 - [Android] Two calls ringing at once keep their own notification and avatar, and the full-screen screen acts on the call it shows.
-- [Android] `Call.setAudioOutputDevice` also moves the audio route of a call Telecom holds; picking the speaker used to leave it on the earpiece.
+- [Android] `Call.setAudioOutputDevice` also moves the audio route of a call Telecom holds.
 - [Android 17+] The incoming call heads-up no longer blinks as a ring starts, and a ring accepted, declined or cancelled before its ringing service started no longer crashes the app.
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
