@@ -54,14 +54,10 @@ class PushDeviceRegistrar {
   final _subscriptions = <bool, StreamSubscription<String>>{};
   final _lastTokens = <bool, String>{};
 
-  // Keyed by token and [_unregistrations], so a registration made after an
-  // unregister does not join one made before it.
-  final _registrations = InFlightCache<(String, int), Result<None>>();
+  final _registrations = InFlightCache<String, Result<None>>();
 
-  int _unregistrations = 0;
-
-  // Tokens that failed to delete, retried by the next unregister.
-  final _undeletedTokens = <String>{};
+  // Tokens to delete on the next unregister, kept until that succeeds.
+  final _tokens = <String>{};
 
   bool get _registersApnsToken =>
       CurrentPlatform.isIos && _registerApnDeviceToken;
@@ -139,14 +135,11 @@ class PushDeviceRegistrar {
     required bool isVoIP,
   }) {
     final tokenKey = isVoIP ? userDeviceTokenVoIPKey : userDeviceTokenKey;
-    final unregistrations = _unregistrations;
-    final unregistered = failureWithError<None>('The device was unregistered');
-
+    _tokens.add(token);
     return _registrations.run(
-      (token, unregistrations),
+      token,
       () => runCatchingResult(() async {
         final preferences = await _preferences;
-        if (unregistrations != _unregistrations) return unregistered;
         if (preferences.getString(tokenKey) == token) {
           return const Result.success(none);
         }
@@ -157,7 +150,6 @@ class PushDeviceRegistrar {
           pushProvider: pushProvider.type,
           pushProviderName: pushProvider.name,
         );
-        if (unregistrations != _unregistrations) return unregistered;
 
         result.onFailure((error, _) {
           _logger.w(() => 'Registering the push token failed: $error');
@@ -174,7 +166,10 @@ class PushDeviceRegistrar {
   Future<Result<None>> unregisterDevice() {
     return runCatchingResult(() async {
       _stopTokenRefreshes();
-      _unregistrations++;
+      // A registration that lands after the delete would undo it.
+      await Future.wait([
+        for (final token in _tokens) ?_registrations.inFlight(token),
+      ]);
 
       final preferences = await _preferences;
       final tokens = {
@@ -182,7 +177,7 @@ class PushDeviceRegistrar {
         ?preferences.getString(userDeviceTokenVoIPKey),
         ?preferences.getString(userDeviceTokenKey),
         if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
-        ..._undeletedTokens,
+        ..._tokens,
       };
 
       final results = [for (final token in tokens) await _deleteDevice(token)];
@@ -195,11 +190,11 @@ class PushDeviceRegistrar {
     final result = await _client.deleteDevice(id: token);
     final alreadyDeleted = result.getErrorOrNull()?.apiStatusCode == 404;
     if (result.isFailure && !alreadyDeleted) {
-      _undeletedTokens.add(token);
+      _tokens.add(token);
       return result;
     }
 
-    _undeletedTokens.remove(token);
+    _tokens.remove(token);
     return const Result.success(none);
   }
 

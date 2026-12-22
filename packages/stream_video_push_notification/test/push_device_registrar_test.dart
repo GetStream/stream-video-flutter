@@ -690,20 +690,6 @@ void main() {
       });
     });
 
-    test('fails when unregistered during the registration', () async {
-      final answer = Completer<Result<None>>();
-      createDeviceAnswers((_) => answer.future);
-      final instance = registrar();
-
-      final registration = instance.registerDevice();
-      await pumpEventQueue();
-      await instance.unregisterDevice();
-      answer.complete(const Result.success(none));
-      final result = await registration;
-
-      expect(result.getErrorOrNull()?.message, 'The device was unregistered');
-    });
-
     test('fails when no token is issued in time', () {
       fakeAsync((async) {
         voipTokens.current = null;
@@ -1013,28 +999,35 @@ void main() {
       },
     );
 
-    test('a registration still in flight does not store its token', () async {
+    test('deletes a token still being registered once it is done', () async {
       final created = Completer<Result<None>>();
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer((_) => created.future);
-      final instance = registrar();
+      createDeviceAnswers((_) => created.future);
+      final instance = registrar(iosTokens: () => Stream.value('fcm-on-ios'));
+      instance.registerDevice();
+      await pumpEventQueue();
+
+      final unregistered = instance.unregisterDevice();
+      await pumpEventQueue();
+      verifyNever(() => client.deleteDevice(id: any(named: 'id')));
+      created.complete(const Result.success(none));
+      await unregistered;
+
+      expect(deletedIds(), contains('fcm-on-ios'));
+      expect((await prefs()).getKeys(), isEmpty);
+    });
+
+    test('deletes a token that was replaced', () async {
+      final instance = registrar(
+        iosTokens: () => Stream.fromIterable(['token-1', 'token-2']),
+      );
       instance.registerDevice();
       await pumpEventQueue();
 
       await instance.unregisterDevice();
-      created.complete(const Result.success(none));
-      await pumpEventQueue();
 
-      final preferences = await SharedPreferences.getInstance();
       expect(
-        preferences.getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
-        isNull,
+        deletedIds(),
+        unorderedEquals([_voipToken, 'token-1', 'token-2']),
       );
     });
 
@@ -1075,39 +1068,6 @@ void main() {
       // The stored token was forgotten by the unregister, so the current one
       // is sent again, then the refreshed one.
       expect(createdIds(), [_voipToken, _voipToken, 'voip-token-2']);
-    });
-
-    test('a registration still in flight does not hold up the same token '
-        'registered after it', () async {
-      final firstAnswer = Completer<Result<None>>();
-      var calls = 0;
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer(
-        (_) async =>
-            calls++ == 0 ? firstAnswer.future : const Result.success(none),
-      );
-
-      final instance = registrar();
-      instance.registerDevice();
-      await pumpEventQueue();
-      await instance.unregisterDevice();
-
-      instance.registerDevice();
-      await pumpEventQueue();
-      firstAnswer.complete(const Result.success(none));
-      await pumpEventQueue();
-
-      expect(createdIds(), [_voipToken, _voipToken]);
-      expect(
-        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
-        _voipToken,
-      );
     });
 
     test('a registration after it follows the APNs token again', () async {

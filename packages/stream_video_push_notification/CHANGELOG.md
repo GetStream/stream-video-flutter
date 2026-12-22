@@ -60,6 +60,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - [Android 17+] The incoming call heads-up no longer blinks as a ring starts, and a ring accepted, declined or cancelled before its ringing service started no longer crashes the app.
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
+- `unregisterDevice` no longer leaves the device registered when a registration was still running.
 
 ## 1.8.0
 
