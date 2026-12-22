@@ -2,8 +2,12 @@
 
 ### ⚠️ Breaking
 
-- [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
-- The package has no Dart API any more: `StreamVideoScreenSharingPlatform` and `MethodChannelStreamVideoScreenSharing` are removed.
+- **iOS build.** CocoaPods is no longer supported; enable Flutter's Swift Package Manager. Remove the extension's `pod 'stream_video_screen_sharing'` line and add the package product `stream-video-screen-sharing` to the broadcast extension target in Xcode.
+- **Dart API.** The package has no Dart API any more: `StreamVideoScreenSharingPlatform` and `MethodChannelStreamVideoScreenSharing` are removed. Remove any Dart import of the package.
+
+### 🔄 Changed
+
+- Rebuild the broadcast extension against this version, so it stops when the app asks it to. `BroadcastSampleHandler` and the `RTCAppGroupIdentifier` and `RTCScreenSharingExtension` keys in `Info.plist` are unchanged.
 
 ### 🐞 Fixed
 
