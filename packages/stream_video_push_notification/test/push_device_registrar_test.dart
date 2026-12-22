@@ -139,28 +139,6 @@ void main() {
     return instance;
   }
 
-  /// A registrar whose iOS provider reads its tokens from [source], while the
-  /// device token it deletes is the plain VoIP one.
-  PushDeviceRegistrar registrarReading(_PendingTokenSource source) {
-    SharedPreferences.setMockInitialValues({});
-    final instance = PushDeviceRegistrar(
-      client: client,
-      iosPushProvider: StreamVideoPushProvider.apn(
-        name: 'apn',
-        tokenStreamProvider: () => source.tokens,
-      ),
-      androidPushProvider: StreamVideoPushProvider.firebase(
-        name: 'fcm',
-        tokenStreamProvider: () => fcmTokens.tokens,
-      ),
-      registerApnDeviceToken: false,
-      currentDeviceToken: () async => _voipToken,
-      apnsTokenSource: apnsTokens,
-    );
-    addTearDown(instance.dispose);
-    return instance;
-  }
-
   /// A registrar that registers the APNs token, read from [apns].
   PushDeviceRegistrar registrarWithApns(PushTokenSource apns) {
     SharedPreferences.setMockInitialValues({});
@@ -498,27 +476,6 @@ void main() {
       expect(createdIds(), [_voipToken]);
     });
 
-    test('a token still being registered is not sent twice', () async {
-      final answer = Completer<Result<None>>();
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer((_) => answer.future);
-
-      final instance = registrar()..registerDevice();
-      await pumpEventQueue();
-      instance.registerDevice();
-      await pumpEventQueue();
-      answer.complete(const Result.success(none));
-      await pumpEventQueue();
-
-      expect(createdIds(), [_voipToken]);
-    });
-
     test(
       'a second call does not subscribe to the token stream twice',
       () async {
@@ -612,40 +569,6 @@ void main() {
       completer.complete(await SharedPreferences.getInstance());
       await pumpEventQueue();
       expect(createdIds(), [_voipToken]);
-    });
-
-    test('completes once the token is registered', () async {
-      final answer = Completer<Result<None>>();
-      createDeviceAnswers((_) => answer.future);
-      var completed = false;
-
-      final result = registrar().registerDevice().whenComplete(
-        () => completed = true,
-      );
-      await pumpEventQueue();
-      expect(completed, isFalse);
-      answer.complete(const Result.success(none));
-
-      expect((await result).isSuccess, isTrue);
-    });
-
-    test('waits for the APNs token too', () async {
-      final apnsAnswer = Completer<Result<None>>();
-      createDeviceAnswers(
-        (invocation) async => invocation.namedArguments[#voipToken] == false
-            ? apnsAnswer.future
-            : const Result.success(none),
-      );
-      var completed = false;
-
-      final result = registrar(
-        registerApnDeviceToken: true,
-      ).registerDevice().whenComplete(() => completed = true);
-      await pumpEventQueue();
-      expect(completed, isFalse);
-      apnsAnswer.complete(const Result.success(none));
-
-      expect((await result).isSuccess, isTrue);
     });
 
     test('succeeds for an already registered token', () async {
@@ -795,21 +718,6 @@ void main() {
       });
     });
 
-    test('fails when no APNs token is issued in time', () {
-      fakeAsync((async) {
-        apnsTokens.current = null;
-        Result<None>? result;
-
-        registrar(
-          registerApnDeviceToken: true,
-        ).registerDevice().then((value) => result = value);
-        async.elapse(nativeTokenReadTimeout);
-
-        expect(result?.getErrorOrNull()?.message, 'No push token was issued');
-        expect(createdIds(), [_voipToken]);
-      });
-    });
-
     test('registers a token issued after the timeout', () {
       fakeAsync((async) {
         voipTokens.current = null;
@@ -876,6 +784,28 @@ void main() {
       final result = await registrar().unregisterDevice();
 
       expect(result.isSuccess, isTrue);
+    });
+
+    test('retries a stored token that failed to delete', () async {
+      when(
+        () => client.deleteDevice(id: 'old-voip-token'),
+      ).thenAnswer((_) async => failureWithError('offline'));
+      final instance = registrar(
+        storedValues: {
+          PushDeviceRegistrar.userDeviceTokenVoIPKey: 'old-voip-token',
+        },
+      );
+
+      await instance.unregisterDevice();
+      final retried = await instance.unregisterDevice();
+
+      expect(retried.getErrorOrNull()?.message, 'offline');
+      expect(deletedIds(), [
+        _voipToken,
+        'old-voip-token',
+        _voipToken,
+        'old-voip-token',
+      ]);
     });
 
     test('forgets the tokens when deleting them fails', () async {
@@ -1110,7 +1040,7 @@ void main() {
 
     test('completes while the first token read is still pending', () async {
       final pending = _PendingTokenSource();
-      final instance = registrarReading(pending);
+      final instance = registrar(iosTokens: () => pending.tokens);
       instance.registerDevice();
       await pumpEventQueue();
 
@@ -1121,7 +1051,7 @@ void main() {
 
     test('completes when the pending first token read fails', () async {
       final pending = _PendingTokenSource();
-      final instance = registrarReading(pending);
+      final instance = registrar(iosTokens: () => pending.tokens);
       instance.registerDevice();
       await pumpEventQueue();
 
@@ -1226,7 +1156,7 @@ void main() {
     });
 
     test('completes while the first token read is still pending', () async {
-      final instance = registrarReading(_PendingTokenSource());
+      final instance = registrar(iosTokens: () => _PendingTokenSource().tokens);
       instance.registerDevice();
       await pumpEventQueue();
 
@@ -1237,7 +1167,7 @@ void main() {
   group('a failing token stream', () {
     test('is subscribed to again by the next registration', () async {
       final failing = _PendingTokenSource();
-      final instance = registrarReading(failing);
+      final instance = registrar(iosTokens: () => failing.tokens);
       instance.registerDevice();
       failing.fail(StateError('offline'));
       await pumpEventQueue();

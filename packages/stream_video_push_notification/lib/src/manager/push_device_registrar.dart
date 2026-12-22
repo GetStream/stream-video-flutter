@@ -40,7 +40,6 @@ class PushDeviceRegistrar {
   final StreamVideoPushProvider _androidPushProvider;
   final bool _registerApnDeviceToken;
 
-  // The token the platform's provider registered the device with.
   final Future<String?> Function() _currentDeviceToken;
   final PushTokenSource _apnsTokenSource;
   final Future<SharedPreferences>? _preferencesOverride;
@@ -61,30 +60,34 @@ class PushDeviceRegistrar {
 
   int _unregistrations = 0;
 
+  // Tokens that failed to delete, retried by the next unregister.
+  final _undeletedTokens = <String>{};
+
   bool get _registersApnsToken =>
       CurrentPlatform.isIos && _registerApnDeviceToken;
 
   /// Registers the device's push tokens, now and on every refresh.
   ///
-  /// Fails if a token could not be registered or was not issued in time; one
-  /// issued later is still registered.
-  Future<Result<None>> registerDevice() async {
-    final pushProvider = switch (CurrentPlatform.type) {
-      PlatformType.ios => _iosPushProvider,
-      PlatformType.android => _androidPushProvider,
-      _ => null,
-    };
+  /// Fails if a token could not be registered or was not issued in time.
+  Future<Result<None>> registerDevice() {
+    return runCatchingResult(() async {
+      final pushProvider = switch (CurrentPlatform.type) {
+        PlatformType.ios => _iosPushProvider,
+        PlatformType.android => _androidPushProvider,
+        _ => null,
+      };
 
-    if (pushProvider == null) {
-      return failureWithError('Cannot register device: unsupported platform');
-    }
+      if (pushProvider == null) {
+        return failureWithError('Cannot register device: unsupported platform');
+      }
 
-    final results = await Future.wait([
-      if (_registersApnsToken)
-        _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
-      _follow(pushProvider.onTokenRefresh, pushProvider, isVoIP: true),
-    ]);
-    return _firstFailure(results);
+      final results = await Future.wait([
+        if (_registersApnsToken)
+          _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
+        _follow(pushProvider.onTokenRefresh, pushProvider, isVoIP: true),
+      ]);
+      return _firstFailure(results);
+    });
   }
 
   // Registers each of [tokens] and returns the first result.
@@ -100,7 +103,7 @@ class PushDeviceRegistrar {
 
     final noToken = failureWithError<None>('No push token was issued');
 
-    _logCancelFailure(_subscriptions[isVoIP]?.cancel());
+    _subscriptions[isVoIP]?.cancel().ignore();
     _subscriptions[isVoIP] = tokens.listen(
       (token) {
         _lastTokens[isVoIP] = token;
@@ -167,47 +170,37 @@ class PushDeviceRegistrar {
 
   /// Stops registering and unregisters the device's push tokens.
   ///
-  /// Fails if a token could not be unregistered.
-  Future<Result<None>> unregisterDevice() async {
-    _stopTokenRefreshes();
-    _unregistrations++;
+  /// Fails if a token could not be unregistered; the next call retries it.
+  Future<Result<None>> unregisterDevice() {
+    return runCatchingResult(() async {
+      _stopTokenRefreshes();
+      _unregistrations++;
 
-    final token = await _readToken(_currentDeviceToken);
-    final preferences = await _preferences;
+      final preferences = await _preferences;
+      final tokens = {
+        ?await _readToken(_currentDeviceToken),
+        ?preferences.getString(userDeviceTokenVoIPKey),
+        ?preferences.getString(userDeviceTokenKey),
+        if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
+        ..._undeletedTokens,
+      };
 
-    // The current provider token and the one stored on a successful
-    // registration, which is all that is left when the current one cannot be
-    // read.
-    final providerTokens = {
-      ?token,
-      ?preferences.getString(userDeviceTokenVoIPKey),
-    };
-    final results = [
-      for (final token in providerTokens) await _deleteDevice(token),
-    ];
-
-    // The APN token stored on a successful registration, which also covers
-    // tokens registered before `registerApnDeviceToken` was disabled, plus
-    // the current one if APN registration is enabled.
-    final apnTokens = {
-      ?preferences.getString(userDeviceTokenKey),
-      if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
-    };
-    for (final apnToken in apnTokens) {
-      results.add(await _deleteDevice(apnToken));
-    }
-
-    await removeStoredTokens();
-    return _firstFailure(results);
+      final results = [for (final token in tokens) await _deleteDevice(token)];
+      await removeStoredTokens();
+      return _firstFailure(results);
+    });
   }
 
   Future<Result<None>> _deleteDevice(String token) async {
     final result = await _client.deleteDevice(id: token);
-    // Already unregistered.
-    if (result.getErrorOrNull()?.apiStatusCode == 404) {
-      return const Result.success(none);
+    final alreadyDeleted = result.getErrorOrNull()?.apiStatusCode == 404;
+    if (result.isFailure && !alreadyDeleted) {
+      _undeletedTokens.add(token);
+      return result;
     }
-    return result;
+
+    _undeletedTokens.remove(token);
+    return const Result.success(none);
   }
 
   Result<None> _firstFailure(List<Result<None>> results) {
@@ -241,20 +234,9 @@ class PushDeviceRegistrar {
 
   void _stopTokenRefreshes() {
     for (final subscription in _subscriptions.values) {
-      _logCancelFailure(subscription.cancel());
+      subscription.cancel().ignore();
     }
     _subscriptions.clear();
     _lastTokens.clear();
-  }
-
-  // Lets [cancel] complete on its own, logging its failure.
-  void _logCancelFailure(Future<void>? cancel) {
-    if (cancel == null) return;
-    unawaited(
-      cancel.onError<Object>(
-        (error, _) =>
-            _logger.w(() => 'Stopping the token refreshes failed: $error'),
-      ),
-    );
   }
 }
