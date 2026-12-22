@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- A ringing call is now fully torn down when the server ends it, everyone declines it, or reconnecting fails. In 1.9.0 the teardown could stop with `Bad state: Cannot fire new event`, which left the session open and the call in `activeCalls`. ([#1886](https://github.com/GetStream/stream-video-flutter/issues/1886))
+
 ## 1.9.0
 
 ### ✅ Added
