@@ -5,11 +5,7 @@ import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../mocks.dart';
 
-/// A container's builders get what it would give its default screens, so a
-/// custom screen can pass it on rather than lose it (#1661).
 void main() {
-  late MockCall call;
-
   MockCall stubbedCall(CallStatus status) {
     final stub = MockCall();
     final state = MockStateEmitter<CallState>();
@@ -42,7 +38,7 @@ void main() {
     'the call content builder gets the container picture-in-picture setting '
     'and callbacks',
     (tester) async {
-      call = stubbedCall(CallStatus.connected());
+      final call = stubbedCall(CallStatus.connected());
       StreamCallContainerContentProps? received;
 
       await pump(
@@ -72,7 +68,7 @@ void main() {
     (
       tester,
     ) async {
-      call = stubbedCall(CallStatus.incoming());
+      final call = stubbedCall(CallStatus.incoming());
       StreamCallContainerIncomingProps? received;
 
       await pump(
@@ -98,7 +94,7 @@ void main() {
   testWidgets('the outgoing call builder gets the cancel callback', (
     tester,
   ) async {
-    call = stubbedCall(CallStatus.outgoing());
+    final call = stubbedCall(CallStatus.outgoing());
     StreamCallContainerOutgoingProps? received;
 
     await pump(

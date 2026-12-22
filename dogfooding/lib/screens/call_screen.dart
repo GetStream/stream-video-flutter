@@ -816,7 +816,7 @@ class _CallScreenState extends State<CallScreen>
           pictureInPictureConfiguration: const PictureInPictureConfiguration(
             enablePictureInPicture: true,
           ),
-          callContentWidgetBuilder: (BuildContext context, StreamCallContainerContentProps props) {
+          callContentWidgetBuilder: (context, props) {
             final call = props.call;
             return StreamCallContent(
               call: call,
