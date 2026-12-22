@@ -353,6 +353,7 @@
 
 ### ⚠️ Breaking
 
+- `StreamCallContainer`'s `callContentWidgetBuilder`, `incomingCallWidgetBuilder` and `outgoingCallWidgetBuilder` take `(context, props)` instead of `(context, call)`; read the call from `props.call`. The call content props carry the container's `pictureInPictureConfiguration`.
 - [Android] WebRTC's classes moved from `org.webrtc` to `io.getstream.webrtc`; native code that uses them, such as a custom video filter or audio processor, has to update its imports.
 - [Android] An app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the Android WebRTC build is only published to that repository.
 - [iOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
