@@ -18,7 +18,6 @@ import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_participant.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
 import 'package:stream_video/src/webrtc/rtc_media_device/device_enumeration_trigger.dart';
-import 'package:stream_video/src/webrtc/sdp/policy/sdp_policy.dart';
 import 'package:stream_video/src/ws/ws.dart';
 import 'package:stream_video/stream_video.dart';
 
