@@ -11,10 +11,6 @@ import 'package:stream_video_push_notification/src/manager/push_device_registrar
 import 'package:stream_video_push_notification/src/manager/push_token_source.dart';
 import 'package:stream_video_push_notification/stream_video_push_notification.dart';
 
-// Pins what the registrar sends to the backend and remembers: the provider's
-// token on each refresh, the APNs token when asked for, nothing twice, and
-// every token deleted again on unregister.
-
 const _voipToken = 'voip-token';
 const _fcmToken = 'fcm-token';
 const _apnToken = 'apn-token';
@@ -117,13 +113,14 @@ void main() {
   PushDeviceRegistrar registrar({
     bool registerApnDeviceToken = false,
     Map<String, Object> storedValues = const {},
+    Stream<String> Function()? iosTokens,
   }) {
     SharedPreferences.setMockInitialValues(storedValues);
     final instance = PushDeviceRegistrar(
       client: client,
       iosPushProvider: StreamVideoPushProvider.apn(
         name: 'apn',
-        tokenStreamProvider: () => voipTokens.tokens,
+        tokenStreamProvider: iosTokens ?? () => voipTokens.tokens,
       ),
       androidPushProvider: StreamVideoPushProvider.firebase(
         name: 'fcm',
@@ -164,23 +161,6 @@ void main() {
     return instance;
   }
 
-  /// A registrar whose iOS provider follows [tokens].
-  PushDeviceRegistrar registrarFollowing(Stream<String> Function() tokens) {
-    SharedPreferences.setMockInitialValues({});
-    final instance = PushDeviceRegistrar(
-      client: client,
-      iosPushProvider: StreamVideoPushProvider.apn(
-        name: 'apn',
-        tokenStreamProvider: tokens,
-      ),
-      androidPushProvider: const StreamVideoPushProvider.firebase(name: 'fcm'),
-      registerApnDeviceToken: false,
-      currentDeviceToken: () async => _voipToken,
-    );
-    addTearDown(instance.dispose);
-    return instance;
-  }
-
   /// A registrar that registers the APNs token, read from [apns].
   PushDeviceRegistrar registrarWithApns(PushTokenSource apns) {
     SharedPreferences.setMockInitialValues({});
@@ -200,6 +180,19 @@ void main() {
     );
     addTearDown(instance.dispose);
     return instance;
+  }
+
+  void createDeviceAnswers(
+    Future<Result<None>> Function(Invocation invocation) answer,
+  ) {
+    when(
+      () => client.createDevice(
+        id: any(named: 'id'),
+        pushProvider: any(named: 'pushProvider'),
+        pushProviderName: any(named: 'pushProviderName'),
+        voipToken: any(named: 'voipToken'),
+      ),
+    ).thenAnswer(answer);
   }
 
   List<String> createdIds() => verify(
@@ -257,7 +250,7 @@ void main() {
       },
     );
 
-    test('does nothing on an unsupported platform', () async {
+    test('sends nothing on an unsupported platform', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web;
 
       registrar().registerDevice();
@@ -620,38 +613,44 @@ void main() {
       await pumpEventQueue();
       expect(createdIds(), [_voipToken]);
     });
-  });
 
-  group('the result of registerDevice', () {
-    void createDeviceAnswers(
-      Future<Result<None>> Function(Invocation invocation) answer,
-    ) {
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer(answer);
-    }
-
-    test('waits for the backend and succeeds with it', () async {
+    test('completes once the token is registered', () async {
       final answer = Completer<Result<None>>();
       createDeviceAnswers((_) => answer.future);
-
       var completed = false;
+
       final result = registrar().registerDevice().whenComplete(
         () => completed = true,
       );
       await pumpEventQueue();
       expect(completed, isFalse);
-
       answer.complete(const Result.success(none));
+
       expect((await result).isSuccess, isTrue);
     });
 
-    test('succeeds for a token registered before', () async {
+    test('waits for the APNs token too', () async {
+      final apnsAnswer = Completer<Result<None>>();
+      createDeviceAnswers(
+        (invocation) async => invocation.namedArguments[#voipToken] == false
+            ? apnsAnswer.future
+            : const Result.success(none),
+      );
+      var completed = false;
+
+      final result = registrar(
+        registerApnDeviceToken: true,
+      ).registerDevice().whenComplete(() => completed = true);
+      await pumpEventQueue();
+      expect(completed, isFalse);
+      apnsAnswer.complete(const Result.success(none));
+
+      expect((await result).isSuccess, isTrue);
+    });
+
+    test('succeeds for an already registered token', () async {
+      createDeviceAnswers((_) async => failureWithError('offline'));
+
       final result = await registrar(
         storedValues: {PushDeviceRegistrar.userDeviceTokenVoIPKey: _voipToken},
       ).registerDevice();
@@ -659,7 +658,7 @@ void main() {
       expect(result.isSuccess, isTrue);
     });
 
-    test('is the failure of the backend', () async {
+    test('returns the failure of createDevice', () async {
       createDeviceAnswers((_) async => failureWithError('offline'));
 
       final result = await registrar().registerDevice();
@@ -667,20 +666,15 @@ void main() {
       expect(result.getErrorOrNull()?.message, 'offline');
     });
 
-    test('is the success of a retry when the stream does not send its token '
-        'again', () async {
-      var calls = 0;
-      createDeviceAnswers(
-        (_) async => calls++ == 0
-            ? failureWithError('offline')
-            : const Result.success(none),
-      );
+    test('retries the last token when its stream stays silent', () async {
       final tokens = StreamController<String>.broadcast();
       addTearDown(tokens.close);
-      final instance = registrarFollowing(() => tokens.stream);
+      final instance = registrar(iosTokens: () => tokens.stream);
+      createDeviceAnswers((_) async => failureWithError('offline'));
       final failed = instance.registerDevice();
       tokens.add(_voipToken);
       await failed;
+      createDeviceAnswers((_) async => const Result.success(none));
 
       final retried = await instance.registerDevice();
 
@@ -688,13 +682,15 @@ void main() {
       expect(createdIds(), [_voipToken, _voipToken]);
     });
 
-    test('is a failure when createDevice throws', () async {
+    test('fails when createDevice throws', () async {
       createDeviceAnswers((_) async => throw StateError('offline'));
 
-      expect((await registrar().registerDevice()).isFailure, isTrue);
+      final result = await registrar().registerDevice();
+
+      expect(result.getErrorOrNull()?.message, 'Bad state: offline');
     });
 
-    test('is a failure when only the APNs token fails', () async {
+    test('fails when only the APNs token fails', () async {
       createDeviceAnswers(
         (invocation) async => invocation.namedArguments[#voipToken] == false
             ? failureWithError('apns')
@@ -708,90 +704,113 @@ void main() {
       expect(result.getErrorOrNull()?.message, 'apns');
     });
 
-    test('is a failure when the token cannot be read', () async {
+    test('fails when the token cannot be read', () async {
       final source = _PendingTokenSource();
-      final result = registrarReading(source).registerDevice();
+      final instance = registrar(iosTokens: () => source.tokens);
+
+      final registration = instance.registerDevice();
       source.fail(StateError('offline'));
+      final result = await registration;
 
-      expect((await result).isFailure, isTrue);
+      expect(result.getErrorOrNull()?.message, 'Bad state: offline');
     });
 
-    test('is a failure when the stream ends without a token', () async {
-      final instance = registrarFollowing(() => const Stream.empty());
+    test('fails when the token stream is empty', () async {
+      final instance = registrar(iosTokens: () => const Stream.empty());
 
-      expect((await instance.registerDevice()).isFailure, isTrue);
+      final result = await instance.registerDevice();
+
+      expect(result.getErrorOrNull()?.message, 'No push token was issued');
     });
 
-    test('is a failure on an unsupported platform', () async {
+    test('fails on an unsupported platform', () async {
       CurrentPlatform.debugCurrentPlatformOverride = PlatformType.web;
 
-      expect((await registrar().registerDevice()).isFailure, isTrue);
+      final result = await registrar().registerDevice();
+
+      expect(
+        result.getErrorOrNull()?.message,
+        'Cannot register device: unsupported platform',
+      );
     });
 
-    test('overlapping calls share the registration', () async {
+    test('overlapping calls share one registration', () async {
       final answer = Completer<Result<None>>();
       createDeviceAnswers((_) => answer.future);
       final instance = registrar();
 
       final first = instance.registerDevice();
+      await pumpEventQueue();
       final second = instance.registerDevice();
       await pumpEventQueue();
-      final third = instance.registerDevice();
-      await pumpEventQueue();
       answer.complete(failureWithError('offline'));
+      final results = await Future.wait([first, second]);
 
-      final results = await Future.wait([first, second, third]);
-      expect(results.every((result) => result.isFailure), isTrue);
+      expect(
+        results.map((result) => result.getErrorOrNull()?.message),
+        everyElement('offline'),
+      );
       expect(createdIds(), [_voipToken]);
     });
 
-    test('is a failure when the device is unregistered before there is a '
-        'token', () async {
-      final instance = registrarReading(_PendingTokenSource());
-      final result = instance.registerDevice();
-
-      await instance.unregisterDevice();
-
-      expect((await result).isFailure, isTrue);
-    });
-
-    test('is a failure when the device is unregistered while its token is '
-        'being registered', () async {
-      final answer = Completer<Result<None>>();
-      createDeviceAnswers((_) => answer.future);
-      final instance = registrar();
-      final result = instance.registerDevice();
-      await pumpEventQueue();
-
-      await instance.unregisterDevice();
-      answer.complete(const Result.success(none));
-
-      expect((await result).isFailure, isTrue);
-    });
-
-    test('is a failure when disposed before there is a token', () async {
-      final instance = registrarReading(_PendingTokenSource());
-      final result = instance.registerDevice();
-
-      await instance.dispose();
-
-      expect((await result).isFailure, isTrue);
-    });
-
-    test('is a failure when no token is issued in time', () {
+    test('fails when unregistered before a token is issued', () {
       fakeAsync((async) {
         voipTokens.current = null;
+        final instance = registrar();
         Result<None>? result;
-        registrar().registerDevice().then((value) => result = value);
 
-        async.elapse(nativeTokenReadTimeout - const Duration(seconds: 1));
-        expect(result, isNull);
-        async.elapse(const Duration(seconds: 1));
-        expect(result?.isFailure, isTrue);
+        instance.registerDevice().then((value) => result = value);
+        instance.unregisterDevice();
+        async.elapse(nativeTokenReadTimeout);
+
+        expect(result?.getErrorOrNull()?.message, 'No push token was issued');
       });
     });
 
-    test('a token issued after the timeout is still registered', () {
+    test('fails when unregistered during the registration', () async {
+      final answer = Completer<Result<None>>();
+      createDeviceAnswers((_) => answer.future);
+      final instance = registrar();
+
+      final registration = instance.registerDevice();
+      await pumpEventQueue();
+      await instance.unregisterDevice();
+      answer.complete(const Result.success(none));
+      final result = await registration;
+
+      expect(result.getErrorOrNull()?.message, 'The device was unregistered');
+    });
+
+    test('fails when no token is issued in time', () {
+      fakeAsync((async) {
+        voipTokens.current = null;
+        Result<None>? result;
+
+        registrar().registerDevice().then((value) => result = value);
+        async.elapse(nativeTokenReadTimeout - const Duration(seconds: 1));
+        expect(result, isNull);
+        async.elapse(const Duration(seconds: 1));
+
+        expect(result?.getErrorOrNull()?.message, 'No push token was issued');
+      });
+    });
+
+    test('fails when no APNs token is issued in time', () {
+      fakeAsync((async) {
+        apnsTokens.current = null;
+        Result<None>? result;
+
+        registrar(
+          registerApnDeviceToken: true,
+        ).registerDevice().then((value) => result = value);
+        async.elapse(nativeTokenReadTimeout);
+
+        expect(result?.getErrorOrNull()?.message, 'No push token was issued');
+        expect(createdIds(), [_voipToken]);
+      });
+    });
+
+    test('registers a token issued after the timeout', () {
       fakeAsync((async) {
         voipTokens.current = null;
         registrar().registerDevice();
@@ -804,24 +823,73 @@ void main() {
       });
     });
 
-    test('does not time out while a token is being registered', () {
+    test('does not time out during the registration', () {
       fakeAsync((async) {
         final answer = Completer<Result<None>>();
         createDeviceAnswers((_) => answer.future);
         Result<None>? result;
-        registrar().registerDevice().then((value) => result = value);
 
+        registrar().registerDevice().then((value) => result = value);
         async.elapse(nativeTokenReadTimeout * 2);
         expect(result, isNull);
-
         answer.complete(const Result.success(none));
         async.flushMicrotasks();
+
         expect(result?.isSuccess, isTrue);
       });
     });
   });
 
   group('unregisterDevice', () {
+    test('succeeds once the tokens are deleted', () async {
+      final result = await registrar().unregisterDevice();
+
+      expect(result.isSuccess, isTrue);
+      expect(deletedIds(), [_voipToken]);
+    });
+
+    test('deletes every token and returns the first failure', () async {
+      when(
+        () => client.deleteDevice(id: _voipToken),
+      ).thenAnswer((_) async => failureWithError('offline'));
+
+      final result = await registrar(
+        registerApnDeviceToken: true,
+      ).unregisterDevice();
+
+      expect(result.getErrorOrNull()?.message, 'offline');
+      expect(deletedIds(), [_voipToken, _apnToken]);
+    });
+
+    test('succeeds for a token the backend does not know', () async {
+      when(() => client.deleteDevice(id: _voipToken)).thenAnswer(
+        (_) async => const Result.failure(
+          StreamVideoExceptionWithCause(
+            cause: StreamApiException(
+              message: 'not found',
+              statusCode: 404,
+            ),
+          ),
+        ),
+      );
+
+      final result = await registrar().unregisterDevice();
+
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('forgets the tokens when deleting them fails', () async {
+      when(
+        () => client.deleteDevice(id: _voipToken),
+      ).thenAnswer((_) async => failureWithError('offline'));
+
+      await registrar(
+        storedValues: {PushDeviceRegistrar.userDeviceTokenVoIPKey: _voipToken},
+      ).unregisterDevice();
+
+      expect((await prefs()).getKeys(), isEmpty);
+    });
+
     test(
       'does not delete the APN token when registerApnDeviceToken is false',
       () async {

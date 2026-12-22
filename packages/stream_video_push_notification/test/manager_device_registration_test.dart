@@ -91,6 +91,26 @@ void main() {
     },
   );
 
+  test('registerDevice returns the failure of the registration', () async {
+    when(
+      () => client.createDevice(
+        id: _voipToken,
+        pushProvider: PushProvider.apn,
+        pushProviderName: 'apn',
+        voipToken: true,
+      ),
+    ).thenAnswer((_) async => failureWithError('offline'));
+    final manager = StreamVideoPushNotificationManager.create(
+      iosPushProvider: const StreamVideoPushProvider.apn(name: 'apn'),
+      androidPushProvider: const StreamVideoPushProvider.firebase(name: 'fcm'),
+    )(client, streamVideo);
+    addTearDown(manager.dispose);
+
+    final result = await manager.registerDevice();
+
+    expect(result.getErrorOrNull()?.message, 'offline');
+  });
+
   test('getDevicePushTokenVoIP is the platform VoIP token on iOS', () async {
     final manager = StreamVideoPushNotificationManager.create(
       iosPushProvider: const StreamVideoPushProvider.apn(name: 'apn'),

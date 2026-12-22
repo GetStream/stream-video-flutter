@@ -32,6 +32,14 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
+  void registerDeviceAnswers(Future<Result<None>> Function() answer) {
+    when(push.registerDevice).thenAnswer((_) => answer());
+  }
+
+  void unregisterDeviceAnswers(Future<Result<None>> Function() answer) {
+    when(push.unregisterDevice).thenAnswer((_) => answer());
+  }
+
   VerificationResult verifyConnectUser() => verify(
     () => fixture.client.connectUser(
       any(),
@@ -41,10 +49,8 @@ void main() {
 
   setUp(() {
     push = _MockPushNotificationManager();
-    when(
-      push.registerDevice,
-    ).thenAnswer((_) async => const Result.success(none));
-    when(push.unregisterDevice).thenAnswer((_) async {});
+    registerDeviceAnswers(() async => const Result.success(none));
+    unregisterDeviceAnswers(() async => const Result.success(none));
     when(push.dispose).thenAnswer((_) async {});
     fixture = StreamVideoFixture(
       pushNotificationManagerProvider: (_, _) => push,
@@ -289,52 +295,36 @@ void main() {
     final result = await fixture.streamVideo.connect();
     expect(result.isSuccess, isTrue);
 
-    when(
-      push.registerDevice,
-    ).thenAnswer((_) async => const Result.success(none));
+    registerDeviceAnswers(() async => const Result.success(none));
     await fixture.streamVideo.connect();
 
     verify(push.registerDevice).called(2);
   });
 
   test('a failed push registration does not fail the connect', () async {
-    when(
-      push.registerDevice,
-    ).thenAnswer((_) async => failureWithError('offline'));
+    registerDeviceAnswers(() async => failureWithError('offline'));
 
-    expect((await fixture.streamVideo.connect()).isSuccess, isTrue);
+    final result = await fixture.streamVideo.connect();
+
+    expect(result.isSuccess, isTrue);
     expect(connection().isConnected, isTrue);
   });
 
-  test(
-    'a failed push registration is tried again by the next connect',
-    () async {
-      when(
-        push.registerDevice,
-      ).thenAnswer((_) async => failureWithError('offline'));
+  test('a pending push registration does not block a connect', () async {
+    registerDeviceAnswers(() => Completer<Result<None>>().future);
 
-      await fixture.streamVideo.connect();
-      await fixture.streamVideo.connect();
+    final result = await fixture.streamVideo.connect();
 
-      verify(push.registerDevice).called(2);
-    },
-  );
-
-  test('a pending push registration does not hold up the connect', () async {
-    when(
-      push.registerDevice,
-    ).thenAnswer((_) => Completer<Result<None>>().future);
-
-    expect((await fixture.streamVideo.connect()).isSuccess, isTrue);
+    expect(result.isSuccess, isTrue);
   });
 
-  test('a pending push registration does not hold up a disconnect', () async {
-    when(
-      push.registerDevice,
-    ).thenAnswer((_) => Completer<Result<None>>().future);
+  test('a pending push registration does not block a disconnect', () async {
+    registerDeviceAnswers(() => Completer<Result<None>>().future);
     await fixture.streamVideo.connect();
 
-    expect((await fixture.streamVideo.disconnect()).isSuccess, isTrue);
+    final result = await fixture.streamVideo.disconnect();
+
+    expect(result.isSuccess, isTrue);
     expect(connection().isDisconnected, isTrue);
   });
 
@@ -419,19 +409,35 @@ void main() {
     verify(fixture.client.disconnectUser).called(2);
   });
 
+  test(
+    'an unregister that throws is tried again by the next disconnect',
+    () async {
+      await fixture.streamVideo.connect();
+      when(push.unregisterDevice).thenThrow(StateError('push'));
+      await fixture.streamVideo.disconnect();
+
+      unregisterDeviceAnswers(() async => const Result.success(none));
+      await fixture.streamVideo.disconnect();
+
+      verify(push.unregisterDevice).called(2);
+      verify(fixture.client.disconnectUser).called(1);
+    },
+  );
+
   test('a failed unregister is tried again by the next disconnect', () async {
     await fixture.streamVideo.connect();
-    when(push.unregisterDevice).thenThrow(StateError('push'));
+    unregisterDeviceAnswers(() async => failureWithError('offline'));
+
+    final failed = await fixture.streamVideo.disconnect();
+    unregisterDeviceAnswers(() async => const Result.success(none));
+    await fixture.streamVideo.disconnect();
     await fixture.streamVideo.disconnect();
 
-    when(push.unregisterDevice).thenAnswer((_) async {});
-    await fixture.streamVideo.disconnect();
-
+    expect(failed.isSuccess, isTrue);
     verify(push.unregisterDevice).called(2);
-    verify(fixture.client.disconnectUser).called(1);
   });
 
-  test('a failed unregister does not stop the disconnect', () async {
+  test('an unregister that throws does not stop the disconnect', () async {
     await fixture.streamVideo.connect();
     when(push.unregisterDevice).thenThrow(StateError('push'));
 

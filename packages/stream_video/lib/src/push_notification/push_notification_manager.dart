@@ -33,13 +33,13 @@ abstract class PushNotificationManager {
 
   /// Registers the device for push notifications.
   ///
-  /// Succeeds once the device's push tokens are registered. Fails when one
-  /// could not be, also when the platform issues no token or is not supported.
-  /// Always completes, and calling it again retries a failed registration.
+  /// Fails if the device could not be registered; call again to retry.
   Future<Result<None>> registerDevice();
 
-  /// Unregisters the device for push notifications.
-  Future<void> unregisterDevice();
+  /// Unregisters the device from push notifications.
+  ///
+  /// Fails if the device could not be unregistered; call again to retry.
+  Future<Result<None>> unregisterDevice();
 
   /// Displays an incoming call notification.
   ///

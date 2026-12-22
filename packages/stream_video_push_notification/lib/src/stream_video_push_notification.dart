@@ -186,7 +186,7 @@ class StreamVideoPushNotificationManager implements PushNotificationManager {
   Future<Result<None>> registerDevice() => _registrar.registerDevice();
 
   @override
-  Future<void> unregisterDevice() => _registrar.unregisterDevice();
+  Future<Result<None>> unregisterDevice() => _registrar.unregisterDevice();
 
   @override
   Stream<RingingEvent> get onCallEvent {

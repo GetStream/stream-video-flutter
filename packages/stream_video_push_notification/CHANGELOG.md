@@ -21,6 +21,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - **Android resources.** `androidx.localbroadcastmanager` is no longer a transitive dependency. The strings `text_calling`, `text_hang_up` and `explanation_for_special_use` are removed, and `activity_incoming_call.xml` was restructured; re-check what the app overrides.
 - **Incoming call screen.** The Android full-screen screen follows the redesigned ringing screen. `fullScreenBackgroundColor` no longer defaults to `#0955fa`; set it and `fullScreenTextColor: '#ffffff'` on `IncomingCallNotificationParams` for the old look.
 - **Removed Dart API.** `removedStoredTokens` (`unregisterDevice` clears tokens), `currentActiveCalls` (read `StreamVideo.state.activeCalls`) and the `isAcceptedOnThisDevice` export (use `streamVideo.ringing.isCallAcceptedOnThisDevice`).
+- **Device registration.** `registerDevice` and `unregisterDevice` return `Future<Result<None>>`.
 - **Custom platforms.** A `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, and on Android also `requestAudioEndpoint`, `registerBackgroundHandler` and `unregisterBackgroundHandler`. It should send the tokens the platform issues on `onPushTokenUpdated`. `activeCalls()` returns `List<CallData>`, `dismissRingingCall` takes a `reason`, and `hideIncomingCall` and the `BackgroundVoipCallHandler` typedef are removed.
 
 ### ⚠️ Deprecated
@@ -42,7 +43,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 
 ### 🔄 Changed
 
-- Push tokens are read natively: the FCM token from the default `FirebaseApp`, which still needs `google-services.json`, and a new VoIP or APNs token as soon as iOS issues it. A failed registration is retried on the next connect, and `registerDevice` returns whether it succeeded.
+- Push tokens are read natively: the FCM token from the default `FirebaseApp`, which still needs `google-services.json`, and a new VoIP or APNs token as soon as iOS issues it. A failed registration is retried on the next connect.
 - [Android] The plugin links Firebase Messaging at the app's FlutterFire BoM version and merges its own push receiver and services into the manifest.
 - [Android] An incoming call rings natively for the call's `autoRejectTimeout` instead of a fixed 30 seconds.
 - `endCallByCid(silent: true)` suppresses only that cid's end reports instead of every ringing event for 500 ms, and ends nothing when no native call matches.

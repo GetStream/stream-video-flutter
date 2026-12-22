@@ -198,7 +198,9 @@ void main() {
     nativeEvents = StreamController<RingingEvent>.broadcast();
     when(() => push.onCallEvent).thenAnswer((_) => nativeEvents.stream);
     when(push.dispose).thenAnswer((_) async {});
-    when(push.unregisterDevice).thenAnswer((_) async {});
+    when(
+      push.unregisterDevice,
+    ).thenAnswer((_) async => const Result.success(none));
     when(push.activeCalls).thenAnswer((_) async => []);
     when(() => push.onRingEnded(any())).thenAnswer((_) async {});
     when(() => push.onCallLeft(any())).thenAnswer((_) async {});

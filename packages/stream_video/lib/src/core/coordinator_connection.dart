@@ -182,9 +182,6 @@ class CoordinatorConnection {
     return Result.success(token);
   }
 
-  /// Registers the push device, logging a failure instead of throwing.
-  ///
-  /// Not awaited by the connect, since reading a push token can take long.
   Future<void> _registerPushDevice() async {
     try {
       final result = await _pushNotificationManager()?.registerDevice();
@@ -223,8 +220,14 @@ class CoordinatorConnection {
 
     if (unregisterPushDevice && !_pushDeviceUnregistered) {
       try {
-        await _pushNotificationManager()?.unregisterDevice();
-        _pushDeviceUnregistered = true;
+        final result = await _pushNotificationManager()?.unregisterDevice();
+        if (result case Failure(:final error)) {
+          _logger.w(
+            () => '[disconnect] unregistering the push device failed: $error',
+          );
+        } else {
+          _pushDeviceUnregistered = true;
+        }
       } catch (e, stk) {
         _logger.e(
           () => '[disconnect] unregistering the push device failed: $e\n$stk',
