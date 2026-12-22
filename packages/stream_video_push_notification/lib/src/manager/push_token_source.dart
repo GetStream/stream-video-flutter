@@ -92,7 +92,8 @@ abstract class _NativePushTokenSource extends PushTokenSource {
 /// How long a read of a native push token may take before it counts as
 /// failed. Firebase asks its servers for a token it does not have yet, and a
 /// read that never answered would leave the device unregistered for the rest
-/// of the session.
+/// of the session. Also how long a registration waits for a token before it
+/// reports a failure.
 @internal
 const nativeTokenReadTimeout = Duration(seconds: 30);
 

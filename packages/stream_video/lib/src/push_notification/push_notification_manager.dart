@@ -6,6 +6,8 @@ import 'package:rxdart/rxdart.dart';
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/open_api/event/event_type.dart';
 import '../stream_video.dart';
+import '../utils/none.dart';
+import '../utils/result.dart';
 import '../webrtc/rtc_media_device/rtc_media_device.dart';
 
 part 'call_kit_events.dart';
@@ -30,7 +32,11 @@ abstract class PushNotificationManager {
   Stream<RingingEvent> get onCallEvent;
 
   /// Registers the device for push notifications.
-  void registerDevice();
+  ///
+  /// Succeeds once the device's push tokens are registered. Fails when one
+  /// could not be, also when the platform issues no token or is not supported.
+  /// Always completes, and calling it again retries a failed registration.
+  Future<Result<None>> registerDevice();
 
   /// Unregisters the device for push notifications.
   Future<void> unregisterDevice();

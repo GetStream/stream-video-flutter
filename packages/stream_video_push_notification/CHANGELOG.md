@@ -42,7 +42,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 
 ### 🔄 Changed
 
-- Push tokens are read natively: the FCM token from the default `FirebaseApp`, which still needs `google-services.json`, and a new VoIP or APNs token as soon as iOS issues it. A failed registration is retried on the next connect.
+- Push tokens are read natively: the FCM token from the default `FirebaseApp`, which still needs `google-services.json`, and a new VoIP or APNs token as soon as iOS issues it. A failed registration is retried on the next connect, and `registerDevice` returns whether it succeeded.
 - [Android] The plugin links Firebase Messaging at the app's FlutterFire BoM version and merges its own push receiver and services into the manifest.
 - [Android] An incoming call rings natively for the call's `autoRejectTimeout` instead of a fixed 30 seconds.
 - `endCallByCid(silent: true)` suppresses only that cid's end reports instead of every ringing event for 500 ms, and ends nothing when no native call matches.

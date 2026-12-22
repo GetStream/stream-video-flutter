@@ -41,6 +41,9 @@ void main() {
 
   setUp(() {
     push = _MockPushNotificationManager();
+    when(
+      push.registerDevice,
+    ).thenAnswer((_) async => const Result.success(none));
     when(push.unregisterDevice).thenAnswer((_) async {});
     when(push.dispose).thenAnswer((_) async {});
     fixture = StreamVideoFixture(
@@ -286,10 +289,53 @@ void main() {
     final result = await fixture.streamVideo.connect();
     expect(result.isSuccess, isTrue);
 
-    when(push.registerDevice).thenReturn(null);
+    when(
+      push.registerDevice,
+    ).thenAnswer((_) async => const Result.success(none));
     await fixture.streamVideo.connect();
 
     verify(push.registerDevice).called(2);
+  });
+
+  test('a failed push registration does not fail the connect', () async {
+    when(
+      push.registerDevice,
+    ).thenAnswer((_) async => failureWithError('offline'));
+
+    expect((await fixture.streamVideo.connect()).isSuccess, isTrue);
+    expect(connection().isConnected, isTrue);
+  });
+
+  test(
+    'a failed push registration is tried again by the next connect',
+    () async {
+      when(
+        push.registerDevice,
+      ).thenAnswer((_) async => failureWithError('offline'));
+
+      await fixture.streamVideo.connect();
+      await fixture.streamVideo.connect();
+
+      verify(push.registerDevice).called(2);
+    },
+  );
+
+  test('a pending push registration does not hold up the connect', () async {
+    when(
+      push.registerDevice,
+    ).thenAnswer((_) => Completer<Result<None>>().future);
+
+    expect((await fixture.streamVideo.connect()).isSuccess, isTrue);
+  });
+
+  test('a pending push registration does not hold up a disconnect', () async {
+    when(
+      push.registerDevice,
+    ).thenAnswer((_) => Completer<Result<None>>().future);
+    await fixture.streamVideo.connect();
+
+    expect((await fixture.streamVideo.disconnect()).isSuccess, isTrue);
+    expect(connection().isDisconnected, isTrue);
   });
 
   test('a disconnect after the socket dropped still closes it', () async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:synchronized/synchronized.dart';
@@ -108,7 +110,7 @@ class CoordinatorConnection {
 
     if (_connection.isConnected) {
       _logger.d(() => '[connect] rejected (already connected)');
-      if (registerPushDevice) _registerPushDevice();
+      if (registerPushDevice) unawaited(_registerPushDevice());
       // The cache can be briefly empty while a token refresh is in flight;
       // getToken serves the cached token when present and otherwise waits
       // for the refresh instead of failing.
@@ -175,14 +177,20 @@ class CoordinatorConnection {
     } catch (e, stk) {
       _logger.e(() => '[connect] setting up the connection failed: $e\n$stk');
     }
-    if (registerPushDevice) _registerPushDevice();
+    if (registerPushDevice) unawaited(_registerPushDevice());
 
     return Result.success(token);
   }
 
-  void _registerPushDevice() {
+  /// Registers the push device, logging a failure instead of throwing.
+  ///
+  /// Not awaited by the connect, since reading a push token can take long.
+  Future<void> _registerPushDevice() async {
     try {
-      _pushNotificationManager()?.registerDevice();
+      final result = await _pushNotificationManager()?.registerDevice();
+      if (result case Failure(:final error)) {
+        _logger.w(() => '[connect] registering the push device failed: $error');
+      }
     } catch (e, stk) {
       _logger.e(() => '[connect] registering the push device failed: $e\n$stk');
     }
