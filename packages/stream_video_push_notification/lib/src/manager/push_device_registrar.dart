@@ -156,11 +156,10 @@ class PushDeviceRegistrar {
         );
         if (unregistrations != _unregistrations) return unregistered;
 
-        if (result.isSuccess) {
-          await preferences.setString(tokenKey, token);
-        } else {
-          _logger.w(() => 'Registering the push token failed: $result');
-        }
+        result.onFailure((error, _) {
+          _logger.w(() => 'Registering the push token failed: $error');
+        });
+        if (result.isSuccess) await preferences.setString(tokenKey, token);
         return result;
       }),
     );
@@ -173,13 +172,7 @@ class PushDeviceRegistrar {
     _stopTokenRefreshes();
     _unregistrations++;
 
-    String? token;
-    try {
-      token = await _currentDeviceToken();
-    } catch (error) {
-      _logger.w(() => 'Reading the push token to delete failed: $error');
-    }
-
+    final token = await _readToken(_currentDeviceToken);
     final preferences = await _preferences;
 
     // The current provider token and the one stored on a successful
@@ -198,7 +191,7 @@ class PushDeviceRegistrar {
     // the current one if APN registration is enabled.
     final apnTokens = {
       ?preferences.getString(userDeviceTokenKey),
-      if (_registersApnsToken) ?await _currentApnsToken(),
+      if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
     };
     for (final apnToken in apnTokens) {
       results.add(await _deleteDevice(apnToken));
@@ -224,14 +217,13 @@ class PushDeviceRegistrar {
     );
   }
 
-  // The current APNs token, or null when it cannot be read.
-  Future<String?> _currentApnsToken() async {
-    try {
-      return await _apnsTokenSource.token();
-    } catch (error) {
-      _logger.w(() => 'Reading the APNs token to delete failed: $error');
-      return null;
-    }
+  // The token to delete, or null when it cannot be read.
+  Future<String?> _readToken(Future<String?> Function() read) async {
+    final result = await runSafely(read);
+    result.onFailure((error, _) {
+      _logger.w(() => 'Reading the push token to delete failed: $error');
+    });
+    return result.getOrNull();
   }
 
   /// Forgets the tokens registered so far, so the next registration sends

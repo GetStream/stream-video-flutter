@@ -183,14 +183,13 @@ class CoordinatorConnection {
   }
 
   Future<void> _registerPushDevice() async {
-    try {
-      final result = await _pushNotificationManager()?.registerDevice();
-      if (result case Failure(:final error)) {
-        _logger.w(() => '[connect] registering the push device failed: $error');
-      }
-    } catch (e, stk) {
-      _logger.e(() => '[connect] registering the push device failed: $e\n$stk');
-    }
+    final manager = _pushNotificationManager();
+    if (manager == null) return;
+
+    final result = await runCatchingResult(manager.registerDevice);
+    result.onFailure((error, _) {
+      _logger.w(() => '[connect] registering the push device failed: $error');
+    });
   }
 
   /// Disconnects the user, and with [unregisterPushDevice] unregisters the
@@ -219,20 +218,7 @@ class CoordinatorConnection {
     _userConnected = false;
 
     if (unregisterPushDevice && !_pushDeviceUnregistered) {
-      try {
-        final result = await _pushNotificationManager()?.unregisterDevice();
-        if (result case Failure(:final error)) {
-          _logger.w(
-            () => '[disconnect] unregistering the push device failed: $error',
-          );
-        } else {
-          _pushDeviceUnregistered = true;
-        }
-      } catch (e, stk) {
-        _logger.e(
-          () => '[disconnect] unregistering the push device failed: $e\n$stk',
-        );
-      }
+      _pushDeviceUnregistered = await _unregisterPushDevice();
     }
 
     if (_disconnected) {
@@ -262,6 +248,19 @@ class CoordinatorConnection {
     _disconnected = true;
     _logger.v(() => '[disconnect] completed');
     return result;
+  }
+
+  Future<bool> _unregisterPushDevice() async {
+    final manager = _pushNotificationManager();
+    if (manager == null) return true;
+
+    final result = await runCatchingResult(manager.unregisterDevice);
+    result.onFailure((error, _) {
+      _logger.w(
+        () => '[disconnect] unregistering the push device failed: $error',
+      );
+    });
+    return result.isSuccess;
   }
 
   /// Runs [action], such as closing or reopening the socket, while the user
