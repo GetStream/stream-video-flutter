@@ -12,6 +12,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Localizations.** `StreamVideoFlutterLocalizations` grew from 13 to 170 abstract members. A custom implementation has to add them, or extend `StreamVideoFlutterLocalizationsEn`.
 - **Participant theme.** `StreamVideoTheme.callParticipantTheme` is nullable and only applied when passed to the `StreamVideoTheme(...)` constructor. `StreamCallParticipantThemeData.copyWith` takes `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor` (`dart fix --apply`).
 - **Call ends on dispose.** `StreamCallContainer` leaves its call when disposed, or rejects an unaccepted incoming call; `LivestreamPlayer` leaves a call it joined itself. A left call cannot be rejoined: keep the widget mounted, or pass `leaveCallOnDispose: false` and call `Call.leave` yourself.
+- **`StreamCallContainer` builders.** `callContentWidgetBuilder`, `incomingCallWidgetBuilder` and `outgoingCallWidgetBuilder` take `(context, props)` instead of `(context, call)`; read the call from `props.call`. The call content props carry the container's `pictureInPictureConfiguration`.
 - **Reconnect UI.** `callFastReconnectingOverlayBuilder` and its types are removed; use `callConnectionBannerBuilder`. `CallNotConnectedProperties.isMigrating` and `isReconnecting` are removed. The centred "Connecting" and "Reconnecting" text is gone.
 - **`CallAppBar`.** `elevation` and `leadingWidth` are removed. The bar is 72 high (was 56), pads itself for the top inset (`primary`), and like the call background defaults to `backgroundApp`. Use `CallAppBar.heightOf` when sizing it yourself.
 - **Default layout.** `ParticipantLayoutMode.auto` replaces `grid` as the default and is not the old grid: with one remote participant it shows them full size with a floating self-view, on desktop too. Pass `ParticipantLayoutMode.grid` for equal tiles.
@@ -38,6 +39,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - **Call control names.** `ToggleMicrophoneOption`, `ToggleCameraOption`, `LeaveCallOption` and the seven other `*Option` controls are `Stream*Button`. The old names remain as typedefs; `dart fix --apply` renames them.
 - **`CallControlOption`.** Use `CallControlButton` or `CallFeatureButton`. It keeps its 1.8.0 look, and is the only control that still reads the `option*` fields of `StreamCallControlsThemeData`.
 - **Layout modes.** `ParticipantLayoutMode.spotlight` is `speakerTop` and `pictureInPicture` is `speakerOneToOne` (`dart fix --apply`).
+- **Call content theme.** `StreamCallContentTheme.incomingCallThemeOf` is `StreamCallContentTheme.of` (`dart fix --apply`).
 - **Participant tile.** `StreamCallParticipant` is `StreamParticipantTile`, which takes one `style`. `StreamCallParticipantThemeData` is split into `StreamParticipantTileThemeData`, `StreamParticipantLabelThemeData`, `StreamConnectionQualityIndicatorThemeData` and `StreamCallParticipantsGridThemeData`.
 - **Self-view theme.** `StreamLocalVideoThemeData` and `StreamVideoTheme.localVideoTheme` are no longer read; use `StreamFloatingParticipantTileThemeData`.
 - **Ringing themes.** `StreamIncomingOutgoingCallThemeData`, `incomingCallTheme` and `outgoingCallTheme` are no longer read; use `incomingCallContentTheme` and `outgoingCallContentTheme`.
@@ -81,6 +83,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 
 ### 🔄 Changed
 
+- `StreamCallControlsTheme`, `StreamLivestreamTheme` and `StreamUserAvatarTheme`, and their data classes passed to `StreamVideoTheme(...)` or `copyWith`, change only the properties they set.
 - Participant tiles have a 20px radius, a 2px speaking outline, an 80px placeholder avatar and one bottom toolbar with the name and connection quality. Small tiles drop chrome they have no room for.
 - The floating self-view is 140x228 with a 12px radius (was 125x150 and 16px), and floating views add the safe-area inset to their padding.
 - Call controls render through `StreamButton` at one size; accept and decline are no longer enlarged.
@@ -97,6 +100,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 ### 🐞 Fixed
 
 - `StreamVideoTheme.merge` no longer drops `callControlsTheme` and `localVideoTheme`.
+- `StreamCallContentTheme` now takes effect.
 - A long participant name no longer overlaps the connection quality indicator.
 - A participant's video no longer throws when the track changes before its renderer is ready, and keeps its picture when the participant moves between the spotlight and the bar.
 - The grid no longer rearranges when a participant who is not on screen starts speaking.

@@ -84,8 +84,8 @@ class StreamCallContentThemeData with Diagnosticable {
   }
 }
 
-/// Applies a theme to descendant [StreamCallContent]
-class StreamCallContentTheme extends InheritedWidget {
+/// Applies a theme to descendant [StreamCallContent] widgets.
+class StreamCallContentTheme extends InheritedTheme {
   /// Creates a new instance of [StreamCallContentTheme].
   const StreamCallContentTheme({
     super.key,
@@ -96,16 +96,28 @@ class StreamCallContentTheme extends InheritedWidget {
   /// The properties used for all descendant [StreamCallContent] widgets.
   final StreamCallContentThemeData data;
 
-  /// Returns the configuration [data] from the closest
-  /// [StreamCallContentTheme] ancestor. If there is no ancestor,
-  /// it returns [StreamVideoTheme.callContentTheme].
+  /// The call content theme that applies at [context].
+  ///
+  /// Merges the nearest [StreamCallContentTheme] over
+  /// [StreamVideoTheme.callContentTheme], so an ancestor overrides only the
+  /// properties it sets.
+  static StreamCallContentThemeData of(BuildContext context) {
+    final callContentTheme = context
+        .dependOnInheritedWidgetOfExactType<StreamCallContentTheme>();
+    return StreamVideoTheme.of(
+      context,
+    ).callContentTheme.merge(callContentTheme?.data);
+  }
+
+  /// Returns the same as [of].
+  @Deprecated('Use StreamCallContentTheme.of instead.')
   static StreamCallContentThemeData incomingCallThemeOf(
     BuildContext context,
-  ) {
-    final incomingOutgoingCallTheme = context
-        .dependOnInheritedWidgetOfExactType<StreamCallContentTheme>();
-    return incomingOutgoingCallTheme?.data ??
-        StreamVideoTheme.of(context).callContentTheme;
+  ) => of(context);
+
+  @override
+  Widget wrap(BuildContext context, Widget child) {
+    return StreamCallContentTheme(data: data, child: child);
   }
 
   @override
