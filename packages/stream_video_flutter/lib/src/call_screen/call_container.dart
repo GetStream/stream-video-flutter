@@ -71,16 +71,44 @@ class StreamCallContainer extends StatefulWidget {
   /// The action to perform when the call is disconnected. By default, it pops the current route.
   final void Function(CallDisconnectedProperties)? onCallDisconnected;
 
-  /// Builder used to create a custom incoming call widget.
-  final CallWidgetBuilder? incomingCallWidgetBuilder;
+  /// Builds the screen shown while a call rings for this user, in place of
+  /// the default [StreamIncomingCallContent].
+  ///
+  /// [StreamCallContainerIncomingProps] carries what the container would
+  /// give the default, such as [onAcceptCallTap] and [onDeclineCallTap].
+  final StreamComponentBuilder<StreamCallContainerIncomingProps>?
+  incomingCallWidgetBuilder;
 
-  /// Builder used to create a custom outgoing call widget.
-  final CallWidgetBuilder? outgoingCallWidgetBuilder;
+  /// Builds the screen shown while this user's call rings for the callee, in
+  /// place of the default [StreamOutgoingCallContent].
+  ///
+  /// [StreamCallContainerOutgoingProps] carries what the container would
+  /// give the default, such as [onCancelCallTap].
+  final StreamComponentBuilder<StreamCallContainerOutgoingProps>?
+  outgoingCallWidgetBuilder;
 
-  /// Builder used to create a custom call content widget.
-  final CallWidgetBuilder? callContentWidgetBuilder;
+  /// Builds the call screen, in place of the default [StreamCallContent].
+  ///
+  /// [StreamCallContainerContentProps] carries what the container would give
+  /// the default, [pictureInPictureConfiguration] among them. Without it, the
+  /// [StreamCallContent] built here keeps picture-in-picture off:
+  ///
+  /// ```dart
+  /// callContentWidgetBuilder: (context, props) => StreamCallContent(
+  ///   call: props.call,
+  ///   onBackPressed: props.onBackPressed,
+  ///   onLeaveCallTap: props.onLeaveCallTap,
+  ///   pictureInPictureConfiguration: props.pictureInPictureConfiguration,
+  /// ),
+  /// ```
+  final StreamComponentBuilder<StreamCallContainerContentProps>?
+  callContentWidgetBuilder;
 
   /// Configuration for picture-in-picture mode.
+  ///
+  /// Passed to the default [StreamCallContent], and to a
+  /// [callContentWidgetBuilder] as
+  /// [StreamCallContainerContentProps.pictureInPictureConfiguration].
   final PictureInPictureConfiguration pictureInPictureConfiguration;
 
   @override
@@ -274,7 +302,12 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
   }
 
   Widget _buildIncomingCall() {
-    return widget.incomingCallWidgetBuilder?.call(context, call) ??
+    final props = StreamCallContainerIncomingProps(
+      call: call,
+      onAcceptCallTap: widget.onAcceptCallTap,
+      onDeclineCallTap: widget.onDeclineCallTap,
+    );
+    return widget.incomingCallWidgetBuilder?.call(context, props) ??
         StreamIncomingCallContent(
           call: call,
           onAcceptCallTap: widget.onAcceptCallTap,
@@ -283,7 +316,11 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
   }
 
   Widget _buildOutgoingCall() {
-    return widget.outgoingCallWidgetBuilder?.call(context, call) ??
+    final props = StreamCallContainerOutgoingProps(
+      call: call,
+      onCancelCallTap: widget.onCancelCallTap,
+    );
+    return widget.outgoingCallWidgetBuilder?.call(context, props) ??
         StreamOutgoingCallContent(
           call: call,
           onCancelCallTap: widget.onCancelCallTap,
@@ -291,7 +328,13 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
   }
 
   Widget _buildCallContent() {
-    return widget.callContentWidgetBuilder?.call(context, call) ??
+    final props = StreamCallContainerContentProps(
+      call: call,
+      onBackPressed: widget.onBackPressed,
+      onLeaveCallTap: widget.onLeaveCallTap,
+      pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
+    );
+    return widget.callContentWidgetBuilder?.call(context, props) ??
         StreamCallContent(
           call: call,
           onBackPressed: widget.onBackPressed,
@@ -299,6 +342,75 @@ class _StreamCallContainerState extends State<StreamCallContainer> {
           pictureInPictureConfiguration: widget.pictureInPictureConfiguration,
         );
   }
+}
+
+/// The inputs of a custom [StreamCallContainer.callContentWidgetBuilder].
+///
+/// Holds what the container gives its default [StreamCallContent].
+@immutable
+final class StreamCallContainerContentProps {
+  /// Creates the properties of a container's call content.
+  const StreamCallContainerContentProps({
+    required this.call,
+    this.onBackPressed,
+    this.onLeaveCallTap,
+    this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+  });
+
+  /// The call being shown.
+  final Call call;
+
+  /// The action to perform when the back button is pressed.
+  final VoidCallback? onBackPressed;
+
+  /// The action to perform when the leave call button is tapped.
+  final VoidCallback? onLeaveCallTap;
+
+  /// The container's picture-in-picture configuration.
+  ///
+  /// Picture-in-picture stays off unless this reaches the [StreamCallContent]
+  /// the builder returns.
+  final PictureInPictureConfiguration pictureInPictureConfiguration;
+}
+
+/// The inputs of a custom [StreamCallContainer.incomingCallWidgetBuilder].
+///
+/// Holds what the container gives its default [StreamIncomingCallContent].
+@immutable
+final class StreamCallContainerIncomingProps {
+  /// Creates the properties of a container's incoming call screen.
+  const StreamCallContainerIncomingProps({
+    required this.call,
+    this.onAcceptCallTap,
+    this.onDeclineCallTap,
+  });
+
+  /// The incoming call.
+  final Call call;
+
+  /// The action to perform when the accept call button is tapped.
+  final VoidCallback? onAcceptCallTap;
+
+  /// The action to perform when the decline call button is tapped.
+  final VoidCallback? onDeclineCallTap;
+}
+
+/// The inputs of a custom [StreamCallContainer.outgoingCallWidgetBuilder].
+///
+/// Holds what the container gives its default [StreamOutgoingCallContent].
+@immutable
+final class StreamCallContainerOutgoingProps {
+  /// Creates the properties of a container's outgoing call screen.
+  const StreamCallContainerOutgoingProps({
+    required this.call,
+    this.onCancelCallTap,
+  });
+
+  /// The outgoing call.
+  final Call call;
+
+  /// The action to perform when the cancel call button is tapped.
+  final VoidCallback? onCancelCallTap;
 }
 
 class CallDisconnectedProperties {

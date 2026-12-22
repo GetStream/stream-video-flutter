@@ -6,217 +6,254 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
+import 'lerp_if_set.dart';
 
-/// Defines default property values for [StreamLivestreamThemeData] widgets.
+/// Defines default property values for livestream widgets.
+///
+/// A property left out of the constructor reads as its default but stays
+/// unset, so [merge] keeps the other theme's value for it. A property set to
+/// its default value counts as set.
 @immutable
 class StreamLivestreamThemeData with Diagnosticable {
   /// Creates a new instance of [StreamLivestreamThemeData].
   const StreamLivestreamThemeData({
-    @Deprecated('Not read by any widget.')
-    this.playIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
-    @Deprecated('Not read by any widget.')
-    this.pauseIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
-    @Deprecated('Not read by any widget.') this.playPauseIconSize = 64.0,
+    @Deprecated('Not read by any widget.') IconThemeData? playIconTheme,
+    @Deprecated('Not read by any widget.') IconThemeData? pauseIconTheme,
+    @Deprecated('Not read by any widget.') double? playPauseIconSize,
     @Deprecated(
       'Only read by the deprecated LivestreamInfo. Use '
       'StreamLiveIndicatorThemeData instead.',
     )
-    this.liveButtonColor = const Color(0xff0066f5),
-    @Deprecated('Not read by any widget.')
-    this.backstageButtonColor = Colors.red,
+    Color? liveButtonColor,
+    @Deprecated('Not read by any widget.') Color? backstageButtonColor,
     @Deprecated(
       'Only read by the deprecated LivestreamInfo. Use '
       'StreamLiveIndicatorThemeData instead.',
     )
-    this.callStateButtonTextStyle = const TextStyle(
-      color: Colors.white,
-    ),
+    TextStyle? callStateButtonTextStyle,
     @Deprecated(
       'Only read by the deprecated LivestreamInfo. Use '
       'StreamSpectatorsIndicatorThemeData instead.',
     )
-    this.participantCountTextStyle = const TextStyle(
-      color: Colors.white,
-    ),
+    TextStyle? participantCountTextStyle,
     @Deprecated(
       'Only read by the deprecated LivestreamInfo. Use '
       'StreamCallDurationBadgeThemeData instead.',
     )
-    this.durationTextStyle = const TextStyle(
-      color: Colors.white,
-    ),
+    TextStyle? durationTextStyle,
     @Deprecated(
       'No longer read: LivestreamPlayer takes its colours and text styles '
       'from the StreamTheme tokens.',
     )
-    this.backstageTextStyle = const TextStyle(
-      fontSize: 18,
-      fontWeight: FontWeight.w500,
-      color: Colors.white,
-    ),
+    TextStyle? backstageTextStyle,
     @Deprecated(
       'No longer read: LivestreamPlayer takes its colours and text styles '
       'from the StreamTheme tokens.',
     )
-    this.backstageCounterTextStyle = const TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w500,
-      color: Colors.white,
-    ),
+    TextStyle? backstageCounterTextStyle,
     @Deprecated(
       'No longer read: LivestreamPlayer takes its colours and text styles '
       'from the StreamTheme tokens.',
     )
-    this.backstageParticipantsTextStyle = const TextStyle(
-      fontSize: 16,
-      color: Colors.white54,
-    ),
+    TextStyle? backstageParticipantsTextStyle,
     @Deprecated(
       'No longer read: LivestreamPlayer takes its colours and text styles '
       'from the StreamTheme tokens.',
     )
-    this.liveEndedTextStyle = const TextStyle(
-      fontSize: 18,
-      fontWeight: FontWeight.w500,
-      color: Colors.white,
-    ),
+    TextStyle? liveEndedTextStyle,
     @Deprecated(
       'No longer read: LivestreamPlayer takes its colours and text styles '
       'from the StreamTheme tokens.',
     )
-    this.liveEndedRecordingsTextStyle = const TextStyle(
-      fontSize: 16,
-      color: Colors.white54,
-    ),
+    TextStyle? liveEndedRecordingsTextStyle,
     @Deprecated(
       'Only read by the deprecated LivestreamInfo. Use '
       'StreamSpectatorsIndicatorThemeData instead.',
     )
-    this.participantIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
+    IconThemeData? participantIconTheme,
     @Deprecated(
       "Only read by the deprecated LivestreamInfo. The livestream tile's "
       'buttons follow StreamButtonThemeData.',
     )
-    this.speakerEnabledIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
+    IconThemeData? speakerEnabledIconTheme,
     @Deprecated(
       "Only read by the deprecated LivestreamInfo. The livestream tile's "
       'buttons follow StreamButtonThemeData.',
     )
-    this.speakerDisabledIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
+    IconThemeData? speakerDisabledIconTheme,
     @Deprecated(
       "Only read by the deprecated LivestreamInfo. The livestream tile's "
       'buttons follow StreamButtonThemeData.',
     )
-    this.expandIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
+    IconThemeData? expandIconTheme,
     @Deprecated(
       "Only read by the deprecated LivestreamInfo. The livestream tile's "
       'buttons follow StreamButtonThemeData.',
     )
-    this.contractIconTheme = const IconThemeData(
-      color: Colors.white,
-    ),
-    this.hostsGridPadding = const EdgeInsets.all(4),
-    this.hostsGridMainAxisSpacing = 4,
-    this.hostsGridCrossAxisSpacing = 4,
-  });
+    IconThemeData? contractIconTheme,
+    EdgeInsets? hostsGridPadding,
+    double? hostsGridMainAxisSpacing,
+    double? hostsGridCrossAxisSpacing,
+  }) : _playIconTheme = playIconTheme,
+       _pauseIconTheme = pauseIconTheme,
+       _playPauseIconSize = playPauseIconSize,
+       _liveButtonColor = liveButtonColor,
+       _backstageButtonColor = backstageButtonColor,
+       _callStateButtonTextStyle = callStateButtonTextStyle,
+       _participantCountTextStyle = participantCountTextStyle,
+       _durationTextStyle = durationTextStyle,
+       _backstageTextStyle = backstageTextStyle,
+       _backstageCounterTextStyle = backstageCounterTextStyle,
+       _backstageParticipantsTextStyle = backstageParticipantsTextStyle,
+       _liveEndedTextStyle = liveEndedTextStyle,
+       _liveEndedRecordingsTextStyle = liveEndedRecordingsTextStyle,
+       _participantIconTheme = participantIconTheme,
+       _speakerEnabledIconTheme = speakerEnabledIconTheme,
+       _speakerDisabledIconTheme = speakerDisabledIconTheme,
+       _expandIconTheme = expandIconTheme,
+       _contractIconTheme = contractIconTheme,
+       _hostsGridPadding = hostsGridPadding,
+       _hostsGridMainAxisSpacing = hostsGridMainAxisSpacing,
+       _hostsGridCrossAxisSpacing = hostsGridCrossAxisSpacing;
+
+  // The values as set, null where unset. merge, copyWith and == work on these,
+  // so an unset property never overwrites the value it is merged over.
+  // Hand-written because `@themeGen` needs nullable public fields.
+  final IconThemeData? _playIconTheme;
+  final IconThemeData? _pauseIconTheme;
+  final double? _playPauseIconSize;
+  final Color? _liveButtonColor;
+  final Color? _backstageButtonColor;
+  final TextStyle? _callStateButtonTextStyle;
+  final TextStyle? _participantCountTextStyle;
+  final TextStyle? _durationTextStyle;
+  final TextStyle? _backstageTextStyle;
+  final TextStyle? _backstageCounterTextStyle;
+  final TextStyle? _backstageParticipantsTextStyle;
+  final TextStyle? _liveEndedTextStyle;
+  final TextStyle? _liveEndedRecordingsTextStyle;
+  final IconThemeData? _participantIconTheme;
+  final IconThemeData? _speakerEnabledIconTheme;
+  final IconThemeData? _speakerDisabledIconTheme;
+  final IconThemeData? _expandIconTheme;
+  final IconThemeData? _contractIconTheme;
+  final EdgeInsets? _hostsGridPadding;
+  final double? _hostsGridMainAxisSpacing;
+  final double? _hostsGridCrossAxisSpacing;
 
   /// The icon theme for the play icon for playing the livestream
   @Deprecated('Not read by any widget.')
-  final IconThemeData playIconTheme;
+  IconThemeData get playIconTheme =>
+      _playIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The icon theme for the pause icon for pausing the livestream
   @Deprecated('Not read by any widget.')
-  final IconThemeData pauseIconTheme;
+  IconThemeData get pauseIconTheme =>
+      _pauseIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The size of the play/pause icon
   @Deprecated('Not read by any widget.')
-  final double playPauseIconSize;
+  double get playPauseIconSize => _playPauseIconSize ?? 64;
 
   /// The color of the "live" button on the control bar
   @Deprecated(
     'Only read by the deprecated LivestreamInfo. Use '
     'StreamLiveIndicatorThemeData instead.',
   )
-  final Color liveButtonColor;
+  Color get liveButtonColor => _liveButtonColor ?? const Color(0xff0066f5);
 
   /// The color of the "backstage" button on the control bar
   @Deprecated('Not read by any widget.')
-  final Color backstageButtonColor;
+  Color get backstageButtonColor => _backstageButtonColor ?? Colors.red;
 
   /// The [TextStyle] for the live/backstage button
   @Deprecated(
     'Only read by the deprecated LivestreamInfo. Use '
     'StreamLiveIndicatorThemeData instead.',
   )
-  final TextStyle callStateButtonTextStyle;
+  TextStyle get callStateButtonTextStyle =>
+      _callStateButtonTextStyle ?? const TextStyle(color: Colors.white);
 
   /// The [TextStyle] for the participant count
   @Deprecated(
     'Only read by the deprecated LivestreamInfo. Use '
     'StreamSpectatorsIndicatorThemeData instead.',
   )
-  final TextStyle participantCountTextStyle;
-
-  /// The [TextStyle] for the backstage text
-  @Deprecated(
-    'No longer read: LivestreamPlayer takes its colours and text styles '
-    'from the StreamTheme tokens.',
-  )
-  final TextStyle backstageTextStyle;
-
-  /// The [TextStyle] for the backstage counter
-  @Deprecated(
-    'No longer read: LivestreamPlayer takes its colours and text styles '
-    'from the StreamTheme tokens.',
-  )
-  final TextStyle backstageCounterTextStyle;
-
-  /// The [TextStyle] for the backstage participants text
-  @Deprecated(
-    'No longer read: LivestreamPlayer takes its colours and text styles '
-    'from the StreamTheme tokens.',
-  )
-  final TextStyle backstageParticipantsTextStyle;
-
-  /// The [TextStyle] for the live ended text
-  @Deprecated(
-    'No longer read: LivestreamPlayer takes its colours and text styles '
-    'from the StreamTheme tokens.',
-  )
-  final TextStyle liveEndedTextStyle;
-
-  /// The [TextStyle] for the live ended recordings text
-  @Deprecated(
-    'No longer read: LivestreamPlayer takes its colours and text styles '
-    'from the StreamTheme tokens.',
-  )
-  final TextStyle liveEndedRecordingsTextStyle;
+  TextStyle get participantCountTextStyle =>
+      _participantCountTextStyle ?? const TextStyle(color: Colors.white);
 
   /// The [TextStyle] for the duration count
   @Deprecated(
     'Only read by the deprecated LivestreamInfo. Use '
     'StreamCallDurationBadgeThemeData instead.',
   )
-  final TextStyle durationTextStyle;
+  TextStyle get durationTextStyle =>
+      _durationTextStyle ?? const TextStyle(color: Colors.white);
+
+  /// The [TextStyle] for the backstage text
+  @Deprecated(
+    'No longer read: LivestreamPlayer takes its colours and text styles '
+    'from the StreamTheme tokens.',
+  )
+  TextStyle get backstageTextStyle =>
+      _backstageTextStyle ??
+      const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+        color: Colors.white,
+      );
+
+  /// The [TextStyle] for the backstage counter
+  @Deprecated(
+    'No longer read: LivestreamPlayer takes its colours and text styles '
+    'from the StreamTheme tokens.',
+  )
+  TextStyle get backstageCounterTextStyle =>
+      _backstageCounterTextStyle ??
+      const TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w500,
+        color: Colors.white,
+      );
+
+  /// The [TextStyle] for the backstage participants text
+  @Deprecated(
+    'No longer read: LivestreamPlayer takes its colours and text styles '
+    'from the StreamTheme tokens.',
+  )
+  TextStyle get backstageParticipantsTextStyle =>
+      _backstageParticipantsTextStyle ??
+      const TextStyle(fontSize: 16, color: Colors.white54);
+
+  /// The [TextStyle] for the live ended text
+  @Deprecated(
+    'No longer read: LivestreamPlayer takes its colours and text styles '
+    'from the StreamTheme tokens.',
+  )
+  TextStyle get liveEndedTextStyle =>
+      _liveEndedTextStyle ??
+      const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+        color: Colors.white,
+      );
+
+  /// The [TextStyle] for the live ended recordings text
+  @Deprecated(
+    'No longer read: LivestreamPlayer takes its colours and text styles '
+    'from the StreamTheme tokens.',
+  )
+  TextStyle get liveEndedRecordingsTextStyle =>
+      _liveEndedRecordingsTextStyle ??
+      const TextStyle(fontSize: 16, color: Colors.white54);
 
   /// The icon theme for the participant icon
   @Deprecated(
     'Only read by the deprecated LivestreamInfo. Use '
     'StreamSpectatorsIndicatorThemeData instead.',
   )
-  final IconThemeData participantIconTheme;
+  IconThemeData get participantIconTheme =>
+      _participantIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The icon theme for the speaker icon on the control bar while the
   /// stream's audio is playing.
@@ -224,7 +261,8 @@ class StreamLivestreamThemeData with Diagnosticable {
     "Only read by the deprecated LivestreamInfo. The livestream tile's "
     'buttons follow StreamButtonThemeData.',
   )
-  final IconThemeData speakerEnabledIconTheme;
+  IconThemeData get speakerEnabledIconTheme =>
+      _speakerEnabledIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The icon theme for the speaker icon on the control bar while the
   /// stream's audio is muted.
@@ -232,30 +270,34 @@ class StreamLivestreamThemeData with Diagnosticable {
     "Only read by the deprecated LivestreamInfo. The livestream tile's "
     'buttons follow StreamButtonThemeData.',
   )
-  final IconThemeData speakerDisabledIconTheme;
+  IconThemeData get speakerDisabledIconTheme =>
+      _speakerDisabledIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The icon theme for the expand icon on the control bar
   @Deprecated(
     "Only read by the deprecated LivestreamInfo. The livestream tile's "
     'buttons follow StreamButtonThemeData.',
   )
-  final IconThemeData expandIconTheme;
+  IconThemeData get expandIconTheme =>
+      _expandIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The icon theme for the contract icon on the control bar
   @Deprecated(
     "Only read by the deprecated LivestreamInfo. The livestream tile's "
     'buttons follow StreamButtonThemeData.',
   )
-  final IconThemeData contractIconTheme;
+  IconThemeData get contractIconTheme =>
+      _contractIconTheme ?? const IconThemeData(color: Colors.white);
 
   /// The padding between the hosts in the grid layout.
-  final EdgeInsets hostsGridPadding;
+  EdgeInsets get hostsGridPadding =>
+      _hostsGridPadding ?? const EdgeInsets.all(4);
 
   /// Main axis spacing between the hosts in the grid layout.
-  final double hostsGridMainAxisSpacing;
+  double get hostsGridMainAxisSpacing => _hostsGridMainAxisSpacing ?? 4;
 
   /// Cross axis spacing between the hosts in the grid layout.
-  final double hostsGridCrossAxisSpacing;
+  double get hostsGridCrossAxisSpacing => _hostsGridCrossAxisSpacing ?? 4;
 
   /// Creates a copy of this object with the given fields replaced with the
   /// new values.
@@ -283,170 +325,218 @@ class StreamLivestreamThemeData with Diagnosticable {
     double? hostsGridCrossAxisSpacing,
   }) {
     return StreamLivestreamThemeData(
-      playIconTheme: playIconTheme ?? this.playIconTheme,
-      pauseIconTheme: pauseIconTheme ?? this.pauseIconTheme,
-      playPauseIconSize: playPauseIconSize ?? this.playPauseIconSize,
-      liveButtonColor: liveButtonColor ?? this.liveButtonColor,
-      backstageButtonColor: backstageButtonColor ?? this.backstageButtonColor,
+      playIconTheme: playIconTheme ?? _playIconTheme,
+      pauseIconTheme: pauseIconTheme ?? _pauseIconTheme,
+      playPauseIconSize: playPauseIconSize ?? _playPauseIconSize,
+      liveButtonColor: liveButtonColor ?? _liveButtonColor,
+      backstageButtonColor: backstageButtonColor ?? _backstageButtonColor,
       callStateButtonTextStyle:
-          callStateButtonTextStyle ?? this.callStateButtonTextStyle,
+          callStateButtonTextStyle ?? _callStateButtonTextStyle,
       participantCountTextStyle:
-          participantCountTextStyle ?? this.participantCountTextStyle,
-      durationTextStyle: durationTextStyle ?? this.durationTextStyle,
-      backstageTextStyle: backstageTextStyle ?? this.backstageTextStyle,
+          participantCountTextStyle ?? _participantCountTextStyle,
+      durationTextStyle: durationTextStyle ?? _durationTextStyle,
+      backstageTextStyle: backstageTextStyle ?? _backstageTextStyle,
       backstageCounterTextStyle:
-          backstageCounterTextStyle ?? this.backstageCounterTextStyle,
+          backstageCounterTextStyle ?? _backstageCounterTextStyle,
       backstageParticipantsTextStyle:
-          backstageParticipantsTextStyle ?? this.backstageParticipantsTextStyle,
-      liveEndedTextStyle: liveEndedTextStyle ?? this.liveEndedTextStyle,
+          backstageParticipantsTextStyle ?? _backstageParticipantsTextStyle,
+      liveEndedTextStyle: liveEndedTextStyle ?? _liveEndedTextStyle,
       liveEndedRecordingsTextStyle:
-          liveEndedRecordingsTextStyle ?? this.liveEndedRecordingsTextStyle,
-      participantIconTheme: participantIconTheme ?? this.participantIconTheme,
+          liveEndedRecordingsTextStyle ?? _liveEndedRecordingsTextStyle,
+      participantIconTheme: participantIconTheme ?? _participantIconTheme,
       speakerEnabledIconTheme:
-          speakerEnabledIconTheme ?? this.speakerEnabledIconTheme,
+          speakerEnabledIconTheme ?? _speakerEnabledIconTheme,
       speakerDisabledIconTheme:
-          speakerDisabledIconTheme ?? this.speakerDisabledIconTheme,
-      expandIconTheme: expandIconTheme ?? this.expandIconTheme,
-      contractIconTheme: contractIconTheme ?? this.contractIconTheme,
-      hostsGridPadding: hostsGridPadding ?? this.hostsGridPadding,
+          speakerDisabledIconTheme ?? _speakerDisabledIconTheme,
+      expandIconTheme: expandIconTheme ?? _expandIconTheme,
+      contractIconTheme: contractIconTheme ?? _contractIconTheme,
+      hostsGridPadding: hostsGridPadding ?? _hostsGridPadding,
       hostsGridMainAxisSpacing:
-          hostsGridMainAxisSpacing ?? this.hostsGridMainAxisSpacing,
+          hostsGridMainAxisSpacing ?? _hostsGridMainAxisSpacing,
       hostsGridCrossAxisSpacing:
-          hostsGridCrossAxisSpacing ?? this.hostsGridCrossAxisSpacing,
+          hostsGridCrossAxisSpacing ?? _hostsGridCrossAxisSpacing,
     );
   }
 
   /// Linearly interpolate between two [StreamLivestreamThemeData] themes.
   ///
-  /// All the properties must be non-null.
+  /// A property neither theme sets stays unset.
   StreamLivestreamThemeData lerp(
     StreamLivestreamThemeData other,
     double t,
   ) {
     return StreamLivestreamThemeData(
-      playIconTheme: IconThemeData.lerp(playIconTheme, other.playIconTheme, t),
-      pauseIconTheme: IconThemeData.lerp(
-        pauseIconTheme,
-        other.pauseIconTheme,
-        t,
+      playIconTheme: lerpIfSet(
+        _playIconTheme,
+        other._playIconTheme,
+        () => IconThemeData.lerp(playIconTheme, other.playIconTheme, t),
       ),
-      playPauseIconSize: lerpDouble(
-        playPauseIconSize,
-        other.playPauseIconSize,
-        t,
-      )!,
-      liveButtonColor: Color.lerp(liveButtonColor, other.liveButtonColor, t)!,
-      backstageButtonColor: Color.lerp(
-        backstageButtonColor,
-        other.backstageButtonColor,
-        t,
-      )!,
-      callStateButtonTextStyle: TextStyle.lerp(
-        callStateButtonTextStyle,
-        other.callStateButtonTextStyle,
-        t,
-      )!,
-      participantCountTextStyle: TextStyle.lerp(
-        participantCountTextStyle,
-        other.participantCountTextStyle,
-        t,
-      )!,
-      durationTextStyle: TextStyle.lerp(
-        durationTextStyle,
-        other.durationTextStyle,
-        t,
-      )!,
-      backstageTextStyle: TextStyle.lerp(
-        backstageTextStyle,
-        other.backstageTextStyle,
-        t,
-      )!,
-      backstageCounterTextStyle: TextStyle.lerp(
-        backstageCounterTextStyle,
-        other.backstageCounterTextStyle,
-        t,
-      )!,
-      backstageParticipantsTextStyle: TextStyle.lerp(
-        backstageParticipantsTextStyle,
-        other.backstageParticipantsTextStyle,
-        t,
-      )!,
-      liveEndedTextStyle: TextStyle.lerp(
-        liveEndedTextStyle,
-        other.liveEndedTextStyle,
-        t,
-      )!,
-      liveEndedRecordingsTextStyle: TextStyle.lerp(
-        liveEndedRecordingsTextStyle,
-        other.liveEndedRecordingsTextStyle,
-        t,
-      )!,
-      participantIconTheme: IconThemeData.lerp(
-        participantIconTheme,
-        other.participantIconTheme,
-        t,
+      pauseIconTheme: lerpIfSet(
+        _pauseIconTheme,
+        other._pauseIconTheme,
+        () => IconThemeData.lerp(pauseIconTheme, other.pauseIconTheme, t),
       ),
-      speakerEnabledIconTheme: IconThemeData.lerp(
-        speakerEnabledIconTheme,
-        other.speakerEnabledIconTheme,
-        t,
+      playPauseIconSize: lerpIfSet(
+        _playPauseIconSize,
+        other._playPauseIconSize,
+        () => lerpDouble(playPauseIconSize, other.playPauseIconSize, t),
       ),
-      speakerDisabledIconTheme: IconThemeData.lerp(
-        speakerDisabledIconTheme,
-        other.speakerDisabledIconTheme,
-        t,
+      liveButtonColor: lerpIfSet(
+        _liveButtonColor,
+        other._liveButtonColor,
+        () => Color.lerp(liveButtonColor, other.liveButtonColor, t),
       ),
-      expandIconTheme: IconThemeData.lerp(
-        expandIconTheme,
-        other.expandIconTheme,
-        t,
+      backstageButtonColor: lerpIfSet(
+        _backstageButtonColor,
+        other._backstageButtonColor,
+        () => Color.lerp(backstageButtonColor, other.backstageButtonColor, t),
       ),
-      contractIconTheme: IconThemeData.lerp(
-        contractIconTheme,
-        other.contractIconTheme,
-        t,
+      callStateButtonTextStyle: lerpIfSet(
+        _callStateButtonTextStyle,
+        other._callStateButtonTextStyle,
+        () => TextStyle.lerp(
+          callStateButtonTextStyle,
+          other.callStateButtonTextStyle,
+          t,
+        ),
       ),
-      hostsGridPadding: EdgeInsets.lerp(
-        hostsGridPadding,
-        other.hostsGridPadding,
-        t,
-      )!,
-      hostsGridMainAxisSpacing: lerpDouble(
-        hostsGridMainAxisSpacing,
-        other.hostsGridMainAxisSpacing,
-        t,
-      )!,
-      hostsGridCrossAxisSpacing: lerpDouble(
-        hostsGridCrossAxisSpacing,
-        other.hostsGridCrossAxisSpacing,
-        t,
-      )!,
+      participantCountTextStyle: lerpIfSet(
+        _participantCountTextStyle,
+        other._participantCountTextStyle,
+        () => TextStyle.lerp(
+          participantCountTextStyle,
+          other.participantCountTextStyle,
+          t,
+        ),
+      ),
+      durationTextStyle: lerpIfSet(
+        _durationTextStyle,
+        other._durationTextStyle,
+        () => TextStyle.lerp(durationTextStyle, other.durationTextStyle, t),
+      ),
+      backstageTextStyle: lerpIfSet(
+        _backstageTextStyle,
+        other._backstageTextStyle,
+        () => TextStyle.lerp(backstageTextStyle, other.backstageTextStyle, t),
+      ),
+      backstageCounterTextStyle: lerpIfSet(
+        _backstageCounterTextStyle,
+        other._backstageCounterTextStyle,
+        () => TextStyle.lerp(
+          backstageCounterTextStyle,
+          other.backstageCounterTextStyle,
+          t,
+        ),
+      ),
+      backstageParticipantsTextStyle: lerpIfSet(
+        _backstageParticipantsTextStyle,
+        other._backstageParticipantsTextStyle,
+        () => TextStyle.lerp(
+          backstageParticipantsTextStyle,
+          other.backstageParticipantsTextStyle,
+          t,
+        ),
+      ),
+      liveEndedTextStyle: lerpIfSet(
+        _liveEndedTextStyle,
+        other._liveEndedTextStyle,
+        () => TextStyle.lerp(liveEndedTextStyle, other.liveEndedTextStyle, t),
+      ),
+      liveEndedRecordingsTextStyle: lerpIfSet(
+        _liveEndedRecordingsTextStyle,
+        other._liveEndedRecordingsTextStyle,
+        () => TextStyle.lerp(
+          liveEndedRecordingsTextStyle,
+          other.liveEndedRecordingsTextStyle,
+          t,
+        ),
+      ),
+      participantIconTheme: lerpIfSet(
+        _participantIconTheme,
+        other._participantIconTheme,
+        () => IconThemeData.lerp(
+          participantIconTheme,
+          other.participantIconTheme,
+          t,
+        ),
+      ),
+      speakerEnabledIconTheme: lerpIfSet(
+        _speakerEnabledIconTheme,
+        other._speakerEnabledIconTheme,
+        () => IconThemeData.lerp(
+          speakerEnabledIconTheme,
+          other.speakerEnabledIconTheme,
+          t,
+        ),
+      ),
+      speakerDisabledIconTheme: lerpIfSet(
+        _speakerDisabledIconTheme,
+        other._speakerDisabledIconTheme,
+        () => IconThemeData.lerp(
+          speakerDisabledIconTheme,
+          other.speakerDisabledIconTheme,
+          t,
+        ),
+      ),
+      expandIconTheme: lerpIfSet(
+        _expandIconTheme,
+        other._expandIconTheme,
+        () => IconThemeData.lerp(expandIconTheme, other.expandIconTheme, t),
+      ),
+      contractIconTheme: lerpIfSet(
+        _contractIconTheme,
+        other._contractIconTheme,
+        () => IconThemeData.lerp(contractIconTheme, other.contractIconTheme, t),
+      ),
+      hostsGridPadding: lerpIfSet(
+        _hostsGridPadding,
+        other._hostsGridPadding,
+        () => EdgeInsets.lerp(hostsGridPadding, other.hostsGridPadding, t),
+      ),
+      hostsGridMainAxisSpacing: lerpIfSet(
+        _hostsGridMainAxisSpacing,
+        other._hostsGridMainAxisSpacing,
+        () => lerpDouble(
+          hostsGridMainAxisSpacing,
+          other.hostsGridMainAxisSpacing,
+          t,
+        ),
+      ),
+      hostsGridCrossAxisSpacing: lerpIfSet(
+        _hostsGridCrossAxisSpacing,
+        other._hostsGridCrossAxisSpacing,
+        () => lerpDouble(
+          hostsGridCrossAxisSpacing,
+          other.hostsGridCrossAxisSpacing,
+          t,
+        ),
+      ),
     );
   }
 
   @override
   int get hashCode => Object.hashAll([
-    playIconTheme,
-    pauseIconTheme,
-    playPauseIconSize,
-    liveButtonColor,
-    backstageButtonColor,
-    callStateButtonTextStyle,
-    participantCountTextStyle,
-    durationTextStyle,
-    backstageTextStyle,
-    backstageCounterTextStyle,
-    backstageParticipantsTextStyle,
-    liveEndedTextStyle,
-    liveEndedRecordingsTextStyle,
-    participantIconTheme,
-    speakerEnabledIconTheme,
-    speakerDisabledIconTheme,
-    expandIconTheme,
-    contractIconTheme,
-    hostsGridPadding,
-    hostsGridMainAxisSpacing,
-    hostsGridCrossAxisSpacing,
+    _playIconTheme,
+    _pauseIconTheme,
+    _playPauseIconSize,
+    _liveButtonColor,
+    _backstageButtonColor,
+    _callStateButtonTextStyle,
+    _participantCountTextStyle,
+    _durationTextStyle,
+    _backstageTextStyle,
+    _backstageCounterTextStyle,
+    _backstageParticipantsTextStyle,
+    _liveEndedTextStyle,
+    _liveEndedRecordingsTextStyle,
+    _participantIconTheme,
+    _speakerEnabledIconTheme,
+    _speakerDisabledIconTheme,
+    _expandIconTheme,
+    _contractIconTheme,
+    _hostsGridPadding,
+    _hostsGridMainAxisSpacing,
+    _hostsGridCrossAxisSpacing,
   ]);
 
   @override
@@ -458,28 +548,28 @@ class StreamLivestreamThemeData with Diagnosticable {
       return false;
     }
     return other is StreamLivestreamThemeData &&
-        other.playIconTheme == playIconTheme &&
-        other.pauseIconTheme == pauseIconTheme &&
-        other.playPauseIconSize == playPauseIconSize &&
-        other.liveButtonColor == liveButtonColor &&
-        other.backstageButtonColor == backstageButtonColor &&
-        other.callStateButtonTextStyle == callStateButtonTextStyle &&
-        other.participantCountTextStyle == participantCountTextStyle &&
-        other.durationTextStyle == durationTextStyle &&
-        other.backstageTextStyle == backstageTextStyle &&
-        other.backstageCounterTextStyle == backstageCounterTextStyle &&
-        other.backstageParticipantsTextStyle ==
-            backstageParticipantsTextStyle &&
-        other.liveEndedTextStyle == liveEndedTextStyle &&
-        other.liveEndedRecordingsTextStyle == liveEndedRecordingsTextStyle &&
-        other.participantIconTheme == participantIconTheme &&
-        other.speakerEnabledIconTheme == speakerEnabledIconTheme &&
-        other.speakerDisabledIconTheme == speakerDisabledIconTheme &&
-        other.expandIconTheme == expandIconTheme &&
-        other.contractIconTheme == contractIconTheme &&
-        other.hostsGridPadding == hostsGridPadding &&
-        other.hostsGridMainAxisSpacing == hostsGridMainAxisSpacing &&
-        other.hostsGridCrossAxisSpacing == hostsGridCrossAxisSpacing;
+        other._playIconTheme == _playIconTheme &&
+        other._pauseIconTheme == _pauseIconTheme &&
+        other._playPauseIconSize == _playPauseIconSize &&
+        other._liveButtonColor == _liveButtonColor &&
+        other._backstageButtonColor == _backstageButtonColor &&
+        other._callStateButtonTextStyle == _callStateButtonTextStyle &&
+        other._participantCountTextStyle == _participantCountTextStyle &&
+        other._durationTextStyle == _durationTextStyle &&
+        other._backstageTextStyle == _backstageTextStyle &&
+        other._backstageCounterTextStyle == _backstageCounterTextStyle &&
+        other._backstageParticipantsTextStyle ==
+            _backstageParticipantsTextStyle &&
+        other._liveEndedTextStyle == _liveEndedTextStyle &&
+        other._liveEndedRecordingsTextStyle == _liveEndedRecordingsTextStyle &&
+        other._participantIconTheme == _participantIconTheme &&
+        other._speakerEnabledIconTheme == _speakerEnabledIconTheme &&
+        other._speakerDisabledIconTheme == _speakerDisabledIconTheme &&
+        other._expandIconTheme == _expandIconTheme &&
+        other._contractIconTheme == _contractIconTheme &&
+        other._hostsGridPadding == _hostsGridPadding &&
+        other._hostsGridMainAxisSpacing == _hostsGridMainAxisSpacing &&
+        other._hostsGridCrossAxisSpacing == _hostsGridCrossAxisSpacing;
   }
 
   @override
@@ -563,38 +653,39 @@ class StreamLivestreamThemeData with Diagnosticable {
       );
   }
 
-  /// Merges one [StreamLivestreamThemeData] with the another.
+  /// Merges [other] over this theme: each property [other] sets replaces
+  /// this one's, and each it leaves unset keeps this one's value.
   StreamLivestreamThemeData merge(StreamLivestreamThemeData? other) {
     if (other == null) return this;
     return copyWith(
-      playIconTheme: other.playIconTheme,
-      pauseIconTheme: other.pauseIconTheme,
-      playPauseIconSize: other.playPauseIconSize,
-      liveButtonColor: other.liveButtonColor,
-      backstageButtonColor: other.backstageButtonColor,
-      callStateButtonTextStyle: other.callStateButtonTextStyle,
-      participantCountTextStyle: other.participantCountTextStyle,
-      durationTextStyle: other.durationTextStyle,
-      backstageTextStyle: other.backstageTextStyle,
-      backstageCounterTextStyle: other.backstageCounterTextStyle,
-      backstageParticipantsTextStyle: other.backstageParticipantsTextStyle,
-      liveEndedTextStyle: other.liveEndedTextStyle,
-      liveEndedRecordingsTextStyle: other.liveEndedRecordingsTextStyle,
-      participantIconTheme: other.participantIconTheme,
-      speakerEnabledIconTheme: other.speakerEnabledIconTheme,
-      speakerDisabledIconTheme: other.speakerDisabledIconTheme,
-      expandIconTheme: other.expandIconTheme,
-      contractIconTheme: other.contractIconTheme,
-      hostsGridPadding: other.hostsGridPadding,
-      hostsGridMainAxisSpacing: other.hostsGridMainAxisSpacing,
-      hostsGridCrossAxisSpacing: other.hostsGridCrossAxisSpacing,
+      playIconTheme: other._playIconTheme,
+      pauseIconTheme: other._pauseIconTheme,
+      playPauseIconSize: other._playPauseIconSize,
+      liveButtonColor: other._liveButtonColor,
+      backstageButtonColor: other._backstageButtonColor,
+      callStateButtonTextStyle: other._callStateButtonTextStyle,
+      participantCountTextStyle: other._participantCountTextStyle,
+      durationTextStyle: other._durationTextStyle,
+      backstageTextStyle: other._backstageTextStyle,
+      backstageCounterTextStyle: other._backstageCounterTextStyle,
+      backstageParticipantsTextStyle: other._backstageParticipantsTextStyle,
+      liveEndedTextStyle: other._liveEndedTextStyle,
+      liveEndedRecordingsTextStyle: other._liveEndedRecordingsTextStyle,
+      participantIconTheme: other._participantIconTheme,
+      speakerEnabledIconTheme: other._speakerEnabledIconTheme,
+      speakerDisabledIconTheme: other._speakerDisabledIconTheme,
+      expandIconTheme: other._expandIconTheme,
+      contractIconTheme: other._contractIconTheme,
+      hostsGridPadding: other._hostsGridPadding,
+      hostsGridMainAxisSpacing: other._hostsGridMainAxisSpacing,
+      hostsGridCrossAxisSpacing: other._hostsGridCrossAxisSpacing,
     );
   }
 }
 
 /// Applies a call controls theme to descendant [StreamLivestreamThemeData]
 /// widgets.
-class StreamLivestreamTheme extends InheritedWidget {
+class StreamLivestreamTheme extends InheritedTheme {
   /// Creates a new instance of [StreamLivestreamTheme].
   const StreamLivestreamTheme({
     super.key,
@@ -602,17 +693,25 @@ class StreamLivestreamTheme extends InheritedWidget {
     required super.child,
   });
 
-  /// The properties used for all descendant [StreamLivestreamThemeData] widgets.
+  /// The properties used for all descendant livestream widgets.
   final StreamLivestreamThemeData data;
 
-  /// Returns the configuration [data] from the closest
-  /// [StreamLivestreamTheme] ancestor. If there is no ancestor,
-  /// it returns [StreamVideoTheme.livestreamTheme].
+  /// The livestream theme that applies at [context].
+  ///
+  /// Merges the nearest [StreamLivestreamTheme] over
+  /// [StreamVideoTheme.livestreamTheme], so an ancestor overrides only the
+  /// properties it sets.
   static StreamLivestreamThemeData of(BuildContext context) {
     final livestreamTheme = context
         .dependOnInheritedWidgetOfExactType<StreamLivestreamTheme>();
-    return livestreamTheme?.data ??
-        StreamVideoTheme.of(context).livestreamTheme;
+    return StreamVideoTheme.of(
+      context,
+    ).livestreamTheme.merge(livestreamTheme?.data);
+  }
+
+  @override
+  Widget wrap(BuildContext context, Widget child) {
+    return StreamLivestreamTheme(data: data, child: child);
   }
 
   @override

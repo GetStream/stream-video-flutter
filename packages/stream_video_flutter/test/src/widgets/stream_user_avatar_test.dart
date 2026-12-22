@@ -198,6 +198,28 @@ void main() {
       expect(avatar.props.foregroundColor, const Color(0xFFFFFFFF));
     });
 
+    testWidgets(
+      'a deprecated theme that sets only the fill keeps white initials in dark '
+      'mode',
+      (tester) async {
+        await tester.pumpWidget(
+          TestWrapper(
+            brightness: Brightness.dark,
+            child: StreamUserAvatarTheme(
+              data: const StreamUserAvatarThemeData(
+                initialsBackground: Color(0xFF6E4BB4),
+              ),
+              child: StreamUserAvatar(user: _user),
+            ),
+          ),
+        );
+
+        final avatar = tester.widget<StreamAvatar>(find.byType(StreamAvatar));
+        expect(avatar.props.backgroundColor, const Color(0xFF6E4BB4));
+        expect(avatar.props.foregroundColor, Colors.white);
+      },
+    );
+
     testWidgets('reports taps with the user', (tester) async {
       UserInfo? tapped;
 
