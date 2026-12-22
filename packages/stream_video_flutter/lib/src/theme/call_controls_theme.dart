@@ -4,87 +4,131 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../stream_video_flutter.dart';
+import 'lerp_if_set.dart';
 
 /// Defines default property values for [StreamCallControls] widgets.
+///
+/// A property left out of the constructor reads as its default but stays
+/// unset, so [merge] keeps the other theme's value for it. A property set to
+/// its default value counts as set.
 @immutable
 class StreamCallControlsThemeData with Diagnosticable {
   /// Creates a new instance of [StreamCallControlsThemeData].
   const StreamCallControlsThemeData({
-    this.borderRadius = const BorderRadius.only(
-      topLeft: Radius.circular(32),
-      topRight: Radius.circular(32),
-    ),
-    this.backgroundColor = Colors.white,
-    this.elevation = 8,
-    this.padding = const EdgeInsets.all(14),
-    this.spacing = 10,
-    this.optionIconColor = Colors.black,
-    this.inactiveOptionIconColor = Colors.white,
-    this.optionElevation = 2,
-    this.inactiveOptionElevation = 2,
-    this.optionBackgroundColor = Colors.white,
-    this.inactiveOptionBackgroundColor = const Color.fromRGBO(0, 0, 0, 0.4),
-    this.optionShape = const CircleBorder(),
-    this.optionPadding = const EdgeInsets.all(16),
-    this.callReactions = const [
-      CallReactionData(
-        type: 'reaction',
-        emojiCode: ':like:',
-        icon: '👍',
-      ),
-      CallReactionData(
-        type: 'raised-hand',
-        emojiCode: ':raise-hand:',
-        icon: '✋',
-      ),
-      CallReactionData(
-        type: 'reaction',
-        emojiCode: ':fireworks:',
-        icon: '🎉',
-      ),
-    ],
-  });
+    BorderRadius? borderRadius,
+    Color? backgroundColor,
+    double? elevation,
+    EdgeInsets? padding,
+    double? spacing,
+    Color? optionIconColor,
+    Color? inactiveOptionIconColor,
+    double? optionElevation,
+    double? inactiveOptionElevation,
+    Color? optionBackgroundColor,
+    Color? inactiveOptionBackgroundColor,
+    OutlinedBorder? optionShape,
+    EdgeInsetsGeometry? optionPadding,
+    List<CallReactionData>? callReactions,
+  }) : _borderRadius = borderRadius,
+       _backgroundColor = backgroundColor,
+       _elevation = elevation,
+       _padding = padding,
+       _spacing = spacing,
+       _optionIconColor = optionIconColor,
+       _inactiveOptionIconColor = inactiveOptionIconColor,
+       _optionElevation = optionElevation,
+       _inactiveOptionElevation = inactiveOptionElevation,
+       _optionBackgroundColor = optionBackgroundColor,
+       _inactiveOptionBackgroundColor = inactiveOptionBackgroundColor,
+       _optionShape = optionShape,
+       _optionPadding = optionPadding,
+       _callReactions = callReactions;
+
+  // The values as set, null where unset. merge, copyWith and == work on these,
+  // so an unset property never overwrites the value it is merged over.
+  // Hand-written because `@themeGen` needs nullable public fields.
+  final BorderRadius? _borderRadius;
+  final Color? _backgroundColor;
+  final double? _elevation;
+  final EdgeInsets? _padding;
+  final double? _spacing;
+  final Color? _optionIconColor;
+  final Color? _inactiveOptionIconColor;
+  final double? _optionElevation;
+  final double? _inactiveOptionElevation;
+  final Color? _optionBackgroundColor;
+  final Color? _inactiveOptionBackgroundColor;
+  final OutlinedBorder? _optionShape;
+  final EdgeInsetsGeometry? _optionPadding;
+  final List<CallReactionData>? _callReactions;
 
   /// The border radius of the call controls bar.
-  final BorderRadius borderRadius;
+  BorderRadius get borderRadius =>
+      _borderRadius ??
+      const BorderRadius.only(
+        topLeft: Radius.circular(32),
+        topRight: Radius.circular(32),
+      );
 
   /// The background color of the call controls bar.
-  final Color backgroundColor;
+  Color get backgroundColor => _backgroundColor ?? Colors.white;
 
   /// The elevation of the call controls bar.
-  final double elevation;
+  double get elevation => _elevation ?? 8;
 
   /// The padding applied to the call controls bar.
-  final EdgeInsets padding;
+  EdgeInsets get padding => _padding ?? const EdgeInsets.all(14);
 
   /// The spacing between the call controls.
-  final double spacing;
+  double get spacing => _spacing ?? 10;
 
   /// The color of the icon of the call control option.
-  final Color optionIconColor;
+  Color get optionIconColor => _optionIconColor ?? Colors.black;
 
   /// The color of the icon of the call control option when it is inactive.
-  final Color inactiveOptionIconColor;
+  Color get inactiveOptionIconColor => _inactiveOptionIconColor ?? Colors.white;
 
   /// The elevation of the call control option.
-  final double optionElevation;
+  double get optionElevation => _optionElevation ?? 2;
 
   /// The elevation of the call control option when it is inactive.
-  final double inactiveOptionElevation;
+  double get inactiveOptionElevation => _inactiveOptionElevation ?? 2;
 
   /// The background color of the call control option.
-  final Color optionBackgroundColor;
+  Color get optionBackgroundColor => _optionBackgroundColor ?? Colors.white;
 
   /// The background color of the call control option when it is inactive.
-  final Color inactiveOptionBackgroundColor;
+  Color get inactiveOptionBackgroundColor =>
+      _inactiveOptionBackgroundColor ?? const Color.fromRGBO(0, 0, 0, 0.4);
 
   /// The shape of the call control option.
-  final OutlinedBorder optionShape;
+  OutlinedBorder get optionShape => _optionShape ?? const CircleBorder();
 
   /// The padding applied to the call control option.
-  final EdgeInsetsGeometry optionPadding;
+  EdgeInsetsGeometry get optionPadding =>
+      _optionPadding ?? const EdgeInsets.all(16);
 
-  final List<CallReactionData> callReactions;
+  /// The reactions offered by [StreamCallReactionPicker].
+  List<CallReactionData> get callReactions =>
+      _callReactions ?? _defaultCallReactions;
+
+  static const _defaultCallReactions = [
+    CallReactionData(
+      type: 'reaction',
+      emojiCode: ':like:',
+      icon: '👍',
+    ),
+    CallReactionData(
+      type: 'raised-hand',
+      emojiCode: ':raise-hand:',
+      icon: '✋',
+    ),
+    CallReactionData(
+      type: 'reaction',
+      emojiCode: ':fireworks:',
+      icon: '🎉',
+    ),
+  ];
 
   /// Creates a copy of this object with the given fields replaced with the
   /// new values.
@@ -105,88 +149,131 @@ class StreamCallControlsThemeData with Diagnosticable {
     List<CallReactionData>? callReactions,
   }) {
     return StreamCallControlsThemeData(
-      borderRadius: borderRadius ?? this.borderRadius,
-      backgroundColor: backgroundColor ?? this.backgroundColor,
-      elevation: elevation ?? this.elevation,
-      padding: padding ?? this.padding,
-      spacing: spacing ?? this.spacing,
-      optionIconColor: optionIconColor ?? this.optionIconColor,
+      borderRadius: borderRadius ?? _borderRadius,
+      backgroundColor: backgroundColor ?? _backgroundColor,
+      elevation: elevation ?? _elevation,
+      padding: padding ?? _padding,
+      spacing: spacing ?? _spacing,
+      optionIconColor: optionIconColor ?? _optionIconColor,
       inactiveOptionIconColor:
-          inactiveOptionIconColor ?? this.inactiveOptionIconColor,
-      optionElevation: optionElevation ?? this.optionElevation,
+          inactiveOptionIconColor ?? _inactiveOptionIconColor,
+      optionElevation: optionElevation ?? _optionElevation,
       inactiveOptionElevation:
-          inactiveOptionElevation ?? this.inactiveOptionElevation,
-      optionBackgroundColor:
-          optionBackgroundColor ?? this.optionBackgroundColor,
+          inactiveOptionElevation ?? _inactiveOptionElevation,
+      optionBackgroundColor: optionBackgroundColor ?? _optionBackgroundColor,
       inactiveOptionBackgroundColor:
-          inactiveOptionBackgroundColor ?? this.inactiveOptionBackgroundColor,
-      optionShape: optionShape ?? this.optionShape,
-      optionPadding: optionPadding ?? this.optionPadding,
-      callReactions: callReactions ?? this.callReactions,
+          inactiveOptionBackgroundColor ?? _inactiveOptionBackgroundColor,
+      optionShape: optionShape ?? _optionShape,
+      optionPadding: optionPadding ?? _optionPadding,
+      callReactions: callReactions ?? _callReactions,
     );
   }
 
   /// Linearly interpolate between two [StreamCallControlsThemeData] themes.
   ///
-  /// All the properties must be non-null.
+  /// A property neither theme sets stays unset.
   StreamCallControlsThemeData lerp(
     StreamCallControlsThemeData other,
     double t,
   ) {
     return StreamCallControlsThemeData(
-      borderRadius: BorderRadius.lerp(borderRadius, other.borderRadius, t)!,
-      backgroundColor: Color.lerp(backgroundColor, other.backgroundColor, t)!,
-      elevation: lerpDouble(elevation, other.elevation, t)!,
-      padding: EdgeInsets.lerp(padding, other.padding, t)!,
-      spacing: lerpDouble(spacing, other.spacing, t)!,
-      optionIconColor: Color.lerp(optionIconColor, other.optionIconColor, t)!,
-      inactiveOptionIconColor: Color.lerp(
-        inactiveOptionIconColor,
-        other.inactiveOptionIconColor,
-        t,
-      )!,
-      optionElevation: lerpDouble(optionElevation, other.optionElevation, t)!,
-      inactiveOptionElevation: lerpDouble(
-        inactiveOptionElevation,
-        other.inactiveOptionElevation,
-        t,
-      )!,
-      optionBackgroundColor: Color.lerp(
-        optionBackgroundColor,
-        other.optionBackgroundColor,
-        t,
-      )!,
-      inactiveOptionBackgroundColor: Color.lerp(
-        inactiveOptionBackgroundColor,
-        other.inactiveOptionBackgroundColor,
-        t,
-      )!,
-      optionShape: OutlinedBorder.lerp(optionShape, other.optionShape, t)!,
-      optionPadding: EdgeInsetsGeometry.lerp(
-        optionPadding,
-        other.optionPadding,
-        t,
-      )!,
-      callReactions: other.callReactions,
+      borderRadius: lerpIfSet(
+        _borderRadius,
+        other._borderRadius,
+        () => BorderRadius.lerp(borderRadius, other.borderRadius, t),
+      ),
+      backgroundColor: lerpIfSet(
+        _backgroundColor,
+        other._backgroundColor,
+        () => Color.lerp(backgroundColor, other.backgroundColor, t),
+      ),
+      elevation: lerpIfSet(
+        _elevation,
+        other._elevation,
+        () => lerpDouble(elevation, other.elevation, t),
+      ),
+      padding: lerpIfSet(
+        _padding,
+        other._padding,
+        () => EdgeInsets.lerp(padding, other.padding, t),
+      ),
+      spacing: lerpIfSet(
+        _spacing,
+        other._spacing,
+        () => lerpDouble(spacing, other.spacing, t),
+      ),
+      optionIconColor: lerpIfSet(
+        _optionIconColor,
+        other._optionIconColor,
+        () => Color.lerp(optionIconColor, other.optionIconColor, t),
+      ),
+      inactiveOptionIconColor: lerpIfSet(
+        _inactiveOptionIconColor,
+        other._inactiveOptionIconColor,
+        () => Color.lerp(
+          inactiveOptionIconColor,
+          other.inactiveOptionIconColor,
+          t,
+        ),
+      ),
+      optionElevation: lerpIfSet(
+        _optionElevation,
+        other._optionElevation,
+        () => lerpDouble(optionElevation, other.optionElevation, t),
+      ),
+      inactiveOptionElevation: lerpIfSet(
+        _inactiveOptionElevation,
+        other._inactiveOptionElevation,
+        () => lerpDouble(
+          inactiveOptionElevation,
+          other.inactiveOptionElevation,
+          t,
+        ),
+      ),
+      optionBackgroundColor: lerpIfSet(
+        _optionBackgroundColor,
+        other._optionBackgroundColor,
+        () => Color.lerp(optionBackgroundColor, other.optionBackgroundColor, t),
+      ),
+      inactiveOptionBackgroundColor: lerpIfSet(
+        _inactiveOptionBackgroundColor,
+        other._inactiveOptionBackgroundColor,
+        () => Color.lerp(
+          inactiveOptionBackgroundColor,
+          other.inactiveOptionBackgroundColor,
+          t,
+        ),
+      ),
+      optionShape: lerpIfSet(
+        _optionShape,
+        other._optionShape,
+        () => OutlinedBorder.lerp(optionShape, other.optionShape, t),
+      ),
+      optionPadding: lerpIfSet(
+        _optionPadding,
+        other._optionPadding,
+        () => EdgeInsetsGeometry.lerp(optionPadding, other.optionPadding, t),
+      ),
+      callReactions: t < 0.5 ? _callReactions : other._callReactions,
     );
   }
 
   @override
   int get hashCode => Object.hash(
-    borderRadius,
-    backgroundColor,
-    elevation,
-    padding,
-    spacing,
-    optionIconColor,
-    inactiveOptionIconColor,
-    optionElevation,
-    inactiveOptionElevation,
-    optionBackgroundColor,
-    inactiveOptionBackgroundColor,
-    optionShape,
-    optionPadding,
-    callReactions,
+    _borderRadius,
+    _backgroundColor,
+    _elevation,
+    _padding,
+    _spacing,
+    _optionIconColor,
+    _inactiveOptionIconColor,
+    _optionElevation,
+    _inactiveOptionElevation,
+    _optionBackgroundColor,
+    _inactiveOptionBackgroundColor,
+    _optionShape,
+    _optionPadding,
+    _callReactions,
   );
 
   @override
@@ -198,20 +285,21 @@ class StreamCallControlsThemeData with Diagnosticable {
       return false;
     }
     return other is StreamCallControlsThemeData &&
-        other.borderRadius == borderRadius &&
-        other.backgroundColor == backgroundColor &&
-        other.elevation == elevation &&
-        other.padding == padding &&
-        other.spacing == spacing &&
-        other.optionIconColor == optionIconColor &&
-        other.inactiveOptionIconColor == inactiveOptionIconColor &&
-        other.optionElevation == optionElevation &&
-        other.inactiveOptionElevation == inactiveOptionElevation &&
-        other.optionBackgroundColor == optionBackgroundColor &&
-        other.inactiveOptionBackgroundColor == inactiveOptionBackgroundColor &&
-        other.optionShape == optionShape &&
-        other.optionPadding == optionPadding &&
-        other.callReactions == callReactions;
+        other._borderRadius == _borderRadius &&
+        other._backgroundColor == _backgroundColor &&
+        other._elevation == _elevation &&
+        other._padding == _padding &&
+        other._spacing == _spacing &&
+        other._optionIconColor == _optionIconColor &&
+        other._inactiveOptionIconColor == _inactiveOptionIconColor &&
+        other._optionElevation == _optionElevation &&
+        other._inactiveOptionElevation == _inactiveOptionElevation &&
+        other._optionBackgroundColor == _optionBackgroundColor &&
+        other._inactiveOptionBackgroundColor ==
+            _inactiveOptionBackgroundColor &&
+        other._optionShape == _optionShape &&
+        other._optionPadding == _optionPadding &&
+        other._callReactions == _callReactions;
   }
 
   @override
@@ -249,31 +337,32 @@ class StreamCallControlsThemeData with Diagnosticable {
       );
   }
 
-  /// Merges one [StreamCallControlsThemeData] with the another.
+  /// Merges [other] over this theme: each property [other] sets replaces
+  /// this one's, and each it leaves unset keeps this one's value.
   StreamCallControlsThemeData merge(StreamCallControlsThemeData? other) {
     if (other == null) return this;
     return copyWith(
-      borderRadius: other.borderRadius,
-      backgroundColor: other.backgroundColor,
-      elevation: other.elevation,
-      padding: other.padding,
-      spacing: other.spacing,
-      optionIconColor: other.optionIconColor,
-      inactiveOptionIconColor: other.inactiveOptionIconColor,
-      optionElevation: other.optionElevation,
-      inactiveOptionElevation: other.inactiveOptionElevation,
-      optionBackgroundColor: other.optionBackgroundColor,
-      inactiveOptionBackgroundColor: other.inactiveOptionBackgroundColor,
-      optionShape: other.optionShape,
-      optionPadding: other.optionPadding,
-      callReactions: other.callReactions,
+      borderRadius: other._borderRadius,
+      backgroundColor: other._backgroundColor,
+      elevation: other._elevation,
+      padding: other._padding,
+      spacing: other._spacing,
+      optionIconColor: other._optionIconColor,
+      inactiveOptionIconColor: other._inactiveOptionIconColor,
+      optionElevation: other._optionElevation,
+      inactiveOptionElevation: other._inactiveOptionElevation,
+      optionBackgroundColor: other._optionBackgroundColor,
+      inactiveOptionBackgroundColor: other._inactiveOptionBackgroundColor,
+      optionShape: other._optionShape,
+      optionPadding: other._optionPadding,
+      callReactions: other._callReactions,
     );
   }
 }
 
 /// Applies a call controls theme to descendant [StreamCallControls]
 /// widgets.
-class StreamCallControlsTheme extends InheritedWidget {
+class StreamCallControlsTheme extends InheritedTheme {
   /// Creates a new instance of [StreamCallControlsTheme].
   const StreamCallControlsTheme({
     super.key,
@@ -284,14 +373,22 @@ class StreamCallControlsTheme extends InheritedWidget {
   /// The properties used for all descendant [StreamCallControls] widgets.
   final StreamCallControlsThemeData data;
 
-  /// Returns the configuration [data] from the closest
-  /// [StreamCallControlsTheme] ancestor. If there is no ancestor,
-  /// it returns [StreamVideoTheme.callControlsTheme].
+  /// The call controls theme that applies at [context].
+  ///
+  /// Merges the nearest [StreamCallControlsTheme] over
+  /// [StreamVideoTheme.callControlsTheme], so an ancestor overrides only the
+  /// properties it sets.
   static StreamCallControlsThemeData of(BuildContext context) {
     final callControlsTheme = context
         .dependOnInheritedWidgetOfExactType<StreamCallControlsTheme>();
-    return callControlsTheme?.data ??
-        StreamVideoTheme.of(context).callControlsTheme;
+    return StreamVideoTheme.of(
+      context,
+    ).callControlsTheme.merge(callControlsTheme?.data);
+  }
+
+  @override
+  Widget wrap(BuildContext context, Widget child) {
+    return StreamCallControlsTheme(data: data, child: child);
   }
 
   @override

@@ -178,7 +178,6 @@ class _StreamCallContentState extends State<StreamCallContent> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = StreamVideoTheme.of(context);
     final pipEnabled =
         widget.pictureInPictureConfiguration.enablePictureInPicture &&
         (!widget
@@ -229,7 +228,7 @@ class _StreamCallContentState extends State<StreamCallContent> {
 
     final scaffold = Scaffold(
       backgroundColor:
-          theme.callContentTheme.callContentBackgroundColor ??
+          StreamCallContentTheme.of(context).callContentBackgroundColor ??
           context.streamColorScheme.backgroundApp,
       appBar: _buildAppBar(context),
       // The app bar and the controls clear the top and bottom insets; this

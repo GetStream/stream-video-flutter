@@ -229,6 +229,8 @@
 
 ### 🔄 Changed
 
+- `StreamCallControlsTheme`, `StreamLivestreamTheme` and `StreamUserAvatarTheme`, and their data classes passed to `StreamVideoTheme(...)` or `copyWith`, change only the properties they set.
+- `StreamCallContentTheme` now takes effect.
 - Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
 - `CallAppBar` sits level with a status pill reported as a cutout in a top corner, beside it, as on an iPhone Duo held upright, rather than below the full-width top inset. A cutout as wide as half the window or wider is not taken for the pill, and the bar keeps the top inset.
 - On a half-open foldable the call app bar moves its title to the trailing half, and the lobby and the ringing screens split at the fold, in both the book and the tabletop posture.
@@ -337,6 +339,7 @@
 
 - Deprecated `LivestreamInfo`; use `StreamLivestreamTile` instead.
 - Deprecated `LivestreamSpeakerphoneOption`, `enabledSpeakerphoneIconTheme` and `disabledSpeakerphoneIconTheme`; use `StreamLivestreamMuteButton`, `unmutedIconTheme` and `mutedIconTheme` instead, which `dart fix --apply` migrates.
+- Deprecated `StreamCallContentTheme.incomingCallThemeOf`; use `StreamCallContentTheme.of` instead. `dart fix --apply` migrates it.
 - Deprecated the `StreamLivestreamThemeData` colours, text styles, icon themes and `playPauseIconSize`.
 - Deprecated `StreamColorTheme.livestreamBackground`.
 - `StreamIncomingOutgoingCallThemeData`, `StreamIncomingOutgoingCallTheme` and `StreamVideoTheme.incomingCallTheme` / `outgoingCallTheme` are deprecated in favour of `StreamIncomingCallThemeData` and `StreamOutgoingCallThemeData`. The ringing screens are built on the design system now and no longer read them, so a theme set through them has no effect. The old pair also shared one inherited widget, so the two screens could never be themed apart.
