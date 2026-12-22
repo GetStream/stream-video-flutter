@@ -34,7 +34,7 @@ jobs:
 
       # Set up the Dart SDK and provision the OIDC token used for publishing.
       - name: 🎯 Setup Dart
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
@@ -96,7 +96,7 @@ jobs:
           permission-contents: write
 
       - name: 🚀 Create GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           generate_release_notes: true
           tag_name: ${{ steps.extract_version.outputs.tag }}
