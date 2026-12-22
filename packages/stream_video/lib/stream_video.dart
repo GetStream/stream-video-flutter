@@ -33,7 +33,6 @@ export 'package:stream_core/stream_core.dart'
         Success,
         User,
         UserToken,
-        UserTokenLoader,
         UserType,
         WsEvent;
 
@@ -68,7 +67,8 @@ export 'package:stream_webrtc_interface/stream_webrtc_interface.dart'
         MediaStreamFilterStopReason,
         VideoFilter;
 
-export 'open_api/video/coordinator/api.dart' hide RecordingType, Role, User;
+export 'open_api/video/coordinator/api.dart'
+    hide Action, Attachment, RecordingType, Role, User;
 export 'open_api/video/coordinator_aliases.dart';
 export 'open_api/video/coordinator_legacy_enums.dart';
 export 'src/audio/platform_audio_controller.dart';
@@ -90,7 +90,6 @@ export 'src/call/viewport_visibility_registry.dart';
 export 'src/call_state.dart';
 export 'src/coordinator/coordinator_client.dart';
 export 'src/coordinator/models/coordinator_events.dart';
-export 'src/core/client_state.dart' show ClientState;
 export 'src/core/connection_state.dart'
     show
         StateConnected,
