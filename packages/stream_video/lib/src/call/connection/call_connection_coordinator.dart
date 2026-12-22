@@ -2796,8 +2796,6 @@ class CallConnectionCoordinator {
     if (!remote && !_isLeftOrLeaving && reason is! DisconnectReasonRejected) {
       await _cancelUnansweredRing();
     }
-    // After the cancel, which names the ring: nothing answers it from here.
-    _call._stateManager.clearRingId();
 
     // Read before the disconnect moves the phase on and drops the accept. A
     // join still waiting for the ring to be answered has not joined either.
@@ -2817,6 +2815,11 @@ class CallConnectionCoordinator {
       _settleDisconnected(reason);
       await _endNativeCall(unjoined: unjoined, acceptedHere: acceptedHere);
       rethrow;
+    } finally {
+      // Nothing answers the ring from here. This emits a state, and a remote
+      // end leaves from a listener of that state, so it waits for the
+      // disconnect: by then that emit has finished.
+      _call._stateManager.clearRingId();
     }
 
     if (didDisconnect) {

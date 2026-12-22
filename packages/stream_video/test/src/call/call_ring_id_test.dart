@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/sfu/data/events/sfu_events.dart';
+import 'package:stream_video/src/sfu/data/models/sfu_call_ended_reason.dart';
 import 'package:stream_video/stream_video.dart';
 
 import 'fixtures/call_test_helpers.dart';
@@ -175,5 +177,50 @@ void main() {
         expect(call.state.value.ringId, isNull);
       },
     );
+  });
+
+  // Forgetting the ring id emits a state. A remote end leaves from a listener
+  // of that same state, which must not be emitted to again while it runs.
+  group('a rung call is torn down', () {
+    Future<Call> joinRung() async {
+      final call = harness.buildCall();
+      harness.stateManager.updateRingId('ring-1');
+      await call.join();
+      return call;
+    }
+
+    void verifyTornDown(Call call) {
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(call.state.value.ringId, isNull);
+      verify(() => harness.session.dispose()).called(1);
+    }
+
+    test('when the SFU ends it', () async {
+      final call = await joinRung();
+
+      harness.stateManager.sfuCallEnded(
+        const SfuCallEndedEvent(callEndedReason: SfuCallEndedReason.ended),
+      );
+      await pumpEventQueue();
+
+      verifyTornDown(call);
+    });
+
+    test('when the coordinator ends it', () async {
+      final call = await joinRung();
+
+      harness.stateManager.coordinatorCallEnded(
+        StreamCallEndedEvent(
+          call.callCid,
+          createdAt: DateTime.now(),
+          endedBy: null,
+          type: 'call.ended',
+          metadata: SampleCallData.defaultCallMetadata,
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyTornDown(call);
+    });
   });
 }
