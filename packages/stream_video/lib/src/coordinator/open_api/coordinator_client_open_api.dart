@@ -643,7 +643,6 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
   }
 
-  /// Sends a custom event with encoded JSON data.
   @override
   Future<Result<None>> reportHlsStats({
     required StreamCallCid callCid,
@@ -663,6 +662,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
   }
 
+  /// Sends a custom event with encoded JSON data.
   @override
   Future<Result<None>> sendCustomEvent({
     required StreamCallCid callCid,

@@ -93,9 +93,13 @@ class PlaybackResponse {
 
       return PlaybackResponse(
         playlistUrl: mapValueOfType<String>(json, r'playlist_url')!,
-        reason: PlaybackResponseReasonEnum.fromJson(json[r'reason'])!,
+        //MANUAL_EDIT: a value this SDK does not know is kept, so a new reason
+        // does not fail the join and a new type reaches the grant validation
+        reason: PlaybackResponseReasonEnum.fromJson(json[r'reason']) ??
+            PlaybackResponseReasonEnum._('${json[r'reason']}'),
         statsToken: mapValueOfType<String>(json, r'stats_token'),
-        type: PlaybackResponseTypeEnum.fromJson(json[r'type'])!,
+        type: PlaybackResponseTypeEnum.fromJson(json[r'type']) ??
+            PlaybackResponseTypeEnum._('${json[r'type']}'),
       );
     }
     return null;

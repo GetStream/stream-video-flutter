@@ -131,6 +131,31 @@ void main() {
     expect(grant.playlistUrl, _playlistUrl);
   });
 
+  test('reads a grant with a reason this SDK does not know', () async {
+    playback = {
+      'type': 'hls',
+      'playlist_url': _playlistUrl,
+      'reason': 'a-new-reason',
+    };
+
+    final joined = await join(enableHlsPlayback: true);
+
+    expect(joined.playback?.playlistUrl, _playlistUrl);
+    expect(joined.playback?.reason.value, 'a-new-reason');
+  });
+
+  test('reads a grant of an unknown type, for the join to refuse', () async {
+    playback = {
+      'type': 'dash',
+      'playlist_url': _playlistUrl,
+      'reason': 'percentage',
+    };
+
+    final joined = await join(enableHlsPlayback: true);
+
+    expect(joined.playback?.type.value, 'dash');
+  });
+
   test('reads an answer without a grant as an SFU join', () async {
     final joined = await join(enableHlsPlayback: true);
 
