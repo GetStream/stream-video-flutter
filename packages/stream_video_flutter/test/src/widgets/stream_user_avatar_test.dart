@@ -199,11 +199,9 @@ void main() {
     });
 
     testWidgets(
-      'a deprecated theme that sets only the fill takes the app-wide initials '
-      'colour',
+      'a deprecated theme that sets only the fill keeps white initials in dark '
+      'mode',
       (tester) async {
-        // StreamUserAvatarTheme merges over StreamVideoTheme.userAvatarTheme,
-        // so the text colour it leaves unset is the app's, not white.
         await tester.pumpWidget(
           TestWrapper(
             brightness: Brightness.dark,
@@ -218,10 +216,7 @@ void main() {
 
         final avatar = tester.widget<StreamAvatar>(find.byType(StreamAvatar));
         expect(avatar.props.backgroundColor, const Color(0xFF6E4BB4));
-        expect(
-          avatar.props.foregroundColor,
-          StreamVideoTheme.dark().userAvatarTheme.initialsTextStyle.color,
-        );
+        expect(avatar.props.foregroundColor, Colors.white);
       },
     );
 

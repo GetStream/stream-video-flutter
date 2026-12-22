@@ -8,12 +8,9 @@ import 'lerp_if_set.dart';
 
 /// Defines default property values for [StreamCallControls] widgets.
 ///
-/// A property left out of the constructor is unset: it reads as its default,
-/// and [merge] keeps the other theme's value for it. So a
-/// [StreamCallControlsTheme] that sets one property overrides only that one. A
-/// property set to its default value still counts as set, so it still
-/// overrides on [merge], and makes the theme unequal to one that leaves it
-/// unset.
+/// A property left out of the constructor reads as its default but stays
+/// unset, so [merge] keeps the other theme's value for it. A property set to
+/// its default value counts as set.
 @immutable
 class StreamCallControlsThemeData with Diagnosticable {
   /// Creates a new instance of [StreamCallControlsThemeData].
@@ -49,6 +46,7 @@ class StreamCallControlsThemeData with Diagnosticable {
 
   // The values as set, null where unset. merge, copyWith and == work on these,
   // so an unset property never overwrites the value it is merged over.
+  // Hand-written because `@themeGen` needs nullable public fields.
   final BorderRadius? _borderRadius;
   final Color? _backgroundColor;
   final double? _elevation;
@@ -256,11 +254,7 @@ class StreamCallControlsThemeData with Diagnosticable {
         other._optionPadding,
         () => EdgeInsetsGeometry.lerp(optionPadding, other.optionPadding, t),
       ),
-      callReactions: lerpIfSet(
-        _callReactions,
-        other._callReactions,
-        () => other.callReactions,
-      ),
+      callReactions: t < 0.5 ? _callReactions : other._callReactions,
     );
   }
 
@@ -379,12 +373,11 @@ class StreamCallControlsTheme extends InheritedTheme {
   /// The properties used for all descendant [StreamCallControls] widgets.
   final StreamCallControlsThemeData data;
 
-  /// Returns the [StreamCallControlsThemeData] merged from local and global themes.
+  /// The call controls theme that applies at [context].
   ///
-  /// Local values from the nearest [StreamCallControlsTheme] ancestor take precedence over
-  /// the global values from [StreamVideoTheme.callControlsTheme]. This allows partial
-  /// overrides: setting only [StreamCallControlsThemeData.backgroundColor] leaves the remaining properties
-  /// coming from the global theme.
+  /// Merges the nearest [StreamCallControlsTheme] over
+  /// [StreamVideoTheme.callControlsTheme], so an ancestor overrides only the
+  /// properties it sets.
   static StreamCallControlsThemeData of(BuildContext context) {
     final callControlsTheme = context
         .dependOnInheritedWidgetOfExactType<StreamCallControlsTheme>();

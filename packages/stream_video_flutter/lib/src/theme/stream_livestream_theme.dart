@@ -8,14 +8,11 @@ import 'package:flutter/material.dart';
 import '../../stream_video_flutter.dart';
 import 'lerp_if_set.dart';
 
-/// Defines default property values for [StreamLivestreamThemeData] widgets.
+/// Defines default property values for livestream widgets.
 ///
-/// A property left out of the constructor is unset: it reads as its default,
-/// and [merge] keeps the other theme's value for it. So a
-/// [StreamLivestreamTheme] that sets one property overrides only that one. A
-/// property set to its default value still counts as set, so it still
-/// overrides on [merge], and makes the theme unequal to one that leaves it
-/// unset.
+/// A property left out of the constructor reads as its default but stays
+/// unset, so [merge] keeps the other theme's value for it. A property set to
+/// its default value counts as set.
 @immutable
 class StreamLivestreamThemeData with Diagnosticable {
   /// Creates a new instance of [StreamLivestreamThemeData].
@@ -121,6 +118,7 @@ class StreamLivestreamThemeData with Diagnosticable {
 
   // The values as set, null where unset. merge, copyWith and == work on these,
   // so an unset property never overwrites the value it is merged over.
+  // Hand-written because `@themeGen` needs nullable public fields.
   final IconThemeData? _playIconTheme;
   final IconThemeData? _pauseIconTheme;
   final double? _playPauseIconSize;
@@ -695,15 +693,14 @@ class StreamLivestreamTheme extends InheritedTheme {
     required super.child,
   });
 
-  /// The properties used for all descendant [StreamLivestreamThemeData] widgets.
+  /// The properties used for all descendant livestream widgets.
   final StreamLivestreamThemeData data;
 
-  /// Returns the [StreamLivestreamThemeData] merged from local and global themes.
+  /// The livestream theme that applies at [context].
   ///
-  /// Local values from the nearest [StreamLivestreamTheme] ancestor take precedence over
-  /// the global values from [StreamVideoTheme.livestreamTheme]. This allows partial
-  /// overrides: setting only [StreamLivestreamThemeData.hostsGridPadding] leaves the remaining properties
-  /// coming from the global theme.
+  /// Merges the nearest [StreamLivestreamTheme] over
+  /// [StreamVideoTheme.livestreamTheme], so an ancestor overrides only the
+  /// properties it sets.
   static StreamLivestreamThemeData of(BuildContext context) {
     final livestreamTheme = context
         .dependOnInheritedWidgetOfExactType<StreamLivestreamTheme>();

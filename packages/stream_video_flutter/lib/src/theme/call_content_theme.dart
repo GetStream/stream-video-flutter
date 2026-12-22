@@ -96,12 +96,11 @@ class StreamCallContentTheme extends InheritedTheme {
   /// The properties used for all descendant [StreamCallContent] widgets.
   final StreamCallContentThemeData data;
 
-  /// Returns the [StreamCallContentThemeData] merged from local and global themes.
+  /// The call content theme that applies at [context].
   ///
-  /// Local values from the nearest [StreamCallContentTheme] ancestor take precedence over
-  /// the global values from [StreamVideoTheme.callContentTheme]. This allows partial
-  /// overrides: setting only [StreamCallContentThemeData.callContentBackgroundColor] leaves the remaining properties
-  /// coming from the global theme.
+  /// Merges the nearest [StreamCallContentTheme] over
+  /// [StreamVideoTheme.callContentTheme], so an ancestor overrides only the
+  /// properties it sets.
   static StreamCallContentThemeData of(BuildContext context) {
     final callContentTheme = context
         .dependOnInheritedWidgetOfExactType<StreamCallContentTheme>();

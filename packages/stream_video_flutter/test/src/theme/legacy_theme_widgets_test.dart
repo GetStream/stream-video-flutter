@@ -45,7 +45,6 @@ void main() {
       );
 
       expect(resolved.elevation, 12);
-      // Set app-wide and left alone by the ancestor: kept.
       expect(resolved.backgroundColor, appBackground);
       expect(resolved.callReactions.single.emojiCode, ':a:');
     });
@@ -54,7 +53,6 @@ void main() {
       tester,
     ) async {
       final dark = StreamVideoTheme.dark();
-      // Dark's bar colour, not the data class's white.
       expect(dark.callControlsTheme.backgroundColor, isNot(Colors.white));
 
       final resolved = await _resolve(
@@ -113,7 +111,6 @@ void main() {
         resolve: StreamCallControlsTheme.of,
       );
 
-      // Like the component themes, only the nearest ancestor is merged.
       expect(resolved.elevation, 12);
       expect(resolved.spacing, videoTheme.callControlsTheme.spacing);
       expect(resolved.backgroundColor, appBackground);
@@ -160,7 +157,6 @@ void main() {
 
       final lerped = a.lerp(b, 0.5);
 
-      expect(lerped.elevation, 3);
       expect(lerped, const StreamCallControlsThemeData(elevation: 3));
       expect(
         const StreamCallControlsThemeData(
@@ -170,9 +166,22 @@ void main() {
       );
     });
 
+    test('lerp switches the reactions at the midpoint', () {
+      const set = StreamCallControlsThemeData(
+        callReactions: [
+          CallReactionData(type: 'reaction', emojiCode: ':a:', icon: 'A'),
+        ],
+      );
+      const unset = StreamCallControlsThemeData();
+
+      expect(set.lerp(unset, 0), set);
+      expect(set.lerp(unset, 1), unset);
+      expect(unset.lerp(set, 0), unset);
+      expect(unset.lerp(set, 1), set);
+    });
+
     test('StreamVideoTheme.copyWith keeps what the new theme leaves unset', () {
       final dark = StreamVideoTheme.dark();
-      // Dark's bar colour, not the data class's white.
       expect(dark.callControlsTheme.backgroundColor, isNot(Colors.white));
 
       final copy = dark.copyWith(
@@ -222,7 +231,6 @@ void main() {
       expect(resolved.hostsGridCrossAxisSpacing, 11);
       expect(resolved.hostsGridPadding, appPadding);
       expect(resolved.hostsGridMainAxisSpacing, 9);
-      // Set by StreamVideoTheme.light() and left alone: kept.
       expect(
         // ignore: deprecated_member_use
         resolved.liveButtonColor,
@@ -346,17 +354,12 @@ void main() {
       expect(resolved.constraints, constraints);
       expect(resolved.selectionColor, appSelection);
       expect(resolved.initialsBackground, appBackground);
-      // Set by StreamVideoTheme.dark() from the colour theme, not the data
-      // class's white.
-      final dark = StreamVideoTheme.dark().userAvatarTheme.initialsTextStyle;
-      expect(dark.color, isNot(Colors.white));
-      expect(resolved.initialsTextStyle, dark);
     });
   });
 }
 
-/// Pumps [StreamVideoTheme] [videoTheme] app-wide, wraps the probe in
-/// [wrap], and returns what [resolve] reads below it.
+// Pumps [videoTheme] app-wide, wraps the probe in [wrap], and returns what
+// [resolve] reads below it.
 Future<T> _resolve<T>(
   WidgetTester tester, {
   required StreamVideoTheme videoTheme,

@@ -148,11 +148,10 @@ class DefaultStreamUserAvatar extends StatelessWidget {
     // recolor them. Dart's `%` lands in range even for a negative hash.
     final pair = palette[user.id.hashCode % palette.length];
 
-    // The deprecated theme's text color is never null: a theme that leaves
-    // `initialsTextStyle` unset takes the app-wide one, `barsBg`, which is
-    // white in light mode and near-black in dark mode. Honouring it only
-    // alongside an `initialsBackground` keeps that color off the palette's
-    // fills, which it was never picked against.
+    // The deprecated theme dresses the initials as one piece — a saturated
+    // fill with light text on top — and its text color is non-null even when
+    // untouched. Honouring it only alongside an `initialsBackground` keeps it
+    // from putting white initials on the palette's pale fills.
     if (legacy.initialsBackground case final background?) {
       return StreamAvatarColorPair(
         backgroundColor: background,
