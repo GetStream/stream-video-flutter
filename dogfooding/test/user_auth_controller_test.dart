@@ -83,27 +83,29 @@ void main() {
     await locator.reset();
   });
 
-  test(
-    'a failed logout keeps the user logged in, so it can be retried',
-    () async {
-      repository.logoutResult = failureWithError('offline');
+  test('a failed logout keeps the user logged in', () async {
+    repository.logoutResult = failureWithError('offline');
 
-      final failed = await controller.logout();
+    final result = await controller.logout();
 
-      expect(failed.isFailure, isTrue);
-      expect(controller.currentUser?.id, 'alice');
-      expect(preferences.userCredentials, isNotNull);
-      expect(locator.isRegistered<StreamVideo>(), isTrue);
+    expect(result.isFailure, isTrue);
+    expect(controller.currentUser?.id, 'alice');
+    expect(preferences.userCredentials, isNotNull);
+    expect(locator.isRegistered<StreamVideo>(), isTrue);
+  });
 
-      repository.logoutResult = const Result.success(none);
-      final retried = await controller.logout();
+  test('a failed logout can be retried', () async {
+    repository.logoutResult = failureWithError('offline');
+    await controller.logout();
+    repository.logoutResult = const Result.success(none);
 
-      expect(retried.isSuccess, isTrue);
-      expect(controller.currentUser, isNull);
-      expect(preferences.userCredentials, isNull);
-      expect(locator.isRegistered<StreamVideo>(), isFalse);
-    },
-  );
+    final result = await controller.logout();
+
+    expect(result.isSuccess, isTrue);
+    expect(controller.currentUser, isNull);
+    expect(preferences.userCredentials, isNull);
+    expect(locator.isRegistered<StreamVideo>(), isFalse);
+  });
 
   test('a forced logout logs the user out although it failed', () async {
     repository.logoutResult = failureWithError('offline');
@@ -113,5 +115,15 @@ void main() {
     expect(result.isSuccess, isTrue);
     expect(controller.currentUser, isNull);
     expect(preferences.userCredentials, isNull);
+  });
+
+  test('overlapping logouts log the user out once', () async {
+    final results = await Future.wait([
+      controller.logout(),
+      controller.logout(force: true),
+    ]);
+
+    expect(results.every((result) => result.isSuccess), isTrue);
+    expect(controller.currentUser, isNull);
   });
 }

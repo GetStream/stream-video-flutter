@@ -233,22 +233,38 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _logout({bool force = false}) async {
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     final result = await _userAuthController.logout(force: force);
     if (result.isSuccess || !mounted) return;
 
-    messenger.showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Could not sign out, so calls may still ring on this device. '
-          'Check your connection and try again.',
-        ),
-        action: SnackBarAction(
-          label: 'Sign out anyway',
-          onPressed: () => _logout(force: true),
+    // The client is disconnected, so the app cannot be used until this is
+    // settled.
+    final signOutAnyway = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Could not sign out'),
+          content: const Text(
+            'Calls may still ring on this device. '
+            'Check your connection and try again.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Sign out anyway'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Try again'),
+            ),
+          ],
         ),
       ),
     );
+    if (signOutAnyway == null || !mounted) return;
+
+    await _logout(force: signOutAnyway);
   }
 
   @override
