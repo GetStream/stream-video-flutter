@@ -293,14 +293,7 @@ void main() {
         'again', () async {
       // The backend answers once both copies could have been sent.
       final backend = Completer<void>();
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer((_) async {
+      createDeviceAnswers((_) async {
         await backend.future;
         return const Result.success(none);
       });
@@ -385,14 +378,7 @@ void main() {
     });
 
     test('does not remember a token the backend refused', () async {
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer((_) async => failureWithError('nope'));
+      createDeviceAnswers((_) async => failureWithError('nope'));
 
       registrar().registerDevice();
       await pumpEventQueue();
@@ -406,14 +392,7 @@ void main() {
     test('a token the backend refused is registered again by the next call '
         'while its stream goes on', () async {
       var calls = 0;
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer(
+      createDeviceAnswers(
         (_) async => calls++ == 0
             ? failureWithError('offline')
             : const Result.success(none),
@@ -435,14 +414,7 @@ void main() {
     test('an APNs token the backend refused is registered again by the next '
         'call while its stream goes on', () async {
       var apnsCalls = 0;
-      when(
-        () => client.createDevice(
-          id: any(named: 'id'),
-          pushProvider: any(named: 'pushProvider'),
-          pushProviderName: any(named: 'pushProviderName'),
-          voipToken: any(named: 'voipToken'),
-        ),
-      ).thenAnswer(
+      createDeviceAnswers(
         (invocation) async =>
             invocation.namedArguments[#voipToken] == false && apnsCalls++ == 0
             ? failureWithError('offline')
