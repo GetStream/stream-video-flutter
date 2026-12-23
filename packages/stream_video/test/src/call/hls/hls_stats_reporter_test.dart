@@ -508,6 +508,68 @@ void main() {
     });
   });
 
+  test('a report without an answer times out, and the next one goes out '
+      'with its events', () {
+    fakeAsync((async) {
+      create().start();
+      async.flushMicrotasks();
+
+      tracer.onState(HlsPlaybackState.playing);
+      tracer.onState(HlsPlaybackState.buffering);
+      gate = Completer();
+      async.elapse(const Duration(seconds: 2));
+      expect(sent, hasLength(2));
+      expect(sent.last.events, isNotEmpty);
+      final events = sent.last.events!;
+
+      gate = null;
+      async.elapse(HlsStatsReporter.sendTimeout);
+      expect(sent, hasLength(2));
+
+      async.elapse(const Duration(seconds: 1));
+      expect(sent, hasLength(3));
+      expect(sent.last.type, ReportHLSStatsRequestType.stats);
+      expect(sent.last.events, containsAll(events));
+    });
+  });
+
+  test('ended goes out after a report without an answer', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+
+      gate = Completer();
+      async.elapse(const Duration(seconds: 2));
+      expect(sent.last.type, ReportHLSStatsRequestType.stats);
+
+      gate = null;
+      reporter.stop();
+      async.elapse(HlsStatsReporter.sendTimeout);
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+    });
+  });
+
+  test('retries ended when it gets no answer', () {
+    fakeAsync((async) {
+      final reporter = create()..start();
+      async.flushMicrotasks();
+
+      gate = Completer();
+      reporter.stop();
+      async.flushMicrotasks();
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+      expect(sent, hasLength(2));
+
+      gate = null;
+      async.elapse(
+        HlsStatsReporter.sendTimeout + HlsStatsReporter.retryDelays.first,
+      );
+      expect(sent, hasLength(3));
+      expect(sent.last.type, ReportHLSStatsRequestType.ended);
+      expect(sent.last.endReason, ReportHLSStatsRequestEndReason.left);
+    });
+  });
+
   test('keeps events until a report delivers them', () {
     fakeAsync((async) {
       final reporter = create()..start();

@@ -64,6 +64,7 @@ void main() {
     TextDirection textDirection = TextDirection.ltr,
     bool enablePictureInPicture = false,
     bool enableAutomaticPictureInPicture = true,
+    bool enablePausing = true,
   }) async {
     await tester.pumpWidget(
       TestWrapper(
@@ -71,7 +72,12 @@ void main() {
           textDirection: textDirection,
           child: LivestreamContent(
             call: call,
-            hls: withVideo ? LivestreamHlsOptions(videoBuilder: video) : null,
+            hls: withVideo
+                ? LivestreamHlsOptions(
+                    videoBuilder: video,
+                    enablePausing: enablePausing,
+                  )
+                : null,
             videoFit: videoFit,
             backButtonBuilder: backButtonBuilder,
             pictureInPictureConfiguration: PictureInPictureConfiguration(
@@ -165,6 +171,22 @@ void main() {
     await tester.pump();
     expect(find.bySemanticsLabel('Play'), findsOneWidget);
 
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verify(() => call.setHlsPlaybackPaused(false)).called(1);
+  });
+
+  testWidgets('without pausing a tap does not pause, and still resumes a '
+      'paused stream', (tester) async {
+    await pumpContent(tester, enablePausing: false);
+
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    call.callState = withPlayback(HlsPlaybackState.buffering);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('hls-video')));
+    verifyNever(() => call.setHlsPlaybackPaused(any()));
+
+    call.callState = withPlayback(HlsPlaybackState.paused);
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('hls-video')));
     verify(() => call.setHlsPlaybackPaused(false)).called(1);
   });
