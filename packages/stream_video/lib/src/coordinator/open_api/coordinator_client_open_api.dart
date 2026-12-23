@@ -408,6 +408,7 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
 
     // Always dispose regardless of closeConnection result
     await _disposeWebSocket();
+    _connectionState.value = const CoordinatorDisconnected();
 
     return closedResult.when(
       success: (_) => const Result.success(none),
