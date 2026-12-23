@@ -1,9 +1,11 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../fixtures/data.dart';
 
+const _endedBy = CallUser(id: 'host', name: 'Host', roles: [], image: '');
 const _member = CallMember(userId: 'member', roles: ['user'], custom: {});
 
 CallMetadata _metadata({
@@ -44,11 +46,12 @@ StreamCallEndedEvent _callEnded({
   StreamCallCid? cid,
   DateTime? endedAt,
   DateTime? createdAt,
+  CallUser? endedBy,
 }) {
   final callCid = cid ?? SampleCallData.defaultCid;
   return StreamCallEndedEvent(
     callCid,
-    endedBy: null,
+    endedBy: endedBy,
     createdAt: createdAt ?? DateTime.utc(2026, 10, 14, 12),
     metadata: _metadata(cid: callCid, endedAt: endedAt),
     type: 'call.ended',
@@ -106,6 +109,30 @@ void main() {
       expect(notifier.state.endedAt, createdAt);
     });
 
+    test('takes who ended the call from the event', () {
+      final notifier = _notifier(CallStatus.joined());
+
+      notifier.coordinatorCallEnded(_callEnded(endedBy: _endedBy));
+
+      expect(notifier.state.endedBy, _endedBy);
+    });
+
+    test('has no endedBy when the event names no user', () {
+      final notifier = _notifier(CallStatus.joined());
+
+      notifier.coordinatorCallEnded(_callEnded());
+
+      expect(notifier.state.endedBy, isNull);
+    });
+
+    test('keeps endedBy through a later metadata update', () {
+      final notifier = _notifier(CallStatus.joined())
+        ..coordinatorCallEnded(_callEnded(endedBy: _endedBy))
+        ..callMetadataChanged(_metadata(endedAt: endedAt));
+
+      expect(notifier.state.endedBy, _endedBy);
+    });
+
     test('keeps the members it already has', () {
       final notifier = _notifier(CallStatus.joined());
 
@@ -117,15 +144,18 @@ void main() {
       );
     });
 
-    test('a watched call that is not joined only takes endedAt', () {
+    test('a watched call that is not joined only takes the end', () {
       final notifier = _notifier(CallStatus.idle());
 
-      notifier.coordinatorCallEnded(_callEnded(endedAt: endedAt));
+      notifier.coordinatorCallEnded(
+        _callEnded(endedAt: endedAt, endedBy: _endedBy),
+      );
 
       final state = notifier.state;
       expect(state.status, CallStatus.idle());
       expect(state.callParticipants, hasLength(2));
       expect(state.endedAt, endedAt);
+      expect(state.endedBy, _endedBy);
     });
 
     test('ignores an event for another call', () {
@@ -140,6 +170,31 @@ void main() {
       );
 
       expect(notifier.state, same(before));
+    });
+  });
+
+  group('lifecycleCallEndedByMe', () {
+    const me = CallUser(id: 'viewer', name: 'Me', roles: [], image: '');
+    final now = DateTime.utc(2026, 10, 14, 13);
+
+    test('sets the end on a call still running', () {
+      final notifier = _notifier(CallStatus.joined());
+
+      withClock(Clock.fixed(now), () => notifier.lifecycleCallEndedByMe(me));
+
+      expect(notifier.state.endedBy, me);
+      expect(notifier.state.endedAt, now);
+    });
+
+    test('keeps the end that call.ended already reported', () {
+      final endedAt = DateTime.utc(2026, 10, 14, 12, 59);
+      final notifier = _notifier(CallStatus.joined())
+        ..coordinatorCallEnded(_callEnded(endedAt: endedAt, endedBy: _endedBy));
+
+      withClock(Clock.fixed(now), () => notifier.lifecycleCallEndedByMe(me));
+
+      expect(notifier.state.endedBy, _endedBy);
+      expect(notifier.state.endedAt, endedAt);
     });
   });
 }

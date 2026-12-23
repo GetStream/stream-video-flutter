@@ -197,6 +197,10 @@ void main() {
         final status = setup.call.state.value.status as CallStatusDisconnected;
         expect(status.reason, isA<DisconnectReasonEnded>());
         expect(setup.call.state.value.callParticipants, isEmpty);
+        expect(
+          setup.call.state.value.endedBy,
+          SampleCallData.defaultCallUser,
+        );
       },
     );
 

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:state_notifier/state_notifier.dart';
 
 import '../../../../stream_video.dart';
@@ -32,6 +33,16 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       status: CallStatus.idle(),
       sessionId: '',
       callParticipants: const [],
+    );
+  }
+
+  /// Records that [user], the local one, ended the call through `Call.end`.
+  /// An end already recorded, such as by `call.ended`, stands.
+  void lifecycleCallEndedByMe(CallUser user) {
+    _logWithState('lifecycleCallEndedByMe', 'userId: ${user.id}');
+    state = state.copyWith(
+      endedAt: state.endedAt ?? clock.now(),
+      endedBy: state.endedBy ?? user,
     );
   }
 

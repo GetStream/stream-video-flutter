@@ -51,6 +51,7 @@
 - End-to-end encryption on the web, in browsers with encoded transforms.
 - HLS playback for livestream viewers, on Android, iOS, macOS and the web: with `Call.join(enableHlsPlayback: true)` and a `StreamVideoOptions.hlsPlayerFactory` from `stream_video_hls`, the backend can send a viewer to HLS. `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError` report it, and `Call.setHlsPlaybackPaused` and `retryHlsPlayback` control it.
 - `DisconnectReason.left`, `LeaveInitiator` and an `initiator` on `Call.end` and `Call.reject` say who made a call leave or end and why.
+- `CallState.endedBy`: the user who ended the call, when known.
 - `DisconnectReasonUnsupportedNetwork` and `CallPreferences.maxIceFailuresWithoutConnect`, for networks that cannot carry WebRTC.
 - `CallState.isAudioInterrupted` and `AudioInterruptionReaction`: a call can mute the microphone while a phone call, alarm or another app interrupts its audio.
 - `StreamVideoOptions.ringingAudioConfigurationPolicy` sets the audio policy of ringing calls, and `Call.audioConfigurationPolicy` reports the one in effect.
@@ -86,6 +87,7 @@
 - Other participants see the correct state of a muted or recaptured microphone or camera. On web, joining with the microphone on could leave it muted for everyone else.
 - A ring accepted, declined or ended elsewhere now ends on this device too, including one handled in the background, and a socket drop while ringing no longer leaves the ring stale.
 - Hanging up on the native call screen after answering, before the call is joined, rejects the call instead of joining it. Declining there rejects the call even when it can't be fetched, a failed accept no longer keeps the caller ringing, and a call answered there that is no longer ringing is ended without sending an accept.
+- `CallState.endedAt` is always set after your own `Call.end` succeeds.
 - `Call.accept()` succeeds when the server applied the accept but its response was lost.
 - [iOS] A screen share broadcast started from Control Center is shared in the active call, and one that cannot be shared ends with an error.
 - [iOS] The speaker or receiver the user chose is put back when the system moves audio on its own, such as after a CallKit hold.

@@ -2884,7 +2884,13 @@ class CallConnectionCoordinator {
     switch (result) {
       case Success<None>():
         // The backend ended it for everyone, so there is no ring to cancel.
-        await _leave(reason: endReason, remote: true);
+        final leaving = _leave(reason: endReason, remote: true);
+        // Once the leave has started, so a listener that leaves on seeing the
+        // end joins it, and the call keeps this reason.
+        stateManager.lifecycleCallEndedByMe(
+          _call._host.state.currentUser.toCallUser(),
+        );
+        await leaving;
       case Failure(:final error) when _isNotDelivered(error):
         _call._logger.w(() => '[end] not delivered, leaving anyway: $error');
         await _leave(
