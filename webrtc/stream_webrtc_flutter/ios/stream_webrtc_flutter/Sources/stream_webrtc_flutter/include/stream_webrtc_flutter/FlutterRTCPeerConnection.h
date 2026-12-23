@@ -1,7 +1,9 @@
 #import "FlutterWebRTCPlugin.h"
 
 @interface RTCPeerConnection (Flutter) <FlutterStreamHandler>
+#if !STREAM_AUDIO_ONLY
 @property(nonatomic, strong, nonnull) NSMutableDictionary<NSString*, RTCDataChannel*>* dataChannels;
+#endif
 @property(nonatomic, strong, nonnull)
     NSMutableDictionary<NSString*, RTCMediaStream*>* remoteStreams;
 @property(nonatomic, strong, nonnull)

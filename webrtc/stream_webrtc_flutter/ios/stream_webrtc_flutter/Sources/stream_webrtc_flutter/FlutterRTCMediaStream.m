@@ -4,13 +4,19 @@
 #if TARGET_OS_IPHONE
 #import "include/stream_webrtc_flutter/AudioUtils.h"
 #endif
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/CameraUtils.h"
 #import "include/stream_webrtc_flutter/FlutterRTCFrameCapturer.h"
+#endif
 #import "include/stream_webrtc_flutter/FlutterRTCPeerConnection.h"
 #import "include/stream_webrtc_flutter/LocalAudioTrack.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/LocalVideoTrack.h"
+#endif
 #import "include/stream_webrtc_flutter/NativePeerConnectionFactory.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/VideoProcessingAdapter.h"
+#endif
 #if TARGET_OS_OSX
 #import "include/stream_webrtc_flutter/StreamMacAudioDevices.h"
 #endif
@@ -238,6 +244,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
           }];
         }
 
+#if !STREAM_AUDIO_ONLY
         for (RTCVideoTrack* track in mediaStream.videoTracks) {
           [videoTracks addObject:@{
             @"id" : track.trackId,
@@ -249,6 +256,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
             @"settings" : track.settings
           }];
         }
+#endif
 
         self.localStreams[mediaStreamId] = mediaStream;
         [nf.ownedStreamIds addObject:mediaStreamId];
@@ -312,6 +320,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
     }
   }
 
+#if !STREAM_AUDIO_ONLY
   // If mediaStream contains no videoTracks and the constraints request such a
   // track, then run an iteration of the getUserMedia() algorithm to obtain
   // local video content.
@@ -335,6 +344,14 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
 #endif
     }
   }
+#else
+  // The audio-only WebRTC has no video, so the whole request fails.
+  id videoConstraints = constraints[@"video"];
+  if (videoConstraints != nil && ![videoConstraints isEqual:@NO]) {
+    errorCallback(@"NotSupportedError", @"Video is not supported in the audio-only build");
+    return;
+  }
+#endif
 
   // There are audioTracks and/or videoTracks in mediaStream as requested by
   // constraints so the getUserMedia() is to conclude with success.
@@ -371,7 +388,9 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
   NSString* newTrackId = [[NSUUID UUID] UUIDString];
 
   RTCMediaStreamTrack* originalTrack = [self trackForId:trackId peerConnectionId:nil];
+#if !STREAM_AUDIO_ONLY
   LocalVideoTrack* originalLocalTrack = self.localTracks[trackId];
+#endif
 
   // Resolve the same factory the original track was made with so the clone
   // shares the underlying source's factory affinity.
@@ -407,6 +426,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
     }
 
     return audioTrack;
+#if !STREAM_AUDIO_ONLY
   } else if (originalTrack != nil && [originalTrack.kind isEqualToString:@"video"]) {
     RTCVideoTrack* originalVideoTrack = (RTCVideoTrack*)originalTrack;
     RTCVideoSource* videoSource = originalVideoTrack.source;
@@ -433,11 +453,13 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
     }
 
     return videoTrack;
+#endif
   }
 
   return originalTrack;
 }
 
+#if !STREAM_AUDIO_ONLY
 /**
  * Initializes a new {@link RTCVideoTrack} which satisfies specific constraints,
  * adds it to a specific {@link RTCMediaStream}, and reports success to a
@@ -724,12 +746,15 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
     errorCallback(@"OverconstrainedError", /* errorMessage */ nil);
   }
 }
+#endif
 
 - (void)mediaStreamRelease:(RTCMediaStream*)stream {
   if (stream) {
+#if !STREAM_AUDIO_ONLY
     for (RTCVideoTrack* track in stream.videoTracks) {
       [self.localTracks removeObjectForKey:track.trackId];
     }
+#endif
     for (RTCAudioTrack* track in stream.audioTracks) {
       [self.localTracks removeObjectForKey:track.trackId];
     }
@@ -797,12 +822,14 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
                                            errorCallback:errorCallback
                                              mediaStream:mediaStream
                                                factoryId:factoryId];
+#if !STREAM_AUDIO_ONLY
                                    } else if (mediaType == AVMediaTypeVideo) {
                                      [self getUserVideo:constraints
                                          successCallback:scb
                                            errorCallback:errorCallback
                                              mediaStream:mediaStream
                                                factoryId:factoryId];
+#endif
                                    }
                                  } else {
                                    // According to step 10 Permission Failure of the getUserMedia()
@@ -829,12 +856,14 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
             errorCallback:errorCallback
               mediaStream:mediaStream
                 factoryId:factoryId];
+#if !STREAM_AUDIO_ONLY
     } else if (mediaType == AVMediaTypeVideo) {
       [self getUserVideo:constraints
           successCallback:scb
             errorCallback:errorCallback
               mediaStream:mediaStream
                 factoryId:factoryId];
+#endif
     }
   }
 #endif
@@ -866,6 +895,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
   // main.
   dispatch_async(self.deviceEnumerationQueue, ^{
     NSMutableArray* sources = [NSMutableArray array];
+#if !STREAM_AUDIO_ONLY
     NSArray* videoDevices = [self captureDevices];
     for (AVCaptureDevice* device in videoDevices) {
       [sources addObject:@{
@@ -875,6 +905,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
         @"kind" : @"videoinput",
       }];
     }
+#endif
 #if TARGET_OS_IPHONE
     [sources addObjectsFromArray:[self audioSessionSources]];
 #endif
@@ -1114,12 +1145,15 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
     // TODO: [self.localTracks removeObjectForKey:trackID];
     if ([track.kind isEqualToString:@"audio"]) {
       [mediaStream removeAudioTrack:(RTCAudioTrack*)track];
+#if !STREAM_AUDIO_ONLY
     } else if ([track.kind isEqualToString:@"video"]) {
       [mediaStream removeVideoTrack:(RTCVideoTrack*)track];
+#endif
     }
   }
 }
 
+#if !STREAM_AUDIO_ONLY
 - (void)mediaStreamTrackHasTorch:(RTCMediaStreamTrack*)track result:(FlutterResult)result {
   if (!self.videoCapturer) {
     result(@NO);
@@ -1209,6 +1243,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
                                                                toPath:path
                                                                result:result];
 }
+#endif
 
 - (void)mediaStreamTrackStop:(RTCMediaStreamTrack*)track {
   if (track) {
@@ -1217,6 +1252,7 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
   }
 }
 
+#if !STREAM_AUDIO_ONLY
 - (AVCaptureDevice*)findDeviceForPosition:(AVCaptureDevicePosition)position {
   if (position == AVCaptureDevicePositionUnspecified) {
     return [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
@@ -1271,5 +1307,6 @@ typedef void (^NavigatorUserMediaSuccessCallback)(RTCMediaStream* mediaStream);
   }
   return fmin(maxSupportedFramerate, targetFps);
 }
+#endif
 
 @end

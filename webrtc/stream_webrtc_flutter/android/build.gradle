@@ -37,6 +37,13 @@ android {
         minSdkVersion 21
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         consumerProguardFiles 'proguard-rules.pro'
+        // true in stream_webrtc_flutter_audio_only, which is generated from
+        // this package by tool/audio_only_package.dart.
+        buildConfigField 'boolean', 'STREAM_AUDIO_ONLY', 'false'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     lintOptions {

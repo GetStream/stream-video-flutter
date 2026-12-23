@@ -2377,6 +2377,10 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
   }
 
   private List<ConstraintsMap> getCameraSources() {
+    if (BuildConfig.STREAM_AUDIO_ONLY) {
+      return new ArrayList<>();
+    }
+
     final int cameraCount = Camera.getNumberOfCameras();
     if (cachedCameraSources != null && cachedCameraSources.size() == cameraCount) {
       return cachedCameraSources;
