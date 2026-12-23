@@ -87,6 +87,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 - Participant tiles have a 20px radius, a 2px speaking outline, an 80px placeholder avatar and one bottom toolbar with the name and connection quality. Small tiles drop chrome they have no room for.
 - The floating self-view is 140x228 with a 12px radius (was 125x150 and 16px), and floating views add the safe-area inset to their padding.
 - Call controls render through `StreamButton` at one size; accept and decline are no longer enlarged.
+- `StreamCallControls` and `PortraitCallControls` cast their shadow in `StreamColorScheme.shadowColor` instead of the app's Material shadow color.
 - `StreamAddReactionButton` opens its picker in the design system's menu, a bottom sheet on Android and iOS.
 - `StreamCallContainer` and `LivestreamPlayer` pop on disconnect only when their route is on top, and call `onCallDisconnected` at most once.
 - `StreamCallContent` keeps the participants on screen during a reconnect, and no longer opens the debug diagnostics overlay on a double tap.

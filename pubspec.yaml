@@ -33,6 +33,12 @@ dependency_overrides:
   # flutter_launcher_icons ^0.14.4 depends on cli_util ^0.4.1
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
+  # Carries StreamColorScheme.shadowColor, which is not on pub.dev yet.
+  stream_core_flutter:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: f61e418ef15ba5a24a53b3186b2cb80b19f5c459
+      path: packages/stream_core_flutter
 
 melos:
   ignore:
