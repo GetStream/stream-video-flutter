@@ -1133,6 +1133,38 @@ void main() {
   });
 
   group('dispose', () {
+    test('stops a registration waiting for an unregister', () async {
+      final deleted = Completer<Result<None>>();
+      when(
+        () => client.deleteDevice(id: any(named: 'id')),
+      ).thenAnswer((_) => deleted.future);
+      final instance = registrar();
+      instance.unregisterDevice();
+      final registration = instance.registerDevice();
+
+      await instance.dispose();
+      deleted.complete(const Result.success(none));
+      final result = await registration;
+
+      expect(result.isFailure, isTrue);
+      expect(voipTokens.reads, 1);
+    });
+
+    test('fails a registration still waiting for a token', () {
+      fakeAsync((async) {
+        voipTokens.current = null;
+        final instance = registrar();
+        Result<None>? result;
+
+        instance.registerDevice().then((value) => result = value);
+        async.flushMicrotasks();
+        instance.dispose();
+        async.flushMicrotasks();
+
+        expect(result?.isFailure, isTrue);
+      });
+    });
+
     test('stops registering refreshed tokens', () async {
       final instance = registrar();
       instance.registerDevice();

@@ -57,12 +57,14 @@ class PushDeviceRegistrar {
   // Keyed by `isVoIP`: the provider's token, or the APNs one.
   final _subscriptions = <bool, StreamSubscription<String>>{};
   final _lastTokens = <bool, String>{};
-  final _registered = <bool, Completer<Result<None>>>{};
+  final _pendingResults = <bool, Completer<Result<None>>>{};
 
   final _registrations = InFlightCache<String, Result<None>>();
 
   // Tokens to delete on the next unregister, kept until that succeeds.
   final _tokens = <String>{};
+
+  var _disposed = false;
 
   bool get _registersApnsToken =>
       CurrentPlatform.isIos && _registerApnDeviceToken;
@@ -83,14 +85,15 @@ class PushDeviceRegistrar {
       }
 
       // Holds the lock only to start, so an unregister never waits for a token.
-      final registrations = await _registrationLock.synchronized(
-        () => [
+      final results = await _registrationLock.synchronized(() {
+        if (_disposed) throw StateError('The registrar was disposed');
+        return [
           if (_registersApnsToken)
             _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
           _follow(pushProvider.onTokenRefresh, pushProvider, isVoIP: true),
-        ],
-      );
-      return _firstFailure(await Future.wait(registrations));
+        ];
+      });
+      return _firstFailure(await Future.wait(results));
     });
   }
 
@@ -101,9 +104,9 @@ class PushDeviceRegistrar {
     required bool isVoIP,
   }) {
     // Shared with an earlier call still waiting for a token.
-    final registered = switch (_registered[isVoIP]) {
+    final registered = switch (_pendingResults[isVoIP]) {
       final pending? when !pending.isCompleted => pending,
-      _ => _registered[isVoIP] = Completer(),
+      _ => _pendingResults[isVoIP] = Completer(),
     };
     void complete(FutureOr<Result<None>> result) {
       if (!registered.isCompleted) registered.complete(result);
@@ -242,6 +245,7 @@ class PushDeviceRegistrar {
 
   /// Stops listening for token refreshes.
   Future<void> dispose() async {
+    _disposed = true;
     _stopTokenRefreshes();
   }
 
@@ -251,9 +255,8 @@ class PushDeviceRegistrar {
     }
     _subscriptions.clear();
     _lastTokens.clear();
-    for (final registered in _registered.values) {
+    for (final registered in _pendingResults.values) {
       if (!registered.isCompleted) registered.complete(_noToken());
     }
-    _registered.clear();
   }
 }
