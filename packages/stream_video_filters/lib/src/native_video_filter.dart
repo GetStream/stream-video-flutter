@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:meta/meta.dart';
-import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
 import '../stream_video_filters.dart';
 import 'video_effect_registry.dart';
 import 'web/browser_effect.dart';
 import 'web/browser_filters.dart';
+import 'webrtc_platform.dart' as platform;
 
 /// A [rtc.VideoFilter] that runs a frame processor registered natively under
 /// [effectName], on the captured track itself.
@@ -58,7 +59,7 @@ abstract base class NativeVideoFilter extends rtc.VideoFilter {
       return applyBrowserEffect(input, effect, StreamVideoFilters.webOptions);
     }
 
-    if (!rtc.webRtcCapabilities.supportsVideoEffects) {
+    if (!platform.webRtcCapabilities.supportsVideoEffects) {
       throw UnsupportedError(
         'Video effects are not supported on this platform',
       );
