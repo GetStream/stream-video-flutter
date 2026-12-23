@@ -255,7 +255,8 @@ be built in parallel.
   1–60 s (the server ends a session after twice the interval plus 30 s). `started` on the player's first
   `loading`, `stats` every interval, `ended` (`left` / `error` + `error_code`) when the player is
   released, fails or the stream ends. Reports go out one at a time; `started` and `ended` retry at
-  1, 2, 4 s on network/408/429/5xx; 400/403/404 stop all reports. One `user_session_id` per player, so a
+  1, 2, 4 s on network/408/429/5xx; a report without an answer after 5 s counts as a network failure;
+  400/403/404 stop all reports. One `user_session_id` per player, so a
   broadcast restart opens a new session. `stop()` returns once the final stats are read (500 ms
   timeout), so the player is released only after that; `ended` goes out afterwards, preceded by
   extra `stats` reports when more than 100 events wait. Whether the call reports stats is decided
@@ -410,7 +411,8 @@ be built in parallel.
   available". The back button and diagnostics frame both branches.
 - `LivestreamHlsContent`: the video from the builder (a "could not be played" card without one),
   a spinner while `hlsPlaybackState` is null/loading/buffering/seeking, a play icon while paused,
-  tap to pause and resume (`Call.setHlsPlaybackPaused`; resume jumps to live), a failure card
+  tap to pause and resume (`Call.setHlsPlaybackPaused`; resume jumps to live;
+  `LivestreamHlsOptions.enablePausing: false` leaves only the resume), a failure card
   while `hlsPlaybackError` is set (the player's back button stays), and on web a "Tap to play"
   button calling `PlatformAudioController.resumeWebAudioPlayback()` while
   `isWebAudioPlaybackBlocked`. Without a builder it logs a warning.
