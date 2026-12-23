@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_core/stream_core.dart' show InFlightCache;
 import 'package:stream_video/stream_video.dart';
+import 'package:synchronized/synchronized.dart';
 
 import '../stream_video_push_provider.dart';
 import 'push_token_source.dart';
@@ -50,9 +51,13 @@ class PushDeviceRegistrar {
 
   final _logger = taggedLogger(tag: 'SV:PNRegistrar');
 
+  // Runs unregisters, and the start of registrations, in the order called.
+  final _lock = Lock();
+
   // Keyed by `isVoIP`: the provider's token, or the APNs one.
   final _subscriptions = <bool, StreamSubscription<String>>{};
   final _lastTokens = <bool, String>{};
+  final _registered = <bool, Completer<Result<None>>>{};
 
   final _registrations = InFlightCache<String, Result<None>>();
 
@@ -77,12 +82,15 @@ class PushDeviceRegistrar {
         return failureWithError('Cannot register device: unsupported platform');
       }
 
-      final results = await Future.wait([
-        if (_registersApnsToken)
-          _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
-        _follow(pushProvider.onTokenRefresh, pushProvider, isVoIP: true),
-      ]);
-      return _firstFailure(results);
+      // Holds the lock only to start, so an unregister never waits for a token.
+      final registrations = await _lock.synchronized(
+        () => [
+          if (_registersApnsToken)
+            _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
+          _follow(pushProvider.onTokenRefresh, pushProvider, isVoIP: true),
+        ],
+      );
+      return _firstFailure(await Future.wait(registrations));
     });
   }
 
@@ -92,12 +100,14 @@ class PushDeviceRegistrar {
     StreamVideoPushProvider pushProvider, {
     required bool isVoIP,
   }) {
-    final registered = Completer<Result<None>>();
+    // Shared with an earlier call still waiting for a token.
+    final registered = switch (_registered[isVoIP]) {
+      final pending? when !pending.isCompleted => pending,
+      _ => _registered[isVoIP] = Completer(),
+    };
     void complete(FutureOr<Result<None>> result) {
       if (!registered.isCompleted) registered.complete(result);
     }
-
-    final noToken = failureWithError<None>('No push token was issued');
 
     _subscriptions[isVoIP]?.cancel().ignore();
     _subscriptions[isVoIP] = tokens.listen(
@@ -112,7 +122,7 @@ class PushDeviceRegistrar {
       onDone: () {
         _subscriptions.remove(isVoIP);
         _lastTokens.remove(isVoIP);
-        complete(noToken);
+        complete(_noToken());
       },
     );
 
@@ -124,7 +134,7 @@ class PushDeviceRegistrar {
 
     return registered.future.timeout(
       nativeTokenReadTimeout,
-      onTimeout: () => registered.isCompleted ? registered.future : noToken,
+      onTimeout: () => registered.isCompleted ? registered.future : _noToken(),
     );
   }
 
@@ -138,25 +148,29 @@ class PushDeviceRegistrar {
     _tokens.add(token);
     return _registrations.run(
       token,
-      () => runCatchingResult(() async {
-        final preferences = await _preferences;
-        if (preferences.getString(tokenKey) == token) {
-          return const Result.success(none);
-        }
+      () async {
+        final result = await runCatchingResult(() async {
+          final preferences = await _preferences;
+          if (preferences.getString(tokenKey) == token) {
+            return const Result.success(none);
+          }
 
-        final result = await _client.createDevice(
-          id: token,
-          voipToken: isVoIP,
-          pushProvider: pushProvider.type,
-          pushProviderName: pushProvider.name,
-        );
+          final created = await _client.createDevice(
+            id: token,
+            voipToken: isVoIP,
+            pushProvider: pushProvider.type,
+            pushProviderName: pushProvider.name,
+          );
+
+          if (created.isSuccess) await preferences.setString(tokenKey, token);
+          return created;
+        });
 
         result.onFailure((error, _) {
           _logger.w(() => 'Registering the push token failed: $error');
         });
-        if (result.isSuccess) await preferences.setString(tokenKey, token);
         return result;
-      }),
+      },
     );
   }
 
@@ -164,39 +178,41 @@ class PushDeviceRegistrar {
   ///
   /// Fails if a token could not be unregistered; the next call retries it.
   Future<Result<None>> unregisterDevice() {
-    return runCatchingResult(() async {
-      _stopTokenRefreshes();
-      // A registration that lands after the delete would undo it.
-      await Future.wait([
-        for (final token in _tokens) ?_registrations.inFlight(token),
-      ]);
+    return _lock.synchronized(() => runCatchingResult(_unregisterDevice));
+  }
 
-      final preferences = await _preferences;
-      final tokens = {
-        ?await _readToken(_currentDeviceToken),
-        ?preferences.getString(userDeviceTokenVoIPKey),
-        ?preferences.getString(userDeviceTokenKey),
-        if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
-        ..._tokens,
-      };
+  Future<Result<None>> _unregisterDevice() async {
+    _stopTokenRefreshes();
+    // A registration that lands after the delete would undo it.
+    await Future.wait([
+      for (final token in _tokens) ?_registrations.inFlight(token),
+    ]);
 
-      final results = [for (final token in tokens) await _deleteDevice(token)];
-      await removeStoredTokens();
-      return _firstFailure(results);
-    });
+    final preferences = await _preferences;
+    _tokens.addAll([
+      ?await _readToken(_currentDeviceToken),
+      ?preferences.getString(userDeviceTokenVoIPKey),
+      ?preferences.getString(userDeviceTokenKey),
+      if (_registersApnsToken) ?await _readToken(_apnsTokenSource.token),
+    ]);
+
+    final results = [
+      for (final token in _tokens.toList()) await _deleteDevice(token),
+    ];
+    await removeStoredTokens();
+    return _firstFailure(results);
   }
 
   Future<Result<None>> _deleteDevice(String token) async {
     final result = await _client.deleteDevice(id: token);
     final alreadyDeleted = result.getErrorOrNull()?.apiStatusCode == 404;
-    if (result.isFailure && !alreadyDeleted) {
-      _tokens.add(token);
-      return result;
-    }
+    if (result.isFailure && !alreadyDeleted) return result;
 
     _tokens.remove(token);
     return const Result.success(none);
   }
+
+  Result<None> _noToken() => failureWithError('No push token was issued');
 
   Result<None> _firstFailure(List<Result<None>> results) {
     return results.firstWhere(
@@ -233,5 +249,9 @@ class PushDeviceRegistrar {
     }
     _subscriptions.clear();
     _lastTokens.clear();
+    for (final registered in _registered.values) {
+      if (!registered.isCompleted) registered.complete(_noToken());
+    }
+    _registered.clear();
   }
 }

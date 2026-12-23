@@ -676,6 +676,57 @@ void main() {
       expect(createdIds(), [_voipToken]);
     });
 
+    test('overlapping calls share a token issued after both', () {
+      fakeAsync((async) {
+        voipTokens.current = null;
+        final instance = registrar();
+        final results = <Result<None>>[];
+
+        instance.registerDevice().then(results.add);
+        async.flushMicrotasks();
+        instance.registerDevice().then(results.add);
+        async.flushMicrotasks();
+        voipTokens.refresh(_voipToken);
+        async.flushMicrotasks();
+
+        expect(results, hasLength(2));
+        expect(results.every((result) => result.isSuccess), isTrue);
+        expect(createdIds(), [_voipToken]);
+      });
+    });
+
+    test('waits for a running unregister', () async {
+      final deleted = Completer<Result<None>>();
+      when(
+        () => client.deleteDevice(id: any(named: 'id')),
+      ).thenAnswer((_) => deleted.future);
+      final instance = registrar(
+        storedValues: {PushDeviceRegistrar.userDeviceTokenVoIPKey: _voipToken},
+      );
+
+      instance.unregisterDevice();
+      await pumpEventQueue();
+      final registration = instance.registerDevice();
+      await pumpEventQueue();
+      deleted.complete(const Result.success(none));
+      final result = await registration;
+
+      expect(result.isSuccess, isTrue);
+      verifyInOrder([
+        () => client.deleteDevice(id: _voipToken),
+        () => client.createDevice(
+          id: _voipToken,
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      ]);
+      expect(
+        (await prefs()).getString(PushDeviceRegistrar.userDeviceTokenVoIPKey),
+        _voipToken,
+      );
+    });
+
     test('fails when unregistered before a token is issued', () {
       fakeAsync((async) {
         voipTokens.current = null;
@@ -684,7 +735,7 @@ void main() {
 
         instance.registerDevice().then((value) => result = value);
         instance.unregisterDevice();
-        async.elapse(nativeTokenReadTimeout);
+        async.flushMicrotasks();
 
         expect(result?.getErrorOrNull()?.message, 'No push token was issued');
       });
@@ -789,8 +840,8 @@ void main() {
       expect(deletedIds(), [
         _voipToken,
         'old-voip-token',
-        _voipToken,
         'old-voip-token',
+        _voipToken,
       ]);
     });
 
@@ -1052,6 +1103,25 @@ void main() {
       pending.fail(StateError('offline'));
 
       await expectLater(unregistered, completes);
+    });
+
+    test('the last of several overlapping calls wins', () async {
+      final instance = registrar();
+
+      instance.unregisterDevice();
+      instance.registerDevice();
+      await instance.unregisterDevice();
+      await pumpEventQueue();
+
+      verifyNever(
+        () => client.createDevice(
+          id: any(named: 'id'),
+          pushProvider: any(named: 'pushProvider'),
+          pushProviderName: any(named: 'pushProviderName'),
+          voipToken: any(named: 'voipToken'),
+        ),
+      );
+      expect((await prefs()).getKeys(), isEmpty);
     });
 
     test('a registration after it subscribes to the tokens again', () async {

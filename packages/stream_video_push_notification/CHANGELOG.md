@@ -61,6 +61,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
 - `unregisterDevice` no longer leaves the device registered when a registration was still running.
+- `registerDevice` called while `unregisterDevice` is running registers the device again once that is done.
 
 ## 1.8.0
 
