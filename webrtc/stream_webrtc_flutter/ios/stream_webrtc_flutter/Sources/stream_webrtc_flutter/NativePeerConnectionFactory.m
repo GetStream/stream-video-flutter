@@ -43,8 +43,15 @@
                                                      fallback:encoderFactory];
 #endif
 
+#if !STREAM_AUDIO_ONLY
+    RTCAudioDeviceModuleType admType = RTCAudioDeviceModuleTypeAudioEngine;
+#else
+    // With the audio engine, more of what the loudspeaker starts to play gets
+    // back into the microphone. An agent hears that as the person interrupting it.
+    RTCAudioDeviceModuleType admType = RTCAudioDeviceModuleTypePlatformDefault;
+#endif
     _factory = [[RTCPeerConnectionFactory alloc]
-        initWithAudioDeviceModuleType:RTCAudioDeviceModuleTypeAudioEngine
+        initWithAudioDeviceModuleType:admType
                 bypassVoiceProcessing:bypassVoiceProcessing
 #if !STREAM_AUDIO_ONLY
                        encoderFactory:simulcastFactory

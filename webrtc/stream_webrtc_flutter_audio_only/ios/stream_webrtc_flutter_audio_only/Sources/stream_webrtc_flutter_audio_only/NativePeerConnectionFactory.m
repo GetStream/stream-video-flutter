@@ -33,8 +33,11 @@
     // building a factory does not reconfigure the session on the main thread.
 
 
+    // With the audio engine, more of what the loudspeaker starts to play gets
+    // back into the microphone. An agent hears that as the person interrupting it.
+    RTCAudioDeviceModuleType admType = RTCAudioDeviceModuleTypePlatformDefault;
     _factory = [[RTCPeerConnectionFactory alloc]
-        initWithAudioDeviceModuleType:RTCAudioDeviceModuleTypeAudioEngine
+        initWithAudioDeviceModuleType:admType
                 bypassVoiceProcessing:bypassVoiceProcessing
                 audioProcessingModule:apm];
 
