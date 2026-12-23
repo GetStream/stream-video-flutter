@@ -1163,7 +1163,7 @@ class CallConnectionCoordinator {
             CallJoinTransportSfu(:final credentials) => _SfuJoin(credentials),
             CallJoinTransportHls(:final playback) => _HlsGrant(
               playback: playback,
-              callSessionId: success.data.metadata.session.id,
+              callSession: success.data.metadata.session,
             ),
           });
         },
@@ -1387,6 +1387,7 @@ class CallConnectionCoordinator {
       stateManager: _call._stateManager,
       playerFactory: _call._host.options.hlsPlayerFactory!,
       playlistUrl: grant.playback.playlistUrl,
+      sessionEndedAt: grant.callSession.endedAt,
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
@@ -1419,6 +1420,19 @@ class CallConnectionCoordinator {
     return const JoinSucceeded();
   }
 
+  /// Catches an HLS viewer up with [metadata], the call as the coordinator
+  /// returned it once its socket connected again. Without an SFU session,
+  /// nothing else tells the viewer about events missed while the socket was
+  /// down.
+  void onRewatched(CallMetadata metadata) {
+    final hls = _hls;
+    if (hls == null) return;
+
+    _call._logger.d(() => '[onRewatched] catching up the HLS playback');
+    _call._stateManager.callMetadataChanged(metadata);
+    hls.endIfEnded(metadata);
+  }
+
   /// Creates the `hls_stats` reporter of each player, or null when the call
   /// sends no HLS stats.
   HlsStatsReporterFactory? _hlsStatsReporterFactory(_HlsGrant grant) {
@@ -1438,7 +1452,7 @@ class CallConnectionCoordinator {
       ),
       statsOptions: statsOptions,
       statsToken: grant.playback.statsToken,
-      callSessionId: grant.callSessionId,
+      callSessionId: grant.callSession.id,
       unifiedSessionId: unifiedSessionId,
       client: (
         sdk: streamSdkName,
@@ -3113,8 +3127,8 @@ final class _SfuJoin extends _CoordinatorJoinResult {
 /// The HLS playback the coordinator granted at join, with the call session
 /// it was granted in.
 final class _HlsGrant extends _CoordinatorJoinResult {
-  const _HlsGrant({required this.playback, required this.callSessionId});
+  const _HlsGrant({required this.playback, required this.callSession});
 
   final PlaybackResponse playback;
-  final String callSessionId;
+  final CallSessionData callSession;
 }

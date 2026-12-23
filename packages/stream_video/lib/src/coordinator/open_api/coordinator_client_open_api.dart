@@ -799,7 +799,17 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
         ),
       );
 
-      _logger.v(() => '[joinCall] completed: $result');
+      // Not the whole answer: it holds the SFU token, the HLS stats token and
+      // the playlist URL, which may carry a signature.
+      _logger.v(
+        () => result.fold(
+          onSuccess: (data) =>
+              '[joinCall] completed: created: ${data.created}'
+              ', duration: ${data.duration}'
+              ', playback: ${data.playback?.type}',
+          onFailure: (error, _) => '[joinCall] failed: $error',
+        ),
+      );
 
       return result.fold<Result<CoordinatorJoined>>(
         onSuccess: (data) => Result.success(

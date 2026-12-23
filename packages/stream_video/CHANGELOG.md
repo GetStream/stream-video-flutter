@@ -49,7 +49,7 @@
 - Anonymous users can carry a token, for call-restricted access such as closed livestreams.
 - `Call.setVideoFilter` and `Call.setAudioFilter` filter the camera and microphone before they are sent; `AudioProcessor.toFilter` runs an audio processor as one.
 - End-to-end encryption on the web, in browsers with encoded transforms.
-- HLS playback for livestream viewers, on Android, iOS, macOS and the web: with `Call.join(enableHlsPlayback: true)` and a `StreamVideoOptions.hlsPlayerFactory` from `stream_video_hls`, the backend can send a viewer to HLS. `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError` report it, and `Call.setHlsPlaybackPaused` and `retryHlsPlayback` control it.
+- HLS playback for livestream viewers, on Android, iOS, macOS and the web: with `Call.join(enableHlsPlayback: true)` and a `StreamVideoOptions.hlsPlayerFactory` from `stream_video_hls`, the backend can send a viewer to HLS. `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError` report it, and `Call.setHlsPlaybackPaused` and `retryHlsPlayback` control it. After the coordinator WebSocket reconnects, playback follows a call that ended, went back to backstage or restarted its broadcast in the meantime.
 - `DisconnectReason.left`, `LeaveInitiator` and an `initiator` on `Call.end` and `Call.reject` say who made a call leave or end and why.
 - `DisconnectReasonUnsupportedNetwork` and `CallPreferences.maxIceFailuresWithoutConnect`, for networks that cannot carry WebRTC.
 - `CallState.isAudioInterrupted` and `AudioInterruptionReaction`: a call can mute the microphone while a phone call, alarm or another app interrupts its audio.

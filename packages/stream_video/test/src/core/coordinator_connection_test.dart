@@ -5,6 +5,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/core/connection_state.dart';
 import 'package:stream_video/stream_video.dart';
 
+import '../../test_helpers.dart';
+import '../call/fixtures/data.dart';
 import '../fixtures/stream_video_fixture.dart';
 
 class _MockPushNotificationManager extends Mock
@@ -451,5 +453,49 @@ void main() {
         watch: true,
       ),
     ).called(1);
+  });
+
+  test('the watched calls take the state the re-watch returns', () async {
+    final metadata = SampleCallData.defaultCallMetadata;
+    when(
+      () => fixture.client.queryCalls(
+        filterConditions: any(named: 'filterConditions'),
+        next: any(named: 'next'),
+        prev: any(named: 'prev'),
+        sorts: any(named: 'sorts'),
+        limit: any(named: 'limit'),
+        watch: any(named: 'watch'),
+      ),
+    ).thenAnswer(
+      (_) async => Result.success(
+        QueriedCalls(
+          calls: [QueriedCall(call: metadata, members: const [])],
+        ),
+      ),
+    );
+    await fixture.streamVideo.connect();
+    MockCall watch(StreamCallCid cid) {
+      final call = MockCall();
+      when(() => call.callCid).thenReturn(cid);
+      when(call.dispose).thenAnswer((_) async {});
+      fixture.streamVideo.state.setWatchedCall(call);
+      return call;
+    }
+
+    final returned = watch(metadata.cid);
+    final sameCall = watch(metadata.cid);
+    final missing = watch(StreamCallCid(cid: 'livestream:not-returned'));
+
+    fixture.events.emit(
+      const CoordinatorConnectedEvent(
+        userId: 'test-user',
+        connectionId: 'connection-id',
+      ),
+    );
+    await pumpEventQueue();
+
+    verify(() => returned.onRewatched(metadata)).called(1);
+    verify(() => sameCall.onRewatched(metadata)).called(1);
+    verifyNever(() => missing.onRewatched(metadata));
   });
 }
