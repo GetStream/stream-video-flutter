@@ -18,19 +18,30 @@ typedef LivestreamHlsVideoBuilder =
 @immutable
 class LivestreamHlsOptions {
   /// Creates HLS options that show the stream with [videoBuilder].
-  const LivestreamHlsOptions({required this.videoBuilder});
+  const LivestreamHlsOptions({
+    required this.videoBuilder,
+    this.enablePausing = true,
+  });
 
   /// Builds the video while the call plays the livestream over HLS, such as
   /// `StreamHlsVideoRenderer.builder` from the `stream_video_hls` package.
   final LivestreamHlsVideoBuilder videoBuilder;
 
+  /// Whether the viewer can pause the stream by tapping the video.
+  ///
+  /// When false, a tap still resumes a stream that is paused, such as one the
+  /// system paused when headphones were unplugged. Defaults to true.
+  final bool enablePausing;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is LivestreamHlsOptions && other.videoBuilder == videoBuilder;
+      other is LivestreamHlsOptions &&
+          other.videoBuilder == videoBuilder &&
+          other.enablePausing == enablePausing;
 
   @override
-  int get hashCode => videoBuilder.hashCode;
+  int get hashCode => Object.hash(videoBuilder, enablePausing);
 }
 
 /// What a [LivestreamHlsVideoBuilder] builds the HLS video of.
@@ -59,7 +70,8 @@ final class LivestreamHlsVideoProperties {
 /// a spinner while it loads, a play icon while it is paused, and a message
 /// when it ended or failed.
 ///
-/// Tapping the video pauses and resumes it; resuming jumps to the live edge.
+/// Tapping the video pauses it, unless [LivestreamHlsOptions.enablePausing] is
+/// false, and resumes it; resuming jumps to the live edge.
 class LivestreamHlsContent extends StatefulWidget {
   /// Creates the HLS content of [call].
   const LivestreamHlsContent({
@@ -141,7 +153,9 @@ class _LivestreamHlsContentState extends State<LivestreamHlsContent> {
       builder: (context, overlay) {
         final paused = overlay == _HlsOverlay.paused;
         final canToggle = switch (overlay) {
-          _HlsOverlay.none || _HlsOverlay.waiting || _HlsOverlay.paused => true,
+          _HlsOverlay.none || _HlsOverlay.waiting => widget.hls.enablePausing,
+          // The system can pause the stream too, so a tap always resumes it.
+          _HlsOverlay.paused => true,
           _HlsOverlay.ended || _HlsOverlay.failed => false,
         };
 

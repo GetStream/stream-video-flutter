@@ -2,7 +2,7 @@
 
 ### ✅ Added
 
-- Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`.
+- Added HLS playback to the livestream UI, through `LivestreamHlsOptions` as `LivestreamPlayer.hls` and `LivestreamContent.hls`, and `LivestreamHlsContent`. Tapping the HLS video pauses and resumes it; `LivestreamHlsOptions.enablePausing: false` turns pausing off.
 - On HLS, the livestream UI's picture-in-picture window shows the HLS video.
 - Added `copyWith` to `PictureInPictureConfiguration` and `AndroidPictureInPictureConfiguration`.
 - Added `livestreamPlaybackFailed`, `livestreamRetry` and `livestreamPlay` to the localizations, in English and Dutch.

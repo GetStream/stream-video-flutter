@@ -46,7 +46,7 @@ typedef HlsStatsClient = ({
 /// player starts loading, `stats` every interval, and `ended`.
 ///
 /// `started` and `ended` are retried after 1, 2 and 4 s on a network error,
-/// 408, 429 or 5xx. A 400, 403 or 404 stops the reports. Events a
+/// a timeout, 408, 429 or 5xx. A 400, 403 or 404 stops the reports. Events a
 /// report fails to deliver go back in the buffer when the failure is
 /// retryable.
 @internal
@@ -132,6 +132,11 @@ class HlsStatsReporter {
   /// How long the final read may take before `ended` uses the last metrics
   /// read instead, so a stuck player holds up its release only briefly.
   static const finalMetricsTimeout = Duration(milliseconds: 500);
+
+  /// How long a report may take before it counts as failed. Reports go out one
+  /// at a time, so one stuck on a bad connection would hold up all later ones,
+  /// `ended` included.
+  static const sendTimeout = Duration(seconds: 5);
 
   static const retryDelays = [
     Duration(seconds: 1),
@@ -297,7 +302,7 @@ class HlsStatsReporter {
       if (_isRefused) return;
 
       final events = _tracer.take();
-      final result = await _sendRequest(
+      final result = await _sendWithTimeout(
         ReportHLSStatsRequest(
           statsToken: _request.statsToken,
           callSessionId: _request.callSessionId,
@@ -328,6 +333,15 @@ class HlsStatsReporter {
       await Future<void>.delayed(retryDelays[attempt]);
     }
   }
+
+  /// Sends [request], as a failure when no answer comes within [sendTimeout].
+  Future<Result<None>> _sendWithTimeout(ReportHLSStatsRequest request) =>
+      _sendRequest(request).timeout(
+        sendTimeout,
+        onTimeout: () => Result.failure(
+          VideoError(message: 'no answer within ${sendTimeout.inSeconds} s'),
+        ),
+      );
 
   /// Handles a report the backend refused: a permanent refusal stops the
   /// reports, and a failure worth retrying puts [events] back for the next
