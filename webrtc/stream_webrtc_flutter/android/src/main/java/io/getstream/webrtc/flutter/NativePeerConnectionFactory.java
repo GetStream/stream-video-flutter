@@ -104,9 +104,11 @@ public class NativePeerConnectionFactory {
     public final RecordSamplesReadyCallbackAdapter recordSamplesAdapter;
     @NonNull
     public final PlaybackSamplesReadyCallbackAdapter playbackSamplesAdapter;
-    @NonNull
+    /** Null in the audio-only build. */
+    @Nullable
     public final CustomVideoEncoderFactory videoEncoderFactory;
-    @NonNull
+    /** Null in the audio-only build. */
+    @Nullable
     public final CustomVideoDecoderFactory videoDecoderFactory;
     public final boolean bypassVoiceProcessing;
     @Nullable
@@ -136,8 +138,8 @@ public class NativePeerConnectionFactory {
             @NonNull GetUserMediaImpl getUserMediaImpl,
             @NonNull RecordSamplesReadyCallbackAdapter recordSamplesAdapter,
             @NonNull PlaybackSamplesReadyCallbackAdapter playbackSamplesAdapter,
-            @NonNull CustomVideoEncoderFactory videoEncoderFactory,
-            @NonNull CustomVideoDecoderFactory videoDecoderFactory,
+            @Nullable CustomVideoEncoderFactory videoEncoderFactory,
+            @Nullable CustomVideoDecoderFactory videoDecoderFactory,
             boolean bypassVoiceProcessing,
             @Nullable ConstraintsMap audioConfigSnapshot,
             @Nullable Integer audioSampleRate,
@@ -338,15 +340,19 @@ public class NativePeerConnectionFactory {
 
         getUserMediaImpl.audioDeviceModule = adm;
 
-        EglBase.Context eglContext = EglUtils.getRootEglBaseContext();
+        CustomVideoEncoderFactory videoEncoderFactory = null;
+        CustomVideoDecoderFactory videoDecoderFactory = null;
 
-        CustomVideoEncoderFactory videoEncoderFactory =
-                new CustomVideoEncoderFactory(eglContext, true, true);
-        CustomVideoDecoderFactory videoDecoderFactory =
-                new CustomVideoDecoderFactory(eglContext);
+        // The audio-only WebRTC has no video codecs, and needs no EGL context.
+        if (!BuildConfig.STREAM_AUDIO_ONLY) {
+            EglBase.Context eglContext = EglUtils.getRootEglBaseContext();
 
-        videoDecoderFactory.setForceSWCodec(ctx.forceSWCodec);
-        videoDecoderFactory.setForceSWCodecList(ctx.forceSWCodecList);
+            videoEncoderFactory = new CustomVideoEncoderFactory(eglContext, true, true);
+            videoDecoderFactory = new CustomVideoDecoderFactory(eglContext);
+
+            videoDecoderFactory.setForceSWCodec(ctx.forceSWCodec);
+            videoDecoderFactory.setForceSWCodecList(ctx.forceSWCodecList);
+        }
 
         // TODO: Disabled software encoding for now, only using software decoding. See FLU-120
         // videoEncoderFactory.setForceSWCodec(forceSWCodec);

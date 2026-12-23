@@ -1,7 +1,9 @@
 #import "include/stream_webrtc_flutter/FlutterRTCPeerConnection.h"
 #import <objc/runtime.h>
 #import <StreamWebRTC/StreamWebRTC.h>
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/FlutterRTCDataChannel.h"
+#endif
 #import "include/stream_webrtc_flutter/FlutterWebRTCPlugin.h"
 #import "include/stream_webrtc_flutter/NativePeerConnectionFactory.h"
 
@@ -46,6 +48,7 @@
                            OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+#if !STREAM_AUDIO_ONLY
 - (NSMutableDictionary<NSString*, RTCDataChannel*>*)dataChannels {
   return objc_getAssociatedObject(self, _cmd);
 }
@@ -54,6 +57,7 @@
   objc_setAssociatedObject(self, @selector(dataChannels), dataChannels,
                            OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
+#endif
 
 - (NSMutableDictionary<NSString*, RTCMediaStream*>*)remoteStreams {
   return objc_getAssociatedObject(self, _cmd);
@@ -248,6 +252,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
   [peerConnection.remoteStreams removeAllObjects];
   [peerConnection.remoteTracks removeAllObjects];
 
+#if !STREAM_AUDIO_ONLY
   // Clean up peerConnection's dataChannels.
   NSMutableDictionary<NSString*, RTCDataChannel*>* dataChannels = peerConnection.dataChannels;
   for (NSString* dataChannelId in dataChannels) {
@@ -256,6 +261,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
     // RTCPeerConnection and the latter will close the former.
   }
   [dataChannels removeAllObjects];
+#endif
 }
 
 - (void)peerConnectionGetStatsForTrackId:(nonnull NSString*)trackID
@@ -472,7 +478,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
 
 - (void)peerConnection:(RTCPeerConnection*)peerConnection
            mediaStream:(RTCMediaStream*)stream
-           didAddTrack:(RTCVideoTrack*)track {
+           didAddTrack:(RTCMediaStreamTrack*)track {
   peerConnection.remoteTracks[track.trackId] = track;
   NSString* streamId = stream.streamId;
   peerConnection.remoteStreams[streamId] = stream;
@@ -509,7 +515,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
 
 - (void)peerConnection:(RTCPeerConnection*)peerConnection
            mediaStream:(RTCMediaStream*)stream
-        didRemoveTrack:(RTCVideoTrack*)track {
+        didRemoveTrack:(RTCMediaStreamTrack*)track {
   [peerConnection.remoteTracks removeObjectForKey:track.trackId];
   [self.pausedTrackVolumes removeObjectForKey:track.trackId];
   [self.trackVolumeCache removeObjectForKey:track.trackId];
@@ -536,7 +542,9 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
   NSMutableArray* audioTracks = [NSMutableArray array];
   NSMutableArray* videoTracks = [NSMutableArray array];
   NSArray<RTCAudioTrack*>* streamAudioTracks = stream.audioTracks;
+#if !STREAM_AUDIO_ONLY
   NSArray<RTCVideoTrack*>* streamVideoTracks = stream.videoTracks;
+#endif
 
   for (RTCAudioTrack* track in streamAudioTracks) {
     [audioTracks addObject:@{
@@ -549,6 +557,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
     }];
   }
 
+#if !STREAM_AUDIO_ONLY
   for (RTCVideoTrack* track in streamVideoTracks) {
     [videoTracks addObject:@{
       @"id" : track.trackId,
@@ -559,6 +568,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
       @"readyState" : @"live"
     }];
   }
+#endif
 
   NSString* streamId = stream.streamId;
 
@@ -575,9 +585,11 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
         track.source.volume = 0.0;
       }
     }
+#if !STREAM_AUDIO_ONLY
     for (RTCVideoTrack* track in streamVideoTracks) {
       peerConnection.remoteTracks[track.trackId] = track;
     }
+#endif
     peerConnection.remoteStreams[streamId] = stream;
 
     if (streamAudioTracks.count > 0) {
@@ -599,7 +611,9 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
 - (void)peerConnection:(RTCPeerConnection*)peerConnection didRemoveStream:(RTCMediaStream*)stream {
   NSString* streamId = stream.streamId;
   NSArray<RTCAudioTrack*>* streamAudioTracks = stream.audioTracks;
+#if !STREAM_AUDIO_ONLY
   NSArray<RTCVideoTrack*>* streamVideoTracks = stream.videoTracks;
+#endif
 
   // The track bookkeeping is owned by main; see peerConnection:didAddReceiver:.
   dispatch_async(dispatch_get_main_queue(), ^{
@@ -610,9 +624,11 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
             streamId);
     }
 
+#if !STREAM_AUDIO_ONLY
     for (RTCVideoTrack* track in streamVideoTracks) {
       [peerConnection.remoteTracks removeObjectForKey:track.trackId];
     }
+#endif
     for (RTCAudioTrack* track in streamAudioTracks) {
       [peerConnection.remoteTracks removeObjectForKey:track.trackId];
       [self.pausedTrackVolumes removeObjectForKey:track.trackId];
@@ -674,6 +690,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
   }
 }
 
+#if !STREAM_AUDIO_ONLY
 - (void)peerConnection:(RTCPeerConnection*)peerConnection
     didOpenDataChannel:(RTCDataChannel*)dataChannel {
   if (-1 == dataChannel.channelId) {
@@ -709,6 +726,7 @@ void FlutterRTCRunOnOperationQueue(RTCPeerConnection* peerConnection, dispatch_b
     }
   });
 }
+#endif
 
 /** Called any time the PeerConnectionState changes. */
 - (void)peerConnection:(RTCPeerConnection*)peerConnection
