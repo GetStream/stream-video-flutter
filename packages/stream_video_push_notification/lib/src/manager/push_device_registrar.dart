@@ -52,7 +52,7 @@ class PushDeviceRegistrar {
   final _logger = taggedLogger(tag: 'SV:PNRegistrar');
 
   // Runs unregisters, and the start of registrations, in the order called.
-  final _lock = Lock();
+  final _registrationLock = Lock();
 
   // Keyed by `isVoIP`: the provider's token, or the APNs one.
   final _subscriptions = <bool, StreamSubscription<String>>{};
@@ -83,7 +83,7 @@ class PushDeviceRegistrar {
       }
 
       // Holds the lock only to start, so an unregister never waits for a token.
-      final registrations = await _lock.synchronized(
+      final registrations = await _registrationLock.synchronized(
         () => [
           if (_registersApnsToken)
             _follow(_apnsTokenSource.tokens, pushProvider, isVoIP: false),
@@ -178,7 +178,9 @@ class PushDeviceRegistrar {
   ///
   /// Fails if a token could not be unregistered; the next call retries it.
   Future<Result<None>> unregisterDevice() {
-    return _lock.synchronized(() => runCatchingResult(_unregisterDevice));
+    return _registrationLock.synchronized(
+      () => runCatchingResult(_unregisterDevice),
+    );
   }
 
   Future<Result<None>> _unregisterDevice() async {
