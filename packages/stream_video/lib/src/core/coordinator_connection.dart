@@ -187,8 +187,10 @@ class CoordinatorConnection {
     if (manager == null) return;
 
     final result = await runCatchingResult(manager.registerDevice);
-    result.onFailure((error, _) {
-      _logger.w(() => '[connect] registering the push device failed: $error');
+    result.onFailure((error, stk) {
+      _logger.w(
+        () => '[connect] registering the push device failed: $error\n$stk',
+      );
     });
   }
 
@@ -257,9 +259,9 @@ class CoordinatorConnection {
     if (manager == null) return const Result.success(none);
 
     final result = await runCatchingResult(manager.unregisterDevice);
-    result.onFailure((error, _) {
+    result.onFailure((error, stk) {
       _logger.w(
-        () => '[disconnect] unregistering the push device failed: $error',
+        () => '[disconnect] unregistering the push device failed: $error\n$stk',
       );
     });
     return result;
