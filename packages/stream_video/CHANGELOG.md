@@ -1,309 +1,99 @@
 ## Upcoming (major)
 
+`stream_video` 2.0.0 is a pure-Dart package: it no longer depends on Flutter or on the WebRTC plugin, and reaches both through interfaces that `stream_video_flutter` registers. Users, tokens, `Result` and the state emitters come from `stream_core`, ringing and push were redesigned around `StreamVideo.ringing`, and a `Call` has stricter leave, end and reconnect rules. Run `dart fix --apply` first; it migrates most renames. The migration guide has the details.
+
 ### ⚠️ Breaking
 
-- `stream_video` no longer depends on Flutter; Flutter apps use `stream_video_flutter`, which now depends on the device plugins instead.
-- `stream_video` reads the app lifecycle, screen size, battery, thermal state, device info and connectivity changes through `StreamVideoPlatform`, which `stream_video_flutter` registers; without it they are unknown.
-- `stream_video` no longer depends on `stream_webrtc_flutter`; off the web, it needs the `WebRtcEngine` that `stream_video_flutter` registers, which a test sets as `WebRtcEngine.instance`.
-- `androidWebRTCVersion`, `iosWebRTCVersion`, `macOsWebRTCVersion`, `linuxWebRTCVersion` and `windowsWebRTCVersion` moved to `stream_video_flutter`.
-- `AudioRouteChangeReason` comes from `stream_webrtc_interface`; `stream_video` still exports it.
-- `RtcMediaDevice.iOSExternalPorts` and `RtcMediaDevice.androidExternalAudioDeviceType` are removed; `RtcMediaDevice.isExternal` asks the WebRTC engine.
-- The unused `InterruptionEvent`, `InterruptionBeginEvent` and `InterruptionEndEvent` are removed, and `NativeWebRtcEvent` is sealed.
-- `Call.ensureNativeFactory`, `RtcLocalTrack` and `MediaDevices.getMedia` take and return the `PeerConnectionFactory` contract instead of `NativePeerConnectionFactory`.
-- `EncryptionManager.create` throws `UnsupportedError` on web instead of returning a manager whose operations throw.
-- `AudioProcessor` moved to `stream_webrtc_interface`, still exported here, and its methods throw instead of returning a `Result`.
-- `AudioProcessor` is an `abstract base class`; extend it instead of implementing it.
-- `VideoModerationConfig.applyBlur` and `Call.setModerationBlurEffectHandlers` are removed; pass the blur to `VideoModerationConfig.blur(filter:)`, such as `FullFrameBlurFilter` from `stream_video_filters`.
-- `VideoModerationConfig` is a `final class`.
-- The app-wide audio members of `RtcMediaDeviceNotifier` moved to `PlatformAudioController.instance`: `nativeWebRtcEventsStream`, `speechActivityStream`, `triggeriOSAudioRouteSelectionUI`, `isAudioPlayoutPauseSupported`, `isAudioPlayoutPaused`, `audioPlayoutPausedChanges`, `pauseAudioPlayout`, `resumeAudioPlayout`, `resumeWebAudioPlayback`, `regainAndroidAudioFocus` and `reinitializeAudioConfiguration`.
-- `PlatformAudioController` is `@sealed`, so a test mock that implements it gets a `subtype_of_sealed_class` warning; add `// ignore: subtype_of_sealed_class` to it.
-- `PlatformAudioController.nativePauseAudioPlayout` and `nativeResumeAudioPlayout` are removed; use `pauseAudioPlayout` and `resumeAudioPlayout`.
-- `ScreenSharingStoppedEvent` carries a `trackId` instead of a `data` map, and `ScreenSharingStartedEvent` has no `data`.
-- `CallState.participantCount` includes the anonymous participants before the call is joined too, as it already did once joined. `anonymousParticipantCount` says how many of them are anonymous.
-- `RtcMediaDeviceNotifier.handleCallInterruptionCallbacks` is removed: each call reports interruptions of its audio on `CallState.isAudioInterrupted` and reacts as `CallPreferences.audioInterruptionReaction` says, with `AudioInterruptionReaction.muteMicrophone` for what the documented callbacks did. The SDK enables the WebRTC plugin's interruption events, so don't call `platformEvents.enableInterruptionEvents` yourself. On Android an interruption is now only a loss of audio focus, so `READ_PHONE_STATE` is not needed.
-- `CallPreferences` has a new getter, `audioInterruptionReaction`. If your app implements `CallPreferences` directly, add it to your implementation.
-- `PushNotificationManager` has a new method, `setCallAudioOutputDeviceByCid`. A class that `implements` it has to add it; one that `extends` it inherits a no-op.
-- `PushNotificationManager` has a new getter, `systemManagedCallCids`. A class that `implements` it has to add it; one that `extends` it inherits one that reports no calls.
-- `PushNotificationManager` has a new getter, `systemAudioOutputs`. A class that `implements` it has to add it; one that `extends` it inherits one that reports none.
-- `PushNotificationManager` has four new methods that a call uses to tell the native call UI what happened: `onRingEnded` when its ring is over before the user answered it on this device, `onCallLeft` when a call this device joined or accepted is left, `onCallAccepted` when the user accepts it in the app, and `onCallAcceptFailed` when that accept fails. A class that `implements` it has to add them; one that `extends` it has to add `onRingEnded` and `onCallLeft`, and inherits an `onCallAccepted` and `onCallAcceptFailed` that do nothing.
-- `RingingEvent` has a new subtype, `ActionCallDismissed`, so an exhaustive `switch` over ringing events needs a case for it. `disposeAfterResolvingRinging` no longer disposes on `ActionCallTimeout`, which iOS sends when CallKit's ring times out and Android now sends when a ring times out natively, so the client's own ring timeout can still reject the call.
-- `PushNotificationManager` no longer declares `startOutgoingCall`, `muteCall`, `holdCall`, `endCall`, `endCallByCid`, `endAllCalls`, `setCallConnected` and `getDevicePushTokenVoIP`; call them on `StreamVideoPushNotificationManager`.
-- `PushNotificationManager.showIncomingCall` takes a `ringTimeout`, so a custom implementation has to add it. `handleRingingFlowNotifications` passes the call's `autoRejectTimeout`.
-- `ActionCallToggleGroup` is removed. It was never sent: CallKit is never offered a merge of calls, and refuses a merge it attempts anyway.
-- Test mocks that implement `StreamVideo` get a `subtype_of_sealed_class` warning, because `StreamVideo` implements the `@sealed` `CallHost`; add `// ignore: subtype_of_sealed_class` to them.
-- The deprecated `observeCoreCallKitEvents`, `observeCall*CallKitEvent` and `handleVoipPushNotification` methods are removed; use `observeCoreRingingEvents`, `observeCall*RingingEvent` and `handleRingingFlowNotifications` on `StreamVideo.ringing`.
-- `StreamVideo.create` no longer sets up logging; call `StreamVideo.configureLogging` for such a client.
-- `StreamVideoOptions.androidAudioConfiguration` is removed; pass `AudioConfigurationPolicy.custom` as `audioConfigurationPolicy` instead.
-- The no-op `precacheGenericSdps` parameter of `StreamVideo.create` is removed.
-- `StreamVideo`'s `failIfSingletonExists` is replaced by `onInstanceReplaced`, which is called with the client it replaces; that client is no longer disconnected.
-- `StreamTranscriptionSettings.language` is nullable and defaults to null, for a call that never set a language, which the backend transcribes as English. It used to read as `auto`. Sending null sets the call back to no language.
-- Joining a `Call` after it was left or ended fails with `CallLeftException`; a `Call` is single use.
-- `Call.setAudioBitrateProfile` is async and fails when the microphone could not be captured again with the new profile.
-- The lists emitted by `Call.closedCaptions` are unmodifiable; copy one before changing it.
-- `Call`'s action methods (members, permissions, moderation, recording, transcription, captions, broadcasting, mute, pin, go-live, reactions, custom events, feedback) are now extension methods on `CallActions`; they can't be stubbed or overridden, and a `show Call` import must also show `CallActions`.
-- The coordinator no longer delivers its own copy of each call event. `StreamVideo.events` now carries the same `StreamCall*Event` types that `Call.callEvents` does, instead of a `Coordinator*Event` that every `Call` then mapped again. Both hierarchies share the new `StreamVideoEvent` base. The old type names remain as deprecated aliases (see Deprecated). Reading an event, matching on its type, or listening with `events.on<…>()` still compiles, but constructing one does not: `StreamCall*Event` takes `callCid` positionally; `StreamCallCreatedEvent` and `StreamCallRingingEvent` take their fields directly rather than wrapped in `data`; `StreamCallAcceptedEvent` and `StreamCallRejectedEvent` have no `user` argument; and the events listed under Added now require the fields they gained.
-- `Call.callEvents` carries only that call's events. It used to also deliver the coordinator events of every other call the user was involved in.
-- `CoordinatorCallUserFeedbackSubmittedEvent.custom` (now `StreamCallUserFeedbackSubmittedEvent.custom`) is non-nullable. A feedback event without custom data carries an empty map rather than `null`.
-- `Call.updateViewportVisibility`, `Call.updateSubscription` and `Call.removeSubscription` are internal; report to `Call.viewportVisibility` instead.
-- `VisibilityChange` is removed.
-- `RetryConfig.callRejoinTimeout` is removed. It was deprecated and had no readers. Use `CallPreferences.networkAvailabilityTimeout`, which is what actually bounds waiting for the network.
-- Generated enum types are named for their values rather than the field they come from, and lose the `Enum` suffix: e.g. `AudioSettingsRequestDefaultDeviceEnum` is now `AudioDefaultDevice`, and the camera-facing, mode, language and codec enums are now `CameraFacing`, `FeatureActivationMode`, `TranscriptionLanguage` and `VideoCodec`. The `…Enum` names remain as deprecated aliases. `StreamAudioSettings.defaultDevice`, `StreamVideoSettings.cameraFacing`, `StreamNoiceCancellingSettings.mode` and `StreamIngressVideoLayer.codec` take the new types.
-- Generated enum types have no `fromJson`/`toJson`; build one with its constructor, e.g. `TranscriptionLanguage('en')`.
-- The generated `AutomodMode.aI` is renamed `AutomodMode.ai`.
-- The generated `ConnectedEvent` and `ConnectionErrorEvent` are removed.
-- The ingress source `fps` and audio `channels` are `int`s, so `StreamIngressSourceFps.toOpenDto()` and `IngressAudioChannels.toOpenDto()` return `int`; `IngressSourceRequestFpsEnum` and `IngressAudioEncodingOptionsRequestChannelsEnum` are deprecated aliases of `int`, so their constants are gone: pass the number, e.g. `30` rather than `IngressSourceRequestFpsEnum.n30`.
-- Constructing a `CallSettingsResponse` needs `lifecycle`, and an `OwnUserResponse` needs `blockedUserIds`.
-- `CallRecording.recordingType` and the recording events' `recordingType` are a `CallRecordingType` rather than a `String`; the `CallRecording*EventRecordingTypeEnum` aliases now point at it.
-- `custom` map fields now allow null values (`Map<String, Object?>`). Code that assumed non-null values may need null handling.
-- `Result`, `Success`, and `Failure` are now provided by `stream_core`. Several API changes follow:
-  - `Result.fold()` now takes `{onSuccess:, onFailure:}` parameters instead of `{success:, failure:}`. Use the new `foldResult()` extension method to keep the previous `{success: (Success<T>), failure: (Failure)}` style.
-  - `Result.error(String)` constructor has been removed. Use the top-level `failureWithError('...')` function instead.
-  - `Result.failureWithCause(String, Object, [StackTrace?])` is no longer a named constructor — use the top-level `failureWithError(..., cause: ...)` function instead.
-  - `Failure.error` is now typed as `Object` instead of `StreamVideoException`. Use the `.videoError` getter to obtain a typed `StreamVideoException`.
-- `StateEmitter`, `MutableStateEmitter`, `SharedEmitter`, and `MutableSharedEmitter` are now provided by `stream_core`. Several behavioural and API changes follow:
-  - `MutableStateEmitter` is **always seeded** — it requires an initial value and `.value` is always available. Use `.value` instead of `.valueOrNull` or `hasValue` checks.
-  - Equal consecutive values are **conflated** — setting the same value twice emits only once. Previously every assignment produced an event regardless of equality.
-  - `StateEmitter` and `SharedEmitter` now **implement `Stream` directly**. Use the emitter itself (e.g. `.listen()`, `.firstWhere()`) instead of `.asStream()` or `.valueStream`.
-  - `MutableStateEmitterImpl<T>` is now a typedef for `StateEmitterImpl<T>` from `stream_core`. Existing call sites continue to compile, but the concrete type has changed.
-  - `MutableSharedEmitterImpl<T>` is now a typedef for `MutableSharedEmitter<T>` from `stream_core`. Existing call sites continue to compile, but the concrete type has changed.
-  - `SharedEmitter.firstWhere` no longer accepts a `timeLimit` parameter — use `waitFor` with an optional `timeLimit`, or call `.firstWhere(...).timeout(...)`.
-- `CurrentPlatform` and `PlatformType` are now provided by `stream_core`:
-  - `CurrentPlatform.name` has been removed — use `CurrentPlatform.operatingSystem` instead.
-- `User`, `UserType`, `UserToken`, and `AuthType` are now provided by `stream_core`. Several API changes follow:
-  - `User` constructor signature changed: the `info` field is gone. Pass fields directly — `User(id: 'x', name: 'X', custom: {...})` — instead of wrapping them in `UserInfo`.
-  - `User.regular(userId:, extraData:, ...)` factory has been removed. Use the `User(id:, custom:, ...)` constructor directly.
-  - `User.anonymous({String userId})` no longer accepts a custom `userId`. The id is always `'!anon'`. Use `User.anonymous()`.
-  - `User.guest({required String userId, String? name, String? image})` signature changed to `User.guest(String userId, {String? name})` — `userId` is now a positional argument, `name` remains optional, and `image` is no longer settable via this constructor.
-  - `user.info` (the `UserInfo` wrapper) has been removed. Properties (`id`, `name`, `image`, `role`, `teams`) are now flat on `User`.
-  - `user.extraData` has been renamed to `user.custom`.
-  - `user.name` return type changed from `String?` to `String`. It now falls back to `user.id` when no name was provided, so null checks on `user.name` are no longer needed.
-  - `UserType.authenticated` has been renamed to `UserType.regular`.
-  - `UserToken.jwt(String rawValue)` named factory has been replaced by the default `UserToken(String rawValue)` constructor. Replace `UserToken.jwt('...')` with `UserToken('...')`.
-  - `UserToken` validation changed: the new constructor throws `ArgumentError` (always) instead of `assert` (debug-only) when the JWT is missing a `user_id` claim.
-- `TokenManager` and `TokenProvider` are now provided by `stream_core`. Several API and behavioural changes follow:
-  - `TokenProvider.from(token, loader)` has been removed, and `TokenProvider.static`/`TokenProvider.dynamic` no longer accept `onTokenUpdated` or an initial token — pass `userToken`, `tokenLoader`, and `onTokenUpdated` to `StreamVideo` instead, which builds the matching provider.
-  - A static token whose `user_id` claim does not match the connected user's id is now rejected locally with an `ArgumentError` on first use, instead of being rejected later by the server.
-  - `OnTokenUpdated` changed from `Future<void> Function(UserToken)` to `void Function(UserToken)` and is **no longer awaited**. Async callbacks still compile, but the SDK may start using a token before your callback has persisted it.
-  - `onTokenUpdated` for a static token now fires on first token use and after every refresh, instead of once at client construction.
-- A coordinator WebSocket connection whose token could not be loaded is now closed as an authentication failure instead of being retried indefinitely. A `tokenLoader` that throws on a reconnect therefore ends the connection — the error is reported on `CoordinatorDisconnectedEvent`/`CoordinatorDisconnected` — where before the socket kept retrying with nothing reported.
-- `StreamVideoExceptionWithCause.cause` now carries the `StreamApiException` for a failure the server answered, where it previously carried the parsed `StreamApiError` payload. Code matching on `cause is StreamApiError` still compiles but no longer matches, so this change is silent. Read the verdict through the accessors on `StreamVideoException` instead: `apiStatusCode`, `apiErrorCode`, `isUnrecoverable`, `retryAfter`, and `apiError` for the payload itself. They answer from either shape.
-- `StreamVideoExceptionWithCause.cause` is deprecated. Its runtime type is not part of this API - it is chosen by whatever mapped the failure — so matching on it compiles but can stop matching without warning, which is what happened to the change above. Read the failure through the accessors on `StreamVideoException` instead.
-- `StreamVideoException` (formerly `VideoError`) now implements `Exception` rather than `Error`. An `on Error catch` clause no longer matches it — these are runtime conditions to handle, not programming bugs. Catch `Exception`, or `StreamVideoException` directly.
-- `CallStatusReconnecting.attempt` now counts every attempt of a reconnect, fast and rejoin alike, starting at 1. It used to start at 0, stay there across fast attempts, and count only rejoins — reaching a different value twice within one rejoin.
-- `DisconnectReason` is `sealed` and its subclasses are `final`, so a `switch` over it must cover every subclass and an app cannot add, extend or implement one. `DisconnectReason.timeout()` / `DisconnectReasonTimeout` and `DisconnectReasonManuallyClosed` are removed; the SDK never reported either.
-- An SFU socket that the server closes for good, with no call-ended event before it, now disconnects the call with `DisconnectReasonFailure` rather than `DisconnectReasonEnded`: the connection failed, the call did not end. UI that reacts to `DisconnectReasonEnded` no longer runs for it. A call the backend ends still reports `DisconnectReasonEnded`, from the SFU's call-ended event that comes before the close.
-- A call this side leaves now disconnects with the new `DisconnectReasonLeft` rather than `DisconnectReasonCancelled` carrying the current user's id. `DisconnectReasonCancelled` now means only that the caller cancelled the ring. A `leave()` without a reason, and a reject whose request failed, both disconnect with `DisconnectReasonLeft`.
-- `DisconnectReasonEnded` now carries an `initiator` and a `message`, so detect an ended call with `is DisconnectReasonEnded` rather than `== DisconnectReason.ended()`. An end from elsewhere has `initiator` `LeaveInitiator.remoteEvent`; one this side made through `Call.end` carries that call's initiator and reason and is not equal to a bare `DisconnectReason.ended()`.
-- `Call.end` ends the call on the server before leaving it, and a server that refuses the end now leaves the call running. It used to leave this side whatever the server said. A user without the end-call permission, or any other refusal, gets the failure back and stays in the call, so an app that showed "End call" to such users and relied on it acting as a leave has to call `Call.leave` instead. An end the server never decides on, because the device is offline, the request times out after 10 seconds, or the server fails (5xx) or rate limits it (429), still leaves this side, now as `DisconnectReasonLeft`, and returns the failure. An end that succeeds also fails the join stages still in flight, as a leave does, and a second `end()` while one is in flight waits for it rather than asking the server again.
-- `Call.leave` callers in the SDK now pass a reason, and `Call.reject` and `Call.end` take a new optional `initiator`. A class that implements `Call` has to add the parameter, and a test that verifies `call.leave()` with no arguments against the SDK's widgets has to match `reason` too.
-- Enabling the microphone fails, and releases it, when the call has no audio publish option.
-- `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
-- `CallState.startedAt` no longer falls back to `liveStartedAt`.
-- `ifInvisibleBy` takes a `ParticipantPriority` — a priority for one participant, higher first — instead of a `Comparator`, so passing it a comparator no longer compiles. Pass the priority of the same name: `ifInvisibleBy(dominantSpeakerPriority)` where you passed `ifInvisibleBy(dominantSpeaker)`, and likewise `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority(type)`, `byParticipantSourcePriority(sources)`, `byVideoIngressSourcePriority()` and `byRolePriority(roles)`. A comparator of your own has to be rewritten as a priority. There is no `dart fix` for it: the error is a wrong argument type, which `dart fix` does not act on.
-- `CallJoinedData` is no longer exported.
-- `CoordinatorClient.joinCall` has new `enableHlsPlayback` and `unifiedSessionId` parameters, which implementations must add.
-- `CoordinatorClient` has a new method, `reportHlsStats`. A class that implements or extends it has to add it.
+- **Pure Dart.** `stream_video` no longer depends on Flutter or `stream_webrtc_flutter`. Flutter apps depend on `stream_video_flutter`, which registers the `WebRtcEngine` and `StreamVideoPlatform` this package needs. A test that creates calls has to set `WebRtcEngine.instance` itself.
+- **Exports.** The regenerated API models add names that `stream_chat_flutter` also exports, such as `MessageResponse`, `Command` and `QueryUsersResponse`. Hide the ones that clash.
+- **Users.** `User` comes from `stream_core`: `UserInfo` is no longer wrapped (`user.info` is gone, fields are flat), `extraData` is `custom`, `name` is non-null and falls back to the id, `User.regular` is removed, `User.guest` takes the id positionally, `User.anonymous` no longer takes a `userId`, and `UserType.authenticated` is `UserType.regular`.
+- **Tokens.** `UserToken.jwt(...)` is `UserToken(...)` and always validates the `user_id` claim. `TokenProvider.from` is removed: pass `userToken`, `tokenLoader` and `onTokenUpdated` to `StreamVideo`. `onTokenUpdated` is no longer awaited, and for a static token it runs on first use and after every refresh.
+- **Connection.** A coordinator connection whose token cannot be loaded, or whose token or API key the server refuses, is closed as an authentication failure instead of being retried forever. The error is on `CoordinatorDisconnectedEvent.apiError`.
+- **Results.** `Result`, `Success` and `Failure` come from `stream_core`. `fold` takes `onSuccess`/`onFailure` (`foldResult` keeps the old shape), `Result.error` and `Result.errorWithCause` are replaced by `failureWithError`, `whenOrElse`, `whenOrNull`, `foldOrElse` and `foldOrNull` are removed, and `Failure.error` is an `Object` (use `.videoError`).
+- **Errors.** `VideoError` is `StreamVideoException` and implements `Exception`, so `on Error catch` no longer matches it. A server failure's `cause` is a `StreamApiException`; read `apiStatusCode`, `apiErrorCode`, `isUnrecoverable`, `retryAfter` and `apiError` on the exception instead of matching on `cause`.
+- **Emitters.** `StateEmitter` and `SharedEmitter` come from `stream_core`: they are streams themselves (no `asStream()` or `valueStream`), a state emitter is always seeded, and equal consecutive values are emitted once. `SharedEmitter.firstWhere` has no `timeLimit`; use `waitFor`.
+- **Client.** `StreamVideo.create` no longer sets up logging (call `StreamVideo.configureLogging`). `failIfSingletonExists` is replaced by `onInstanceReplaced`, and the replaced client is no longer disconnected. `StreamVideoOptions.androidAudioConfiguration` is removed in favour of `AudioConfigurationPolicy.custom`, and `audioConfigurationPolicy` is non-nullable. The no-op `precacheGenericSdps` parameter of `StreamVideo.create` is removed.
+- **`CoordinatorClient`.** A class that implements it has to add `getCallRingState`, `reportHlsStats` and the `enableHlsPlayback` and `unifiedSessionId` parameters of `joinCall`. `CallJoinedData` is no longer exported.
+- **Events.** `StreamVideo.events` carries the same `StreamCall*Event` types as `Call.callEvents`; the `CoordinatorCall*Event` names are deprecated aliases. Reading and matching events still compiles, constructing one does not. `Call.callEvents` carries only that call's events, and no longer carries `StreamCallConnectedEvent` or `StreamCallDisconnectedEvent`, so a listener for them stops firing with only a deprecation warning; listen for `CoordinatorConnectedEvent` and `CoordinatorDisconnectedEvent` on `StreamVideo.events`.
+- **Ringing API.** The deprecated `observeCoreCallKitEvents`, `observeCall*CallKitEvent` and `handleVoipPushNotification` are removed; use `observeCoreRingingEvents`, `observeCall*RingingEvent` and `handleRingingFlowNotifications` on `StreamVideo.ringing`. `ActionCallToggleGroup` is removed, and `RingingEvent` gains `ActionCallDismissed`, which an exhaustive `switch` has to handle. `disposeAfterResolvingRinging` disposes on `ActionCallDismissed` and no longer on `ActionCallTimeout`.
+- **`PushNotificationManager`.** The interface is trimmed to what a call needs and gains callbacks and getters for the native call UI (`onRingEnded`, `onCallLeft`, `onCallAccepted`, `systemManagedCallCids` and related). `startOutgoingCall`, `endCall`, `endAllCalls` and the other commands are on `StreamVideoPushNotificationManager`. A custom implementation has to be updated.
+- **Single-use calls.** Joining a `Call` after it was left or ended fails with `CallLeftException`. Get a new `Call` to join again.
+- **Leaving.** A call this side leaves disconnects with `DisconnectReasonLeft`, not `DisconnectReasonCancelled`, which now only means the caller cancelled the ring. `DisconnectReason` is sealed; `DisconnectReasonTimeout` and `DisconnectReasonManuallyClosed` are removed.
+- **Ending.** `Call.end` ends the call on the server first, and when the server refuses, for example without the end-call permission, the call keeps running and the failure is returned. Call `Call.leave` where the old behaviour acted as a leave. Detect an ended call with `is DisconnectReasonEnded`, not `==`.
+- **Reconnects.** A call that cannot recover now gives up instead of retrying forever: after repeated rejoins or failed attempts, or with `DisconnectReasonUnsupportedNetwork` when ICE never connects. An SFU connection the server closes for good disconnects with `DisconnectReasonFailure`. `CallStatusReconnecting.attempt` counts every attempt from 1.
+- **Call actions.** `Call`'s action methods (members, permissions, moderation, recording, captions, reactions and others) are extension methods on `CallActions`. They cannot be stubbed or overridden, and a `show Call` import also has to show `CallActions`.
+- **Call API.** `setAudioBitrateProfile` is async and can fail. `updateViewportVisibility`, `updateSubscription` and `removeSubscription` are internal (report to `Call.viewportVisibility`), `VisibilityChange` is removed, and `Call.reject` and `end` take a new optional `initiator` that a class implementing `Call` has to add.
+- **Call state.** `CallState.startedAt` no longer falls back to `liveStartedAt`, `participantCount` includes anonymous participants before the join too, and `StreamTranscriptionSettings.language` is nullable. The lists from `Call.closedCaptions` are unmodifiable.
+- **`CallPreferences`.** A class that implements it has to add `audioInterruptionReaction` and `maxIceFailuresWithoutConnect`. `RetryConfig.callRejoinTimeout` is removed; use `CallPreferences.networkAvailabilityTimeout`.
+- **Audio.** The app-wide audio members of `RtcMediaDeviceNotifier` (playout pause and resume, the native event and speech activity streams, the iOS route picker, Android focus) moved to `PlatformAudioController.instance`, except `nativePauseAudioPlayout` and `nativeResumeAudioPlayout`, which are removed (use `pauseAudioPlayout` and `resumeAudioPlayout`). `InterruptionEvent`, `InterruptionBeginEvent` and `InterruptionEndEvent` are removed and `NativeWebRtcEvent` is sealed. `handleCallInterruptionCallbacks` is removed: use `CallState.isAudioInterrupted` and `CallPreferences.audioInterruptionReaction`.
+- **Audio processing and moderation.** `AudioProcessor` comes from `stream_webrtc_interface`, is an `abstract base class` (extend it) and throws instead of returning a `Result`. `VideoModerationConfig.applyBlur` and `Call.setModerationBlurEffectHandlers` are replaced by `VideoModerationConfig.blur(filter:)`, and `VideoModerationConfig` is a `final class`.
+- **Devices and tracks.** `RtcMediaDevice.iOSExternalPorts` and `androidExternalAudioDeviceType` are removed; use `isExternal`. `Call.ensureNativeFactory`, `RtcLocalTrack` and `MediaDevices.getMedia` use the `PeerConnectionFactory` contract. `ScreenSharingStoppedEvent` carries a `trackId` instead of a `data` map, `ScreenSharingStartedEvent` no longer has one, and `RtcLocalScreenShareTrackExt.compareScreenShareMode` is removed.
+- **Generated models.** The OpenAPI models are regenerated: enum types are named for their values and lose the `Enum` suffix (the old names are deprecated aliases) and have no `fromJson`/`toJson`, some constructors need new arguments, and `custom` maps allow null values. The ingress `fps` and audio `channels` are `int`s: `IngressSourceRequestFpsEnum` and `IngressAudioEncodingOptionsRequestChannelsEnum` alias `int`, so their constants are gone; pass the number (`30`, not `IngressSourceRequestFpsEnum.number30`).
+- **Sorting.** `ifInvisibleBy` takes a `ParticipantPriority` instead of a `Comparator`. Pass the priority of the same name, such as `ifInvisibleBy(dominantSpeakerPriority)`; `dart fix` cannot migrate it.
+- **Platform.** `CurrentPlatform` and `PlatformType` come from `stream_core`; `CurrentPlatform.name` is `operatingSystem`. The native WebRTC version constants moved to `stream_video_flutter`.
 
 ### ⚠️ Deprecated
 
-- The ringing methods on `StreamVideo` are deprecated; call them on `StreamVideo.ringing`, which has the same method names.
-- The `Call.connectOptions` setter is deprecated in favour of `Call.setConnectOptions`, which reports whether the options were applied; there is no `dart fix` for it, since a setter can't be rewritten into a method call.
-- `CoordinatorEvent` is renamed to `StreamVideoEvent`, `CoordinatorCallEvent` to `StreamCallEvent`, and every `CoordinatorCall*Event` / `CoordinatorIngress*Event` to its matching `StreamCall*Event` (for example `CoordinatorCallEndedEvent` → `StreamCallEndedEvent`, and `CoordinatorCallClosedCaptionEvent` → `StreamCallClosedCaptionsEvent`). The old names remain as deprecated typedefs; `dart fix --apply` renames them wherever a type is named, but not the arguments of a constructor call — `callCid` is now positional, and the other constructor changes are listed under Breaking — so code that builds one of these events has to be updated by hand. The connection events — `CoordinatorConnectedEvent`, `CoordinatorDisconnectedEvent`, `CoordinatorReconnectedEvent` and `CoordinatorHealthCheckEvent` — keep their names.
-- `StreamCallCreatedEvent.data` and `StreamCallRingingEvent.data` are deprecated; read `callCid`, `metadata` and `ringing` directly. There is no `dart fix` for them, since `event.data.callCid` can't be rewritten into `event.callCid`. `StreamCallAcceptedEvent.user` and `StreamCallRejectedEvent.user` are deprecated in favour of `acceptedBy` and `rejectedBy`, which `dart fix --apply` migrates.
-- `StreamCallConnectedEvent`, `StreamCallDisconnectedEvent`, `CoordinatorUnknownEvent` and `CoordinatorUnsupportedEvent` are deprecated; none of them is ever delivered. Listen for `CoordinatorConnectedEvent` and `CoordinatorDisconnectedEvent` on `StreamVideo.events` instead.
-- `StreamVideo.disposeAfterResolvingRinging` is deprecated in favour of `StreamVideoPushHandler.handleBackgroundMessage` from `stream_video_push_notification`. Use it to handle the whole background ringing lifecycle.
-- `VideoError` is renamed to `StreamVideoException`, and `VideoErrorWithCause` to `StreamVideoExceptionWithCause`. The old names remain as deprecated typedefs, so existing code still compiles; `dart fix --apply` migrates it.
-- `NoiseCancellationSettingsMode` and `NoiceCancellationSettingsMode` are deprecated aliases of `FeatureActivationMode`, which has the same three values; `dart fix --apply` renames them. `NoiseCancellationSettingsMode.autoOn` and a type annotation keep compiling. It is no longer an enum, though: `values`, `name`, `index` and `toOpenDto()` are gone, a `switch` over it needs a `default`, and `toString()` gives the API's `auto-on` rather than `autoOn`.
-- `DisconnectReason.callEnded()` is renamed to `DisconnectReason.nativeCallEnded()`, and `DisconnectReasonCallEnded` to `DisconnectReasonNativeCallEnded`. Only the system call UI (CallKit, Android Telecom) ending the call reports it; a backend end reports `DisconnectReasonEnded`. Its `toString()` changes from `CallEnded` to `NativeCallEnded`. The old names remain deprecated, and `dart fix --apply` migrates them.
-- `TranscriptionSettingsLanguage.toStartTranscriptionDto()` and `toStartClosedCaptionsDto()` are deprecated; they return the same value as `toOpenDto()`.
+- **Ringing.** The ringing methods on `StreamVideo` are deprecated; call them on `StreamVideo.ringing`. `disposeAfterResolvingRinging` is deprecated in favour of `StreamVideoPushHandler.handleBackgroundMessage` from `stream_video_push_notification`.
+- **Errors.** `VideoError` and `VideoErrorWithCause` are aliases of `StreamVideoException` and `StreamVideoExceptionWithCause`; `dart fix --apply` renames them. `StreamVideoExceptionWithCause.cause` is deprecated.
+- **Events.** `CoordinatorEvent`, `CoordinatorCallEvent` and every `CoordinatorCall*Event` are aliases of `StreamVideoEvent`, `StreamCallEvent` and `StreamCall*Event`; `dart fix --apply` renames them. `user` on the accepted and rejected events is `acceptedBy` and `rejectedBy`, and `data` on the created and ringing events is replaced by direct fields.
+- **Disconnect reasons.** `DisconnectReason.callEnded()` is `nativeCallEnded()`, reported only when the system call UI ends the call; `dart fix --apply` renames it.
+- **Settings enums.** `NoiseCancellationSettingsMode` is a deprecated alias of `FeatureActivationMode`, which is no longer an enum: `values`, `name` and `index` are gone and a `switch` needs a `default`. `dart fix --apply` renames it.
+- **Transcription settings.** `TranscriptionSettingsLanguage.toStartTranscriptionDto()` and `toStartClosedCaptionsDto()` return the same value as `toOpenDto()`; use that.
+- **`Call.connectOptions` setter.** Use `Call.setConnectOptions`, which reports whether the options were applied.
 
 ### ✅ Added
 
-- Added `CallSettings.extraOptions`, the client options of the call type, which a call hands to its audio processor through `AudioProcessor.configure` as it joins.
-- Added `StreamVideoPlatform`, `DeviceThermalStatus` and `PlatformEnvironment`, for the platform services `stream_video` cannot provide in plain Dart.
-- End-to-end encryption works on web, in browsers with encoded transforms.
-- `CallMetrics.subscriber.latency` holds the round-trip time of the connection this client subscribes on.
-- Added `AudioProcessor.toFilter`, a microphone filter the call runs after the app's own.
-- Added `Call.setVideoFilter` and `Call.setAudioFilter`, which filter the camera and microphone before they are sent, and keep the previous filter when a new one fails.
-- Added `VideoModerationConfig.copyWith`, whose nullable fields take a function so they can be cleared.
-- A moderation blur that cannot be applied turns the camera off.
-- `AudioConfigurationPolicy.toFactoryOptions` returns the settings a peer connection factory is built with under the policy.
-- Added `PushNotificationManager.systemManagedCallCids`, the calls whose audio focus the system manages, such as Android's Telecom; WebRTC leaves the focus of those calls alone.
-- Added `PushNotificationManager.systemAudioOutputs`, the outputs the system routes calls to, such as Android's Telecom; a joined call follows them.
-- `StreamVideoOptions.ringingAudioConfigurationPolicy`, the audio configuration policy of ringing calls, incoming and outgoing. It falls back to `audioConfigurationPolicy` when null, the default. A call's own policy, from `CallPreferences.audioConfigurationPolicy` or `Call.setAudioConfigurationPolicy`, still wins. With the push notification package on iOS, a call answered from the CallKit screen gets its audio settings from the start.
-- `StreamVideoOptions.resolvedRingingAudioConfigurationPolicy`, the policy a ringing call without one of its own uses: `ringingAudioConfigurationPolicy`, else `audioConfigurationPolicy`.
-- `Call.audioConfigurationPolicy`, the audio configuration policy in effect for the call.
-- `PushNotificationManager.setCallAudioOutputDeviceByCid`, which `Call.setAudioOutputDevice` calls once WebRTC uses the device, so a push manager can route the system call's audio there too. The output passed to `join` goes there when the join applies it; a rejoin or an SFU migration after that does not send it again.
-- `ActionCallDismissed` and `CallDismissReason`: the end of a call's ring that the SDK asked for, with why it ended (accepted in the app, cancelled by the caller, answered on another device, missed). Android only. `disposeAfterResolvingRinging` releases on it like on the other ring-ending events.
-- `ActionCallToggleHold.callCid`, the cid of the held call, which the push package sends on Android.
-- `CallState.isRingingWithVideo`: whether the ring the current user started asked the callees for video, the `video` argument of `Call.getOrCreate` or `Call.get` with `ringing: true`.
-- `AudioRouteChangedEvent.reason`, an `AudioRouteChangeReason` that says why an iOS audio route changed: iOS's `AVAudioSessionRouteChangeReason`, or `unknown` when the WebRTC plugin does not report it.
-- `CallData.fromJson`, which builds the call data of a ringing event or an active native call from the map the push plugins send.
-- `VideoLifecycleState`, the type of `ClientState.appLifecycleState`, is exported.
-- `StreamVideo.ready` completes once the client has started up: audio configured, environment collected and, with `autoConnect`, the connect attempted.
-- `StreamVideo.configureLogging` sets up the SDK's logging without a singleton client.
-- `StreamVideo.runWithoutMedia` builds a client that sets up no media, for handling a push in the background; its calls cannot be joined.
-- `NetworkMonitorSettings.build()` returns the `InternetConnection` the settings describe.
-- Added `DynascaleManager.incomingVideoSettingsStream`, which emits the incoming video settings as they change.
-- Added `Call.isAudioProcessorConfigured`.
-- Added `IncomingVideoQuality`, and `Call.incomingVideoQuality`, `incomingVideoQualityStream` and `setIncomingVideoQuality` to read and set it.
-- `Call.dispose()` leaves the call if needed and closes its streams.
-- `StreamCallRingingEvent.video`, `StreamCallBroadcastingStartedEvent.metadata`, and `recordingType` on `StreamCallRecordingStartedEvent`, `StreamCallRecordingStoppedEvent`, `StreamCallRecordingFailedEvent` and `StreamCallRecordingReadyEvent` — fields only the coordinator copy of these events used to carry.
-- Added `StreamPushPayload`, the wire contract for the push payloads Stream sends: the keys it sets, the `sender` that marks a payload as ours, and predicates for recognising a ringing or missed call push. `handleRingingFlowNotifications` reads payloads through it, so anything that has to recognise a Stream push before handing it over — a background handler deciding whether to build a client, or tracking which call is still ringing — can match on exactly what the SDK matches on instead of restating the format.
-- Added `ScreenShareConstraints.systemPickerSourceId`, the `sourceId` that makes macOS choose what to share with its system picker.
-- Added `Call.viewportVisibility`, which derives one visibility and one subscription size per track from every viewport reporting through a `ViewportHandle` of its own.
-- `CallReceivedData`, what `Call.get()` returns, is exported. Handling that result meant naming a type the package kept to itself.
-- Anonymous users can now carry a token: pass `userToken` with a `UserType.anonymous` user to send call-restricted tokens (e.g. for closed livestreams). The token's `user_id` claim must be `!anon`; an invalid token fails fast at client construction.
-- `StreamCallDisconnectedEvent`, `CoordinatorDisconnectedEvent`, and `CoordinatorDisconnected` now carry `apiError`, the error the server reported before closing the WebSocket. A refused token or a rejected API key arrives as an error frame rather than a close frame, so this is the only account of why such a connection was closed; `closeReason` falls back to the error's message when the closure itself carried none.
-- `Call.currentUser` is the user the call is being watched or joined by.
-- `sortParticipants` sorts a participant list the way the SDK's own layouts do: the criteria that hold whether or not a tile is being watched order everybody, while what a participant is owed for being off screen costs the screen a single tile — they trade places with the tile that has the least claim to one, and nothing else moves.
-- `byPriority` builds a participant comparator from a `ParticipantPriority`, and every sorting criterion now ships one: `dominantSpeakerPriority`, `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority`, `byParticipantSourcePriority`, `byVideoIngressSourcePriority` and `byRolePriority`. `0` is the priority of a participant already on screen: above it brings an off-screen participant into view, below it leaves them out.
-- The caller of a ringing call now polls the ring state when `call.accepted` or `call.rejected` does not arrive. The WebSocket does not redeliver them, and a caller that missed one kept ringing until its timeout, then rejected a call the callee was already in. After 9 seconds without a ring event, the ring state is read every 5 seconds until the ring settles or times out. Tune it, or turn it off, with `StreamVideoOptions.ringStatePolling`.
-- Added `RingingSnapshot`, which resolves a ringing flow for the caller as well as the callee. `CallMetadata.ringingStateFor` goes through it.
-- Added `RtcMediaDeviceNotifier.isAudioOutputSelectionSupported`, whether `Call.setAudioOutputDevice` can route audio on this platform, so a speaker picker can be hidden where it cannot.
-- Added `LeaveInitiator`, who or what made a call leave.
-- `DisconnectReason.left({initiator, message})` says who made a call leave and why; pass it to `Call.leave`. `Call.reject` takes an `initiator` too. A `leave()` without a reason reports `LeaveInitiator.unknown`; `StreamLeaveCallButton` reports `user`.
-- `Call.end` takes an `initiator`, and the call disconnects with a `DisconnectReasonEnded` that carries it and the `reason` given, so an end this side made can be told apart from one from elsewhere.
-- Added `DisconnectReasonUnsupportedNetwork`, the reason a call disconnects with when the network cannot carry WebRTC, so an app can tell the user their network blocks calls rather than that the connection dropped.
-- Added `CallPreferences.maxIceFailuresWithoutConnect`, how many reconnects for sessions in which ICE never connected end the call with `DisconnectReasonUnsupportedNetwork`. `DefaultCallPreferences` defaults it to 2. If your app implements `CallPreferences` directly, add the getter to your implementation.
-- Added `RetryConfig.rpcTimeout`, how long a coordinator request may wait to connect and then for its response (10 seconds by default).
-- Added `StreamCallStatsReportReadyEvent`, delivered when the stats report of a call session is ready. The `call.stats_report_ready` event used to be dropped as unknown.
-- Added `CallPermission.sendData` for the `send-data` capability, which used to be read as `CallPermission.unknown` with a warning.
-- Added `CallState.isAudioInterrupted`, whether the platform is interrupting the call's audio, such as for a phone call, an alarm or another app playing audio.
-- Added `CallPreferences.audioInterruptionReaction` and `AudioInterruptionReaction`, what a call does while its audio is interrupted: nothing (the default), or turn the microphone off and back on when the interruption ends, unless the app changed it meanwhile.
-- Added `StreamCallScreenShareFailedEvent` with a `ScreenShareFailureReason`, delivered on `Call.callEvents` when an iOS broadcast that started could not be shared.
-- Added `Call.liveDurationStream`, how long the call has been live.
-- Added HLS playback for livestream viewers: `Call.join(enableHlsPlayback: true)` with a `StreamVideoOptions.hlsPlayerFactory` lets the backend send the viewer to HLS, reported in `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError`.
-- Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
-- Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
-- HLS playback sends its playback stats to the backend.
-- HLS playback works on the web.
+- `StreamVideo.ringing`, the ringing API in one place, and `StreamPushPayload` for recognising a Stream push before handing it over.
+- `StreamVideo.runWithoutMedia`, a client for handling a push in the background, `StreamVideo.ready` and `StreamVideo.configureLogging`.
+- Anonymous users can carry a token, for call-restricted access such as closed livestreams.
+- `Call.setVideoFilter` and `Call.setAudioFilter` filter the camera and microphone before they are sent; `AudioProcessor.toFilter` runs an audio processor as one.
+- `CallSettings.extraOptions`, the call type's client options, which a call hands to its audio processor through `AudioProcessor.configure` as it joins.
+- End-to-end encryption on the web, in browsers with encoded transforms.
+- HLS playback for livestream viewers, on Android, iOS, macOS and the web: with `Call.join(enableHlsPlayback: true)` and a `StreamVideoOptions.hlsPlayerFactory` from `stream_video_hls`, the backend can send a viewer to HLS. `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError` report it, and `Call.setHlsPlaybackPaused` and `retryHlsPlayback` control it.
+- `DisconnectReason.left`, `LeaveInitiator` and an `initiator` on `Call.end` and `Call.reject` say who made a call leave or end and why.
+- `DisconnectReasonUnsupportedNetwork` and `CallPreferences.maxIceFailuresWithoutConnect`, for networks that cannot carry WebRTC.
+- `CallState.isAudioInterrupted` and `AudioInterruptionReaction`: a call can mute the microphone while a phone call, alarm or another app interrupts its audio.
+- `StreamVideoOptions.ringingAudioConfigurationPolicy` sets the audio policy of ringing calls, and `Call.audioConfigurationPolicy` reports the one in effect.
+- `IncomingVideoQuality`, with `Call.incomingVideoQuality` and `setIncomingVideoQuality`.
+- `Call.viewportVisibility` derives one visibility and subscription size per track from every place a participant is drawn.
+- `sortParticipants`, `byPriority` and a `…Priority` for every sorting criterion: participants on screen keep their place, and one who is off screen takes the tile with the least claim to it.
+- The caller of a ringing call polls the ring state when the accept or reject event does not arrive (`StreamVideoOptions.ringStatePolling`).
+- `Call.dispose()`, `Call.currentUser`, `Call.liveDurationStream`, `Call.isAudioProcessorConfigured` and `CallState.isRingingWithVideo`.
+- The connection states of `StreamVideo.state` (`StateConnected`, `StateFailed` and related), `LatencySettings`, `SdpPolicy` with `SdpMunging`, `SdpType` and `SdpLine`, and `CallParticipantPin` are exported.
+- `RetryConfig.rpcTimeout`: coordinator requests time out, after 10 seconds by default.
+- `StreamCallScreenShareFailedEvent`, `StreamCallStatsReportReadyEvent`, `CallPermission.sendData`, `AudioRouteChangedEvent.reason` and `ScreenShareConstraints.systemPickerSourceId`.
 
 ### 🔄 Changed
 
-- `handleRingingFlowNotifications` shows a missed call under the id of the native call the device already has for that call, such as the ring the missed call ends, so `PushNotificationManager.showMissedCall` gets the same id as that ring. A new id is made only when the device has no native call for it.
-- The generated coordinator client follows the latest backend spec, with the HLS playback models and without the moderation API.
-- `handleRingingFlowNotifications` handles a push delivered again while the first is being handled, or a missed call within 5 seconds, only once.
-- WebRTC is reached through the `WebRtcEngine` contract of `stream_webrtc_interface`; the E2EE types are exported from there with the same names.
-- On web, speaking while muted is detected by the WebRTC plugin, and `SoundState.audioLevel` is 1 while speaking and 0 otherwise.
-- [Android] `PlatformAudioController.regainAndroidAudioFocus` acts only during a call whose audio focus WebRTC manages, and ends the interruption only when focus is granted.
-- A leave for a failure or an SFU error tells the SFU the error's message, such as `failure: <message>` or `sfu error: <code>: <message>`, rather than the whole error with its stack trace.
-- A failed coordinator request's `StreamVideoException.message` now names the method, host and path, and a request the server never answered ends in a short reason such as `request timed out` or `connection failed` instead of the previous text.
-- Updated `stream_webrtc_flutter` to `^4.0.0`.
-- `Call`'s factories take a `CallHost`, the part of the client a call uses; `StreamVideo` implements it, so passing a `StreamVideo` still works.
-- `StreamVideo.dispose()` leaves and disposes the calls it tracks, and disconnects the user like `disconnect()` but keeps the push device registered.
-- `StreamVideo.connect()` registers the push device whenever it is asked to, also while the user is connected.
-- `StreamVideo.disconnect()` leaves the user disconnected even when unregistering the push device fails, or when the connection had dropped and was reconnecting.
-- `StreamVideo.disconnect()` also unregisters the push device when the user never connected.
-- Leaving or disposing an outgoing call you created while it still rings cancels the ring.
-- Leaving a call tells the native call UI, the CallKit call on iOS or the notification and Telecom call on Android, unless another `Call` for the same call is joined or accepted it on this device: `PushNotificationManager.onRingEnded` for a ring this `Call` neither joined nor accepted, `onCallLeft` otherwise.
-- A ring the current user has not answered is left once nobody is left in its call, such as when a caller who had joined hangs up.
-- Accepting a call calls `PushNotificationManager.onCallAccepted` before the accept is sent, and `onCallAcceptFailed` if the accept fails.
-- With `closedCaptionsVisibilityDurationMs` at 0 or less, closed captions are now shown and stay until newer ones replace them, instead of never being shown.
-- A `call.rejected` event now settles a ring by the same rules as the push and ring-state checks (`RingingSnapshot`), so the paths can no longer disagree. These cases change:
-  - A callee hangs up once every other member has rejected, even if the caller isn't a member of the call.
-  - A callee whose acceptance already reached the server stays in the call when the caller cancels, instead of hanging up.
-  - A caller that is the only member keeps ringing until its timeout, instead of hanging up on the first rejection.
-  - A caller whose callee accepted keeps the call, even if that callee also shows up as having rejected.
-- An incoming ring is now dismissed when the caller cancels, even if another callee has already accepted. `CallMetadata.ringingStateFor` and `StreamVideo.ringing.getCallRingingState` report it as rejected rather than ringing.
-- `ClientState.removeActiveCall` removes only the `Call` it is given. Another `Call` instance for the same call stays active and watched. `ClientState.watchedCalls` likewise tracks each instance, so two `Call`s for the same call can both be in it. A `Call` watched through `get` or `getOrCreate` and then dropped without `leave()` or `dispose()` stays in it until the client is disposed; before, a screen that got the same call again each time it opened kept a single entry.
-- On a call with backstage enabled, a user with the `join-backstage` capability stays in the call in backstage when the livestream ends; everyone else leaves.
-- `Call.startAudioProcessing` and `Call.stopAudioProcessing` return once audio processing is toggled, without waiting for the SFU to be told.
+- `StreamVideo.dispose()` leaves and disposes its calls and disconnects the user, keeping the push device registered. `connect()` and `disconnect()` run one at a time in the order they are called, and `disconnect()` unregisters the push device even when the user never connected.
+- Leaving or disposing an outgoing call you created while it still rings cancels the ring, and leaving any call tells the native call UI.
+- An incoming ring becomes an active call only once accepted, so `StreamVideo.activeCalls` and what follows it, such as the Android ongoing-call service, start on accept.
+- Ring outcomes are decided by one set of rules (`RingingSnapshot`) for events, pushes and ring-state checks. A callee whose accept reached the server stays in the call when the caller cancels, and a caller that is the only member rings until its timeout. A ring the user has not answered is left once nobody is left in its call, and is dismissed when the caller cancels even if another callee accepted.
+- `Call.getOrCreate` and `Call.get` apply the call settings to `connectOptions` before they return.
+- `ClientState.removeActiveCall` and `watchedCalls` track each `Call` instance, so two instances for the same call are independent.
+- On a call with backstage, a user with the `join-backstage` capability stays in the call when the livestream ends.
+- Failed requests honour `Retry-After`, are not retried when cancelled or answered with a 4xx, and report the method, host and path in `StreamVideoException.message`.
+- With `closedCaptionsVisibilityDurationMs` at 0 or less, captions stay until newer ones replace them.
+- Guest users are created once, with their `name`, `image` and `custom` data.
+- WebRTC is reached through `stream_webrtc_interface` 1.0.0; Flutter apps get `stream_webrtc_flutter` 5.0.0 through `stream_video_flutter`.
 
 ### 🐞 Fixed
 
-- A participant's video no longer shows a placeholder when its media arrived before the participant and its track were known.
-- [Android] A headset that connects during a call now takes over its audio, as on iOS, and the call goes back to its default output once the headset disconnects.
-- [Android] Turning the camera off, or switching camera or device, with a background blur or image applied no longer logs a filter error.
-- Joining a call that is already joined and leaving a call no longer log warnings, and closing the web screen share picker logs a warning instead of an error.
-- A call is left only once, also when the app leaves it after it ended or was rejected.
-- Call telemetry sent while a peer connection is still connecting is no longer rejected.
-- A call that is leaving sends no more subscription changes to the SFU, and the viewport updates of a call that is leaving or of a participant who left are dropped without a warning.
-- Noise cancellation is now reported to the SFU when joining, after a rejoin or migration, and before leaving.
-- [Web] Stopping a screen share now also stops its captured tab audio, so the browser no longer reports the tab as still shared.
-- A ring the user accepts or declines on another device, or whose call ends, now ends on this device too when nothing here watches the call yet, such as a ring handled in the background.
-- [iOS] A screen share broadcast started outside the app, such as from Control Center, is now shared in the active call.
-- [iOS] A screen share broadcast that the call cannot share now ends with an error instead of running on.
-- [iOS] A rejoin shares a running screen share broadcast again instead of showing the broadcast picker.
-- [Android] A joined call that Telecom holds follows the output Telecom routes it to, such as one the user picks in the system's output switcher or a Bluetooth headset that connects: `CallState.audioOutputDevice` and the connect options name it, and a rejoin or migration applies it to WebRTC instead of the output picked before.
-- Clearing a moderation blur restores the camera filter the app had set.
-- [iOS] When the user chose the speaker or the receiver and the system moves audio between the two on its own, such as after a CallKit hold, the chosen output is put back instead of being replaced by the system's choice. A route to any other device, such as Bluetooth or AirPlay, is followed, and so is the system's route when the chosen output cannot be put back.
-- A muted microphone or camera is announced to the SFU as muted.
-- A microphone or camera that is being captured again, such as when switching the microphone on web, is no longer announced to the SFU as muted while the new capture is acquired. On web, joining with the microphone on could leave it muted at the SFU for the whole call, so nobody heard the user while their own controls showed the microphone on.
-- Joining a call retries sooner when the SFU connection closes before the join response.
-- On iOS, a call that defaults to the loudspeaker now starts on it, instead of switching to it after the microphone is already recording.
-- A fast reconnect no longer hangs when the network drops while it is reopening the SFU connection. The attempt fails after five seconds and the call rejoins, where before it stayed reconnecting until the operating system gave up on the connection.
-- The client reconnects after a network loss again, instead of the coordinator connection staying stuck closing and refusing every reconnect.
-- A ring the current user accepted or rejected on another device, or through another `Call` for the same call, now ends here without sending a reject, and a second `Call` for the same call that stops ringing no longer ends the one being joined.
-- `Call.accept()` succeeds when the server applied the accept even though its response failed, such as on a timeout, instead of reverting it and then ending the call when the accept came back from the server.
-- A participant who joins mid-call keeps their participant source, so the speaker, livestream and picture-in-picture layouts put an RTMP or SRT ingest that starts or reconnects during the call ahead of the host.
-- Remote audio on Safari and other WebKit browsers no longer goes silent when another participant joins.
-- Safari and other WebKit browsers always play remote audio on the system default output; `Call.checkIfAudioOutputChangeSupported` returns false there.
-- A dropped SFU connection starts reconnecting within two seconds.
-- Call stats keep being reported when a peer connection stops answering for its stats.
-- Coordinator requests that get no response now time out, so a reconnect attempt whose join hangs ends and the next one starts. A timed-out request that changes something, such as a ring or a reaction, is not sent again.
-- The outgoing call screen shows the camera preview every time the call settings turn the camera on, not only sometimes. `getOrCreate` and `get` now apply the call settings to `connectOptions` before they return.
-- Cancelling an outgoing call while its camera preview is on no longer crashes the app on Android. A track handed over through `TrackOption.provided` that the call never adopted is now stopped before the call's peer connection factory is disposed.
-- Connecting while the coordinator socket is dropped reconnects that socket instead of opening a second one.
-- Going to the background and straight back no longer leaves the coordinator connection closed, or the camera and microphone off.
-- A camera or microphone that fails to turn back on when the app returns from the background is tried again on the next return instead of staying off.
-- A ring that ends before it is answered, such as one the caller cancels, no longer logs a timeout error once the ring's timeout runs out.
-- `StreamVideo.connect()` and `disconnect()` run one at a time in the order they are called, so a disconnect during a connect no longer leaves the user connected.
-- `Call.setCameraTargetResolution` during a call is now kept for later sessions.
-- `Call.update` no longer sends empty custom data when none is given, so updating a setting leaves the call's custom data alone.
-- Fixed `Call.setPreferredIncomingVideoResolution` and `setIncomingVideoEnabled` throwing before the call is joined; the setting now applies on join.
-- `CallSettings` equality now compares every section.
-- A peer connection no longer restarts ICE or asks for a reconnect when its connection drops while the call is being left.
-- Outcomes that are expected on normal paths, such as a join or reconnect that stops because the call was left, or a connect while already connected, are logged at debug level instead of as warnings. Native WebRTC events are logged with their contents and no longer all labelled as a screen share stop.
-- A failed `Call.join` now returns the error it failed with, retries a retryable coordinator failure, and reports one telemetry abort.
-- A call ended remotely now sends the SFU leave message, like a local leave.
-- A reconnect asked for while a call is joining or reconnecting is no longer dropped.
-- A failed peer connection now rejoins the call instead of retrying a fast reconnect.
-- A call that reconnects after being offline past the fast-reconnect deadline now rejoins instead of trying a fast reconnect.
-- Closed captions are now cleared when leaving a call.
-- A failed microphone or camera mute during video moderation is now logged.
-- Errors thrown while handling a call's coordinator and SFU events, including from `onPermissionRequest`, are now logged instead of surfacing as unhandled errors.
-- Joining with the camera or microphone track from the lobby no longer stops it and acquires it again. The camera no longer restarts when the call connects.
-- A desktop screen share no longer sends `mandatory: {frameRate: null}` to the platform when no `maxFrameRate` is set.
-- A reconnect no longer drops the video of participants whose tracks have not been received yet. Track subscriptions now survive the join response, so a subscription update sent while the media is still arriving keeps every participant subscribed.
-- A participant drawn in two places at once is now visible while either shows them, and subscribed at the size of the larger.
-- The camera, microphone and screen share are no longer reopened when the call moves to a new SFU or rejoins.
-- SFU sessions left behind by a failed join or reconnect attempt, or by a migration, are now released.
-- A stopped screen share no longer comes back after the call moves to a new SFU or reconnects. Stopping it now takes the track off its sender, so it is no longer reported as published.
-- On web, a remote participant no longer goes silent after the call moves to a new SFU. Releasing the previous session removed the audio element the new session was already playing through.
-- A participant moving between layouts no longer flashes a placeholder. A track the last viewport lets go of is held for `ViewportVisibilityRegistry.releaseGrace` before it is reported hidden, so the viewport taking over keeps the subscription.
-- Every track on screen is reported again to the new session after a reconnect.
-- Participant tiles keep their order after a reconnect. A join response keeps each participant's viewport visibility, pin and reaction.
-- Guest creation no longer waits for a coordinator connection id. The call is unauthenticated and watches nothing, so an id could only add latency.
-- A request that could not be signed now reports a credentials failure rather than a network one.
-- A 4xx the server answered without a Stream error payload — an edge, proxy or WAF answering on its own — is no longer retried as if it were a timeout. The status is read off the failure itself, so a permission denial fails on the first attempt instead of spending the whole retry budget.
-- A request whose token expired is now replaced once by the HTTP client and retried there. A refused token signature or an unknown API key fails immediately instead of spending the retry budget on a configuration problem no fresh token fixes.
-- A cancelled request is no longer retried.
-- A request now honours the server's `Retry-After` when one is sent, instead of retrying on the computed backoff alone — which against a rate limit retried too early.
-- A call that is still ringing is now reloaded from the coordinator when the socket connects. Accept, reject and end for a ring arrive as coordinator events, so a socket drop while ringing left the local copy stale — an outgoing ring the callee had already answered still looked unanswered, and the caller never joined.
-- An SFU connection that closed in a way that will not change — a server verdict, refused credentials — no longer spends the call's whole reconnect budget. Reconnection is decided by the disconnection source rather than the WebSocket close code, which a server can set to a normal value even when something went wrong.
-- A camera, microphone or screen share the call refuses at join is now recorded as disabled in `connectOptions`.
-- Guest users are now created with their `name`, `image`, and `custom` data — previously only the id was sent.
-- An expired guest token no longer re-creates the guest, which minted a new server-side identity mid-session. The guest is created once, by whichever caller needs a token first — a coordinator API call, `connect()`, or the client's own eager fetch — and everyone arriving while that is in flight waits for it. After it, the client holds the server-assigned identity with a static token, so refresh guards treat guests like static tokens and a rejected guest token fails terminally instead of triggering refreshes that could only return the same token.
-- Fixed a potential permanent hang when guest creation received a 401: the guest-creation call authenticates with its own anonymous token, so it no longer attempts a user-token refresh — which re-entered the token loading already in progress.
-- A coordinator WebSocket error frame that says nothing about the credentials — a rate limit, or an error about a single request — no longer closes an otherwise healthy connection. Only an expired or rejected token, or a rejected API key, closes the socket now; the rest are logged.
-- Fixed the participant sort reordering tiles that are visible on screen. One participant whose tile was not visible was enough to move the dominant speaker to the first tile.
-- A viewport visibility is now recorded whether or not the session accepts it. A dropped report left a participant recorded as something they were not for the rest of the call, since a viewport only ever reports what changed.
-- On iOS devices without multitasking camera access, the camera track is now muted while the app is in the background, so other participants see camera-off instead of a frozen frame.
-- A call that keeps rejoining or keeps failing to reconnect now leaves after 10 rejoins within 120 seconds, 20 rejoins within 30 minutes, or 10 failed reconnect attempts, instead of retrying forever.
-- A call on a network where ICE never connects, such as one that blocks UDP and TURN, now leaves with `DisconnectReasonUnsupportedNetwork` after one rejoin, instead of rejoining for up to 30 minutes. It leaves on the second reconnect, by default, for a session in which neither peer connection connected ICE: a peer connection failed, ICE stayed disconnected, ICE gathering found no local candidates within two seconds, or the SFU reported a media transport failure. ICE connecting on any peer connection starts the count again, and a reconnect that finds the device offline is not counted. A peer connection whose ICE fails before it ever connected now rejoins straight away, rather than first restarting ICE.
-- Remote audio and video recover more reliably after a reconnect: an answer to a re-sent subscriber offer can no longer be applied to a newer one.
-- Changing the default audio constraints no longer mutes and unmutes the microphone.
-- On iOS, a broadcast screen share cancelled before it starts no longer keeps its track running.
-- On iOS, a later start of a broadcast screen share no longer publishes its track again.
-- A join or fast reconnect fails when the device makes no generic SDP offer, instead of joining with an empty one.
-- An incoming ring is marked active only once accepted, so joining it while it rings, as `StreamCallContainer` does when it opens, no longer replaces the active call or cancels your outgoing ring. Until then it is not in `StreamVideo.activeCalls`, so anything keyed off them, such as the Android ongoing-call service, starts on accept.
-- Declining a ring in the app no longer rejects it a second time when the native call screen reports its end as a decline.
-- A ringing call with `CallPreferences.dropIfAloneInRingingFlow` on no longer ends when the other participant rejoins or migrates.
-- An incoming call reports the microphone and camera its call settings turn on in `connectOptions` before it is joined. They used to read as off until the join, which then turned them on. Changing only the microphone through `setConnectOptions` before the join no longer turns the camera off and switches it to the front camera when the call settings turn it on and face it back.
-- `CallState` clears `startedAt`, `liveStartedAt`, `liveEndedAt` and `timerEndsAt` when the server no longer sets them, so `liveEndedAt` clears when a livestream goes live again.
-- Closing a call's subscriber no longer logs `#onTrackEnded` for every remote track it received during the call, including those of participants who had already left.
-- A remote video received again under the same track, such as a screen share after its publisher moved to another SFU, now shows the new video instead of freezing on the ended one.
+- The camera, microphone and screen share are no longer reopened when a call rejoins or moves to another SFU, and joining from the lobby keeps the tracks it opened.
+- A reconnect no longer drops the video of participants whose tracks had not arrived, hangs when the network drops mid-attempt, or reorders participant tiles.
+- A participant's video no longer shows a placeholder when its media arrived before the participant was known.
+- The client reconnects after a network loss or a quick trip to the background, instead of the coordinator connection staying closed.
+- Other participants see the correct state of a muted or recaptured microphone or camera. On web, joining with the microphone on could leave it muted for everyone else.
+- A ring accepted, declined or ended elsewhere now ends on this device too, including one handled in the background, and a socket drop while ringing no longer leaves the ring stale.
+- Hanging up on the native call screen after answering, before the call is joined, rejects the call instead of joining it. Declining there rejects the call even when it can't be fetched, a failed accept no longer keeps the caller ringing, and a call answered there that is no longer ringing is ended without sending an accept.
+- `Call.accept()` succeeds when the server applied the accept but its response was lost.
+- [iOS] A screen share broadcast started from Control Center is shared in the active call, and one that cannot be shared ends with an error.
+- [iOS] The speaker or receiver the user chose is put back when the system moves audio on its own, such as after a CallKit hold.
+- [Android] A headset that connects during a call takes over its audio, as on iOS, and the call goes back to its default output once the headset disconnects.
+- [Web] Remote audio on Safari no longer goes silent when another participant joins, and stopping a screen share also stops its tab audio.
+- The participant sort no longer reorders tiles that are visible on screen.
+- `Call.setCameraTargetResolution` is kept across sessions, `Call.update` no longer clears custom data, and the incoming video settings can be set before joining.
 
 ## Upcoming (minor)
 

@@ -239,6 +239,17 @@ transforms:
       callControlsWidgetBuilder:
         kind: "fragment"
         value: "arguments[callControlsWidgetBuilder]"
+
+  - title: "rename StreamCallContentTheme.incomingCallThemeOf to of"
+    date: "2026-12-17"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      method: "incomingCallThemeOf"
+      inClass: "StreamCallContentTheme"
+    changes:
+      - kind: "rename"
+        newName: "of"
   #endregion StreamCallContent
 
   #region StreamIncomingCallContent
@@ -1494,3 +1505,34 @@ transforms:
       - kind: "rename"
         newName: "FeatureActivationMode"
   #endregion stream_video migration (barrel)
+
+  #region Livestream mute toggle
+  # The livestream toggle mutes the stream's audio rather than switching
+  # between speaker and earpiece, so it is named after muting.
+
+  - title: "rename the icon themes on LivestreamSpeakerphoneOption"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: ""
+      inClass: "LivestreamSpeakerphoneOption"
+    changes:
+      - kind: "renameParameter"
+        oldName: "enabledSpeakerphoneIconTheme"
+        newName: "unmutedIconTheme"
+      - kind: "renameParameter"
+        oldName: "disabledSpeakerphoneIconTheme"
+        newName: "mutedIconTheme"
+
+  - title: "replace LivestreamSpeakerphoneOption with StreamLivestreamMuteButton"
+    date: "2026-12-10"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      class: "LivestreamSpeakerphoneOption"
+    changes:
+      - kind: "rename"
+        newName: "StreamLivestreamMuteButton"
+
+  #endregion Livestream mute toggle

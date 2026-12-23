@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart';

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/call/call.dart' show CallConnectionCoordinator;
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/src/coordinator/open_api/coordinator_client_open_api.dart';
