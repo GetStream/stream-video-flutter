@@ -593,6 +593,40 @@ void main() {
       expect(call.state.value.playbackType, const PlaybackType.webRtc());
       expect(hlsPlayerOf(call), isNull);
     });
+
+    test('a leave goes back to WebRTC only once disconnected', () async {
+      final call = buildCall();
+      await call.join(enableHlsPlayback: true);
+      final states = <CallState>[];
+      final sub = stateManager.callStateStream.listen(states.add);
+
+      await call.leave();
+      await sub.cancel();
+
+      final webRtc = states.where((s) => !s.playbackType.isHls);
+      expect(webRtc, isNotEmpty);
+      expect(webRtc.every((s) => s.status.isDisconnected), isTrue);
+    });
+
+    test('a call that ends remotely is torn down once, back to '
+        'WebRTC', () async {
+      final call = buildCall();
+      await call.join(enableHlsPlayback: true);
+      final player = playerFactory.last;
+      final logger = installRecordingLogger(priority: Priority.debug);
+
+      stateManager.state = stateManager.callState.copyWith(
+        status: CallStatus.disconnected(DisconnectReason.ended()),
+      );
+      await pumpEventQueue();
+
+      expect(player.disposed, isTrue);
+      expect(call.state.value.playbackType, const PlaybackType.webRtc());
+      expect(
+        logger.messages.where((m) => m.startsWith('[clear] src:')),
+        hasLength(1),
+      );
+    });
   });
 
   group('the playback stats', () {

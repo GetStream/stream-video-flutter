@@ -447,7 +447,7 @@ void main() {
       await playback.retry();
 
       expect(playerFactory.players, hasLength(1));
-      expect(stateManager.callState.playbackType, const PlaybackType.webRtc());
+      expect(playback.player, isNull);
     });
 
     test('reports a player that cannot be created', () async {
@@ -521,19 +521,21 @@ void main() {
     expect(player.paused, isTrue);
   });
 
-  test('dispose releases the player and goes back to WebRTC', () async {
-    final playback = createPlayback()..start();
-    final player = playerFactory.last;
-    await player.start();
-    expect(stateManager.callState.playbackType.isHls, isTrue);
+  test(
+    'dispose releases the player and leaves the playback type to the call',
+    () async {
+      final playback = createPlayback()..start();
+      final player = playerFactory.last;
+      await player.start();
+      expect(stateManager.callState.playbackType.isHls, isTrue);
 
-    await playback.dispose();
+      await playback.dispose();
 
-    expect(player.disposed, isTrue);
-    expect(stateManager.callState.playbackType, const PlaybackType.webRtc());
-    expect(stateManager.callState.hlsPlaybackState, isNull);
-    expect(playback.player, isNull);
-  });
+      expect(player.disposed, isTrue);
+      expect(stateManager.callState.playbackType.isHls, isTrue);
+      expect(playback.player, isNull);
+    },
+  );
 
   group('the broadcast restart', () {
     test('ignores an egress URL the call already had at the grant', () async {

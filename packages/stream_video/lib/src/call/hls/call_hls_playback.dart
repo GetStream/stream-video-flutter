@@ -201,7 +201,8 @@ class CallHlsPlayback {
     }
   }
 
-  /// Stops playback and puts the call state back to WebRTC.
+  /// Stops playback. The call state keeps [PlaybackType.hls] until the call is
+  /// disconnected.
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
@@ -212,10 +213,6 @@ class CallHlsPlayback {
     }
     _subscriptions.clear();
     await _releaseSession();
-
-    _stateManager.state = _stateManager.callState.copyWith(
-      playbackType: const PlaybackType.webRtc(),
-    );
   }
 
   void _createSession() {

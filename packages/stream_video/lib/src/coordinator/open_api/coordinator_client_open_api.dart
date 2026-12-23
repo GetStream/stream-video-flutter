@@ -566,7 +566,14 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           unifiedSessionId: unifiedSessionId,
         ),
       );
-      _logger.v(() => '[joinCall] completed: $result');
+      // Not the whole result: it holds the SFU token, the HLS stats token and
+      // the playlist URL, which may carry a signature.
+      _logger.v(
+        () =>
+            '[joinCall] completed: created: ${result?.created}'
+            ', duration: ${result?.duration}'
+            ', playback: ${result?.playback?.type}',
+      );
       if (result == null) {
         return Result.error('joinCall result is null');
       }

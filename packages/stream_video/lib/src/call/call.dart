@@ -3461,9 +3461,11 @@ class Call {
     _subscriptions.cancelAll();
     _cancelables.cancelAll();
 
-    // Emits a state, and `_clear` can run from a listener of that state, so
-    // this waits for that emit to finish and for the call to stop listening.
-    _stateManager.clearRingId();
+    // These emit a state, and `_clear` can run from a listener of that state,
+    // so they wait for that emit to finish and for the call to stop listening.
+    _stateManager
+      ..clearRingId()
+      ..clearHlsPlayback();
 
     // The audio processor is owned by StreamVideo, not by an individual
     // Call, so stopping it on this call's teardown would silently drop noise
