@@ -70,8 +70,8 @@ class UserAuthController extends ChangeNotifier {
   /// Logs out the current user.
   ///
   /// If that fails, the user stays logged in but is disconnected, and logging
-  /// out again retries. If [force] is true, the user is logged out without
-  /// disconnecting first, which is only for after a failed logout.
+  /// out again retries. If [force] is true, disconnecting is skipped, which is
+  /// meant for use after a failed logout.
   Future<Result<None>> logout({bool force = false}) async {
     final authRepo = _authRepo;
     if (authRepo != null) {

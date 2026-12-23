@@ -34,6 +34,7 @@ class _FakeTokenService extends Fake implements TokenService {
 
 class _FakeAuthRepository extends Fake implements UserAuthRepository {
   Result<None> logoutResult = const Result.success(none);
+  int logoutCalls = 0;
 
   @override
   UserType get currentUserType => UserType.regular;
@@ -45,7 +46,10 @@ class _FakeAuthRepository extends Fake implements UserAuthRepository {
   );
 
   @override
-  Future<Result<None>> logout() async => logoutResult;
+  Future<Result<None>> logout() async {
+    logoutCalls++;
+    return logoutResult;
+  }
 }
 
 // ignore: subtype_of_sealed_class, missing_override_of_must_be_overridden
@@ -102,19 +106,22 @@ void main() {
     final result = await controller.logout();
 
     expect(result.isSuccess, isTrue);
+    expect(repository.logoutCalls, 2);
     expect(controller.currentUser, isNull);
     expect(preferences.userCredentials, isNull);
     expect(locator.isRegistered<StreamVideo>(), isFalse);
   });
 
-  test('a forced logout logs the user out although it failed', () async {
+  test('a forced logout after a failed one logs the user out', () async {
     repository.logoutResult = failureWithError('offline');
     await controller.logout();
 
     final result = await controller.logout(force: true);
 
     expect(result.isSuccess, isTrue);
+    expect(repository.logoutCalls, 1);
     expect(controller.currentUser, isNull);
     expect(preferences.userCredentials, isNull);
+    expect(locator.isRegistered<StreamVideo>(), isFalse);
   });
 }

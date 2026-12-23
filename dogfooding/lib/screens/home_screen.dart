@@ -232,22 +232,22 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  bool _loggingOut = false;
+  Future<void> _logout({bool force = false}) async {
+    unawaited(showLoadingIndicator(context));
 
-  Future<void> _logout() async {
-    if (_loggingOut) return;
-
-    _loggingOut = true;
+    var loggedOut = false;
     try {
-      var result = await _userAuthController.logout();
-      while (result.isFailure && mounted) {
-        final signOutAnyway = await _askToSignOutAnyway();
-        if (signOutAnyway == null) return;
-        result = await _userAuthController.logout(force: signOutAnyway);
-      }
+      final result = await _userAuthController.logout(force: force);
+      loggedOut = result.isSuccess;
     } finally {
-      _loggingOut = false;
+      if (!loggedOut && mounted) hideLoadingIndicator(context);
     }
+    if (loggedOut || !mounted) return;
+
+    final signOutAnyway = await _askToSignOutAnyway();
+    if (signOutAnyway == null || !mounted) return;
+
+    await _logout(force: signOutAnyway);
   }
 
   // The client is disconnected, so the app cannot be used until this is
