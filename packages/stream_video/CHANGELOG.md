@@ -48,6 +48,7 @@
 - `StreamVideo.runWithoutMedia`, a client for handling a push in the background, `StreamVideo.ready` and `StreamVideo.configureLogging`.
 - Anonymous users can carry a token, for call-restricted access such as closed livestreams.
 - `Call.setVideoFilter` and `Call.setAudioFilter` filter the camera and microphone before they are sent; `AudioProcessor.toFilter` runs an audio processor as one.
+- `CallSettings.extraOptions`, the call type's client options, which a call hands to its audio processor through `AudioProcessor.configure` as it joins.
 - End-to-end encryption on the web, in browsers with encoded transforms.
 - HLS playback for livestream viewers, on Android, iOS, macOS and the web: with `Call.join(enableHlsPlayback: true)` and a `StreamVideoOptions.hlsPlayerFactory` from `stream_video_hls`, the backend can send a viewer to HLS. `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError` report it, and `Call.setHlsPlaybackPaused` and `retryHlsPlayback` control it.
 - `DisconnectReason.left`, `LeaveInitiator` and an `initiator` on `Call.end` and `Call.reject` say who made a call leave or end and why.

@@ -58,6 +58,7 @@ export 'package:stream_webrtc_interface/stream_webrtc_interface.dart'
     show
         AudioFilter,
         AudioProcessor,
+        AudioProcessorConfiguration,
         MediaStream,
         MediaStreamFilter,
         MediaStreamFilterInput,

@@ -12,6 +12,11 @@
 
 - The package no longer depends on `stream_video`, and requires `stream_webrtc_flutter` `^5.0.0`.
 
+### ✅ Added
+
+- [Web] Noise cancellation runs in the browser, with the Krisp or Stream engine the call type selects, loading `@stream-io/audio-filters-web` from jsDelivr and its models from unpkg.
+- Added `WebNoiseCancellationOptions`, passed to `NoiseCancellationAudioProcessor` as `webOptions`, with the engine to run when the call type selects none and where to load the files from.
+
 ### 🐞 Fixed
 
 - [iOS] Added the missing `FlutterFramework` dependency to the Swift package.

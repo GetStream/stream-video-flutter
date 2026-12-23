@@ -26,6 +26,7 @@ class CallSettings extends Equatable {
     this.individualRecording = const StreamIndividualRecordingSettings(),
     this.rawRecording = const StreamRawRecordingSettings(),
     this.ingress,
+    this.extraOptions = const {},
   });
 
   final StreamRingSettings ring;
@@ -48,6 +49,10 @@ class CallSettings extends Equatable {
   final StreamRawRecordingSettings rawRecording;
   final StreamIngressSettings? ingress;
 
+  /// The client options of the call's type (`extra_opts`), as the server
+  /// sends them. Empty when there are none.
+  final Map<String, Object?> extraOptions;
+
   @override
   List<Object?> get props => [
     ring,
@@ -66,6 +71,7 @@ class CallSettings extends Equatable {
     individualRecording,
     rawRecording,
     ingress,
+    extraOptions,
   ];
 
   /// Returns a copy of this [CallSettings] with the given fields
@@ -87,6 +93,7 @@ class CallSettings extends Equatable {
     StreamIndividualRecordingSettings? individualRecording,
     StreamRawRecordingSettings? rawRecording,
     StreamIngressSettings? ingress,
+    Map<String, Object?>? extraOptions,
   }) {
     return CallSettings(
       ring: ring ?? this.ring,
@@ -105,6 +112,7 @@ class CallSettings extends Equatable {
       individualRecording: individualRecording ?? this.individualRecording,
       rawRecording: rawRecording ?? this.rawRecording,
       ingress: ingress ?? this.ingress,
+      extraOptions: extraOptions ?? this.extraOptions,
     );
   }
 }

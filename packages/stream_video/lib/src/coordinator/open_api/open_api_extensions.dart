@@ -305,6 +305,7 @@ extension CallSettingsExt on open.CallSettingsResponse {
         audioOnly: rawRecording.audioOnly,
       ),
       ingress: ingress?.toSettingsDomain(),
+      extraOptions: Map.unmodifiable(extraOpts ?? const {}),
     );
   }
 }
