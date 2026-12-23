@@ -250,11 +250,12 @@ mixin StateCoordinatorMixin on StateNotifier<CallState> {
     }
 
     // Applied in every status, so a watched call that was not joined also
-    // gets its `endedAt`.
+    // gets its `endedAt` and `endedBy`.
     final endedState = state
         .copyFromMetadata(event.metadata, updateMembers: false)
         .copyWith(
           endedAt: event.metadata.details.endedAt ?? event.createdAt,
+          endedBy: event.endedBy,
         );
 
     if (state.status is! CallStatusActive) {
