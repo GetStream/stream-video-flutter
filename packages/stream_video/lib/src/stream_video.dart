@@ -800,6 +800,8 @@ class StreamVideo extends Disposable implements CallHost {
     }
   }
 
+  /// Watches the watched calls again on a new connection, and hands each one
+  /// its current state: events sent while the socket was down are lost.
   void _rewatchCalls() {
     final watched = state.watchedCalls.value;
     if (watched.isEmpty) return;
@@ -814,12 +816,22 @@ class StreamVideo extends Disposable implements CallHost {
           },
         },
       ).then((result) {
-        if (result case Failure(:final error)) {
-          _logger.e(
-            () =>
-                '[rewatchCalls] re-watching ${watched.length} call(s) '
-                'failed: $error',
-          );
+        switch (result) {
+          case Success(:final data):
+            for (final queried in data.calls) {
+              // Several instances can watch the same call.
+              for (final call in state.watchedCalls.value) {
+                if (call.callCid == queried.call.cid) {
+                  call.onRewatched(queried.call);
+                }
+              }
+            }
+          case Failure(:final error):
+            _logger.e(
+              () =>
+                  '[rewatchCalls] re-watching ${watched.length} call(s) '
+                  'failed: $error',
+            );
         }
       }),
     );

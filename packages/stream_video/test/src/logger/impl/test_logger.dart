@@ -23,8 +23,10 @@ class TestStreamLogger extends StreamLogger {
   }
 }
 
-/// Keeps the warning and error messages logged through [StreamLog].
+/// Keeps the messages logged through [StreamLog].
 class RecordingStreamLogger extends StreamLogger {
+  /// The messages of every priority.
+  final messages = <String>[];
   final warnings = <String>[];
   final errors = <String>[];
 
@@ -36,6 +38,7 @@ class RecordingStreamLogger extends StreamLogger {
     Object? error,
     StackTrace? stk,
   ]) {
+    messages.add(message());
     switch (priority) {
       case Priority.warning:
         warnings.add(message());
@@ -46,12 +49,15 @@ class RecordingStreamLogger extends StreamLogger {
   }
 }
 
-/// Routes [StreamLog] to a [RecordingStreamLogger] for the current test.
-RecordingStreamLogger installRecordingLogger() {
+/// Routes [StreamLog] to a [RecordingStreamLogger] for the current test, from
+/// [priority] up.
+RecordingStreamLogger installRecordingLogger({
+  Priority priority = Priority.warning,
+}) {
   final logger = RecordingStreamLogger();
   StreamLog()
     ..logger = logger
-    ..priority = Priority.warning;
+    ..priority = priority;
   addTearDown(() {
     StreamLog()
       ..logger = const SilentStreamLogger()
