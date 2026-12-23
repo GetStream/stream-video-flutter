@@ -39,6 +39,7 @@ class _ShareCallWelcomeCardState extends State<ShareCallWelcomeCard> {
       // Elevation rather than a painted shadow, so the card lifts off the
       // call the same way every other raised Stream surface does.
       elevation: context.streamElevation.level3,
+      shadowColor: colorScheme.shadowColor,
       color: colorScheme.backgroundElevation1,
       shape: RoundedRectangleBorder(borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
