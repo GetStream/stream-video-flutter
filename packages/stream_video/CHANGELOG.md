@@ -1,3 +1,17 @@
+## Upcoming
+
+### ✅ Added
+
+- Added HLS playback for livestream viewers: `Call.join(enableHlsPlayback: true)` with a `StreamVideoOptions.hlsPlayerFactory` lets the backend send the viewer to HLS, reported in `CallState.playbackType`, `hlsPlaybackState` and `hlsPlaybackError`.
+- Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
+- Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
+- HLS playback sends its playback stats to the backend.
+- After the coordinator WebSocket reconnects, HLS playback follows a call that ended, went back to backstage or restarted its broadcast in the meantime.
+
+### 🔄 Changed
+
+- `CoordinatorClient.joinCall` takes optional `enableHlsPlayback` and `unifiedSessionId`, and `CoordinatorClient` has a new `reportHlsStats` method. Only a class that implements `CoordinatorClient` has to change.
+
 ## 1.9.1
 
 ### 🐞 Fixed

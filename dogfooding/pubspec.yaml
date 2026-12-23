@@ -41,6 +41,7 @@ dependencies:
   stream_chat_flutter: ^10.0.0
   stream_video_filters: ^1.9.1
   stream_video_flutter: ^1.9.1
+  stream_video_hls: ^1.9.1
   stream_video_noise_cancellation: ^1.9.1
   stream_video_push_notification: ^1.9.1
   stream_video_screen_sharing: ^1.9.1

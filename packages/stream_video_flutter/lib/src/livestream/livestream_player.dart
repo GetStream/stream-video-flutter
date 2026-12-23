@@ -83,7 +83,8 @@ class LivestreamPlayer extends StatefulWidget {
   ///
   /// * [videoRendererBuilder] allows you to build a custom video renderer
   ///
-  /// * [allowDiagnostics] displays call diagnostics when the widget is double-tapped.
+  /// * [allowDiagnostics] displays call diagnostics when the widget is
+  ///   double-tapped, while the call plays over WebRTC.
   const LivestreamPlayer({
     super.key,
     required this.call,
@@ -119,6 +120,7 @@ class LivestreamPlayer extends StatefulWidget {
     this.videoFit = VideoFit.contain,
     this.fullscreenVideoFit = VideoFit.adaptive,
     this.pictureInPictureConfiguration = const PictureInPictureConfiguration(),
+    this.hls,
   });
 
   /// The livestream call to display.
@@ -253,6 +255,13 @@ class LivestreamPlayer extends StatefulWidget {
 
   /// Configuration for picture-in-picture mode.
   final PictureInPictureConfiguration pictureInPictureConfiguration;
+
+  /// How the player shows a livestream the call plays over HLS. When set,
+  /// the backend may also send this viewer to HLS instead of WebRTC when the
+  /// player joins the call; that takes effect only with a
+  /// `StreamVideoOptions.hlsPlayerFactory`, such as `StreamHlsPlayerFactory`
+  /// from the `stream_video_hls` package.
+  final LivestreamHlsOptions? hls;
 
   @override
   State<LivestreamPlayer> createState() => _LivestreamPlayerState();
@@ -458,85 +467,93 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
               LivestreamBackstageContent(call: widget.call);
         }
 
-        return GestureDetector(
-          onDoubleTap: () {
-            if (widget.allowDiagnostics) {
-              setState(() {
-                _isStatsVisible = !_isStatsVisible;
-              });
-            }
-          },
-          child: Scaffold(
-            body: Stack(
-              children: [
-                LivestreamContent(
-                  call: call,
-                  callState: _callState,
-                  backButtonBuilder: widget.backButtonBuilder,
-                  videoPlaceholderBuilder: widget.videoPlaceholderBuilder,
-                  videoRendererBuilder: widget.videoRendererBuilder,
-                  livestreamHostsUnavailableBuilder:
-                      widget.livestreamHostsUnavailableBuilder,
-                  livestreamNotConnectedBuilder:
-                      widget.livestreamNotConnectedBuilder,
-                  livestreamFastReconnectingOverlayBuilder:
-                      widget.livestreamFastReconnectingOverlayBuilder,
-                  livestreamHostsParticipantBuilder:
-                      widget.livestreamHostsParticipantBuilder,
-                  livestreamHostsParticipantsFilter:
-                      widget.livestreamHostsParticipantsFilter,
-                  displayDiagnostics: _isStatsVisible,
-                  videoFit: _fullscreen
-                      ? widget.fullscreenVideoFit
-                      : widget.videoFit,
-                  showMultipleHosts: widget.showMultipleHosts,
-                  layoutMode: widget.layoutMode,
-                  screenShareMode: widget.screenShareMode,
-                  pictureInPictureConfiguration:
-                      widget.pictureInPictureConfiguration,
-                ),
-                widget.livestreamControlsWidgetBuilder?.call(context, call) ??
-                    widget.livestreamControlsBuilder?.call(
-                      context,
-                      call,
-                      _callState,
-                    ) ??
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      // Repaints once a second, so it doesn't repaint the
-                      // video content underneath with it.
-                      child: RepaintBoundary(
-                        child: StreamBuilder<Duration>(
-                          stream: call.callDurationStream,
-                          builder: (context, snapshot) {
-                            final duration = snapshot.data ?? Duration.zero;
+        // The diagnostics show WebRTC stats, so a call on HLS has none. A
+        // double-tap recognizer holds every single tap, such as tap-to-pause
+        // on HLS, for the double-tap timeout, so it is only there when it
+        // toggles something.
+        return PartialCallStateBuilder(
+          call: call,
+          selector: _isHls,
+          builder: (context, isHls) => GestureDetector(
+            onDoubleTap: widget.allowDiagnostics && !isHls
+                ? () => setState(() => _isStatsVisible = !_isStatsVisible)
+                : null,
+            child: Scaffold(
+              body: Stack(
+                children: [
+                  LivestreamContent(
+                    call: call,
+                    callState: _callState,
+                    backButtonBuilder: widget.backButtonBuilder,
+                    videoPlaceholderBuilder: widget.videoPlaceholderBuilder,
+                    videoRendererBuilder: widget.videoRendererBuilder,
+                    livestreamHostsUnavailableBuilder:
+                        widget.livestreamHostsUnavailableBuilder,
+                    livestreamNotConnectedBuilder:
+                        widget.livestreamNotConnectedBuilder,
+                    livestreamFastReconnectingOverlayBuilder:
+                        widget.livestreamFastReconnectingOverlayBuilder,
+                    livestreamHostsParticipantBuilder:
+                        widget.livestreamHostsParticipantBuilder,
+                    livestreamHostsParticipantsFilter:
+                        widget.livestreamHostsParticipantsFilter,
+                    displayDiagnostics: _isStatsVisible,
+                    videoFit: _fullscreen
+                        ? widget.fullscreenVideoFit
+                        : widget.videoFit,
+                    showMultipleHosts: widget.showMultipleHosts,
+                    layoutMode: widget.layoutMode,
+                    screenShareMode: widget.screenShareMode,
+                    pictureInPictureConfiguration:
+                        widget.pictureInPictureConfiguration,
+                    hls: widget.hls,
+                  ),
+                  widget.livestreamControlsWidgetBuilder?.call(context, call) ??
+                      widget.livestreamControlsBuilder?.call(
+                        context,
+                        call,
+                        _callState,
+                      ) ??
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        // Repaints once a second, so it doesn't repaint the
+                        // video content underneath with it.
+                        child: RepaintBoundary(
+                          child: StreamBuilder<Duration>(
+                            stream: call.callDurationStream,
+                            builder: (context, snapshot) {
+                              final duration = snapshot.data ?? Duration.zero;
 
-                            return LivestreamInfo(
-                              call: call,
-                              fullscreen: _fullscreen,
-                              onFullscreenTapped: () {
-                                if (widget.onFullscreenTapped != null) {
-                                  widget.onFullscreenTapped?.call();
-                                } else {
-                                  setState(() {
-                                    _fullscreen = !_fullscreen;
-                                  });
-                                }
-                              },
-                              duration: duration,
-                              showParticipantCount: widget.showParticipantCount,
-                            );
-                          },
+                              return LivestreamInfo(
+                                call: call,
+                                fullscreen: _fullscreen,
+                                onFullscreenTapped: () {
+                                  if (widget.onFullscreenTapped != null) {
+                                    widget.onFullscreenTapped?.call();
+                                  } else {
+                                    setState(() {
+                                      _fullscreen = !_fullscreen;
+                                    });
+                                  }
+                                },
+                                duration: duration,
+                                showParticipantCount:
+                                    widget.showParticipantCount,
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-              ],
+                ],
+              ),
             ),
           ),
         );
       },
     );
   }
+
+  static bool _isHls(CallState state) => state.playbackType.isHls;
 
   /// Joins a call.
   Future<void> _connect() async {
@@ -565,7 +582,10 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
             microphone: TrackOption.disabled(),
           );
 
-      final result = await call.join(connectOptions: connectOptions);
+      final result = await call.join(
+        connectOptions: connectOptions,
+        enableHlsPlayback: widget.hls != null,
+      );
       _logger.v(() => '[connect] completed: $result');
     } catch (e) {
       _logger.v(() => '[connect] failed: $e');
