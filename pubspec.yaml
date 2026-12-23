@@ -33,13 +33,10 @@ dependency_overrides:
   # flutter_launcher_icons ^0.14.4 depends on cli_util ^0.4.1
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
-  # We occasionally pin stream_core_flutter to a git ref to iterate on it
-  # alongside this SDK between its releases.
-  #
-  # **Note:** Before publishing stream_video_flutter, this MUST be removed and
-  # the `stream_core_flutter` constraint below raised to a release with these
-  # changes. Overrides don't reach consumers, and nothing blocks the release.
-  stream_core_flutter:
+  # The dogfooding app uses the published stream_chat_flutter, which depends on
+  # the published stream_core_flutter and conflicts with a git ref. The melos
+  # bootstrap config reuses this pin, so change the ref here and run `melos bs`.
+  stream_core_flutter: &stream_core_flutter
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       ref: f9ac2c8fd150d13e84d55e3169258faa1d4270d1
@@ -66,7 +63,7 @@ melos:
         package_info_plus: ">=9.0.0 <11.0.0"
         share_plus: ^13.0.0
         stream_core: ^0.5.3
-        stream_core_flutter: ^0.5.5
+        stream_core_flutter: *stream_core_flutter
         stream_chat_flutter: ^10.6.0
         stream_dart_webrtc: ^1.0.0
         stream_webrtc_flutter: ^5.0.0
