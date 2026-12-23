@@ -41,6 +41,31 @@ runs:
           yq eval '.dependencies.stream_dart_webrtc = {"path": "../stream_dart_webrtc"}' -i webrtc/stream_webrtc_flutter/pubspec.yaml
           yq eval '.dependencies.stream_webrtc_interface = {"path": "../stream_webrtc_interface"}' -i webrtc/stream_webrtc_flutter/pubspec.yaml
 
+    # Pana also ignores the root's overrides. When they pin stream_core_flutter to a commit, score against a checkout
+    # of it, since pana takes points off for a git dependency.
+    - name: 📌 Read The Stream Core Pin
+      id: core_pin
+      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
+      with:
+        cmd: yq eval '.dependency_overrides.stream_core_flutter.git.ref // ""' pubspec.yaml
+
+    - name: 📚 Checkout The Pinned Stream Core
+      if: steps.core_pin.outputs.result != ''
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: GetStream/stream-core-flutter
+        ref: ${{ steps.core_pin.outputs.result }}
+        path: .stream-core-flutter
+        persist-credentials: false
+
+    - name: 🔗 Resolve The Pinned Stream Core From Its Checkout
+      if: steps.core_pin.outputs.result != ''
+      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
+      with:
+        cmd: >-
+          yq eval '.dependencies.stream_core_flutter = {"path": "../../.stream-core-flutter/packages/stream_core_flutter"}'
+          -i packages/stream_video_flutter/pubspec.yaml
+
     - name: 🐦 Setup Flutter
       uses: ./.github/actions/setup-flutter
 
