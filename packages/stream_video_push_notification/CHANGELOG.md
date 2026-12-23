@@ -21,6 +21,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - **Android resources.** `androidx.localbroadcastmanager` is no longer a transitive dependency. The strings `text_calling`, `text_hang_up` and `explanation_for_special_use` are removed, and `activity_incoming_call.xml` was restructured; re-check what the app overrides.
 - **Incoming call screen.** The Android full-screen screen follows the redesigned ringing screen. `fullScreenBackgroundColor` no longer defaults to `#0955fa`; set it and `fullScreenTextColor: '#ffffff'` on `IncomingCallNotificationParams` for the old look.
 - **Removed Dart API.** `removedStoredTokens` (`unregisterDevice` clears tokens), `currentActiveCalls` (read `StreamVideo.state.activeCalls`) and the `isAcceptedOnThisDevice` export (use `streamVideo.ringing.isCallAcceptedOnThisDevice`).
+- **Device registration.** `registerDevice` and `unregisterDevice` return `Future<Result<None>>`.
 - **Custom platforms.** A `StreamVideoPushNotificationPlatform` has to implement `getPushToken`, and on Android also `requestAudioEndpoint`, `registerBackgroundHandler` and `unregisterBackgroundHandler`. It should send the tokens the platform issues on `onPushTokenUpdated`. `activeCalls()` returns `List<CallData>`, `dismissRingingCall` takes a `reason`, and `hideIncomingCall` and the `BackgroundVoipCallHandler` typedef are removed.
 
 ### ⚠️ Deprecated
@@ -59,6 +60,8 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - [Android 17+] The incoming call heads-up no longer blinks as a ring starts, and a ring accepted, declined or cancelled before its ringing service started no longer crashes the app.
 - A ring the caller cancelled no longer goes on until its timeout when another native call ended while it rang.
 - `registerDevice` right after `connect`, and `unregisterDevice` on web and desktop, no longer throw.
+- `unregisterDevice` no longer leaves the device registered when a registration was still running.
+- `registerDevice` no longer leaves the device unregistered when an `unregisterDevice` was still running.
 
 ## 1.8.0
 

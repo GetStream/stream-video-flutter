@@ -232,6 +232,58 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _logout({bool force = false}) async {
+    unawaited(showLoadingIndicator(context));
+
+    var loggedOut = false;
+    try {
+      final result = await _userAuthController.logout(force: force);
+      loggedOut = result.isSuccess;
+    } finally {
+      if (!loggedOut && mounted) hideLoadingIndicator(context);
+    }
+    if (loggedOut || !mounted) return;
+
+    final signOutAnyway = await _askToSignOutAnyway();
+    if (signOutAnyway == null || !mounted) return;
+
+    await _logout(force: signOutAnyway);
+  }
+
+  // The client is disconnected, so the app cannot be used until this is
+  // settled.
+  Future<bool?> _askToSignOutAnyway() {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      anchorPoint: trailingTopAnchor(context),
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Could not sign out'),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          content: const Text(
+            'Calls may still ring on this device. '
+            'Check your connection and try again.',
+          ),
+          buttonPadding: const EdgeInsets.all(16),
+          actions: [
+            StreamButton(
+              style: StreamButtonStyle.secondary,
+              type: StreamButtonType.outline,
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Sign out anyway'),
+            ),
+            StreamButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _callIdController.dispose();
@@ -295,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
           callIdController: _callIdController,
           onJoinPressed: _getOrCreateCall,
           onEncryptionKeyScanned: (invited) => _invitedEncryptionKey = invited,
-          onLogoutPressed: _userAuthController.logout,
+          onLogoutPressed: _logout,
           currentEnvironment: _appPreferences.environment,
         ),
         SizedBox(height: spacing.xxl),
@@ -359,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   type: .ghost,
                   style: .secondary,
                   icon: const Icon(Icons.logout),
-                  onPressed: _userAuthController.logout,
+                  onPressed: _logout,
                 ),
               ],
             ),

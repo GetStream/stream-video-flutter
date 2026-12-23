@@ -16,7 +16,8 @@
 - **`CoordinatorClient`.** A class that implements it has to add `getCallRingState`, `reportHlsStats` and the `enableHlsPlayback` and `unifiedSessionId` parameters of `joinCall`. `CallJoinedData` is no longer exported.
 - **Events.** `StreamVideo.events` carries the same `StreamCall*Event` types as `Call.callEvents`; the `CoordinatorCall*Event` names are deprecated aliases. Reading and matching events still compiles, constructing one does not. `Call.callEvents` carries only that call's events, and no longer carries `StreamCallConnectedEvent` or `StreamCallDisconnectedEvent`, so a listener for them stops firing with only a deprecation warning; listen for `CoordinatorConnectedEvent` and `CoordinatorDisconnectedEvent` on `StreamVideo.events`.
 - **Ringing API.** The deprecated `observeCoreCallKitEvents`, `observeCall*CallKitEvent` and `handleVoipPushNotification` are removed; use `observeCoreRingingEvents`, `observeCall*RingingEvent` and `handleRingingFlowNotifications` on `StreamVideo.ringing`. `ActionCallToggleGroup` is removed, and `RingingEvent` gains `ActionCallDismissed`, which an exhaustive `switch` has to handle. `disposeAfterResolvingRinging` disposes on `ActionCallDismissed` and no longer on `ActionCallTimeout`.
-- **`PushNotificationManager`.** The interface is trimmed to what a call needs and gains callbacks and getters for the native call UI (`onRingEnded`, `onCallLeft`, `onCallAccepted`, `systemManagedCallCids` and related). `startOutgoingCall`, `endCall`, `endAllCalls` and the other commands are on `StreamVideoPushNotificationManager`. A custom implementation has to be updated.
+- **`PushNotificationManager`.** The interface is trimmed to what a call needs and gains callbacks and getters for the native call UI (`onRingEnded`, `onCallLeft`, `onCallAccepted`, `systemManagedCallCids` and related). `startOutgoingCall`, `endCall`, `endAllCalls` and the other commands are on `StreamVideoPushNotificationManager`. `registerDevice` and `unregisterDevice` return `Future<Result<None>>`. A custom implementation has to be updated.
+- **Disconnecting.** `StreamVideo.disconnect()` also returns a failure when the push device could not be unregistered. The user is disconnected anyway; call it again to retry.
 - **Single-use calls.** Joining a `Call` after it was left or ended fails with `CallLeftException`. Get a new `Call` to join again.
 - **Leaving.** A call this side leaves disconnects with `DisconnectReasonLeft`, not `DisconnectReasonCancelled`, which now only means the caller cancelled the ring. `DisconnectReason` is sealed; `DisconnectReasonTimeout` and `DisconnectReasonManuallyClosed` are removed.
 - **Ending.** `Call.end` ends the call on the server first, and when the server refuses, for example without the end-call permission, the call keeps running and the failure is returned. Call `Call.leave` where the old behaviour acted as a leave. Detect an ended call with `is DisconnectReasonEnded`, not `==`.
@@ -79,6 +80,7 @@
 
 ### 🐞 Fixed
 
+- A push device that could not be unregistered is unregistered by the next `disconnect()`.
 - The camera, microphone and screen share are no longer reopened when a call rejoins or moves to another SFU, and joining from the lobby keeps the tracks it opened.
 - A reconnect no longer drops the video of participants whose tracks had not arrived, hangs when the network drops mid-attempt, or reorders participant tiles.
 - A participant's video no longer shows a placeholder when its media arrived before the participant was known.

@@ -21,6 +21,7 @@ dependencies:
   plugin_platform_interface: ^2.1.8
   rxdart: ^0.28.0
   shared_preferences: ^2.5.3
+  stream_core: ^0.5.3
   stream_video: ^2.0.0-alpha
   stream_webrtc_flutter: ^5.0.0
   synchronized: ^3.1.0
