@@ -4,6 +4,7 @@ import 'package:state_notifier/state_notifier.dart';
 import '../../../../stream_video.dart';
 import '../../../models/call_participant_pin.dart';
 import '../../../sfu/data/events/sfu_events.dart';
+import '../../../sfu/data/models/sfu_call_ended_reason.dart';
 import '../../../sfu/data/models/sfu_inbound_video_state.dart';
 import '../../../sfu/data/models/sfu_pin.dart';
 import '../../../sfu/sfu_extensions.dart';
@@ -79,11 +80,18 @@ mixin StateSfuMixin on StateNotifier<CallState>, StatePendingTracksMixin {
   ) {
     _logger.d(() => '[sfuCallEnded] ${state.sessionId}; event: $event');
 
+    // After a kick or the end of a livestream, the call itself goes on.
+    final callEnded = switch (event.callEndedReason) {
+      SfuCallEndedReason.kicked || SfuCallEndedReason.liveEnded => false,
+      _ => true,
+    };
+
     state = state.copyWith(
       status: CallStatus.disconnected(
         DisconnectReason.ended(),
       ),
       callParticipants: const [],
+      endedAt: callEnded ? state.endedAt ?? DateTime.now() : null,
     );
   }
 
