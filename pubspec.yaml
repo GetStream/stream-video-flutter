@@ -33,7 +33,12 @@ dependency_overrides:
   # flutter_launcher_icons ^0.14.4 depends on cli_util ^0.4.1
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
-  # Carries StreamColorScheme.shadowColor, which is not on pub.dev yet.
+  # We occasionally pin stream_core_flutter to a git ref to iterate on it
+  # alongside this SDK between its releases.
+  #
+  # **Note:** Before publishing stream_video_flutter, this MUST be swapped
+  # back to a pub version constraint — pub.dev ignores overrides, so the
+  # release would resolve a stream_core_flutter without these changes.
   stream_core_flutter:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
