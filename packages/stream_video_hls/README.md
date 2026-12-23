@@ -20,8 +20,8 @@ Add the package next to `stream_video_flutter`:
 
 ```yaml
 dependencies:
-  stream_video_flutter: ^1.9.0
-  stream_video_hls: ^1.9.0
+  stream_video_flutter: ^1.9.1
+  stream_video_hls: ^1.9.1
 ```
 
 Register the player when you create the client:

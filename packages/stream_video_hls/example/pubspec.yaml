@@ -11,9 +11,9 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  stream_video: ^1.9.0
-  stream_video_flutter: ^1.9.0
-  stream_video_hls: ^1.9.0
+  stream_video: ^1.9.1
+  stream_video_flutter: ^1.9.1
+  stream_video_hls: ^1.9.1
 
 dev_dependencies:
   flutter_lints: ^6.0.0

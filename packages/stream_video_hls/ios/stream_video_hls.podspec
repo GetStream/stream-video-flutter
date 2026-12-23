@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'stream_video_hls'
-  s.version          = '1.9.0'
+  s.version          = '1.9.1'
   s.summary          = 'HLS playback for Stream Video livestream viewers.'
   s.description      = <<-DESC
 HLS playback for Stream Video livestream viewers.

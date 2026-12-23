@@ -11,6 +11,12 @@
 
 - Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
 
+## 1.9.1
+
+### 🐞 Fixed
+
+- Fixed a ringing call staying in `activeCalls`, with `Bad state: Cannot fire new event`, after the server ended it, everyone declined it, reconnecting failed, or `leave()` was called from a `call.state` listener. ([#1886](https://github.com/GetStream/stream-video-flutter/issues/1886))
+
 ## 1.9.0
 
 ### ✅ Added

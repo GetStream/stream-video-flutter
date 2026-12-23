@@ -11,6 +11,12 @@
 
 - `CoordinatorClient.joinCall` takes optional `enableHlsPlayback` and `unifiedSessionId`, and `CoordinatorClient` has a new `reportHlsStats` method. Only a class that implements `CoordinatorClient` has to change.
 
+## 1.9.1
+
+### 🐞 Fixed
+
+- Fixed a ringing call staying in `activeCalls`, with `Bad state: Cannot fire new event`, after the server ended it, everyone declined it, reconnecting failed, or `leave()` was called from a `call.state` listener. ([#1886](https://github.com/GetStream/stream-video-flutter/issues/1886))
+
 ## 1.9.0
 
 ### ✅ Added

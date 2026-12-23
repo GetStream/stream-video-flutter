@@ -3440,9 +3440,6 @@ class Call {
   Future<void> _clear(String src) async {
     _logger.d(() => '[clear] src: $src');
 
-    // Left or ended: nothing answers the call's ring from here.
-    _stateManager.clearRingId();
-
     // Released first, so the player's timers stop with the call.
     await _disposeHls();
 
@@ -3463,6 +3460,10 @@ class Call {
     await _flushAndStopSfuStatsReporter();
     _subscriptions.cancelAll();
     _cancelables.cancelAll();
+
+    // Emits a state, and `_clear` can run from a listener of that state, so
+    // this waits for that emit to finish and for the call to stop listening.
+    _stateManager.clearRingId();
 
     // The audio processor is owned by StreamVideo, not by an individual
     // Call, so stopping it on this call's teardown would silently drop noise

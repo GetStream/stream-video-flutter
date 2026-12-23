@@ -5,6 +5,8 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/sfu/data/events/sfu_events.dart';
+import 'package:stream_video/src/sfu/data/models/sfu_call_ended_reason.dart';
 import 'package:stream_video/src/shared_emitter.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -378,6 +380,133 @@ void main() {
       await call.getOrCreate(memberIds: ['callee'], ringing: true);
 
       expect(call.state.value.ringId, 'ring-1');
+    });
+  });
+
+  // Clearing the ring id emits a state. These teardowns start from a listener
+  // of that same state, which must not be emitted to again while it runs.
+  group('a rung call is torn down', () {
+    late CallStateNotifier stateManager;
+    late MockCallSession session;
+    late MockClientState clientState;
+    late Call call;
+
+    setUp(() {
+      stateManager = CallStateNotifier(
+        CallState(
+          preferences: DefaultCallPreferences(),
+          currentUserId: SampleCallData.defaultUserInfo.id,
+          callCid: SampleCallData.defaultCid,
+        ),
+      );
+      session = setupMockCallSession();
+      clientState = setupMockClientState();
+      call = createTestCall(
+        stateManager: stateManager,
+        sessionFactory: setupMockSessionFactory(callSession: session),
+        streamVideo: setupMockStreamVideo(clientState: clientState),
+      );
+    });
+
+    Future<void> joinRung() async {
+      stateManager.updateRingId('ring-1');
+      await call.join();
+    }
+
+    void verifyTornDown() {
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(call.state.value.ringId, isNull);
+      verify(() => session.dispose()).called(1);
+      verify(() => clientState.removeActiveCall(call)).called(1);
+    }
+
+    test('when the SFU ends it', () async {
+      await joinRung();
+
+      stateManager.sfuCallEnded(
+        const SfuCallEndedEvent(callEndedReason: SfuCallEndedReason.ended),
+      );
+      await pumpEventQueue();
+
+      verifyTornDown();
+    });
+
+    test('when the coordinator ends it', () async {
+      await joinRung();
+
+      stateManager.coordinatorCallEnded(
+        StreamCallEndedEvent(
+          call.callCid,
+          createdAt: DateTime.now(),
+          endedBy: null,
+          type: 'call.ended',
+          metadata: SampleCallData.defaultCallMetadata,
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyTornDown();
+    });
+
+    test('when reconnecting fails', () async {
+      await joinRung();
+
+      stateManager.lifecycleCallReconnectingFailed();
+      await pumpEventQueue();
+
+      verifyTornDown();
+    });
+
+    test('when the app leaves from a state listener', () async {
+      await joinRung();
+      final subscription = call.state.listen((state) {
+        if (state.participantCount == 7) unawaited(call.leave());
+      });
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      stateManager.setParticipantsCount(totalCount: 7, anonymousCount: 0);
+      await pumpEventQueue();
+
+      verifyTornDown();
+    });
+
+    test('when everyone declines the ring', () async {
+      final callee = SampleCallData.testCallUser1;
+      final me = SampleCallData.defaultCallUser;
+      final members = {
+        callee.id: SampleCallData.createCallMember(userId: callee.id),
+      };
+      stateManager
+        ..updateFromCallCreatedData(
+          SampleCallData.createCallReceivedOrCreatedData(
+            members: members,
+            createdByUser: me,
+          ).data,
+          callConnectOptions: const CallConnectOptions(),
+          ringing: true,
+        )
+        ..updateRingId('ring-1');
+      final joining = call.join();
+      await pumpEventQueue();
+
+      stateManager.coordinatorCallRejected(
+        SampleCallData.createRejectedEvent(
+          callCid: call.callCid,
+          rejectedBy: callee,
+          metadata: SampleCallData.createCallMetadata(
+            rejectedBy: {callee.id: DateTime.now()},
+            members: members,
+            createdByUser: me,
+          ),
+        ),
+      );
+      await joining;
+      await pumpEventQueue();
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(call.state.value.ringId, isNull);
+      verify(() => clientState.removeActiveCall(call)).called(1);
     });
   });
 }
