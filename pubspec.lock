@@ -2461,8 +2461,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/stream_core_flutter"
-      ref: f61e418ef15ba5a24a53b3186b2cb80b19f5c459
-      resolved-ref: f61e418ef15ba5a24a53b3186b2cb80b19f5c459
+      ref: f9ac2c8fd150d13e84d55e3169258faa1d4270d1
+      resolved-ref: f9ac2c8fd150d13e84d55e3169258faa1d4270d1
       url: "https://github.com/GetStream/stream-core-flutter.git"
     source: git
     version: "0.5.6"
