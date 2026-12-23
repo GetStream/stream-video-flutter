@@ -6,6 +6,7 @@
 - Added `Call.setHlsPlaybackPaused` to pause and resume HLS playback.
 - Added `Call.retryHlsPlayback` to play the HLS stream again after its playback failed.
 - HLS playback sends its playback stats to the backend.
+- After the coordinator WebSocket reconnects, HLS playback follows a call that ended, went back to backstage or restarted its broadcast in the meantime.
 
 ### 🔄 Changed
 

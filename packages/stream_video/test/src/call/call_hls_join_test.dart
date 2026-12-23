@@ -29,8 +29,13 @@ final _hlsGrant = PlaybackResponse(
 
 class _MockPeerConnection extends Mock implements StreamPeerConnection {}
 
-/// The call as the broadcasting-started event reports it, with [egress].
-CallMetadata _metadataWithEgress(CallEgress egress) {
+/// The call as the coordinator reports it, with [egress].
+CallMetadata _metadataWithEgress(
+  CallEgress egress, {
+  bool backstage = false,
+  DateTime? endedAt,
+  DateTime? sessionEndedAt,
+}) {
   final metadata = SampleCallData.defaultCallMetadata;
   final details = metadata.details;
   return CallMetadata(
@@ -44,15 +49,16 @@ CallMetadata _metadataWithEgress(CallEgress egress) {
       blockedUserIds: details.blockedUserIds,
       broadcasting: true,
       recording: false,
-      backstage: false,
+      backstage: backstage,
       transcribing: false,
       captioning: false,
       custom: const {},
       egress: egress,
       rtmpIngress: '',
+      endedAt: endedAt,
     ),
     settings: metadata.settings,
-    session: metadata.session,
+    session: CallSessionData(endedAt: sessionEndedAt),
     users: metadata.users,
     members: metadata.members,
   );
@@ -882,6 +888,100 @@ void main() {
 
       expect(call.state.value.participantCount, 42);
       expect(call.state.value.anonymousParticipantCount, 8);
+    });
+  });
+
+  group('the state from a re-watch after the socket reconnected', () {
+    const egress = CallEgress(
+      broadcasting: true,
+      hlsPlaylistUrl: _playlistUrl,
+      hlsStatus: 'running',
+    );
+    final joinedAt = DateTime.utc(2026);
+    final later = joinedAt.add(const Duration(minutes: 5));
+
+    Future<Call> joinWith(CallMetadata metadata) async {
+      answer = () => _joined(playback: _hlsGrant, metadata: metadata);
+      final call = buildCall();
+      await call.join(enableHlsPlayback: true);
+      return call;
+    }
+
+    Future<void> rewatch(Call call, CallMetadata metadata) async {
+      call.onRewatched(metadata);
+      await pumpEventQueue();
+    }
+
+    test('leaves a call that ended', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(call, _metadataWithEgress(egress, endedAt: later));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('leaves a call whose session ended', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(call, _metadataWithEgress(egress, sessionEndedAt: later));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('keeps a call that had already ended at the join', () async {
+      final metadata = _metadataWithEgress(
+        egress,
+        endedAt: joinedAt,
+        sessionEndedAt: joinedAt,
+      );
+      final call = await joinWith(metadata);
+
+      await rewatch(call, metadata);
+
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(playerFactory.players.single.disposed, isFalse);
+    });
+
+    test('leaves a call that went back to backstage', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(call, _metadataWithEgress(egress, backstage: true));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+    });
+
+    test('plays the playlist of a restarted broadcast', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+      const newUrl = 'https://hls.example.com/live/restarted.m3u8';
+
+      await rewatch(
+        call,
+        _metadataWithEgress(
+          const CallEgress(
+            broadcasting: true,
+            hlsPlaylistUrl: newUrl,
+            hlsStatus: 'running',
+          ),
+        ),
+      );
+
+      expect(playerFactory.players.first.disposed, isTrue);
+      expect(playerFactory.last.playlistUrl, newUrl);
+      expect(call.state.value.status, isA<CallStatusConnected>());
+    });
+
+    test('is not applied to a call that is not on HLS', () async {
+      final call = buildCall();
+      final before = call.state.value;
+
+      await rewatch(
+        call,
+        _metadataWithEgress(egress, backstage: true, endedAt: later),
+      );
+
+      expect(call.state.value, same(before));
     });
   });
 }

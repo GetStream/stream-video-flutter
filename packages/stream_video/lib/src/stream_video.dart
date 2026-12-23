@@ -666,26 +666,37 @@ class StreamVideo extends Disposable {
       _connectionState = ConnectionState.disconnected(_state.currentUser.id);
     } else if (event is CoordinatorReconnectedEvent) {
       _logger.i(() => '[onCoordinatorEvent] reconnected ${event.userId}');
-      if (state.watchedCalls.value.isNotEmpty) {
-        // Re-watch the previously watched calls.
-        unawaited(
-          queryCalls(
-            watch: true,
-            filterConditions: {
-              'cid': {
-                r'$in': state.watchedCalls.value
-                    .map((call) => call.callCid.value)
-                    .toList(),
-              },
-            },
-          ).onError((error, stackTrace) {
-            _logger.e(
-              () => '[onCoordinatorEvent] re-watching calls failed: $error',
-            );
-            return Result.failure(VideoErrors.compose(error, stackTrace));
-          }),
-        );
+      unawaited(_rewatchCalls());
+    }
+  }
+
+  /// Watches the watched calls again on the new connection, and hands each
+  /// one its current state: events sent while the socket was down are lost.
+  Future<void> _rewatchCalls() async {
+    final cids = [
+      for (final call in state.watchedCalls.value) call.callCid.value,
+    ];
+    if (cids.isEmpty) return;
+
+    try {
+      final result = await queryCalls(
+        watch: true,
+        filterConditions: {
+          'cid': {r'$in': cids},
+        },
+      );
+      switch (result) {
+        case Success(:final data):
+          for (final queried in data.calls) {
+            state.watchedCalls.value
+                .firstWhereOrNull((it) => it.callCid == queried.call.cid)
+                ?.onRewatched(queried.call);
+          }
+        case Failure(:final error):
+          _logger.e(() => '[rewatchCalls] failed: $error');
       }
+    } catch (error, stackTrace) {
+      _logger.e(() => '[rewatchCalls] failed: $error\n$stackTrace');
     }
   }
 

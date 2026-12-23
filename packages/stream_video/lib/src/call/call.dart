@@ -1152,6 +1152,19 @@ class Call {
   void updateRingIdFromRing(String? ringId) =>
       _stateManager.updateRingIdFromRing(ringId);
 
+  /// Catches an HLS viewer up with [metadata], the call as the coordinator
+  /// returned it after its socket reconnected. Without an SFU session, nothing
+  /// else tells the viewer about events missed while the socket was down.
+  @internal
+  void onRewatched(CallMetadata metadata) {
+    final hls = _hls;
+    if (hls == null) return;
+
+    _logger.d(() => '[onRewatched] no args');
+    _stateManager.callMetadataChanged(metadata);
+    hls.endIfEnded(metadata);
+  }
+
   void updateCallPreferences(CallPreferences preferences) {
     _logger.i(() => '[updateCallPreferences] $preferences');
     _stateManager.updateCallPreferences(preferences);
@@ -2243,7 +2256,7 @@ class Call {
             return Result.success(
               _HlsGrant(
                 playback: playback,
-                callSessionId: success.data.metadata.session.id,
+                callSession: success.data.metadata.session,
               ),
             );
           }
@@ -2472,6 +2485,7 @@ class Call {
         stateManager: _stateManager,
         playerFactory: _streamVideo.options.hlsPlayerFactory!,
         playlistUrl: grant.playback.playlistUrl,
+        sessionEndedAt: grant.callSession.endedAt,
         callEvents: _callEvents.asStream(),
         audioPlayoutPaused: _rtcMediaDeviceNotifier.audioPlayoutPausedChanges,
         createStatsReporter: _hlsStatsReporterFactory(grant),
@@ -2518,7 +2532,7 @@ class Call {
       ),
       statsOptions: statsOptions,
       statsToken: grant.playback.statsToken,
-      callSessionId: grant.callSessionId,
+      callSessionId: grant.callSession.id,
       unifiedSessionId: unifiedSessionId,
       client: (
         sdk: streamSdkName,
@@ -5466,8 +5480,8 @@ final class _SfuJoin extends _CoordinatorJoinResult {
 /// The HLS playback the coordinator granted at join, with the call session
 /// it was granted in.
 final class _HlsGrant extends _CoordinatorJoinResult {
-  const _HlsGrant({required this.playback, required this.callSessionId});
+  const _HlsGrant({required this.playback, required this.callSession});
 
   final PlaybackResponse playback;
-  final String callSessionId;
+  final CallSessionData callSession;
 }

@@ -26,6 +26,7 @@ class CallHlsPlayback {
     required this._playlistUrl,
     required this._callEvents,
     required this._audioPlayoutPaused,
+    this._sessionEndedAt,
     this._createStatsReporter,
     this._setPlaybackBlocked,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
@@ -54,6 +55,13 @@ class CallHlsPlayback {
   final HlsPlayerFactory _playerFactory;
   final Stream<StreamCallEvent> _callEvents;
   final Stream<bool> _audioPlayoutPaused;
+
+  /// When the call session had ended at the join, if it had. Only an end
+  /// that differs from it ends the playback.
+  final DateTime? _sessionEndedAt;
+
+  /// When the call had ended at the join, if it had.
+  DateTime? _callEndedAt;
 
   final HlsStatsReporterFactory? _createStatsReporter;
 
@@ -105,6 +113,7 @@ class CallHlsPlayback {
     final initialState = _stateManager.callState;
     var wasBackstage = initialState.isBackstage;
     _egressUrl = initialState.egress.hlsPlaylistUrl;
+    _callEndedAt = initialState.endedAt;
 
     _subscriptions
       ..add(
@@ -450,6 +459,17 @@ class CallHlsPlayback {
       () => '[onBackToBackstage] staysInBackstage: $staysInBackstage',
     );
     if (!staysInBackstage) _end();
+  }
+
+  /// Ends the playback when [metadata] shows that the call or its session
+  /// ended since the join.
+  void endIfEnded(CallMetadata metadata) {
+    final callEndedAt = metadata.details.endedAt;
+    final sessionEndedAt = metadata.session.endedAt;
+    final ended =
+        (callEndedAt != null && callEndedAt != _callEndedAt) ||
+        (sessionEndedAt != null && sessionEndedAt != _sessionEndedAt);
+    if (ended) _onSessionEnded();
   }
 
   void _onSessionEnded() {
