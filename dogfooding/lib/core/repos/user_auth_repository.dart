@@ -31,7 +31,7 @@ class UserAuthRepository {
 
   UserType get currentUserType => videoClient.currentUserType;
 
-  Future<void> logout() => videoClient.disconnect();
+  Future<Result<None>> logout() => videoClient.disconnect();
 }
 
 extension on UserResponseData {

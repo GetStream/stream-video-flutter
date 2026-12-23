@@ -232,6 +232,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _logout({bool force = false}) async {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final result = await _userAuthController.logout(force: force);
+    if (result.isSuccess || !mounted) return;
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Could not sign out, so calls may still ring on this device. '
+          'Check your connection and try again.',
+        ),
+        action: SnackBarAction(
+          label: 'Sign out anyway',
+          onPressed: () => _logout(force: true),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _callIdController.dispose();
@@ -295,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
           callIdController: _callIdController,
           onJoinPressed: _getOrCreateCall,
           onEncryptionKeyScanned: (invited) => _invitedEncryptionKey = invited,
-          onLogoutPressed: _userAuthController.logout,
+          onLogoutPressed: _logout,
           currentEnvironment: _appPreferences.environment,
         ),
         SizedBox(height: spacing.xxl),
@@ -359,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   type: .ghost,
                   style: .secondary,
                   icon: const Icon(Icons.logout),
-                  onPressed: _userAuthController.logout,
+                  onPressed: _logout,
                 ),
               ],
             ),
