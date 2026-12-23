@@ -403,12 +403,16 @@ void main() {
     await fixture.streamVideo.connect();
     unregisterDeviceAnswers(() async => failureWithError('offline'));
 
-    await fixture.streamVideo.disconnect();
+    final failed = await fixture.streamVideo.disconnect();
+    final failedAgain = await fixture.streamVideo.disconnect();
     unregisterDeviceAnswers(() async => const Result.success(none));
-    await fixture.streamVideo.disconnect();
+    final retried = await fixture.streamVideo.disconnect();
     await fixture.streamVideo.disconnect();
 
-    verify(push.unregisterDevice).called(2);
+    expect(failed.getErrorOrNull()?.message, 'offline');
+    expect(failedAgain.getErrorOrNull()?.message, 'offline');
+    expect(retried.isSuccess, isTrue);
+    verify(push.unregisterDevice).called(3);
     verify(fixture.client.disconnectUser).called(1);
   });
 
@@ -418,9 +422,21 @@ void main() {
 
     final result = await fixture.streamVideo.disconnect();
 
-    expect(result.isSuccess, isTrue);
+    expect(result.isFailure, isTrue);
     verify(fixture.client.disconnectUser).called(1);
     expect(connection().isDisconnected, isTrue);
+  });
+
+  test('returns the socket failure when unregistering fails too', () async {
+    await fixture.streamVideo.connect();
+    unregisterDeviceAnswers(() async => failureWithError('push'));
+    when(
+      fixture.client.disconnectUser,
+    ).thenAnswer((_) async => failureWithError('ws'));
+
+    final result = await fixture.streamVideo.disconnect();
+
+    expect(result.getErrorOrNull()?.message, 'ws');
   });
 
   test(

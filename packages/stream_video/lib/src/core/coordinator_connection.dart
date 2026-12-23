@@ -199,7 +199,7 @@ class CoordinatorConnection {
   /// socket dropped earlier and is still reconnecting: that is closed too.
   /// With no connect started since the last disconnect, it only unregisters
   /// the push device, if asked to and not done yet. Returns the failure of
-  /// closing the socket, if it failed.
+  /// closing the socket, or else of unregistering the push device.
   ///
   /// [beforeDisconnect] runs first, inside the same turn, so a connect asked
   /// for meanwhile still runs after this disconnect.
@@ -217,13 +217,15 @@ class CoordinatorConnection {
     _logger.i(() => '[disconnect] currentUser.id: ${_state.currentUser.id}');
     _userConnected = false;
 
+    var unregistered = const Result.success(none);
     if (unregisterPushDevice && !_pushDeviceUnregistered) {
-      _pushDeviceUnregistered = await _unregisterPushDevice();
+      unregistered = await _unregisterPushDevice();
+      _pushDeviceUnregistered = unregistered.isSuccess;
     }
 
     if (_disconnected) {
       _logger.v(() => '[disconnect] skipped (no connect since the last one)');
-      return const Result.success(none);
+      return unregistered;
     }
 
     // Closes a socket that is still reconnecting after a drop as well; with
@@ -247,12 +249,12 @@ class CoordinatorConnection {
     _connection = ConnectionState.disconnected(_state.currentUser.id);
     _disconnected = true;
     _logger.v(() => '[disconnect] completed');
-    return result;
+    return result.isFailure ? result : unregistered;
   }
 
-  Future<bool> _unregisterPushDevice() async {
+  Future<Result<None>> _unregisterPushDevice() async {
     final manager = _pushNotificationManager();
-    if (manager == null) return true;
+    if (manager == null) return const Result.success(none);
 
     final result = await runCatchingResult(manager.unregisterDevice);
     result.onFailure((error, _) {
@@ -260,7 +262,7 @@ class CoordinatorConnection {
         () => '[disconnect] unregistering the push device failed: $error',
       );
     });
-    return result.isSuccess;
+    return result;
   }
 
   /// Runs [action], such as closing or reopening the socket, while the user

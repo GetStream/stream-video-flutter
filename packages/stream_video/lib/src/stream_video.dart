@@ -427,6 +427,9 @@ class StreamVideo extends Disposable implements CallHost {
   ///
   /// This is useful if you want to re-initialise the SDK with a different
   /// API key.
+  ///
+  /// With [disconnect], the user is disconnected first, and a failure of that
+  /// is ignored. Call [StreamVideo.disconnect] yourself to handle it.
   static Future<void> reset({bool disconnect = false}) async {
     if (disconnect && _instanceHolder.isInitialized()) {
       await _instanceHolder.instance.disconnect();
@@ -708,7 +711,10 @@ class StreamVideo extends Disposable implements CallHost {
 
   /// Disconnects the user from the Stream Video service, and unregisters the
   /// push device. The user ends up disconnected even when a step fails; the
-  /// result reports a failure to close the connection.
+  /// result reports the failure.
+  ///
+  /// If the push device could not be unregistered, the user keeps getting
+  /// pushes on it. Call this again on the same client to retry.
   ///
   /// Leaves every active call first, so none keeps publishing audio and
   /// video after the user is gone. This also happens when the connection has
