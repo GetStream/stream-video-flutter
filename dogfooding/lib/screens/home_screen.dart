@@ -1,3 +1,5 @@
+// ignore_for_file: experimental_member_use
+
 // 🎯 Dart imports:
 import 'dart:async';
 import 'dart:math' as math;
@@ -238,23 +240,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // The client is disconnected, so the app cannot be used until this is
     // settled.
-    final signOutAnyway = await showDialog<bool>(
+    final signOutAnyway = await showStreamModalDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false,
-        child: AlertDialog(
-          title: const Text('Could not sign out'),
+        child: StreamModalDialog(
+          header: StreamModalHeader(
+            title: const Text('Could not sign out'),
+            showCloseButton: false,
+          ),
           content: const Text(
             'Calls may still ring on this device. '
             'Check your connection and try again.',
           ),
           actions: [
-            TextButton(
+            StreamButton(
+              style: StreamButtonStyle.secondary,
+              type: StreamButtonType.outline,
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Sign out anyway'),
             ),
-            TextButton(
+            StreamButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Try again'),
             ),
