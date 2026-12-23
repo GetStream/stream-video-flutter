@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- `CallState.endedAt` is now also set when a joined call disconnects before its `call.ended` event arrives.
+
 ## 1.9.1
 
 ### 🐞 Fixed
