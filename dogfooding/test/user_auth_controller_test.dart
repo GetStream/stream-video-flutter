@@ -109,21 +109,12 @@ void main() {
 
   test('a forced logout logs the user out although it failed', () async {
     repository.logoutResult = failureWithError('offline');
+    await controller.logout();
 
     final result = await controller.logout(force: true);
 
     expect(result.isSuccess, isTrue);
     expect(controller.currentUser, isNull);
     expect(preferences.userCredentials, isNull);
-  });
-
-  test('overlapping logouts log the user out once', () async {
-    final results = await Future.wait([
-      controller.logout(),
-      controller.logout(force: true),
-    ]);
-
-    expect(results.every((result) => result.isSuccess), isTrue);
-    expect(controller.currentUser, isNull);
   });
 }

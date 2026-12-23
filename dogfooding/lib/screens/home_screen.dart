@@ -232,13 +232,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _logout({bool force = false}) async {
-    final result = await _userAuthController.logout(force: force);
-    if (result.isSuccess || !mounted) return;
+  bool _loggingOut = false;
 
-    // The client is disconnected, so the app cannot be used until this is
-    // settled.
-    final signOutAnyway = await showDialog<bool>(
+  Future<void> _logout() async {
+    if (_loggingOut) return;
+
+    _loggingOut = true;
+    try {
+      var result = await _userAuthController.logout();
+      while (result.isFailure && mounted) {
+        final signOutAnyway = await _askToSignOutAnyway();
+        if (signOutAnyway == null) return;
+        result = await _userAuthController.logout(force: signOutAnyway);
+      }
+    } finally {
+      _loggingOut = false;
+    }
+  }
+
+  // The client is disconnected, so the app cannot be used until this is
+  // settled.
+  Future<bool?> _askToSignOutAnyway() {
+    return showDialog<bool>(
       context: context,
       barrierDismissible: false,
       anchorPoint: trailingTopAnchor(context),
@@ -267,9 +282,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
-    if (signOutAnyway == null || !mounted) return;
-
-    await _logout(force: signOutAnyway);
   }
 
   @override
