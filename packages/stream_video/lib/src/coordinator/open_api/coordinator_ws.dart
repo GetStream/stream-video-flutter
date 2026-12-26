@@ -223,7 +223,8 @@ class CoordinatorWebSocket extends StreamWebSocket implements HealthListener {
         },
       },
     };
-    return send(
+    // Not through [send], which logs the message: this one holds the token.
+    return super.send(
       json.encode(authMessage),
     );
   }

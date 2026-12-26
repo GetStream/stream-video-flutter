@@ -62,6 +62,6 @@ class CallIceServer extends Equatable {
   @override
   String toString() {
     return 'CallIceServer{username: $username, '
-        'password: $password, urls: $urls}';
+        'password.length: ${password.length}, urls: $urls}';
   }
 }

@@ -557,7 +557,8 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           ringId: ringId,
         ),
       );
-      _logger.v(() => '[joinCall] completed: $result');
+      // The response holds the SFU token and the TURN password.
+      _logger.v(() => '[joinCall] completed; created: ${result?.created}');
       if (result == null) {
         return Result.error('joinCall result is null');
       }
@@ -1618,7 +1619,8 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           ),
         ),
       );
-      _logger.v(() => '[loadGuest] completed: $result');
+      // The response holds the guest's token.
+      _logger.v(() => '[loadGuest] completed; userId: ${result?.user.id}');
       if (result != null) {
         return Result.success(result.toGuestCreatedData());
       } else {

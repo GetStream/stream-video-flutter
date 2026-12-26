@@ -186,4 +186,8 @@ class UserToken extends Equatable {
 
   @override
   List<Object?> get props => [authType, rawValue, userId];
+
+  /// Leaves out [rawValue], so logging a token does not leak it.
+  @override
+  String toString() => 'UserToken{authType: $authType, userId: $userId}';
 }

@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- The user token and the TURN server password are no longer written to the logs.
+
 ## 1.9.1
 
 ### 🐞 Fixed

@@ -250,8 +250,10 @@ class StreamPeerConnectionFactory {
   }) async {
     _logger.i(
       () =>
-          '[createPeerConnection] #$type; configuration: '
-          '${configuration.toMap()}, mediaConstraints: $mediaConstraints',
+          '[createPeerConnection] #$type; '
+          'iceServers: ${configuration.iceServers?.length}, '
+          'iceTransportPolicy: ${configuration.iceTransportPolicy}, '
+          'mediaConstraints: $mediaConstraints',
     );
 
     final nativeFactory = await ensureNativeFactory();
