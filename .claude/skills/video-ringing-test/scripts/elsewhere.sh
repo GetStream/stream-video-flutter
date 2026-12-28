@@ -120,7 +120,10 @@ else
   shot "err-$CASE-delivery"; exit 1
 fi
 
-CALL_ID=$(last_call_id)
+# This ring's own id, waited for and read after MARK only (see checks.sh).
+wait_log "$ANDROID_LOG" "callCid: default:" 20 "$MARK" || true
+CALL_ID=$(tail -n "+$MARK" "$ANDROID_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" \
+  | tail -1 | sed 's/.*://')
 [ -n "$CALL_ID" ] && echo "CALL_ID=$CALL_ID" >>"$RING_DIR/env.sh"
 
 # Without the second device ringing there is nothing for this case to observe, so

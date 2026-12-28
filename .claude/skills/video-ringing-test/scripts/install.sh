@@ -113,8 +113,11 @@ fi
 # here is what creates it, since minting a token does not.
 if [ "$RING_CALLER_PLATFORM" = "android" ]; then
   echo "  installing the caller on $RING_CALLER_SERIAL"
-  adbc shell pm clear "$ANDROID_PKG" >/dev/null 2>&1 || true
-  adbc install -r -d "$APK" >/dev/null 2>&1 \
+  # Uninstalled rather than cleared and replaced: the data is wiped either way,
+  # and a replacing install needs room for both APKs at once, which a small
+  # emulator data partition does not have (INSTALL_FAILED_INSUFFICIENT_STORAGE).
+  adbc uninstall "$ANDROID_PKG" >/dev/null 2>&1 || true
+  adbc install -d "$APK" >/dev/null 2>&1 \
     || { fail "caller-install" "adb install on the caller failed"; exit 1; }
   for perm in RECORD_AUDIO CAMERA POST_NOTIFICATIONS BLUETOOTH_CONNECT; do
     adbc shell pm grant "$ANDROID_PKG" "android.permission.$perm" >/dev/null 2>&1 || true

@@ -137,7 +137,24 @@ if [ "${RING_MULTI_DEVICE:-0}" = "1" ]; then
   echo "answered on the primary — did the second device stop ringing?"
   matrix "-elsewhere" accept decline
 else
-  matrix "" accept decline timeout
+  matrix "" accept decline timeout cancel
+fi
+
+# Edge cases (edge.sh) are one row each: they do not split into a state and an
+# action. Their ids all end in `-edge-<case>`; cases not run are left out.
+EDGE_ROWS=""
+for e in stale back-to-back two-rings doze outgoing reconnect gsm-ring gsm-hold gsm-decline; do
+  if awk -F'\t' -v s="-edge-$e" '$2 ~ (s "$")' "$DEDUPED" | grep -q .; then
+    EDGE_ROWS="$EDGE_ROWS $e"
+  fi
+done
+if [ -n "$EDGE_ROWS" ]; then
+  echo
+  printf '%-14s %s\n' "edge case" "result"
+  printf '%.14s %.14s\n' "$DASH" "$DASH"
+  for e in $EDGE_ROWS; do
+    printf '%-14s ' "$e"; scenario_cell "edge-$e"; printf '\n'
+  done
 fi
 
 echo

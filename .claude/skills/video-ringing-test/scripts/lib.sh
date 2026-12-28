@@ -409,9 +409,31 @@ caller_calibrated() {
     && [ -n "${C_DIRECT_X:-}" ] && [ -n "${C_DLG_FIELD_X:-}" ] && [ -n "${C_DLG_CALL_X:-}" ]
 }
 
+# write_default_caller_coords — writes CALLER_COORDS from the values measured on
+# a Pixel 10 AVD (1080x2424), scaled to the caller's own screen. A start, not a
+# guarantee: on another shape calibrate.sh shows whether each tap lands.
+write_default_caller_coords() {
+  caller_geometry >/dev/null || return 1
+  awk -v w="$CW" -v h="$CH" 'BEGIN {
+    sx = w / 1080; sy = h / 2424
+    printf "# Caller tap coordinates, absolute pixels, scaled from a 1080x2424 Pixel 10.\n"
+    printf "# Check them with calibrate.sh and edit here.\n"
+    printf "C_USER_X=%d;      C_USER_Y=%d\n",      540 * sx, 1473 * sy
+    printf "C_SIGNUP_X=%d;    C_SIGNUP_Y=%d\n",    540 * sx, 1639 * sy
+    printf "C_DIRECT_X=%d;    C_DIRECT_Y=%d\n",    540 * sx, 2006 * sy
+    printf "C_DLG_FIELD_X=%d; C_DLG_FIELD_Y=%d\n", 540 * sx, 1238 * sy
+    printf "C_DLG_CALL_X=%d;  C_DLG_CALL_Y=%d\n",  714 * sx, 1404 * sy
+    printf "C_FEEDBACK_X=%d;  C_FEEDBACK_Y=%d\n",  975 * sx, 597 * sy
+  }' >"$CALLER_COORDS"
+  # shellcheck source=/dev/null
+  . "$CALLER_COORDS"
+  info "wrote default caller coordinates for ${CW}x${CH} to $CALLER_COORDS"
+}
+
 require_caller_calibration() {
   caller_calibrated && return 0
-  echo "FATAL: the caller's tap coordinates are not calibrated for this device." >&2
+  write_default_caller_coords && caller_calibrated && return 0
+  echo "FATAL: the caller's tap coordinates are not set for this device." >&2
   echo "       Flutter screens cannot be addressed by resource id, and the caller's" >&2
   echo "       screen shape decides where its controls sit, so they must be measured." >&2
   echo "       Run: .claude/skills/video-ringing-test/scripts/calibrate.sh" >&2
@@ -520,16 +542,50 @@ ring_from_caller_app() {
 # the SDK is being judged on, and one deterministic request beats three taps that
 # can miss.
 cancel_ring() {
-  local call_id="$1" caller="${2:-$RING_CALLER}" auth token api_key
+  local call_id="$1" caller="${2:-$RING_CALLER}"
   [ -n "$call_id" ] || return 0
+  caller_post "$caller" "default/$call_id/mark_ended" '{}' >/dev/null
+}
+
+# caller_post <user> <path-under-/video/call/> <json-body> — one coordinator
+# request as <user>, printing the response body. Fails on an HTTP error, so a
+# request the coordinator refused is not mistaken for one that worked.
+caller_post() {
+  local user="$1" path="$2" body="$3" auth token api_key
   auth=$(curl -sS --max-time 20 \
-    "https://$RING_TOKEN_HOST/api/auth/create-token?environment=$RING_ENV&user_id=$caller") || return 1
+    "https://$RING_TOKEN_HOST/api/auth/create-token?environment=$RING_ENV&user_id=$user") || return 1
   token=$(printf '%s' "$auth" | sed -n 's/.*"token" *: *"\([^"]*\)".*/\1/p')
   api_key=$(printf '%s' "$auth" | sed -n 's/.*"apiKey" *: *"\([^"]*\)".*/\1/p')
-  curl -sS --max-time 20 -o /dev/null \
-    -X POST "$RING_COORDINATOR/video/call/default/$call_id/mark_ended?api_key=$api_key" \
+  [ -n "$token" ] && [ -n "$api_key" ] || return 1
+  curl -sS --fail-with-body --max-time 20 \
+    -X POST "$RING_COORDINATOR/video/call/$path?api_key=$api_key" \
     -H "Authorization: $token" -H "stream-auth-type: jwt" -H "Content-Type: application/json" \
-    -d '{}'
+    -d "$body"
+}
+
+# caller_cancel_ring <call-id> — the caller withdraws its ring the way its SDK
+# does when the user hangs up before anyone answers: a reject with reason
+# `cancel`, sent by the call's creator. The callee recognises it as the caller
+# cancelling (`_onRingingCancelled`), not as a decline. mark_ended would end
+# the call instead, a different event on a different path.
+caller_cancel_ring() {
+  [ -n "${1:-}" ] || return 1
+  caller_post "$RING_CALLER" "default/$1/reject" '{"reason":"cancel"}' >/dev/null
+}
+
+# rest_ring <call-id> — a second ringing call from the caller user, created over
+# REST rather than through the caller app.
+#
+# Only for cases that need two rings in flight at once: the caller app can hold
+# one outgoing call, and a second app instance would need a third emulator. The
+# members are the same two users, so nothing about the callee's side differs
+# from a ring placed with Direct Call. Both users already exist, because
+# install.sh logged them in; a user that never connected makes this fail.
+rest_ring() {
+  [ -n "${1:-}" ] || return 1
+  caller_post "$RING_CALLER" "default/$1" \
+    "{\"ring\":true,\"data\":{\"members\":[{\"user_id\":\"$RING_CALLER\"},{\"user_id\":\"$RING_CALLEE\"}]}}" \
+    >/dev/null
 }
 
 # The call id is read off the callee's log rather than chosen by us, because the
@@ -601,11 +657,121 @@ missed_notification_present() {
     | grep -E "pkg=$ANDROID_PKG" | grep -q "channel=$MISSED_CHANNEL"
 }
 
+# incoming_notification_count — how many incoming-call notifications are posted
+# now. Counted by notification key, so a record the dump lists in more than one
+# section is still one notification.
+incoming_notification_count() {
+  adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' \
+    | grep -E "pkg=$ANDROID_PKG" | grep "channel=$INCOMING_CHANNEL" \
+    | grep -oE "key=[^ ]+" | sort -u | grep -c . || true
+}
+
+# caller_telecom_call_present — the CALLER's own app holds a live Telecom call,
+# as it does for an outgoing ring with AndroidPushConfiguration.reportOutgoingCalls.
+caller_telecom_call_present() {
+  adbc shell dumpsys telecom 2>/dev/null | tr -d '\r' \
+    | sed -n '/^  mCalls:/,/^  mCallAudioManager:/p' \
+    | grep -qiE "$ANDROID_PKG|Call id"
+}
+
+# ---------------------------------------------------------------- network
+# The callee's network, both radios. An emulator reaches the network over its
+# virtual Wi-Fi and its virtual mobile data, so turning off one leaves it online.
+callee_offline() {
+  adb shell svc wifi disable >/dev/null 2>&1
+  adb shell svc data disable >/dev/null 2>&1
+}
+callee_online() {
+  adb shell svc wifi enable >/dev/null 2>&1
+  adb shell svc data enable >/dev/null 2>&1
+}
+callee_has_network() {
+  adb shell dumpsys connectivity 2>/dev/null | tr -d '\r' \
+    | grep -qE "Active default network: [0-9]+"
+}
+
+# ---------------------------------------------------------------- phone calls
+# Cellular calls come from the emulator console (`adb emu gsm`), so they reach
+# the device through its real telephony stack and Telecom treats them exactly as
+# a carrier call. Only an emulator has this console: on a phone these cases stay
+# manual.
+#
+# Their state is read from Telecom, not from `adb emu gsm list`: on the API 37
+# Play image the console lists no call at all, incoming or outgoing.
+GSM_NUMBER="${GSM_NUMBER:-5551234}"
+
+# _telecom_calls — the `mCalls:` block of dumpsys telecom, one call per line.
+_telecom_calls() {
+  adb shell dumpsys telecom 2>/dev/null | tr -d '\r' \
+    | sed -n '/^  mCalls:/,/^  mCallAudioManager:/p' | grep "Call id="
+}
+
+# phone_call_state — RINGING, DIALING, ACTIVE, ON_HOLD... of the cellular call,
+# or nothing when there is none.
+phone_call_state() {
+  _telecom_calls | grep "TelephonyConnectionService" | head -1 \
+    | grep -oE "state=[A-Z_]+" | sed 's/state=//'
+}
+gsm_active()  { [ "$(phone_call_state)" = "ACTIVE" ]; }
+gsm_ringing() { [ "$(phone_call_state)" = "RINGING" ]; }
+gsm_gone()    { [ -z "$(phone_call_state)" ]; }
+
+# app_call_states — the states of this app's own Telecom calls, one per line.
+# telecom_call_present counts every call in mCalls, a phone call included, so
+# the phone-call cases judge the app's calls with these instead.
+app_call_states() {
+  _telecom_calls | grep "tpac=ComponentInfo{$ANDROID_PKG/" \
+    | grep -oE "state=[A-Z_]+" | sed 's/state=//'
+}
+app_call_count()           { app_call_states | grep -c . || true; }
+app_telecom_call_present() { [ "$(app_call_count)" -ge 1 ]; }
+app_call_active()          { app_call_states | grep -qx ACTIVE; }
+two_app_calls()            { [ "$(app_call_count)" -ge 2 ]; }
+one_app_call()             { [ "$(app_call_count)" -eq 1 ]; }
+
+# A call from GSM_NUMBER to the device.
+gsm_incoming() { adb emu gsm call "$GSM_NUMBER" >/dev/null 2>&1; }
+
+# Ends the phone call: the remote side hangs up a call the console placed, and
+# the end-call key ends one the device dialled, which the console does not know.
+gsm_hangup() {
+  adb emu gsm cancel "$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_gone 3 && return 0
+  adb shell input keyevent KEYCODE_ENDCALL >/dev/null 2>&1
+  wait_probe gsm_gone 5
+}
+
+# Puts the device on a phone call it placed itself. The emulator's modem answers
+# a dial-out on its own; `gsm accept` covers an image whose modem does not.
+gsm_outgoing_active() {
+  adb shell am start -a android.intent.action.CALL -d "tel:$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_active 8 && return 0
+  adb emu gsm accept "$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_active 8
+}
+
+# Answers the phone call ringing on the device, as a headset's call button does.
+# Telecom's own media-button handler takes it, so no dialer UI has to be tapped.
+answer_ringing_phone_call() {
+  adb shell input keyevent KEYCODE_HEADSETHOOK >/dev/null 2>&1
+  wait_probe gsm_active 10
+}
+
 # wait_probe <probe-fn> <timeout-seconds>
 wait_probe() {
   local fn="$1" t="${2:-15}" i
   for i in $(seq 1 $((t * 2))); do
     if "$fn"; then return 0; fi
+    sleep 0.5
+  done
+  return 1
+}
+
+# wait_probe_clears <probe-fn> <timeout-seconds> — true once the probe is false.
+wait_probe_clears() {
+  local fn="$1" t="${2:-15}" i
+  for i in $(seq 1 $((t * 2))); do
+    if ! "$fn"; then return 0; fi
     sleep 0.5
   done
   return 1

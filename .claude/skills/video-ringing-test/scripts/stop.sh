@@ -18,7 +18,11 @@ restore_callee() {
   adb shell am force-stop "$ANDROID_PKG" >/dev/null 2>&1 || true
   adb shell cmd statusbar collapse >/dev/null 2>&1 || true
   adb shell svc power stayon false >/dev/null 2>&1 || true
+  adb shell dumpsys deviceidle unforce >/dev/null 2>&1 || true
   adb shell dumpsys deviceidle enable >/dev/null 2>&1 || true
+  # edge.sh may have been stopped with the network off or a phone call up.
+  callee_online
+  gsm_hangup
   adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 }
 restore_callee

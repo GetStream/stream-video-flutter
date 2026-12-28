@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Screenshots each step of the caller's Direct Call flow so the four derived
-# coordinates in lib.sh can be corrected against a real device.
+# Screenshots each step of the caller's Direct Call flow, so the coordinates in
+# $RING_DIR/caller-coords.sh can be checked against the caller's real screen.
 #
 # Needed because Flutter does not publish a semantics tree to uiautomator unless
 # an accessibility service is running, so the home screen and the Direct Call
 # dialog cannot be addressed by resource id the way the native ringing UI can —
 # they have to be tapped by coordinate, and a coordinate has to be verified.
 #
-# Run this once per AVD model. It places no call: the final Call button is not
-# tapped.
+# Run after install.sh, with the caller logged in. It places no call: the final
+# Call button is not tapped. Without a coordinates file it writes the defaults
+# first (write_default_caller_coords), which install.sh also does on its own.
 cd "$(dirname "$0")" && . ./lib.sh
 . "$RING_DIR/env.sh" 2>/dev/null || true
 derive_pkg || exit 1
-android_geometry || exit 1
 
 [ "$RING_CALLER_PLATFORM" = "android" ] || {
   echo "calibrate.sh only applies to RING_CALLER_PLATFORM=android." >&2
@@ -21,38 +21,40 @@ android_geometry || exit 1
 }
 [ -n "${RING_CALLER_SERIAL:-}" ] || { echo "FATAL: run preflight.sh first" >&2; exit 1; }
 
-echo "== calibrate: caller Direct Call flow =="
-echo "  device: $RING_CALLER_SERIAL   reference scale: $SX/$SY"
+caller_geometry || exit 1
+caller_calibrated || write_default_caller_coords || exit 1
+
+echo "== calibrate: caller Direct Call flow on $RING_CALLER_SERIAL (${CW}x${CH}) =="
+
+adbc shell pm list packages 2>/dev/null | grep -q "package:$ANDROID_PKG\$" || {
+  echo "The app is not installed on the caller yet. Run install.sh, then this again." >&2
+  exit 1
+}
 
 adbc shell am start -n "$(resolve_main_activity)" >/dev/null 2>&1; sleep 4
 adbc shell input keyevent KEYCODE_ESCAPE >/dev/null 2>&1; sleep 1
+tapc "$C_FEEDBACK_X" "$C_FEEDBACK_Y"; sleep 1
 shotc "cal-1-home"
-echo "  cal-1-home.png       — locate the 'Direct Call' button -> A_DIRECT_X/Y"
+echo "  cal-1-home.png    — the logged-in home screen; 'Direct Call' is C_DIRECT"
 
-tapc $A_DIRECT_X $A_DIRECT_Y; sleep 2
+tapc "$C_DIRECT_X" "$C_DIRECT_Y"; sleep 2
 shotc "cal-2-dialog"
-echo "  cal-2-dialog.png     — did the dialog open? locate the 'User ID' field -> A_DLG_FIELD_X/Y"
+echo "  cal-2-dialog.png  — did the dialog open? its 'User IDs' field is C_DLG_FIELD"
 
-tapc $A_DLG_FIELD_X $A_DLG_FIELD_Y; sleep 1
+tapc "$C_DLG_FIELD_X" "$C_DLG_FIELD_Y"; sleep 1
 adbc shell input text "calibration_probe"; sleep 1
-adbc shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+hide_keyboard_caller; sleep 1
 shotc "cal-3-filled"
-echo "  cal-3-filled.png     — is the id in the field? locate the 'Call' button -> A_DLG_CALL_X/Y"
+echo "  cal-3-filled.png  — is the id in the field? the 'Call' button is C_DLG_CALL"
 
 adbc shell input keyevent KEYCODE_ESCAPE >/dev/null 2>&1
 
 cat <<EOF
 
-Coordinates are in the 1080x2424 reference space, so divide a measured pixel by
-the scale above before writing it into lib.sh:
+Values in $CALLER_COORDS (absolute caller pixels — measure on the screenshots,
+which are at the caller's full resolution, and edit that file):
 
-  reference_x = measured_x / $SX
-  reference_y = measured_y / $SY
-
-Current values:
-  A_DIRECT_X=$A_DIRECT_X      A_DIRECT_Y=$A_DIRECT_Y
-  A_DLG_FIELD_X=$A_DLG_FIELD_X  A_DLG_FIELD_Y=$A_DLG_FIELD_Y
-  A_DLG_CALL_X=$A_DLG_CALL_X   A_DLG_CALL_Y=$A_DLG_CALL_Y
+$(sed -n '/^C_/p' "$CALLER_COORDS")
 
 Shots: $SHOTS
 EOF
