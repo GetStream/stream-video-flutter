@@ -42,6 +42,7 @@ CallMetadata _metadataWithEgress(
   CallEgress egress, {
   bool backstage = false,
   DateTime? endedAt,
+  String sessionId = 'call-session',
   DateTime? sessionEndedAt,
 }) {
   final metadata = SampleCallData.defaultCallMetadata;
@@ -66,7 +67,7 @@ CallMetadata _metadataWithEgress(
       endedAt: endedAt,
     ),
     settings: metadata.settings,
-    session: CallSessionData(endedAt: sessionEndedAt),
+    session: CallSessionData(id: sessionId, endedAt: sessionEndedAt),
     users: metadata.users,
     members: metadata.members,
   );
@@ -873,6 +874,37 @@ void main() {
 
       expect(call.state.value.status, isA<CallStatusDisconnected>());
       expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('leaves a call whose session is gone', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(call, _metadataWithEgress(egress, sessionId: ''));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('keeps a call whose session a new one replaced', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(
+        call,
+        _metadataWithEgress(egress, sessionId: 'next-session'),
+      );
+
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(playerFactory.last.disposed, isFalse);
+    });
+
+    test('keeps a call that had no session at the join', () async {
+      final metadata = _metadataWithEgress(egress, sessionId: '');
+      final call = await joinWith(metadata);
+
+      await rewatch(call, metadata);
+
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(playerFactory.last.disposed, isFalse);
     });
 
     test('keeps a call that had already ended at the join', () async {

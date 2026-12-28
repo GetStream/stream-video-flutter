@@ -816,22 +816,21 @@ class StreamVideo extends Disposable implements CallHost {
           },
         },
       ).then((result) {
-        switch (result) {
-          case Success(:final data):
-            for (final queried in data.calls) {
-              // Several instances can watch the same call.
-              for (final call in state.watchedCalls.value) {
-                if (call.callCid == queried.call.cid) {
-                  call.onRewatched(queried.call);
-                }
-              }
-            }
-          case Failure(:final error):
-            _logger.e(
-              () =>
-                  '[rewatchCalls] re-watching ${watched.length} call(s) '
-                  'failed: $error',
+        if (result case Success(:final data)) {
+          for (final queried in data.calls) {
+            final instances = state.watchedCalls.value.where(
+              (call) => call.callCid == queried.call.cid,
             );
+            for (final call in instances) {
+              call.onRewatched(queried.call);
+            }
+          }
+        } else if (result case Failure(:final error)) {
+          _logger.e(
+            () =>
+                '[rewatchCalls] re-watching ${watched.length} call(s) '
+                'failed: $error',
+          );
         }
       }),
     );

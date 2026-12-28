@@ -1387,7 +1387,7 @@ class CallConnectionCoordinator {
       stateManager: _call._stateManager,
       playerFactory: _call._host.options.hlsPlayerFactory!,
       playlistUrl: grant.playback.playlistUrl,
-      sessionEndedAt: grant.callSession.endedAt,
+      callSession: grant.callSession,
       callEvents: _call._callEvents,
       audioPlayoutPaused:
           PlatformAudioController.instance.audioPlayoutPausedChanges,
