@@ -8,9 +8,28 @@ disable-model-invocation: true
 argument-hint: "[product] [version]"
 arguments: [product, version]
 allowed-tools:
-  - Bash(git *)
-  - Bash(gh *)
-  - Bash(melos *)
+  # Only what the steps need. Pushing, dispatching a workflow and opening the PR are left out so that they prompt.
+  - Bash(git fetch origin main --tags)
+  - Bash(git status *)
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git rev-parse *)
+  - Bash(git branch --list *)
+  - Bash(git tag --list *)
+  - Bash(git ls-remote *)
+  - Bash(git checkout --no-track -b release/*)
+  - Bash(git add pubspec.yaml *)
+  - Bash(git commit *)
+  - Bash(gh auth status)
+  - Bash(gh pr list *)
+  - Bash(gh pr diff *)
+  - Bash(gh run list *)
+  - Bash(gh run view *)
+  - Bash(gh run watch *)
+  - Bash(melos bs)
+  - Bash(melos list *)
+  - Bash(melos run analyze:error)
+  - Bash(melos run lint:pub)
   - Bash(which *)
   - Bash(grep *)
   - Read
@@ -67,38 +86,57 @@ the user.
 
 1. **Product** — see the table above. Use `$product` if supplied, otherwise ask.
 2. **Version** (`X.Y.Z` or `X.Y.Z-suffix`). Use `$version` if supplied, otherwise ask. Don't infer. A hyphen in the
-   version makes it a pre-release.
+   version makes it a pre-release. Before using it in any command, check that it matches
+   `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$`, the shape `release_publish.yml` accepts; if not,
+   ask again.
 3. **Previous tag** for the release-notes diff. Run `git tag --list '<product>-v*' --sort=-v:refname | head`; pick the
    most recent tag of the same train (stable = no hyphen in the version; pre-release = the same suffix prefix).
    stream-video releases before this tag scheme are plain `vX.Y.Z` tags: if no `stream-video-v*` tag of the train
-   exists yet, use the most recent of those.
+   exists yet, use the most recent of those (`git tag --list 'v[0-9]*' --sort=-v:refname | head`). The first
+   pre-release of a suffix has no earlier tag of its train: use the latest stable one.
 
 Base is always `main` — no branch derivation needed.
 
 ## Pre-flight
 
-Run these checks. **If any fail, stop the skill, surface the failing check to the user, and do not try to auto-fix**
-(no stashing uncommitted work, no force-pulling, no killing processes).
+Start with `git fetch origin main --tags`, then run these checks. **If any fail, stop the skill, surface the failing
+check to the user, and do not try to auto-fix** (no stashing or deleting files, no force-pulling, no killing
+processes).
 
-- `git status --short -uno` clean after `git checkout main` + `git pull --ff-only`.
+- `git status --short` prints nothing. Untracked files count too.
 - `which melos` succeeds.
 - `gh auth status` succeeds.
-- `gh pr list --head release/<tag> --state all --json number` returns `[]`.
-- `git tag --list <tag>` is empty.
-- Latest CI on `main` is green: `gh run list --branch main --limit 5` — no failures on the most recent runs.
-- stream-video only: the latest `sdk_size` run on `main` finished successfully, so the size benchmark matches what is
-  released:
-  `gh run list --workflow sdk_size.yml --branch main --limit 1`.
+- `git ls-remote --tags origin <tag>` and `git tag --list <tag>` print nothing.
+- No earlier attempt exists: `git branch --list release/<tag>` and `git ls-remote --heads origin release/<tag>` print
+  nothing, and `gh pr list --head release/<tag> --state all --json number,state,url` returns `[]`. If one does, show
+  the user what is there and ask whether to continue from it or start over. Don't delete or reset a branch yourself.
+- CI passed for the commit being released. Take the SHA from `git rev-parse origin/main`, then
+  `gh run list --commit <sha> --event push --json name,status,conclusion,databaseId`. Runs still in progress: wait for
+  them. A failure stops the skill, except `pana`, which isn't a required check: list its failed jobs with
+  `gh run view <run-id> --json jobs` and ask the user whether to go on.
+- stream-video only: the `sdk_size` run in that list succeeded, so the size benchmark matches what is released.
 
 ## Steps
 
 ### 1. Branch off main
 
-Pre-flight already left you on `main` with latest. Just create the release branch:
+```bash
+git checkout --no-track -b release/<tag> origin/main
+```
+
+This also works in a worktree, where `git checkout main` fails if `main` is checked out elsewhere.
+
+Then list what isn't on pub.dev yet:
 
 ```bash
-git checkout -b release/<tag>
+melos list --no-published --no-private --long
 ```
+
+`release_tag.yml` tags **every** unpublished version when the PR merges, whatever the PR's title says. If the list has
+a package of another product, stop: tell the user this release would publish it too, and ask whether that is intended.
+It is when this release depends on that version; otherwise the other product has to be released or reverted first.
+Skip `stream_dart_webrtc`, `stream_webrtc_interface` and `stream_video_hls` here while `release_tag.yml` ignores them;
+the rules above cover them.
 
 ### 2. Bump versions
 
@@ -110,8 +148,7 @@ Edit these by hand, then let `melos bs` propagate the rest.
   entries. Locate with `grep -n "stream_video.*: \^" pubspec.yaml`.
 - Each `packages/*/pubspec.yaml` (7 files) — set `version: <version>`. Do **not** touch the intra-package
   `stream_video*` constraints, `packages/*/example/pubspec.yaml`, or `dogfooding/pubspec.yaml` — bootstrap syncs all
-  of those from the deps block. (`dogfooding` has its own independent app version; bump it only if the app itself is
-  being released.)
+  of those from the deps block, and sets the `dogfooding` app version to the SDK version without its suffix.
 
 **A webrtc package — edit:**
 
@@ -133,15 +170,17 @@ melos bs
 - Fires the `command.bootstrap.hooks.post: melos run version:update` hook, which runs `tools/generate_version.dart`.
   It regenerates `streamVideoVersion` in `packages/stream_video/lib/globals.dart` and the dogfooding app version.
   (Don't hand-edit `globals.dart`.)
+- Rewrites generated files that are tracked, such as `pubspec.lock` and the example apps' `*.xcconfig` and
+  `generated_plugins.cmake`, and may create `Podfile`s. They are not part of a release; step 4 leaves them out.
 
 Verify the diff shape matches the previous release PR of the same product. Find its number with:
 
 ```bash
-gh pr list --search "chore(repo): release <product> in:title" --state merged --limit 5 --json number,title
+gh pr list --search '"chore(repo): release <product>" in:title' --state merged --limit 5 --json number,title
 ```
 
-(The first release of a product under this tag scheme has none; for stream-video, search
-`chore(repo): release v in:title` instead.)
+Keep the inner quotes: without them the search returns nothing. (The first release of a product under this tag scheme
+has none; for stream-video, search `'"chore(repo): release" in:title'` instead and take the latest `vX.Y.Z` one.)
 
 Then compare:
 
@@ -161,11 +200,14 @@ stream_video_noise_cancellation, stream_video_screen_sharing, stream_video_filte
 
 For each, **apply the first matching rule below** — it's a decision tree, not a sequence:
 
-1. **Top section is `## Upcoming Changes` or `## Upcoming`** → rename to `## <version>`. Keep bullets.
+1. **The file starts with one or more `## Upcoming…` sections** (`## Upcoming`, `## Upcoming Changes`,
+   `## Upcoming (major)`, `## Upcoming (minor)`) → make them one `## <version>` section. Keep the bullets and any
+   intro paragraph. With several, merge the bullets under matching headings, the major section's first, and drop a
+   bullet that an already released version below also lists.
 2. **User-facing changes since `<prev-tag>`** — new APIs, bug fixes users would notice, deprecations. Check with
    `git log <prev-tag>..HEAD --oneline -- packages/<pkg>`. Add a `## <version>` header with bullets in the existing
-   emoji-prefixed sections only (`### ✅ Added`, `### 🐞 Fixed`, `### 🔄 Changed`, `### ⚠️ Deprecated`,
-   `### ✨ Refactor`). Don't invent new section names.
+   emoji-prefixed sections only, in this order: `### ⚠️ Breaking`, `### ⚠️ Deprecated`, `### ✅ Added`,
+   `### 🔄 Changed`, `### 🐞 Fixed`. Don't invent new section names.
 3. **No user-facing changes, but the package depends on `stream_video`** → add the dep-bump line:
    ```
    ## <version>
@@ -187,8 +229,8 @@ it still lands on 3 or 4. Determine which with:
 grep -l "^  stream_video:" packages/*/pubspec.yaml
 ```
 
-`stream_video_screen_sharing` is the only package that does not depend on `stream_video`, so it is the only one that
-ever gets the rule 4 line. Every other package falls to rule 3 when it has nothing user-facing of its own.
+The packages it lists get rule 3, the others rule 4. Go by its output, not by an earlier release: the dependencies
+change.
 
 Neither line is `- Minor bug fixes and improvements`. That wording has been used in past releases but says nothing
 useful to an integrator — don't reach for it, and don't invent a third variant.
@@ -211,49 +253,60 @@ Integrators read `stream_video_flutter`'s CHANGELOG as the changelog for the rel
   the file.
 - Skip any bullet already present in `stream_video_flutter` — don't duplicate.
 - `stream_video`'s own `## <version>` section is left as-is; this copies out of it, never into it.
+- For a major version, ask first. Its two sections may be written as separate overviews, each with an intro and
+  topic-labelled bullets, and the user may want them kept apart.
 
 Verify: every bullet under `stream_video`'s `## <version>` appears under `stream_video_flutter`'s `## <version>`.
 
-### 4. Sanity-check
+### 4. Commit
+
+Commit before the checks: `lint:pub` fails on uncommitted changes to tracked files. Stage by path, never with
+`git add -A`, `git add .` or `git add -u`: this repository is public, and `melos bs` leaves files that don't belong
+in the commit.
+
+**stream-video:**
 
 ```bash
-melos run analyze
-melos run lint:pub
+git add pubspec.yaml dogfooding/pubspec.yaml packages/*/pubspec.yaml packages/*/example/pubspec.yaml \
+  packages/*/CHANGELOG.md packages/stream_video/lib/globals.dart
 ```
 
-If either fails, surface to the user and stop.
-
-### 5. Commit and push
+**A webrtc package:**
 
 ```bash
-git add -A
+git add pubspec.yaml dogfooding/pubspec.yaml packages/*/pubspec.yaml packages/*/example/pubspec.yaml \
+  webrtc/*/pubspec.yaml webrtc/<package>/CHANGELOG.md
+```
+
+Then look at what is staged and what is left:
+
+```bash
+git diff --cached --stat
+git status --short
+```
+
+Stop if a staged file has changes other than versions, constraints and changelog text. What is left should only be
+output of `melos bs`, since the tree was clean before; stop and ask about anything else. Then commit, and restore the
+tracked files that are left, by path:
+
+```bash
 git commit -m "chore(repo): release <product> v<version>"
-git push -u origin release/<tag>
+git restore <path>...
 ```
 
 One release commit. `release_tag.yml` runs for a commit on `main` whose message starts with `chore(repo): release`,
 so keep that prefix. The tags come from the unpublished package versions, not from the message.
 
-### 5b. Update the SDK size badges (stream-video only)
-
-The size badges in the root `README.md` show the latest `main` benchmark from the `sdk_size` workflow. The
-`update_size_badges` workflow writes them and commits `chore(repo): update the SDK size badges` to the release branch.
-Anyone releasing by hand runs the same workflow, from the Actions tab or with:
+### 5. Sanity-check
 
 ```bash
-gh workflow run update_size_badges.yml --ref release/<tag> -f base_branch=main
+melos run analyze:error
+melos run lint:pub
 ```
 
-See the run through before opening the PR:
-
-```bash
-gh run list --workflow update_size_badges.yml --branch release/<tag> --limit 1 --json databaseId,status
-gh run watch <run-id> --exit-status
-git pull --ff-only
-```
-
-If the badges already matched, the workflow commits nothing and the pull is a no-op. If the run fails, surface it to
-the user and stop.
+`analyze:error` is the check CI requires; `analyze` also fails on infos. `lint:pub` is the same dry run
+`release_publish.yml` does, so a warning here also stops the publish. If either fails, surface to the user and stop;
+nothing has been pushed yet.
 
 ### 6. Generate the PR body
 
@@ -277,10 +330,57 @@ gh api repos/GetStream/stream-video-flutter/releases/generate-notes \
 - `target_commitish`: `main` — the notes should cover every commit between `previous_tag_name` and where the tag
   will land after merge.
 
-Read the file once to skim. If a PR title looks wrong, fix it on the originating PR upstream and re-run the API
-call; don't hand-edit `/tmp/release-notes.md`.
+Read the file once to skim. If a PR title looks wrong, report it to the user and don't edit it: the PR may be someone
+else's. Once the title is fixed, re-run the API call; don't hand-edit `/tmp/release-notes.md`.
 
-### 7. Open the PR
+GitHub refuses a PR body over 65,536 characters, which the notes of a major version can reach. Check with
+`wc -m /tmp/release-notes.md`; if it is over, ask the user what to leave out.
+
+### 7. Ask before pushing
+
+Nothing has left the machine so far. Show the user:
+
+- `git show --stat HEAD`, and the new `## <version>` section of each changelog;
+- any failing `pana` job or unpublished package they accepted earlier;
+- what comes next: pushing the new branch `release/<tag>`, running `update_size_badges` on it (stream-video only), and
+  opening the PR.
+
+Wait for an explicit yes. If they ask for a change, make it, amend the commit, repeat steps 5 and 6 and ask again.
+
+### 8. Push
+
+```bash
+git push -u origin release/<tag>
+```
+
+### 9. Update the SDK size badges (stream-video only)
+
+The size badges in the root `README.md` show the latest `main` benchmark from the `sdk_size` workflow. The
+`update_size_badges` workflow writes them and commits `chore(repo): update the SDK size badges` to the release branch.
+Anyone releasing by hand runs the same workflow, from the Actions tab or with:
+
+```bash
+gh workflow run update_size_badges.yml --ref release/<tag> -f base_branch=main
+```
+
+Take the run id from the URL it prints. If it prints none, list the runs, and list them again until one shows up that
+was created after the dispatch:
+
+```bash
+gh run list --workflow update_size_badges.yml --branch release/<tag> --limit 1 --json databaseId,status,createdAt
+```
+
+See the run through before opening the PR:
+
+```bash
+gh run watch <run-id> --exit-status
+git pull --ff-only
+```
+
+If the badges already matched, the workflow commits nothing and the pull is a no-op. If the run fails, surface it to
+the user and stop.
+
+### 10. Open the PR
 
 ```bash
 gh pr create \
