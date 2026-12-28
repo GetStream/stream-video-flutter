@@ -18,7 +18,7 @@ fi
 symbol="$1"
 path="$2"
 branch="$3"
-workspace="${PARITY_WORKSPACE:-${XDG_CACHE_HOME:-$HOME/.cache}/stream-webrtc-parity}"
+source "$(dirname "${BASH_SOURCE[0]}")/workspace.sh"
 flutter_dir="$workspace/stream-video-flutter"
 history_dir="$workspace/stream-video-flutter-history.git"
 
@@ -30,12 +30,16 @@ if [ ! -d "$flutter_dir/.git" ]; then
   echo "error: $flutter_dir is missing; run prepare-workspace.sh first" >&2
   exit 1
 fi
+require_owned "$flutter_dir/.git" "$flutter_dir"
 
 # A bare repository of its own, with full history: in the shallow checkout, the
 # oldest fetched commit would look like it added everything. File contents are
 # left out (blob:none), and git downloads the few the search needs.
-if [ ! -d "$history_dir" ]; then
+if [ -e "$history_dir" ]; then
+  require_owned "$history_dir" "$history_dir"
+else
   git init --quiet --bare "$history_dir"
+  mark_owned "$history_dir"
 fi
 git -C "$history_dir" config remote.origin.url "$(git -C "$flutter_dir" remote get-url origin)"
 git -C "$history_dir" config remote.origin.pushurl "no-push://read-only"

@@ -15,6 +15,7 @@ description: |
   fix recently that we need".
 argument-hint: "<flutter-webrtc|dart-webrtc|webrtc-interface|all> <1d|3d|1w|2w|1m|YYYY-MM-DD> [--dry-run] [--flutter-ref <branch>] [--assignee <user|me|none>]"
 allowed-tools: Bash(gh pr list:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh issue view:*), Bash(bash .claude/skills/webrtc-parity-check/scripts/prepare-workspace.sh:*), Bash(bash .claude/skills/webrtc-parity-check/scripts/find-port.sh:*), Read(~/.cache/stream-webrtc-parity/**)
+disallowed-tools: Edit, Write, NotebookEdit
 ---
 
 # Upstream WebRTC → in-repo fork parity check
@@ -29,10 +30,10 @@ The check reads only GitHub and the shallow checkouts that
 `scripts/prepare-workspace.sh` makes, never anyone's local clones, so it gives
 the same result on any machine and in CI.
 
-## Read-only towards upstream
+## Read-only
 
-The upstream repos belong to another organization. This skill **reads** them
-and nothing else:
+This skill **reads** the upstream repos, which belong to another organization,
+and our own, and nothing else.
 
 The only GitHub commands a run uses are `gh pr list`, `gh pr view`,
 `gh pr diff` and `gh issue view`, plus reading the workspace checkouts.
@@ -45,8 +46,12 @@ Everything else is forbidden, for the upstream repos and for our own:
 - Never run `gh workflow run`, `gh release`, or `gh api` with any method other
   than `GET`.
 - Never do anything else that writes to GitHub.
+- Never change a local repository, the one you are running in included: no
+  commit, branch, tag, stash, worktree, checkout, fetch, config change or file
+  edit. Only the scripts run git commands that write, and only on the copies
+  they made themselves in the workspace.
 
-The only side effect of a run is Linear issues. The workspace script disables
+The only side effects of a run are Linear issues and the workspace copies. The workspace script disables
 pushing on every checkout it makes; don't undo that. That only stops
 `git push origin`: the guard against `gh` writes is a read-only token (see
 Requirements).
@@ -120,7 +125,8 @@ and say which one is missing.
 `allowed-tools` pre-approves the read-only `gh` commands, the scripts in
 `scripts/`, and reading the default workspace. The Linear tools are left out
 on purpose: their names depend on how the server is installed, and creating an
-issue writes, so an interactive run asks before each one. For an unattended
+issue writes, so your permission settings decide whether a run asks first; in
+auto mode it may not. Use `--dry-run` to be sure nothing is created. For an unattended
 run, allow the list and create tools of that server in the runner's settings
 rather than bypassing permissions altogether.
 
@@ -163,8 +169,9 @@ Use those paths for every read below, and record `flutter_ref` and
 
 - Never read our code from the repository you are running in: it can be on
   any branch.
-- If the script fails, stop and report the error. It fails if a package is
-  missing on the compared ref.
+- If the script fails, stop and report the error; don't work around it. It
+  fails if a package is missing on the compared ref, or if the workspace holds
+  a repository the skill didn't create.
 
 ### 2. List the PRs
 
@@ -309,7 +316,7 @@ alone can be around 50 PRs, so limit the work:
 Give each subagent:
 - this step, the repository paths from step 1, the reference file and the
   skip rules
-- the "Read-only towards upstream" and "Untrusted input" sections, verbatim
+- the "Read-only" and "Untrusted input" sections, verbatim
 - the instruction to make no Linear calls, start no subagents and not run the
   scripts in `scripts/`; it returns the symbol to look for on another branch
   instead
@@ -357,9 +364,11 @@ Then act on what you find:
 - **Fully addressed** by an open PR: don't create an issue. Report it as
   "in progress: <repo>#<number>". If that PR is in `GetStream/webrtc-flutter`
   or targets a branch other than the compared ref, note that it needs a port.
-- **Partially addressed**: create the issue for the remaining part only. Link
-  the open PR in the issue with `links`, and add a line under
-  `## Relevant to us` saying what it already covers.
+- **Partially addressed**: create the issue for the remaining part only,
+  and add a line under `## Relevant to us` naming the open PR, as
+  `` `<repo>#<number>` `` in backticks, and what it already covers. Don't add
+  it to `links`: Linear's GitHub integration can comment on a linked PR in our
+  own repos.
 - **No match**: carry on.
 
 If the open PRs can't be loaded and this isn't a `--dry-run`, stop rather
@@ -383,7 +392,7 @@ Fields of the new issue:
 - `assignee`: from Configuration; omit it for `none`. Variant B needs
   `{ "id": <user UUID> }`, so look the user up first, `me` included.
 - `links`: one `{ "url": "<PR url>", "title": "<link title from the reference>" }`
-  per PR in the group
+  per upstream PR in the group, and nothing else
 - `title`: `<label prefix> <what we should change, imperative, ≤ 80 chars>`.
   Describe our change, not the upstream PR's title. For a companion group,
   use the prefix of the repo where most of the work is.
@@ -435,9 +444,8 @@ Then two more lines:
 
 ## Rules
 
-- **Read-only.** See "Read-only towards upstream". Besides the workspace
-  checkouts, don't modify, commit or push to any repository. Don't switch the
-  current checkout's branch.
+- **Read-only.** See "Read-only". Don't change any repository, local or on
+  GitHub.
 - **Read, don't guess.** Every "we already do this" and every "we have this
   bug" needs a file you opened, cited as `path:line`.
 - **Compare behavior, not patches.** Our copies have diverged; a patch that

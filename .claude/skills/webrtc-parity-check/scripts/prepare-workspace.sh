@@ -12,7 +12,8 @@
 # YYYY-MM-DD, and is printed back as start_date.
 #
 # Environment overrides:
-#   PARITY_WORKSPACE      where checkouts live (default: ~/.cache/stream-webrtc-parity)
+#   PARITY_WORKSPACE      where checkouts live (default: ~/.cache/stream-webrtc-parity);
+#                         an absolute path outside any git repository
 #   PARITY_FLUTTER_REF    stream-video-flutter branch to compare against (default: v2)
 #   PARITY_SOURCE_REF     branch of the upstream repos (default: main)
 #   PARITY_LINEAR_TEAM, PARITY_LINEAR_PROJECT, PARITY_LINEAR_STATE,
@@ -28,7 +29,7 @@ target="${1:-}"
 window="${2:-}"
 flutter_ref="${3:-${PARITY_FLUTTER_REF:-v2}}"
 source_ref="${PARITY_SOURCE_REF:-main}"
-workspace="${PARITY_WORKSPACE:-${XDG_CACHE_HOME:-$HOME/.cache}/stream-webrtc-parity}"
+source "$(dirname "${BASH_SOURCE[0]}")/workspace.sh"
 
 usage() {
   echo "usage: $0 <flutter-webrtc|dart-webrtc|webrtc-interface|all> <Nd|Nw|Nm|YYYY-MM-DD> [flutter-ref]" >&2
@@ -71,11 +72,12 @@ local_package() {
 }
 
 # Clones on first use and moves an existing checkout to the latest tip of
-# <ref>. Refuses to touch a checkout with local changes rather than discarding
-# them. Disables pushing, so `git push origin` from the checkout fails.
+# <ref>. Refuses to touch a repository the skill didn't create, or a checkout
+# with local changes. Disables pushing, so `git push origin` from the checkout fails.
 sync_repo() {
   local repo="$1" dir="$2" ref="$3"
-  if [ -d "$dir/.git" ]; then
+  if [ -e "$dir" ]; then
+    require_owned "$dir/.git" "$dir"
     if [ -n "$(git -C "$dir" status --porcelain)" ]; then
       echo "error: $dir has local changes; clean it or remove it" >&2
       exit 1
@@ -87,6 +89,7 @@ sync_repo() {
     # --no-upstream: for a fork, gh otherwise adds an `upstream` remote and
     # fetches its full history.
     gh repo clone "$repo" "$dir" --no-upstream -- --quiet --depth 1 --single-branch --no-tags --branch "$ref"
+    mark_owned "$dir/.git"
     git -C "$dir" checkout --quiet --detach
   fi
   git -C "$dir" remote set-url --push origin "no-push://read-only"
