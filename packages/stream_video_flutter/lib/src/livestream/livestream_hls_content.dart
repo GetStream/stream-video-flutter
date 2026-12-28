@@ -72,8 +72,8 @@ final class LivestreamHlsVideoProperties {
 /// a spinner while it loads, a play icon while it is paused, and a message
 /// when it ended, failed or the browser waits for a tap to play.
 ///
-/// Tapping the video pauses it, unless [LivestreamHlsOptions.enablePausing] is
-/// false, and resumes it; resuming jumps to the live edge.
+/// Tapping the video pauses it if [LivestreamHlsOptions.enablePausing] is
+/// true. Tapping a paused video resumes it at the live edge.
 class LivestreamHlsContent extends StatefulWidget {
   /// Creates the HLS content of [call].
   const LivestreamHlsContent({
