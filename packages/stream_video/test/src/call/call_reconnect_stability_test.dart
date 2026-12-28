@@ -7,6 +7,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
+import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
 import 'package:stream_video/src/telemetry/client_event.dart';
 import 'package:stream_video/src/telemetry/client_event_reporter.dart';
 import 'package:stream_video/src/telemetry/client_event_types.dart';
@@ -588,6 +589,60 @@ void main() {
             e2ee: any(named: 'e2ee'),
           ),
         ).called(1);
+      },
+      timeout: const Timeout(Duration(seconds: 10)),
+    );
+
+    test(
+      'a rejoin asked for during a fast reconnect that succeeds still runs, '
+      'once',
+      () async {
+        final fastReconnectGate = Completer<void>();
+        var fastReconnects = 0;
+        when(
+          () => callSession.fastReconnect(
+            reconnectDetails: any(named: 'reconnectDetails'),
+            capabilities: any(named: 'capabilities'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
+          ),
+        ).thenAnswer((_) async {
+          fastReconnects++;
+          await fastReconnectGate.future;
+          return Result.success((
+            callState: createTestSfuCallState(),
+            fastReconnectDeadline: const Duration(minutes: 5),
+          ));
+        });
+
+        final call = buildCall();
+        await call.join();
+
+        Future<Result<CoordinatorJoined>> joinCall() =>
+            coordinatorClient.joinCall(
+              callCid: any(named: 'callCid'),
+              ringing: any(named: 'ringing'),
+              create: any(named: 'create'),
+              migratingFrom: any(named: 'migratingFrom'),
+              migratingFromList: any(named: 'migratingFromList'),
+              video: any(named: 'video'),
+              membersLimit: any(named: 'membersLimit'),
+              e2ee: any(named: 'e2ee'),
+            );
+        verify(joinCall).called(1);
+
+        capturedCallback!(mockPc, SfuReconnectionStrategy.fast);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(fastReconnects, 1);
+        capturedCallback!(mockPc, SfuReconnectionStrategy.rejoin);
+        fastReconnectGate.complete();
+
+        // The rejoin waits 3 s for the network to stay up. A second one would
+        // have moved the status back to reconnecting by the end.
+        await Future<void>.delayed(const Duration(milliseconds: 3500));
+
+        verify(joinCall).called(1);
+        expect(fastReconnects, 1);
+        expect(call.state.value.status, isA<CallStatusConnected>());
       },
       timeout: const Timeout(Duration(seconds: 10)),
     );

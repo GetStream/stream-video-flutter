@@ -224,6 +224,156 @@ void main() {
       verify(callSession.dispose).called(1);
     });
 
+    test('a join whose session starts after the leave stays disconnected and '
+        'closes the session', () async {
+      final startGate = Completer<void>();
+      when(
+        () => callSession.start(
+          reconnectDetails: any(named: 'reconnectDetails'),
+          onRtcManagerCreatedCallback: any(
+            named: 'onRtcManagerCreatedCallback',
+          ),
+          isAnonymousUser: any(named: 'isAnonymousUser'),
+          capabilities: any(named: 'capabilities'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
+          clientEventRetryCount: any(named: 'clientEventRetryCount'),
+        ),
+      ).thenAnswer((_) async {
+        await startGate.future;
+        return Result.success((
+          callState: createTestSfuCallState(),
+          fastReconnectDeadline: Duration.zero,
+        ));
+      });
+      final call = createTestCall(
+        networkMonitor: setupMockInternetConnection(
+          statusStream: internetStatusController,
+        ),
+        coordinatorClient: coordinatorClient,
+        sessionFactory: setupMockSessionFactory(callSession: callSession),
+        streamVideo: mockStreamVideo,
+      );
+      final statuses = <CallStatus>[];
+      final subscription = call.state.listen((s) => statuses.add(s.status));
+      addTearDown(subscription.cancel);
+
+      final join = call.join();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await call.leave();
+      clearInteractions(callSession);
+      startGate.complete();
+
+      expect((await join).isFailure, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(statuses.whereType<CallStatusConnected>(), isEmpty);
+      verify(() => callSession.dispose()).called(1);
+    });
+
+    test(
+      'a session created after the leave is closed and never started',
+      () async {
+        final createGate = Completer<void>();
+        final sessionFactory = setupMockSessionFactory(
+          callSession: callSession,
+        );
+        when(
+          () => sessionFactory.makeCallSession(
+            onSuspendedAudioTrackRecorded: any(
+              named: 'onSuspendedAudioTrackRecorded',
+            ),
+            sessionId: any(named: 'sessionId'),
+            sessionSeq: any(named: 'sessionSeq'),
+            credentials: any(named: 'credentials'),
+            stateManager: any(named: 'stateManager'),
+            dynascaleManager: any(named: 'dynascaleManager'),
+            networkMonitor: any(named: 'networkMonitor'),
+            statsOptions: any(named: 'statsOptions'),
+            onReconnectionNeeded: any(named: 'onReconnectionNeeded'),
+            clientPublishOptions: any(named: 'clientPublishOptions'),
+            streamVideo: any(named: 'streamVideo'),
+            leftoverTraceRecords: any(named: 'leftoverTraceRecords'),
+            pcFactory: any(named: 'pcFactory'),
+            e2eeManager: any(named: 'e2eeManager'),
+          ),
+        ).thenAnswer((_) async {
+          await createGate.future;
+          return callSession;
+        });
+        final call = createTestCall(
+          networkMonitor: setupMockInternetConnection(
+            statusStream: internetStatusController,
+          ),
+          coordinatorClient: coordinatorClient,
+          sessionFactory: sessionFactory,
+          streamVideo: mockStreamVideo,
+        );
+
+        final join = call.join();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await call.leave();
+        createGate.complete();
+        await join;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        verify(() => callSession.dispose()).called(1);
+        verifyNever(
+          () => callSession.start(
+            reconnectDetails: any(named: 'reconnectDetails'),
+            onRtcManagerCreatedCallback: any(
+              named: 'onRtcManagerCreatedCallback',
+            ),
+            isAnonymousUser: any(named: 'isAnonymousUser'),
+            capabilities: any(named: 'capabilities'),
+            unifiedSessionId: any(named: 'unifiedSessionId'),
+            clientEventRetryCount: any(named: 'clientEventRetryCount'),
+          ),
+        );
+        expect(call.state.value.status, isA<CallStatusDisconnected>());
+      },
+    );
+
+    test('a fast reconnect that succeeds after the leave stays disconnected '
+        'and closes the session', () async {
+      final reconnectGate = Completer<void>();
+      when(
+        () => callSession.fastReconnect(
+          reconnectDetails: any(named: 'reconnectDetails'),
+          capabilities: any(named: 'capabilities'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
+        ),
+      ).thenAnswer((_) async {
+        await reconnectGate.future;
+        return Result.success((
+          callState: createTestSfuCallState(),
+          fastReconnectDeadline: Duration.zero,
+        ));
+      });
+      final call = createTestCall(
+        networkMonitor: setupMockInternetConnection(
+          statusStream: internetStatusController,
+        ),
+        coordinatorClient: coordinatorClient,
+        sessionFactory: setupMockSessionFactory(callSession: callSession),
+        streamVideo: mockStreamVideo,
+      );
+      await call.join();
+      internetStatusController
+        ..add(InternetStatus.disconnected)
+        ..add(InternetStatus.connected);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(call.state.value.status, isA<CallStatusReconnecting>());
+
+      await call.leave();
+      clearInteractions(callSession);
+      reconnectGate.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      verify(() => callSession.dispose()).called(1);
+    });
+
     test('should return success when already disconnected', () async {
       // Arrange - join and then leave to get into disconnected state
       final call = createTestCall(
