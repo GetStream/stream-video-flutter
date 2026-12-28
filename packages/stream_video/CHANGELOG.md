@@ -2,7 +2,7 @@
 
 ### 🐞 Fixed
 
-- `CallState.endedAt` is now also set when a joined call disconnects before its `call.ended` event arrives.
+- Fixed `CallState.endedAt` sometimes staying null after the call ended for everyone.
 
 ## 1.9.1
 
