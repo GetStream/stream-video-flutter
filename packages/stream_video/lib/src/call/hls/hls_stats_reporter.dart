@@ -339,7 +339,9 @@ class HlsStatsReporter {
       _sendRequest(request).timeout(
         sendTimeout,
         onTimeout: () => Result.failure(
-          VideoError(message: 'no answer within ${sendTimeout.inSeconds} s'),
+          StreamVideoException(
+            message: 'no answer within ${sendTimeout.inSeconds} s',
+          ),
         ),
       );
 
