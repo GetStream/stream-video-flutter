@@ -10,9 +10,8 @@
 # Run after install.sh, with the caller logged in. It places no call: the final
 # Call button is not tapped. Without a coordinates file it writes the defaults
 # first (write_default_caller_coords), which install.sh also does on its own.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 
 [ "$RING_CALLER_PLATFORM" = "android" ] || {
   echo "calibrate.sh only applies to RING_CALLER_PLATFORM=android." >&2

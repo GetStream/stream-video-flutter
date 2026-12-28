@@ -14,9 +14,8 @@
 #
 # Results carry the suffix `-<app-state>-<action>-elsewhere`, and the second
 # device's checks the prefix `dev2-`.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 android_geometry >/dev/null || exit 1
 
 ARG="${1:-}"
@@ -54,8 +53,12 @@ ELSEWHERE_WINDOW="${ELSEWHERE_WINDOW:-15}"
 
 echo "== ring elsewhere: $APP_STATE / $ACTION on $RING_CALLEE_SERIAL, watching $RING_CALLEE2_SERIAL =="
 
-logcat_alive "$RING_DIR/logcat.pid" || start_logcat
-logcat_alive "$RING_DIR/callee2-logcat.pid" || start_callee2_logcat
+begin_case "$CASE"
+on_callee2 keep_awake
+
+capture_alive logcat || start_logcat
+capture_alive callee2-logcat || start_callee2_logcat
+capture_alive caller-logcat || [ "$RING_CALLER_PLATFORM" != "android" ] || start_caller_logcat
 
 # --- put both callee devices into the state under test ----------------------
 # enter_state <check-prefix> — runs against the current ANDROID_SERIAL.
@@ -124,7 +127,7 @@ fi
 wait_log "$ANDROID_LOG" "callCid: default:" 20 "$MARK" || true
 CALL_ID=$(tail -n "+$MARK" "$ANDROID_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" \
   | tail -1 | sed 's/.*://')
-[ -n "$CALL_ID" ] && echo "CALL_ID=$CALL_ID" >>"$RING_DIR/env.sh"
+remember_call "$CALL_ID"
 
 # Without the second device ringing there is nothing for this case to observe, so
 # the call is ended rather than resolved and the case stops here.
@@ -281,4 +284,5 @@ fi
 
 shot "30-$CASE-resolved"
 on_callee2 shot "30-dev2-$CASE-resolved"
+end_case
 echo "OK ring/$CASE"

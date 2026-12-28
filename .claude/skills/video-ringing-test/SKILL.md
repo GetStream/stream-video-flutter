@@ -24,8 +24,8 @@ allowed-tools:
 # Ringing flow smoke test
 
 Place real ringing calls at a dogfooding app on an emulator and assert the SDK's response from
-native logs and live `dumpsys` probes. Fully scripted — there are no coordinate tables to follow
-and no iOS half.
+native logs and live `dumpsys` probes. Fully scripted with the default Android caller; an iOS caller
+is driven by you, from the coordinate tables in steps 2b and 3b.
 
 Budget: ~5 minutes of checks after the build for the core matrix, ~10 more for the edge cases.
 
@@ -119,7 +119,10 @@ Invoked as `/video-ringing-test [mode] [caller]`. Both arguments are optional an
 Examples: `/video-ringing-test`, `/video-ringing-test edge`, `/video-ringing-test elsewhere ios`.
 
 Map them onto environment variables and pass those to **`preflight.sh` only** — it records them in
-`env.sh` and every later phase reads them from there:
+`env.sh` and every later phase reads them from there. The same goes for any other `RING_*` variable
+you set (`RING_BUILD_MODE`, `RING_CALLER`, `RING_TTL`, …), except `RING_DIR`: it is where `env.sh`
+lives, so a non-default one has to be set for every phase.
+
 
 - `$mode` = `elsewhere` → prefix preflight with `RING_MULTI_DEVICE=1`. Then run step 3c instead of
   step 3. `edge` → no prefix, run step 3d instead of step 3. Empty or `core` → no prefix, run step 3.
@@ -142,6 +145,10 @@ or install (step 3d). `elsewhere` cannot share a run with either (see step 3c), 
 Pins the emulator, refuses without Play services or below API 26, checks the token endpoint is
 reachable, and grants runtime permissions plus the `USE_FULL_SCREEN_INTENT` appop on API 34+. On
 `FATAL:`, relay that line and stop.
+
+It also starts the results and logs over and deletes the previous run's `env.sh`. The later phases
+refuse to run without one, or when a serial in it is not an `emulator-*`: they clear app data, switch
+radios off and hang up phone calls, which must never reach a real phone.
 
 ### 2. Build, install, register for push
 
@@ -166,7 +173,7 @@ you log the simulator in yourself. Take one screenshot first and confirm the too
 | # | Action | Coordinate |
 |---|--------|-----------|
 | 1 | tap username field | `201, 532` |
-| 2 | type | the caller id printed by preflight (`ring_caller1` by default) |
+| 2 | type | the caller id printed by preflight (`ring_caller_<number>` by default) |
 | 3 | tap "Sign up with username" | `201, 594` |
 
 Rows 1 and 3 are the smoke test's verified login coordinates.
@@ -229,15 +236,16 @@ along with them, after which the run waits out its 90s for a call that is alread
 
 Place the ring during the wait:
 
-Coordinates below are verified on an **iPhone 17e (390x844pt)**. Confirm the panel reports that
-space before tapping; on another device, screenshot and re-measure.
+Coordinates below were measured on an **iPhone 17e (390x844pt)**, not on the 402x874pt iPhone 17 that
+step 2b and preflight ask for. On the iPhone 17 use them only to know where to look: screenshot each
+step once, measure, and use those values for the rest of the run.
 
 | # | Action | Coordinate | Note |
 |---|--------|-----------|------|
 | 0 | dismiss "We Value Your Feedback!" if present | `350, 144` | see below — it blocks every tap |
 | 1 | tap "Direct Call" | `195, 742` | below "Start New Call" |
 | 2 | tap the "User ID" field | `195, 437` | hint text is `User ID` |
-| 3 | type | — | the callee id (`ring_callee1` by default) |
+| 3 | type | — | the callee id (printed by preflight, `ring_callee_<number>` by default) |
 | 4 | tap "Call" | `251, 502` | right-aligned in the dialog |
 
 **Step 0 is not optional after the first accepted call.** The app shows a "We Value Your Feedback!"
@@ -299,11 +307,11 @@ With an iOS caller, each `elsewhere.sh` waits on `>>> RING NOW` exactly like ste
 The finish matrix for this run has two columns:
 
 ```
-               accept         decline
--------------- -------------- --------------
-foreground     PASS 12/12     PASS 12/12
-background     PASS 12/12     PASS 12/12
-terminated     PASS 16/16     PASS 16/16
+               accept           decline
+-------------- ---------------- ----------------
+foreground     PASS 13/13       PASS 13/13
+background     PASS 13/13       PASS 13/13
+terminated     PASS 17/17       PASS 17/17
 ```
 
 ### 3d. Edge cases
@@ -321,12 +329,12 @@ Each is independent and can be retried alone. Check ids end in `-edge-<case>`.
 
 | case | does | asserts |
 |------|------|---------|
-| `stale` | callee offline (Wi-Fi and data off), caller rings and withdraws, callee back online | the held push reaches the app and **does not ring** |
+| `stale` | callee offline (Wi-Fi and data off), caller rings and withdraws, callee back online | the held push reaches the app, the SDK looks the call up and it **does not ring** |
 | `back-to-back` | ring, decline, ring again at once | the second ring shows as a new call and can be accepted |
 | `two-rings` | two rings over REST, both in flight | both reach Dart; withdrawing the second leaves the first ringing and shown; withdrawing both clears everything. Fewer than two notifications or Telecom calls is `KNOWN-FAIL` |
 | `doze` | app killed, screen off, `deviceidle force-idle`, then a ring | the push starts the app in deep idle and the ring shows |
 | `outgoing` | the caller rings, the callee declines | **the caller's** outgoing ring is a live Telecom call and is released by the decline |
-| `reconnect` | three kill-and-launch cycles, then a ring | no `createDevice` for an unchanged token; the ring shows exactly once |
+| `reconnect` | three kill-and-launch cycles, each of which has to connect, then a ring | no `createDevice` for an unchanged token; the ring shows exactly once |
 | `gsm-ring` | the callee is on a phone call, then a ring, declined | the ring shows; the phone call survives the decline |
 | `gsm-hold` | in an accepted Stream call, a phone call is answered | Telecom's hold reaches Dart and the SDK leaves the held call; nothing is left in Telecom after |
 | `gsm-decline` | in an accepted Stream call, a phone call rings and the other side gives up | the Stream call carries on: no hold, no leave, still in Telecom |
@@ -342,10 +350,15 @@ How they get there:
   members. Not one through Direct Call: the caller app, mid-ring, saw the second call its own user
   created and cancelled its outgoing ring. Nothing on the callee's side differs from a Direct Call
   ring.
-- **`stale` judges only a push that arrived.** It looks for the SDK's lookup
-  (`handleRingingFlowNotifications] payload` or `getCallRingingState] state`) after the network
-  returns; if FCM never redelivers within 40s, both checks are SKIP rather than a pass that proves
-  nothing.
+- **`stale` judges only a push that arrived.** After the network returns it looks for this call's own
+  `call.ring` payload (`handleRingingFlowNotifications] payload`), then for the state the SDK looked
+  up (`getCallRingingState] state`). If FCM never redelivers within 40s, or the lookup failed, the
+  case is SKIP rather than a pass that proves nothing.
+- **A withdrawn ring has to end because of the cancel.** `two-rings` and `doze` fail when the
+  coordinator refused the cancel or the callee never logged it: the ring also ends by itself after
+  ~25s, which clears the notification just the same.
+- **A case that stops early puts the emulator back**: network on, out of forced idle, phone call hung
+  up, its rings ended. This covers Ctrl-C too.
 - **`gsm-hold` and `gsm-decline` need Telecom** and SKIP with it off. `outgoing` too: the caller
   reports its ring to Telecom only through Telecom.
 
@@ -359,32 +372,43 @@ Flutter menu with no resource ids), and in-call audio (`video-smoke-test`'s chec
 .claude/skills/video-ringing-test/scripts/finish.sh
 ```
 
-Asserts nothing leaked once every ring is over (on both callee devices in a multi-device run) — no ringing foreground service, no posted
-notification, no call left in Telecom — checks for platform-channel type errors and native crashes,
-then prints two tables and stops the background logcat. Exits non-zero if anything failed.
+Asserts nothing leaked once every ring is over (on both callee devices in a multi-device run) — no
+ringing foreground service, no posted notification, no call left in Telecom — and checks for
+platform-channel type errors and crashes of the app. Then it stops the log captures, gives the
+emulator its power and idle settings back, and prints two tables. Exits non-zero if anything failed
+or a case is incomplete.
 
 The first table is one row per check: its id, result, and what it proves. The second is the scenario
 matrix, which is the answer:
 
 ```
-               accept         decline        timeout        cancel
--------------- -------------- -------------- -------------- --------------
-foreground     PASS 10/10     PASS 10/10     PASS 11/11     PASS 11/11
-background     PASS 10/10     PASS 10/10     PASS 11/11     PASS 11/11
-terminated     PASS 12/12     PASS 12/12     PASS 13/13     PASS 13/13
+               accept           decline          timeout          cancel
+-------------- ---------------- ---------------- ---------------- ----------------
+foreground     PASS 11/11       PASS 11/11       PASS 12/12       PASS 12/12
+background     PASS 11/11       PASS 11/11       PASS 12/12       PASS 12/12
+terminated     PASS 13/13       PASS 13/13       PASS 14/14       PASS 14/14
 ```
 
 A column whose cases did not run shows `-`. Edge cases run in step 3d follow as one row each:
 
 ```
 edge case      result
--------------- --------------
-stale          PASS 7/7
-gsm-hold       PASS 9/9
+-------------- ----------------
+stale          PASS 8/8
+gsm-hold       PASS 10/10
 ```
 
-A scenario is PASS only when every check carrying its suffix passed; one failure anywhere in it makes
-the whole scenario FAIL.
+The count is checks that passed out of all of the scenario's checks. The word is the worst of:
+
+- `FAIL`: a check failed.
+- `INCOMPLETE`: the case was interrupted, so its `case-*` row never got its final result. Run it again.
+- `SKIP`: the case ran but could not judge what it is about, such as `stale` without a redelivered
+  push or `gsm-hold` without Telecom.
+- `KNOWN-FAIL`: nothing but a known failure.
+- `PASS`: none of these. Below API 37 the skipped `ring-fgs-*` checks show as the difference in the
+  count, for example `PASS 8/11`.
+
+A case that is run again replaces every row of its earlier attempt.
 
 ### If the run is abandoned partway
 
@@ -395,7 +419,8 @@ another build. When giving up instead of retrying:
 .claude/skills/video-ringing-test/scripts/stop.sh
 ```
 
-Stops logcat, ends any call still ringing, and restores the screen. Logs and screenshots are kept.
+Stops the log captures, ends any call still ringing, stops the app, and restores the screen, network
+and idle settings. Logs and screenshots are kept.
 
 ## Calibrating the caller's Direct Call taps
 
@@ -426,17 +451,17 @@ Run release when a keystore is available, because it additionally proves R8 kept
 
 ```bash
 RING_BUILD_MODE=release .claude/skills/video-ringing-test/scripts/preflight.sh
-RING_BUILD_MODE=release .claude/skills/video-ringing-test/scripts/install.sh
-RING_BUILD_MODE=release .claude/skills/video-ringing-test/scripts/checks.sh terminated
+.claude/skills/video-ringing-test/scripts/install.sh
+.claude/skills/video-ringing-test/scripts/checks.sh terminated-accept
 ```
 
-`RING_BUILD_MODE` also selects the package name, so it must be set for every phase of a run.
+`RING_BUILD_MODE` also selects the package name. Preflight records it, so set it there only.
 
 ## Reporting
 
 Terminal only, in this order, nothing more:
 
-1. One line: `N passed, N failed, N skipped, N known-fail` plus wall-clock.
+1. One line: `N passed, N failed, N skipped, N known-fail, N incomplete` plus wall-clock.
 2. **The scenario matrix `finish.sh` prints, relayed verbatim**, followed by the per-check table.
    Do not rebuild either, do not reorder them, and do not drop the rows that passed — the reader
    needs to see the whole surface that was covered, not only the damage.
@@ -453,38 +478,39 @@ asked**.
 | `login` | the callee reaches a connected coordinator session |
 | `push-register` | the device token is registered with Stream — without it no ring can arrive |
 | `telecom-config` | whether Telecom is opted in, so the `telecom-*` results can be read honestly |
+| `dev2-install` / `caller-install` | the app is installed on the callee's second device / the caller |
 | `caller-login` | the caller instance is connected and can place calls |
 | `ring-placed-*` | a real second app instance created a ringing call through Direct Call |
 | `ring-delivered-*` | the push arrived and the SDK surfaced an incoming call, in that app state |
-| `cold-start-terminated` | a push started the app process from dead |
-| `ring-notif-*` | an incoming call notification is actually posted, read from current state |
+| `cold-start-*` | a push started the app process from dead |
+| `case-*` | the case ran to its end, with the device and the log captures up throughout |
+| `ring-event-*` | the ringing event reached Dart |
 | `telecom-register-*` | the call reached the Telecom stack and its scope started |
 | `telecom-live-*` | the platform holds a self-managed call for this app while it rings |
 | `ring-fgs-*` | the ringing service runs in the foreground on Android 17 |
 | `ring-fgs-type-*` | it runs as `phoneCall`, not `shortService` — the type Android 17 requires for the ringtone not to be muted |
-| `fullscreen-locked` | the full-screen incoming call shows over the keyguard |
 | `accept-*` / `decline-*` | the ringing UI's controls resolve the call |
 | `telecom-timeout-*` | Telecom is released when a ring expires |
 | `telecom-answer-*` | Telecom recorded the answer, tagged app-initiated rather than echoed back |
 | `telecom-reject-*` | a decline disconnects Telecom with `REJECTED` (`cause=6`) |
 | `timeout-*` | an unanswered ring expires — in the foreground by the callee's own timer; in the background or terminated by either timer, and the result line says which |
-| `missed-notif-*` | a missed call notification is shown after a ring nobody answered |
+| `missed-notif-*` | a missed call notification that was not there before is shown after a ring nobody answered |
 | `cancel-*` | a ring the caller withdraws clears within 20s, and not by the callee's own timeout |
-| `cancel-no-decline-*` | the callee drops a withdrawn ring without sending a reject of its own (R6) |
+| `cancel-no-decline-*` | the callee drops a withdrawn ring without sending a reject of its own |
 | `telecom-cancel-*` | Telecom records the withdrawn call as ended remotely (`cause=2`) |
-| `*-edge-stale` | `offline-` the callee really had no network; `stale-push-arrived-` the held push reached the app; `stale-no-ring-` a push for a call that already ended does not ring (R20) |
-| `*-edge-back-to-back` | a ring straight after a declined one is shown, is a new call, and can be accepted (R9) |
+| `*-edge-stale` | `offline-` the callee really had no network; `stale-push-arrived-` the held push reached the app; `stale-no-ring-` the SDK looked the call up and did not ring for one that had already ended |
+| `*-edge-back-to-back` | a ring straight after a declined one is shown, is a new call, and can be accepted |
 | `*-edge-two-rings` | two rings in flight both reach Dart, and withdrawing one leaves the other ringing and shown; `two-notifs-` / `two-telecom-` report whether each ring had its own notification and Telecom call |
 | `*-edge-doze` | a high-priority ring push starts a killed app in deep idle |
-| `*-edge-outgoing` | the caller's outgoing ring is a Telecom call (`reportOutgoingCalls`) and ends with the callee's decline (R12) |
+| `*-edge-outgoing` | the caller's outgoing ring is a Telecom call (`reportOutgoingCalls`) and ends with the callee's decline |
 | `*-edge-reconnect` | restarting the app does not register an unchanged token again, and a ring is shown once |
 | `*-edge-gsm-ring` | a ring reaches a callee on a phone call, and declining it leaves the phone call up |
-| `*-edge-gsm-hold` | answering a phone call during a Stream call makes Telecom hold it, Dart hears the hold once, and the SDK leaves the held call |
+| `*-edge-gsm-hold` | answering a phone call during a Stream call makes Telecom hold it, Dart hears of the hold, and the SDK leaves the held call |
 | `*-edge-gsm-decline` | a phone call nobody answers leaves the Stream call alone |
 | `ring-fgs-stopped-*` | the ringing foreground service does not outlive the call |
 | `no-ring-service-leak` / `no-notif-leak` / `no-telecom-leak` | nothing orphaned once every ring is over |
 | `no-channel-type-error` | no platform channel type cast failed — invisible unless something looks for it |
-| `no-native-crash` | no native crash during the run |
+| `no-native-crash` | the app did not crash during the run, in Java/Kotlin or native code; fails without a log to judge |
 | `dev2-login` / `dev2-push-register` | the callee's second device is signed in as the same user and has its own push token |
 | `*-elsewhere` | a multi-device case — see step 3c; checks without the `dev2-` prefix ran on the primary |
 | `dev2-ring-delivered-*` / `dev2-cold-start-*` | the ring reached the second device too, from dead when terminated |
@@ -503,7 +529,7 @@ asked**.
   swiping the app away actually does.
 - **Every probe reads current state, never a historical log line.** logcat keeps events forever, so
   a "notification posted" from an earlier ring would satisfy a check that should have failed. This is
-  the same trap the other skill documents for PiP, and it applies to every one of the five rings.
+  the same trap the other skill documents for PiP, and it applies to every ring here.
 - **Delivery is asserted from the native receiver, not the Dart event.** On a cold start the native
   side runs first, and `debugPrint` — which the SDK's logger uses — throttles to roughly 1KB/s, so
   under `Priority.debug` Dart lines lag seconds behind reality. Anything timing-sensitive must
@@ -594,8 +620,11 @@ asked**.
   caller's cancel, the callee's timeout or a Telecom `cause=2` before each attempt and while
   waiting on a tap, so a dead call fails as `the ring ended before it was resolved` instead of
   being tapped at.
-- **A dozing emulator defers FCM.** `preflight.sh` runs `dumpsys deviceidle disable` and `stop.sh`
-  restores it; without that a ring can simply never arrive.
+- **A dozing emulator defers FCM.** `preflight.sh` and the start of every case run
+  `dumpsys deviceidle disable`; `finish.sh` and `stop.sh` restore it. Without that a ring can simply
+  never arrive.
+- **"Nothing there" needs a device that answers.** With adb gone every probe reads as cleared, so
+  `wait_probe_clears` also asks `adb_alive`, and `end_case` fails a case whose log capture died.
 - **Notification action labels are not the strings you expect.** They arrive wrapped in Unicode bidi
   isolates with an icon glyph (`text="<LRI><icon> <FSI>Decline<PDI><PDI>"`), and the answer action is
   named after the call type — a video call's accept button reads **"Video"**, not "Accept". Hence the
@@ -631,21 +660,19 @@ asked**.
 - **One PhoneAccount is registered for this app**, core-telecom's, and it stays registered for the
   whole process lifetime. It is not evidence of a live call — see `telecom_call_present` above.
 - **Whether Telecom is enabled is recorded in env.sh by `install.sh`.** The `[init]` line it is read
-  from is only emitted at app startup, and `start_logcat` clears logcat — so re-deriving it later
-  silently degrades every `telecom-*` check to SKIP.
+  from is only emitted at app startup, so a later phase that finds no such line would silently degrade
+  every `telecom-*` check to SKIP.
 - **`finish.sh` deduplicates results by check id, keeping the last.** `results.tsv` is append-only
   and only truncated by `preflight.sh`, so a retried case leaves its earlier failure behind and the
-  summary counts it as current.
+  summary counts it as current. A case's opening `INCOMPLETE` row also drops the rows of its earlier
+  attempt, so a check written only on failure does not outlive the retry.
 - **Start `checks.sh` through a supervisor that outlives the shell.** Launching it with a plain `&`
-  from a one-shot shell kills the `adb logcat` child when that shell exits, and because the pid file
-  survives, the next case does not restart logging and asserts against a frozen log.
+  from a one-shot shell kills the `adb logcat` child when that shell exits. The next case notices and
+  resumes the capture from its last line, but the case it died in fails `log-capture-*`.
 
 - **The second callee device runs every helper through `on_callee2`.** All helpers use bare `adb`,
   so it re-points `ANDROID_SERIAL` (and `ANDROID_LOG`) in a subshell. Do not add `-s` to the
   helpers instead — one wrapper keeps the two devices from ever being mixed up.
-- **The second device's logcat is started with `adb -s`, never through `ANDROID_SERIAL`.**
-  `stop_logcat`'s fallback `pkill` matches `adb logcat -v time StreamTelecomManager`; an identical
-  command line for the second device would be killed every time the primary restarts its capture.
 - **A missed call notification on the second device is not asserted** after the call was answered
   elsewhere. Whether one should appear is a product decision, not a regression check.
 
@@ -654,6 +681,9 @@ asked**.
 `/tmp/stream-video-ringing/`: `results.tsv`, `android.log` (device under test), `caller.log`,
 `callee2.log` (the callee's second device, multi-device run only), `build.log`, `env.sh`, `ui.xml` (the last hierarchy dump), `shots/*.png`.
 
-`results.tsv` is truncated by `preflight.sh` and `android.log` by each `start_logcat`, so re-running
-from preflight gives a clean report. Screenshots accumulate across runs on purpose — a failed
+The directory is private to you (`0700`), because the logs carry a push token and the scripts source
+files from it; a directory owned by someone else is refused.
+
+`results.tsv` and the logs are started over by `preflight.sh` only, so re-running from preflight gives
+a clean report and a capture restarted mid-run loses nothing. Screenshots accumulate across runs on purpose — a failed
 attempt's evidence is usually what you want to compare against.

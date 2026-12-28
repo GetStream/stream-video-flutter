@@ -10,9 +10,8 @@
 # action decides how it ends, and each combination is a separate ring. Every
 # invocation places exactly one real ringing call and sets its state up from
 # scratch, so the order does not matter and a single case can be retried alone.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 android_geometry >/dev/null || exit 1
 
 CASE="${1:-}"
@@ -46,17 +45,21 @@ else
 fi
 
 echo "== ring: $APP_STATE / $ACTION =="
+begin_case "$CASE"
 
 # A pid file can outlive its capture when the shell that started it exited, and
 # asserting against a frozen log fails every check. elsewhere.sh and edge.sh
 # check the same way.
-logcat_alive "$RING_DIR/logcat.pid" || start_logcat
-logcat_alive "$RING_DIR/caller-logcat.pid" || [ "$RING_CALLER_PLATFORM" != "android" ] || start_caller_logcat
+capture_alive logcat || start_logcat
+capture_alive caller-logcat || [ "$RING_CALLER_PLATFORM" != "android" ] || start_caller_logcat
 
-# A timeout is judged by a missed-call notification appearing, so any left over
-# from an earlier case has to go first or the assertion passes without this ring
-# having produced anything.
-[ "$ACTION" = "timeout" ] && clear_notifications
+# A timeout is judged by a missed-call notification appearing. Old ones are cleared,
+# and whatever survives that is remembered, so only a new one counts.
+MISSED_BEFORE=""
+if [ "$ACTION" = "timeout" ]; then
+  clear_notifications
+  MISSED_BEFORE=$(missed_notification_keys)
+fi
 
 # --- put the app into the state under test ----------------------------------
 case "$APP_STATE" in
@@ -136,7 +139,7 @@ assert_log_since "ring-event-$CASE" "the ringing event reached Dart" \
 wait_log "$ANDROID_LOG" "callCid: default:" 20 "$MARK" || true
 CALL_ID=$(tail -n "+$MARK" "$ANDROID_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" \
   | tail -1 | sed 's/.*://')
-[ -n "$CALL_ID" ] && echo "CALL_ID=$CALL_ID" >>"$RING_DIR/env.sh"
+remember_call "$CALL_ID"
 
 if [ "$APP_STATE" = "terminated" ]; then
   if pid_of_app >/dev/null; then
@@ -256,7 +259,7 @@ case "$ACTION" in
 
     # The user-visible result of a ring nobody answered.
     assert_probe "missed-notif-$CASE" "a missed call notification is shown" \
-      missed_notification_present 30
+      new_missed_notification_present 30
 
     if [ "$TELECOM_ON" = "1" ]; then
       if wait_log "$ANDROID_LOG" "\[onIsCallDisconnected\]" 30 "$RMARK"; then
@@ -340,4 +343,5 @@ if [ "$ACTION" = "accept" ]; then
 fi
 
 shot "30-$CASE-resolved"
+end_case
 echo "OK ring/$CASE"

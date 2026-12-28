@@ -4,9 +4,8 @@
 # Deliberately does NOT use `flutter run`. The app has to survive being killed
 # so a cold start from a push can be tested, and `flutter run` detaches the
 # moment the process dies, taking the run with it.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 cd "$(git rev-parse --show-toplevel)/dogfooding" || exit 1
 android_geometry || exit 1
 
@@ -41,7 +40,8 @@ start_logcat
 # ANDROID_SERIAL and waits for its push token to be registered. The prefix keeps
 # the second device's results apart from the primary's.
 login_callee() {
-  local p="$1" log="$2"
+  local p="$1" log="$2" M
+  M=$(logline "$log")                              # a repeated install keeps the old lines
   launch_app
   if ! tap_until_ime $A_USER_X $A_USER_Y; then
     fail "${p}login" "the username field never took focus"; shot "err-${p}login-field"; return 1
@@ -49,7 +49,7 @@ login_callee() {
   adb shell input text "$RING_CALLEE"; sleep 1
   hide_keyboard; sleep 2                           # keyboard covers the sign-up button
 
-  if tap_until $A_SIGNUP_X $A_SIGNUP_Y "$log" "handleHealthCheckEvent|connectUser" 3 30; then
+  if tap_until $A_SIGNUP_X $A_SIGNUP_Y "$log" "$CONNECTED_PAT" 3 30; then
     pass "${p}login" "callee logged in as $RING_CALLEE on $ANDROID_SERIAL"
   else
     fail "${p}login" "callee login did not complete"; shot "err-${p}login"; return 1
@@ -57,7 +57,7 @@ login_callee() {
 
   # The whole run depends on this: the ring is delivered to the device token
   # registered here. If it never happens, every later check fails for one reason.
-  if wait_log "$log" "\[createDevice\]" 40; then
+  if wait_log "$log" "\[createDevice\]" 40 "$M"; then
     pass "${p}push-register" "device token registered with Stream"
   else
     fail "${p}push-register" "no createDevice call — the ring cannot reach this device"
@@ -65,15 +65,15 @@ login_callee() {
   fi
 }
 
+INIT_MARK=$(logline "$ANDROID_LOG")
 login_callee "" "$ANDROID_LOG" || exit 1
 
 # --- Telecom opt-in ---------------------------------------------------------
 # Reported, not assumed. With Telecom off the telecom-* checks would all pass
 # vacuously by asserting nothing, which is worse than failing.
-# Recorded into env.sh rather than re-derived later. The [init] line is only emitted
-# when the app starts, and start_logcat clears logcat — so a later phase that
-# restarts logging loses it and every telecom-* check silently degrades to SKIP.
-if telecom_enabled_in_app; then
+# Read from this install's own launch and recorded into env.sh, so that the later
+# phases do not depend on the one [init] line the app logs when it starts.
+if tail -n "+$INIT_MARK" "$ANDROID_LOG" | grep -qE "$TELECOM_ENABLED_PAT"; then
   pass "telecom-config" "Telecom enabled in the app config"
   echo "TELECOM_ENABLED=1" >>"$RING_DIR/env.sh"
 else
@@ -92,6 +92,7 @@ install_callee2() {
   adb shell pm clear "$ANDROID_PKG" >/dev/null 2>&1 || true
   adb install -r -d "$APK" >/dev/null 2>&1 \
     || { fail "dev2-install" "adb install on the second callee failed"; return 1; }
+  pass "dev2-install" "the app is installed on the second callee"
   grant_android_permissions
   local api
   api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
@@ -119,6 +120,7 @@ if [ "$RING_CALLER_PLATFORM" = "android" ]; then
   adbc uninstall "$ANDROID_PKG" >/dev/null 2>&1 || true
   adbc install -d "$APK" >/dev/null 2>&1 \
     || { fail "caller-install" "adb install on the caller failed"; exit 1; }
+  pass "caller-install" "the app is installed on the caller"
   for perm in RECORD_AUDIO CAMERA POST_NOTIFICATIONS BLUETOOTH_CONNECT; do
     adbc shell pm grant "$ANDROID_PKG" "android.permission.$perm" >/dev/null 2>&1 || true
   done
@@ -137,7 +139,7 @@ if [ "$RING_CALLER_PLATFORM" = "android" ]; then
 
   M=$(logline "$CALLER_LOG")
   tapc "$C_SIGNUP_X" "$C_SIGNUP_Y"
-  if wait_log "$CALLER_LOG" "handleHealthCheckEvent|connectUser" 30 "$M"; then
+  if wait_log "$CALLER_LOG" "$CONNECTED_PAT" 30 "$M"; then
     pass "caller-login" "caller logged in as $RING_CALLER"
   else
     fail "caller-login" "caller login did not complete; the ring cannot be placed"

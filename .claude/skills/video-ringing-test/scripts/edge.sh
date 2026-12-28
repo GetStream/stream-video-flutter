@@ -21,9 +21,8 @@
 # cases in one run without another preflight or install. Every check id ends in
 # `-edge-<case>`. The gsm-* cases drive the emulator console and need an
 # emulator as the callee, which the skill always has.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 android_geometry >/dev/null || exit 1
 
 NAME="${1:-}"
@@ -54,9 +53,34 @@ else
 fi
 
 echo "== edge: $NAME =="
+begin_case "$CASE"
 
-logcat_alive "$RING_DIR/logcat.pid" || start_logcat
-logcat_alive "$RING_DIR/caller-logcat.pid" || start_caller_logcat
+capture_alive logcat || start_logcat
+capture_alive caller-logcat || start_caller_logcat
+
+# A case stopped halfway, by a failure or by Ctrl-C, must not leave the emulator
+# offline, in forced idle or on a call: everything after it would fail for that.
+FINISHED=0
+put_back() {
+  local rc=$? id
+  trap - EXIT INT TERM
+  if [ "$FINISHED" != "1" ]; then
+    info "the case stopped early; putting the emulator back"
+    callee_online
+    adb shell dumpsys deviceidle unforce >/dev/null 2>&1
+    keep_awake
+    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1
+    gsm_hangup
+    for id in "${CALL_ID:-}" "${FIRST_ID:-}" "${A_ID:-}" "${B_ID:-}"; do
+      [ -n "$id" ] && cancel_ring "$id" >/dev/null 2>&1
+    done
+  fi
+  exit "$rc"
+}
+# env.sh carries the previous cases' CALL_ID; this case has none yet.
+CALL_ID=""
+trap put_back EXIT
+trap 'exit 130' INT TERM
 
 # ---------------------------------------------------------------- helpers
 # ring <label> — places a ring through Direct Call and waits until the callee
@@ -81,8 +105,25 @@ ring() {
   wait_log "$ANDROID_LOG" "callCid: default:" 20 "$M" || true
   id=$(tail -n "+$M" "$ANDROID_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" | tail -1 | sed 's/.*://')
   CALL_ID="$id"
-  [ -n "$CALL_ID" ] && echo "CALL_ID=$CALL_ID" >>"$RING_DIR/env.sh"
+  remember_call "$CALL_ID"
   return 0
+}
+
+# withdraw <check-id> <description> <call-id> — the caller cancels that ring, and the
+# check passes once the callee has heard of it and nothing is shown any more. A ring
+# also ends by itself after ~25s, so a cancel that was refused, or that the callee
+# never logged, fails here instead of passing on the expiry.
+withdraw() {
+  local id="$1" desc="$2" cid="$3" M
+  M=$(logline "$ANDROID_LOG")
+  if ! caller_cancel_ring "$cid"; then
+    fail "$id" "the caller's cancel was refused, so the ring's end proves nothing"
+  elif ! wait_log "$ANDROID_LOG" \
+      "ringing cancelled by the caller, cid: default:$cid|\[onIsCallDisconnected\].*cause=2" 20 "$M"; then
+    fail "$id" "the callee never logged the caller's cancel (the ring may have ended on its own first)"
+  else
+    assert_probe_clears "$id" "$desc" incoming_notification_present 20
+  fi
 }
 
 # Ends whatever this case left running, so the next case starts clean.
@@ -100,7 +141,7 @@ settle_caller() { sleep 3; }
 case "$NAME" in
 
   stale)
-    # R20. The callee is offline while the call rings and is withdrawn. FCM
+    # The callee is offline while the call rings and is withdrawn. FCM
     # holds the push and delivers it when the callee is back, by which time the
     # call is over: the SDK has to look the call up before ringing and drop it.
     launch_app; background_app
@@ -121,6 +162,7 @@ case "$NAME" in
     # The call id comes from the caller here: the callee cannot log it yet.
     wait_log "$CALLER_LOG" "callCid: default:" 15 "$CM" || true
     CALL_ID=$(tail -n "+$CM" "$CALLER_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" | tail -1 | sed 's/.*://')
+    remember_call "$CALL_ID"
     sleep 5
     if [ -n "$CALL_ID" ] && caller_cancel_ring "$CALL_ID"; then
       pass "cancel-sent-$CASE" "the caller withdrew the ring while the callee was offline"
@@ -131,25 +173,31 @@ case "$NAME" in
     sleep 3
     callee_online
     wait_probe callee_has_network 30 || info "the callee's network took over 30s to return"
-    # 40s covers FCM's redelivery after the network returns. The SDK's lookup is
-    # what proves the push arrived at all; without it a "no ring" proves nothing.
-    if wait_log "$ANDROID_LOG" "handleRingingFlowNotifications\] payload|getCallRingingState\] state" 40 "$M"; then
+    # 40s covers FCM's redelivery after the network returns. Only this call's own
+    # `call.ring` push counts: a missed-call push, or one for another call, says
+    # nothing about whether a stale ring is dropped.
+    if wait_log "$ANDROID_LOG" "handleRingingFlowNotifications\] payload: .*(call\.ring[,}].*default:$CALL_ID[,}]|default:$CALL_ID[,}].*call\.ring[,}])" 40 "$M"; then
       pass "stale-push-arrived-$CASE" "the held push reached the app once it was back online"
       if wait_probe incoming_notification_present 10; then
         fail "stale-no-ring-$CASE" "a ring for a call that had already ended was shown"
         shot "err-$CASE-rang"
+      elif wait_log "$ANDROID_LOG" "getCallRingingState\] state" 10 "$M"; then
+        pass "stale-no-ring-$CASE" "the SDK looked the withdrawn call up and did not ring"
       else
-        pass "stale-no-ring-$CASE" "the push for the withdrawn call did not ring"
+        # A lookup that failed also ends in "no ring", but not because of the state.
+        skip "stale-no-ring-$CASE" "the SDK never read the call's state, so nothing can be judged"
+        UNJUDGED="the SDK never read the call's state"
       fi
     else
       skip "stale-push-arrived-$CASE" "FCM did not redeliver the push within 40s, so nothing can be judged"
       skip "stale-no-ring-$CASE" "no push arrived to judge"
+      UNJUDGED="FCM did not redeliver the push"
     fi
     cleanup "$CALL_ID"
     ;;
 
   back-to-back)
-    # R9. A new ring straight after a declined one, in one process. The second
+    # A new ring straight after a declined one, in one process. The second
     # must not be swallowed as a repeat of the first, and must be its own call.
     launch_app; background_app
     ring first || exit 1
@@ -192,6 +240,7 @@ case "$NAME" in
     launch_app; background_app
     A_ID="ring-edge-a-$(date +%s)"
     B_ID="ring-edge-b-$(date +%s)"
+    remember_call "$A_ID"; remember_call "$B_ID"
     M=$(logline "$ANDROID_LOG")
     if rest_ring "$A_ID" && wait_probe incoming_notification_present 45; then
       pass "ring-delivered-first-$CASE" "the first ring reached the device and was shown"
@@ -227,10 +276,11 @@ case "$NAME" in
     fi
     # Withdraw the second; the first must go on ringing until its own end.
     CM=$(logline "$ANDROID_LOG")
-    caller_cancel_ring "$B_ID" || info "the cancel of $B_ID was refused"
-    wait_log "$ANDROID_LOG" "ringing cancelled by the caller, cid: default:$B_ID" 15 "$CM" || true
-    sleep 4
-    if tail -n "+$CM" "$ANDROID_LOG" | grep -E "default:$A_ID" \
+    if ! caller_cancel_ring "$B_ID"; then
+      fail "one-cancelled-$CASE" "the cancel of the second ring was refused; nothing was judged"
+    elif ! wait_log "$ANDROID_LOG" "ringing cancelled by the caller, cid: default:$B_ID" 15 "$CM"; then
+      fail "one-cancelled-$CASE" "the callee never logged the cancel of the second ring"
+    elif sleep 4; tail -n "+$CM" "$ANDROID_LOG" | grep -E "default:$A_ID" \
          | grep -qE "ringing cancelled|\[reject\]|\[leave\] reason|unregisterCall"; then
       fail "one-cancelled-$CASE" "withdrawing the second ring ended the first as well"
     elif incoming_notification_present; then
@@ -239,9 +289,7 @@ case "$NAME" in
       fail "one-cancelled-$CASE" "nothing rings after withdrawing only the second ring"
       shot "err-$CASE-one"
     fi
-    caller_cancel_ring "$A_ID" || true
-    assert_probe_clears "both-cleared-$CASE" "withdrawing the other ends it too" \
-      incoming_notification_present 20
+    withdraw "both-cleared-$CASE" "withdrawing the other ends it too" "$A_ID"
     if [ "$TELECOM_ON" = "1" ]; then
       assert_probe_clears "telecom-cleared-$CASE" "no Telecom call left for either ring" \
         app_telecom_call_present 15
@@ -269,20 +317,19 @@ case "$NAME" in
     if [ "$DELIVERED" = "0" ]; then
       pid_of_app >/dev/null && pass "cold-start-$CASE" "the push started the app in deep idle" \
         || fail "cold-start-$CASE" "no app process after the push"
-      caller_cancel_ring "$CALL_ID" || true
-      assert_probe_clears "cleared-$CASE" "the ring ends when the caller withdraws it" \
-        incoming_notification_present 20
+      withdraw "cleared-$CASE" "the ring ends when the caller withdraws it" "$CALL_ID"
     fi
     cleanup "${CALL_ID:-}"
     ;;
 
   outgoing)
-    # R12. The caller app reports its outgoing ring to Telecom
+    # The caller app reports its outgoing ring to Telecom
     # (AndroidPushConfiguration.reportOutgoingCalls, on in dogfooding), and
     # releases it when the callee declines. The caller is the device under test.
     if [ "$TELECOM_ON" != "1" ]; then
       skip "caller-telecom-live-$CASE" "Telecom not enabled in the app config"
       skip "caller-telecom-ended-$CASE" "Telecom not enabled in the app config"
+      skip_case "Telecom not enabled in the app config"; FINISHED=1
       exit 0
     fi
     launch_app; background_app
@@ -317,16 +364,17 @@ case "$NAME" in
         fail "no-reregister-$CASE" "could not kill the app for restart $i; nothing was judged"
         exit 1
       fi
+      LMARK=$(logline "$ANDROID_LOG")
       launch_app
-      wait_log "$ANDROID_LOG" "handleHealthCheckEvent|connectUser" 30 "$(logline "$ANDROID_LOG")" || true
+      if ! wait_log "$ANDROID_LOG" "$CONNECTED_PAT" 30 "$LMARK"; then
+        fail "no-reregister-$CASE" "the app did not reconnect after restart $i; nothing was judged"
+        exit 1
+      fi
       sleep 3
     done
-    CONNECTS=$(tail -n "+$M" "$ANDROID_LOG" | grep -cE "handleHealthCheckEvent|connectUser" || true)
     CREATES=$(tail -n "+$M" "$ANDROID_LOG" | grep -cE "\[createDevice\] input" || true)
-    if [ "${CONNECTS:-0}" -ge 1 ] && [ "${CREATES:-0}" -eq 0 ]; then
+    if [ "${CREATES:-0}" -eq 0 ]; then
       pass "no-reregister-$CASE" "three restarts connected again without registering the device again"
-    elif [ "${CONNECTS:-0}" -lt 1 ]; then
-      fail "no-reregister-$CASE" "the app never reconnected, so nothing was judged"
     else
       fail "no-reregister-$CASE" "$CREATES createDevice call(s) across three restarts with an unchanged token"
     fi
@@ -378,6 +426,7 @@ case "$NAME" in
     # (gsm-decline), the Stream call has to carry on untouched.
     if [ "$TELECOM_ON" != "1" ]; then
       skip "stream-call-$CASE" "Telecom not enabled in the app config; these cases are about Telecom"
+      skip_case "Telecom not enabled in the app config"; FINISHED=1
       exit 0
     fi
     launch_app; background_app
@@ -403,7 +452,7 @@ case "$NAME" in
         gsm_hangup; cleanup "$CALL_ID"; exit 1
       fi
       if wait_log "$ANDROID_LOG" "ActionCallToggleHold received.*isOnHold=true" 20 "$HMARK"; then
-        pass "hold-reported-$CASE" "Telecom's hold reached Dart, once"
+        pass "hold-reported-$CASE" "Telecom's hold reached Dart"
       else
         fail "hold-reported-$CASE" "no hold reached Dart after the phone call was answered"
       fi
@@ -440,4 +489,6 @@ if [ "$API" -ge 37 ]; then
 fi
 
 shot "40-$CASE-done"
+if [ -n "${UNJUDGED:-}" ]; then skip_case "$UNJUDGED"; else end_case; fi
+FINISHED=1
 echo "OK edge/$NAME"
