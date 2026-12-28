@@ -91,7 +91,7 @@ mixin StateSfuMixin on StateNotifier<CallState>, StatePendingTracksMixin {
         DisconnectReason.ended(),
       ),
       callParticipants: const [],
-      endedAt: callEnded ? state.endedAt ?? DateTime.now() : null,
+      endedAt: state.endedAt ?? (callEnded ? DateTime.now() : null),
     );
   }
 
