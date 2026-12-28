@@ -111,7 +111,8 @@ export 'src/models/models.dart'
         CallJoinTransport,
         CallJoinTransportHls,
         CallJoinTransportSfu,
-        CallJoinedData;
+        CallJoinedData,
+        UserToCallUserExtension;
 export 'src/network_monitor_settings.dart';
 export 'src/platform/stream_video_platform.dart';
 export 'src/push_notification/push_notification_manager.dart';

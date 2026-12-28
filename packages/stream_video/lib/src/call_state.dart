@@ -184,12 +184,11 @@ class CallState extends Equatable {
   final DateTime? startsAt;
   final DateTime? endedAt;
 
-  /// The user who ended the call for everyone, or `null` when that is not
-  /// known.
+  /// The user who ended the call for everyone, if known.
   ///
-  /// Comes from the `call.ended` event, or from this user's own `Call.end`. It
-  /// stays `null` when the backend ended the call without a user, or when this
-  /// side left before the event arrived.
+  /// This is the current user after a successful `Call.end`, unless someone
+  /// else was already reported. It stays `null` when no user ended the call,
+  /// or when this side disconnected before learning who did.
   final CallUser? endedBy;
   final DateTime? updatedAt;
   final DateTime? startedAt;
