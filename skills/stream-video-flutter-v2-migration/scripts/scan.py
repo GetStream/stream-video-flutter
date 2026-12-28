@@ -2,6 +2,7 @@
 """Scan a Flutter app for code the stream_video_flutter 2.0 upgrade affects.
 
 Usage: python3 scan.py [project_dir] [--json] [--all] [--every-file]
+       python3 scan.py [project_dir] --files
 
 Prints, per reference file of this skill, the patterns found in the project
 with their locations. Each finding has a kind:
@@ -18,11 +19,13 @@ does not match can still be affected.
 Dart files are searched when they mention the SDK, are a part of a file that
 does, or import a project file that exports the SDK. The number of other Dart
 files is printed; --every-file searches them too, with more false matches.
+--files prints only the Dart files that can use the SDK, one per line.
 
 Safety: standard library only. It reads source and build files under the given
 directory and prints their paths and line numbers. It never prints file
 contents, writes or deletes anything, runs another program, or opens a network
-connection. Symbolic links to directories are not followed.
+connection. Symbolic links are not followed, and a directory without a
+pubspec.yaml is refused, so it cannot search a home directory by mistake.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ MAX_BYTES = 2_000_000  # skip anything larger: not hand-written source
 DART = (".dart",)
 NATIVE = (".kt", ".java", ".swift", ".m", ".mm", ".h")
 GRADLE = (".gradle", ".kts", ".pro")
+GENERATED = (".g.dart", ".freezed.dart")
 PUBSPEC = ("pubspec.yaml",)
 PODFILE = ("Podfile",)
 
@@ -90,7 +94,7 @@ RULES: list[tuple[str, str, tuple[str, ...], str, str]] = [
     # The next ones must be fixed while still on 1.x.
     ("dart-fix.md", "manual", DART,
      r"\b(observeCoreCallKitEvents|observeCallAcceptCallKitEvent|observeCallDeclinedCallKitEvent|observeCallEndedCallKitEvent|onCallKitEvent)\b",
-     "Removed in 2.0 together with its fix: run `dart fix --apply` BEFORE upgrading"),
+     "Removed in 2.0 together with its fix: run `dart fix` BEFORE upgrading"),
     ("dart-fix.md", "manual", DART, r"\bhandleVoipPushNotification\b",
      "Removed, no fix: rename to handleRingingFlowNotifications"),
 
@@ -396,18 +400,18 @@ def files_using_stream(dart: dict[str, str], libs: dict[str, str]) -> set[str]:
     return using
 
 
-def scan(root: str, every_file: bool = False) -> tuple[list[dict], int]:
-    """Returns the findings, and how many Dart files were not searched."""
-    compiled = [(ref, kind, suf, re.compile(rx, re.M), msg) for ref, kind, suf, rx, msg in RULES]
+def read_files(root: str) -> tuple[dict[str, str], dict[str, str], set[str]]:
+    """Returns the files to search, the Dart ones, and those that can use the SDK."""
+    suffixes = tuple({s for rule in RULES for s in rule[2]})
     texts: dict[str, str] = {}
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in filenames:
-            if not any(wanted(name, r[2]) for r in compiled):
+            if not wanted(name, suffixes):
                 continue
             path = os.path.join(dirpath, name)
             try:
-                if os.path.islink(path) or os.path.getsize(path) > MAX_BYTES:
+                if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_BYTES:
                     continue
                 with open(path, encoding="utf-8", errors="ignore") as fh:
                     texts[path] = fh.read()
@@ -420,13 +424,21 @@ def scan(root: str, every_file: bool = False) -> tuple[list[dict], int]:
         if package:
             libs[package[1]] = os.path.join(os.path.dirname(path), "lib")
     dart = {path: text for path, text in texts.items() if path.endswith(DART)}
-    using = set(dart) if every_file else files_using_stream(dart, libs)
+    return texts, dart, files_using_stream(dart, libs)
+
+
+def scan(root: str, every_file: bool = False) -> tuple[list[dict], int]:
+    """Returns the findings, and how many Dart files were not searched."""
+    compiled = [(ref, kind, suf, re.compile(rx, re.M), msg) for ref, kind, suf, rx, msg in RULES]
+    texts, dart, using = read_files(root)
+    if every_file:
+        using = set(dart)
 
     findings: dict[tuple[str, str, str], list[str]] = {}
     not_searched = 0
     for path, text in sorted(texts.items()):
         name = os.path.basename(path)
-        if name.endswith((".g.dart", ".freezed.dart")):
+        if name.endswith(GENERATED):
             continue
         rules = [r for r in compiled if wanted(name, r[2])]
         if path in dart and path not in using:
@@ -451,11 +463,23 @@ def start_of(match: re.Match) -> int:
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = os.path.abspath(args[0] if args else ".")
+    unknown = {a for a in sys.argv[1:] if a.startswith("--")} - {"--json", "--all", "--every-file", "--files"}
+    if unknown or len(args) > 1:
+        print("Usage: scan.py [project_dir] [--json] [--all] [--every-file] [--files]", file=sys.stderr)
+        return 2
     as_json = "--json" in sys.argv
     show_all = "--all" in sys.argv
     if not os.path.isdir(root):
         print(f"Not a directory: {root}", file=sys.stderr)
         return 2
+    if not os.path.isfile(os.path.join(root, "pubspec.yaml")):
+        print(f"No pubspec.yaml in {root}: pass the app's root directory", file=sys.stderr)
+        return 2
+    if "--files" in sys.argv:
+        for path in sorted(read_files(root)[2]):
+            if not path.endswith(GENERATED):
+                print(os.path.relpath(path, root))
+        return 0
     results, not_searched = scan(root, every_file="--every-file" in sys.argv)
     results.sort(key=lambda f: (ORDER.index(f["reference"]), KIND_ORDER[f["kind"]], f["what"]))
     if as_json:

@@ -2,22 +2,36 @@
 
 Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behaviour changes" lists hold changes that compile without an error or warning.
 
-Run `dart fix --apply` once on your last 1.x version, and again after upgrading. Repeat the second one until it proposes nothing new: some fixes apply only after a rename. After every apply, check the Material and Cupertino imports as below.
+Run `dart fix` once on your last 1.x version, and again after upgrading. Repeat the second one until it proposes nothing new: some fixes apply only after a rename.
+
+### Limit it to the SDK
+
+A plain `dart fix --apply` fixes every lint the app has, in every file, and can add packages to `pubspec.yaml`. Always name the codes and one file:
+
+```bash
+python3 <skill-dir>/scripts/scan.py <app-root> --files
+dart fix --dry-run --code=deprecated_member_use,undefined_named_parameter,undefined_class,undefined_getter,undefined_method,undefined_identifier <file>
+```
+
+1. `--files` lists the Dart files that can use the SDK. Do the dry run for each of them, from the app root. `dart fix` takes one file at a time.
+2. Tell the user which files would change, and ask before applying.
+3. Read each file, then run the same command with `--apply` instead of `--dry-run`.
+4. Compare the file with what you read. `deprecated_member_use` also covers deprecations from Flutter and other packages, for example `withOpacity`, which becomes `withValues`. Put back every change that is not a Stream Video API. The dry run keeps proposing those: ignore them.
 
 ### Restore the Material and Cupertino imports
 
-On Flutter 3.47 and later, `package:flutter/material.dart` and `package:flutter/cupertino.dart` are deprecated, and `dart fix --apply` also applies Flutter's own migration, in every file of the app: the imports become `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`, and `pubspec.yaml` can gain `material_ui: any` and `cupertino_ui: any`. The SDK's themes and widgets are built on `package:flutter/material.dart`, so an app that moves stops compiling, for example with `The element type 'StreamTheme' can't be assigned to the list type 'ThemeExtension<dynamic>'`. `--code=` cannot leave this out: it shares the code `deprecated_member_use` with the SDK's fixes.
+On Flutter 3.47 and later, `package:flutter/material.dart` and `package:flutter/cupertino.dart` are deprecated, and `dart fix --apply` also applies Flutter's own migration: the imports become `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`, and, when it runs without `--code`, `pubspec.yaml` can gain `material_ui: any` and `cupertino_ui: any`. The SDK's themes and widgets are built on `package:flutter/material.dart`, so an app that moves stops compiling, for example with `The element type 'StreamTheme' can't be assigned to the list type 'ThemeExtension<dynamic>'`. `--code=` cannot leave this out: it shares the code `deprecated_member_use` with the SDK's fixes.
 
 1. Before the first apply, search the app for `package:material_ui/`, `package:cupertino_ui/` and the two pubspec entries. If the app already used them, stop and tell the user: its theme cannot hold the SDK's themes.
-2. After each apply, change the imports it rewrote back to `package:flutter/material.dart` and `package:flutter/cupertino.dart`, keeping any `as`, `show` or `hide`. Include files that do not use the SDK.
-3. Remove the `material_ui` and `cupertino_ui` lines it added to `pubspec.yaml`, and run `flutter pub get`.
+2. After each apply, change the imports it rewrote back to `package:flutter/material.dart` and `package:flutter/cupertino.dart`, keeping any `as`, `show` or `hide`.
+3. If `pubspec.yaml` gained `material_ui` or `cupertino_ui`, remove those lines, and run `flutter pub get`.
 4. Only then run the analyzer. Its deprecation messages about the two imports are expected.
 
 ### What it migrates
 
 The first run matters because 2.0 removes methods that were deprecated in 1.x, together with their fixes: `observeCoreCallKitEvents`, `observeCallAcceptCallKitEvent`, `observeCallDeclinedCallKitEvent`, `observeCallEndedCallKitEvent` and `onCallKitEvent`. `handleVoipPushNotification` is removed too and never had a fix: rename it to `handleRingingFlowNotifications` by hand.
 
-After upgrading, `dart fix --apply` migrates:
+After upgrading, `dart fix` migrates:
 
 | Area              | What is migrated                                                                                                                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

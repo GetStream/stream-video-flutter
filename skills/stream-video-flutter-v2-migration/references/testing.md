@@ -9,7 +9,7 @@ Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behavi
   tearDown(WebRtcEngine.debugUnregister);
   ```
 
-- **Tokens have to be JWTs.** A `userToken` that is not a JWT with a `user_id` claim makes the client's constructor throw.
+- **Tokens have to be JWTs.** A `userToken` that is not a JWT with a `user_id` claim makes the client's constructor throw. Build one for the test with a made-up user and signature. Never paste a real token into a test.
 - **`CallActions` methods cannot be stubbed.** `when(() => call.hasPermission(...))` on a mock runs the real extension method and throws. Put the call behind an interface of your own, stub `call.state` for code that reads the state, or use a real call from `StreamVideo.forTesting(coordinatorClient: ...)`.
 - **SDK widgets pass a reason to `leave`.** `verify(() => call.leave())` no longer matches. Match the `reason` too.
 - **Mocks of sealed interfaces need an ignore.** A mock that implements `StreamVideo` or `PlatformAudioController` gets a `subtype_of_sealed_class` warning; add `// ignore: subtype_of_sealed_class`. This is the only `// ignore` the migration needs. A mock of `StreamVideo` also has to override `dispose`. `DisconnectReason` and `NoiseCancellationAudioProcessor` cannot be mocked or extended.
