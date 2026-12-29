@@ -31,12 +31,15 @@ void main() {
     late Completer<void> secondMade;
     late Completer<void> secondStarted;
     late bool secondFailsToStart;
+    late BehaviorSubject<InternetStatus> internetStatus;
+    late Duration backoff;
 
     final peerConnection = _MockPeerConnection();
     when(() => peerConnection.type).thenReturn(StreamPeerType.publisher);
 
     setUp(() async {
-      final internetStatus = BehaviorSubject<InternetStatus>.seeded(
+      backoff = Duration.zero;
+      internetStatus = BehaviorSubject<InternetStatus>.seeded(
         InternetStatus.connected,
       );
       addTearDown(internetStatus.close);
@@ -109,7 +112,7 @@ void main() {
       stateManager = CallStateNotifier(createTestCallState());
       call = createTestCall(
         stateManager: stateManager,
-        retryPolicy: RetryPolicy(backoff: (_, _) => Duration.zero),
+        retryPolicy: RetryPolicy(backoff: (_, _) => backoff),
         networkMonitor: setupMockInternetConnection(
           statusStream: internetStatus,
         ),
@@ -253,6 +256,78 @@ void main() {
 
       // Another rejoin would report reconnecting right away.
       expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(sessionsMade, 2);
+    });
+
+    test('a failed attempt is disposed once the next one is made, and the '
+        'original session only when the call connects', () async {
+      final thirdStarted = Completer<void>();
+      when(
+        () => third.start(
+          reconnectDetails: any(named: 'reconnectDetails'),
+          onRtcManagerCreatedCallback: any(
+            named: 'onRtcManagerCreatedCallback',
+          ),
+          isAnonymousUser: any(named: 'isAnonymousUser'),
+          capabilities: any(named: 'capabilities'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
+          clientEventRetryCount: any(named: 'clientEventRetryCount'),
+        ),
+      ).thenAnswer((_) async {
+        await thirdStarted.future;
+        return Result.success((
+          callState: createTestSfuCallState(),
+          fastReconnectDeadline: Duration.zero,
+        ));
+      });
+      await startReplacing(SfuReconnectionStrategy.migrate);
+      secondFailsToStart = true;
+      secondStarted.complete();
+      secondMade.complete();
+      await settle();
+
+      expect(sessionsMade, 3);
+      verify(second.dispose).called(1);
+      verifyNever(first.dispose);
+
+      thirdStarted.complete();
+      await settle();
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      verify(first.dispose).called(1);
+    });
+
+    test('a call the server ends before a retry is not joined again', () async {
+      backoff = const Duration(milliseconds: 200);
+      await startReplacing(SfuReconnectionStrategy.rejoin);
+      secondFailsToStart = true;
+      secondStarted.complete();
+      secondMade.complete();
+      await settle();
+
+      stateManager.lifecycleCallDisconnected(reason: DisconnectReason.ended());
+      await Future<void>.delayed(backoff * 2);
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(sessionsMade, 2);
+      verify(first.dispose).called(1);
+      verify(second.dispose).called(1);
+    });
+
+    test('a call the server ends during the network wait stays disconnected '
+        'and can be joined again', () async {
+      secondStarted.complete();
+      secondMade.complete();
+      internetStatus.add(InternetStatus.disconnected);
+      requestReconnect(peerConnection, SfuReconnectionStrategy.fast);
+      await settle();
+
+      stateManager.lifecycleCallDisconnected(reason: DisconnectReason.ended());
+      await settle();
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+
+      // On a new session: a fast reconnect would reuse the disposed one.
+      internetStatus.add(InternetStatus.connected);
+      expect((await call.join()).isSuccess, isTrue);
       expect(sessionsMade, 2);
     });
   });

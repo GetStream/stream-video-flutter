@@ -309,9 +309,8 @@ class Call {
   CallSession? get callSession => _session;
   CallSession? _previousSession;
 
-  /// The sessions replaced since the call was last connected, still to be
-  /// disposed. A rejoin that needs several attempts replaces one for each.
-  final Set<CallSession> _replacedSessions = {};
+  // The session being replaced, kept until the call connects on another one.
+  CallSession? _replacedSession;
   StreamPeerConnectionFactory? _pcFactory;
 
   Future<Result<None>>? _pendingJoin;
@@ -533,11 +532,10 @@ class Call {
   // Completer that will be completed when call lifecycle ends (call leave is called)
   final Completer<void> _callLifecycleCompleter = Completer<void>();
 
-  /// Whether the call was left, or ended by a disconnect this side did not ask
-  /// for.
-  ///
-  /// A call can be joined again after such a disconnect, so a join reads this
-  /// only once it has moved the status on.
+  // Whether the call was left or is disconnected.
+  //
+  // A call that is joined again starts out disconnected, so a join reads this
+  // only after it has changed the status.
   bool get _isLeftOrEnded =>
       _callLifecycleCompleter.isCompleted ||
       state.value.status is CallStatusDisconnected;
@@ -1808,6 +1806,11 @@ class Call {
         await Future<void>.delayed(
           _retryPolicy.backoff(attempt),
         );
+
+        if (_isLeftOrEnded) {
+          _logger.w(() => '[join] stopped (call was left before a retry)');
+          return Result.error('call was left');
+        }
       }
 
       if (disconnectOnMaxRetries) {
@@ -1957,10 +1960,6 @@ class Call {
             '[join] creating new sfu session (rejoin: $performingRejoin, migration: $performingMigration)',
       );
 
-      if (_previousSession case final previous?) {
-        _replacedSessions.add(previous);
-      }
-
       _session = await _sessionFactory.makeCallSession(
         // a new session_id is necessary for the REJOIN strategy.
         // we use the previous session_id if available
@@ -1997,6 +1996,21 @@ class Call {
         clientPublishOptions:
             _stateManager.callState.preferences.clientPublishOptions,
       );
+
+      if (_previousSession case final previous?) {
+        if (_replacedSession == null) {
+          _replacedSession = previous;
+        } else {
+          // A session is already being replaced, so this one is an attempt
+          // that failed.
+          await _releaseSession(
+            previous,
+            leaveReason: performingRejoin
+                ? 'Closing a failed rejoin attempt'
+                : null,
+          );
+        }
+      }
 
       if (performingMigration) {
         _awaitMigrationCompleteFuture = _session!.waitForMigrationComplete();
@@ -2079,7 +2093,7 @@ class Call {
 
     // A migration still needs the session it moves off.
     if (!performingMigration) {
-      await _releaseReplacedSessions(
+      await _releaseReplacedSession(
         leaveReason: performingRejoin
             ? 'Closing previous WS after reconnect with strategy: ${_reconnectStrategy.name}'
             : null,
@@ -2119,26 +2133,30 @@ class Call {
     return const Result.success(none);
   }
 
-  /// Disposes the current session and the ones it replaced. Safe to call
-  /// again for a session already disposed.
+  // Disposes the current session and the one it replaces. Safe to call again
+  // for a session already disposed.
   Future<void> _disposeSessions() async {
-    for (final session in {?_session, ..._replacedSessions}) {
-      await _disposeSession(session);
+    for (final session in {?_session, ?_replacedSession}) {
+      await _releaseSession(session);
     }
+    _replacedSession = null;
   }
 
-  /// Disposes the sessions the current one replaced, after sending each a
-  /// leave with [leaveReason] when one is given.
-  Future<void> _releaseReplacedSessions({String? leaveReason}) async {
-    for (final session in {..._replacedSessions}..remove(_session)) {
-      _logger.v(() => '[releaseReplacedSessions] $session');
-      if (leaveReason != null) session.leave(reason: leaveReason);
-      await _disposeSession(session);
-    }
-    _replacedSessions.clear();
+  // Disposes the session the current one replaced.
+  Future<void> _releaseReplacedSession({String? leaveReason}) async {
+    final replaced = _replacedSession;
+    if (replaced == null) return;
+    await _releaseSession(replaced, leaveReason: leaveReason);
+    _replacedSession = null;
   }
 
-  Future<void> _disposeSession(CallSession session) async {
+  // Disposes [session], after sending a leave with [leaveReason] when one is
+  // given.
+  Future<void> _releaseSession(
+    CallSession session, {
+    String? leaveReason,
+  }) async {
+    if (leaveReason != null) session.leave(reason: leaveReason);
     try {
       await session.dispose();
     } catch (e, stk) {
@@ -2804,16 +2822,6 @@ class Call {
           final networkStatus = await _awaitNetworkAvailableFuture;
           _logger.v(() => '[reconnect] network: $networkStatus');
 
-          if (networkStatus == InternetStatus.disconnected) {
-            _logger.w(() => '[reconnect] reconnection timeout');
-            _session?.trace(TraceTag.callReconnectFailed, {
-              'strategy': strategy.name,
-              'error': 'reconnection timeout',
-            });
-            _stateManager.lifecycleCallReconnectingFailed();
-            return;
-          }
-
           if (_isLeftOrEnded) {
             _logger.w(
               () => '[reconnect] rejected (call was left during network wait)',
@@ -2822,6 +2830,17 @@ class Call {
               'strategy': strategy.name,
               'error': 'call was left',
             });
+            _reconnectStrategy = SfuReconnectionStrategy.unspecified;
+            return;
+          }
+
+          if (networkStatus == InternetStatus.disconnected) {
+            _logger.w(() => '[reconnect] reconnection timeout');
+            _session?.trace(TraceTag.callReconnectFailed, {
+              'strategy': strategy.name,
+              'error': 'reconnection timeout',
+            });
+            _stateManager.lifecycleCallReconnectingFailed();
             return;
           }
 
@@ -2967,7 +2986,7 @@ class Call {
     }
 
     await _previousSession?.close(StreamWebSocketCloseCode.disposeOldSocket);
-    await _releaseReplacedSessions();
+    await _releaseReplacedSession();
 
     final migrationResult = await _awaitMigrationCompleteFuture;
     if (migrationResult == null) {
