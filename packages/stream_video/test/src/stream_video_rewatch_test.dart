@@ -111,6 +111,26 @@ void main() {
     verifyNever(() => missing.onRewatched(any()));
   });
 
+  test('a reconnect hands the state to an active call that another '
+      'instance is watched for', () async {
+    final json = minimalCallResponseJson();
+    final cid = StreamCallCid(cid: json['cid'] as String);
+    answeredCalls = [json];
+    final lobby = watch(cid);
+    final player = MockCall();
+    when(() => player.callCid).thenReturn(cid);
+    await streamVideo.state.setActiveCall(player);
+
+    streamVideo.debugHandleCoordinatorEvent(
+      const CoordinatorReconnectedEvent(),
+    );
+    await untilCalled(() => lobby.onRewatched(any()));
+    await pumpEventQueue();
+
+    verify(() => lobby.onRewatched(any())).called(1);
+    verify(() => player.onRewatched(any())).called(1);
+  });
+
   test('a reconnect without watched calls queries nothing', () async {
     streamVideo.debugHandleCoordinatorEvent(
       const CoordinatorReconnectedEvent(),

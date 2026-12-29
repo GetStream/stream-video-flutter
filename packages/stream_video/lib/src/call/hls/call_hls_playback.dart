@@ -26,7 +26,7 @@ class CallHlsPlayback {
     required this._playlistUrl,
     required this._callEvents,
     required this._audioPlayoutPaused,
-    this._sessionEndedAt,
+    this._callSession = const CallSessionData(),
     this._createStatsReporter,
     this._setPlaybackBlocked,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
@@ -56,9 +56,9 @@ class CallHlsPlayback {
   final Stream<StreamCallEvent> _callEvents;
   final Stream<bool> _audioPlayoutPaused;
 
-  /// When the call session had ended at the join, if it had. Only an end
-  /// that differs from it ends the playback.
-  final DateTime? _sessionEndedAt;
+  /// The call session at the join. Only an end that differs from its own
+  /// ends the playback.
+  final CallSessionData _callSession;
 
   /// When the call had ended at the join, if it had.
   DateTime? _callEndedAt;
@@ -462,13 +462,18 @@ class CallHlsPlayback {
   }
 
   /// Ends the playback when [metadata] shows that the call or its session
-  /// ended since the join.
+  /// ended since the join. A call without a session, when the join had one,
+  /// counts as ended. A session that a new one already replaced does not: the
+  /// viewer stays for the broadcast that goes on.
   void endIfEnded(CallMetadata metadata) {
     final callEndedAt = metadata.details.endedAt;
     final sessionEndedAt = metadata.session.endedAt;
+    final sessionGone =
+        _callSession.id.isNotEmpty && metadata.session.id.isEmpty;
     final ended =
         (callEndedAt != null && callEndedAt != _callEndedAt) ||
-        (sessionEndedAt != null && sessionEndedAt != _sessionEndedAt);
+        (sessionEndedAt != null && sessionEndedAt != _callSession.endedAt) ||
+        sessionGone;
     if (ended) _onSessionEnded();
   }
 

@@ -51,12 +51,15 @@ class VideoErrorWithCause extends VideoError {
 /// join cannot use: one it did not ask for, of an unknown type, an HLS
 /// playlist that is not on https, or one whose player could not be created.
 /// The join is not retried.
-class UnsupportedPlaybackError extends VideoError {
-  /// Creates an [UnsupportedPlaybackError].
-  const UnsupportedPlaybackError({required super.message, super.stackTrace});
+class UnsupportedPlaybackException extends VideoError {
+  /// Creates an [UnsupportedPlaybackException].
+  const UnsupportedPlaybackException({
+    required super.message,
+    super.stackTrace,
+  });
 
   @override
-  String toString() => 'UnsupportedPlaybackError{message: $message}';
+  String toString() => 'UnsupportedPlaybackException{message: $message}';
 }
 
 extension VideoErrorApiDetails on VideoError {

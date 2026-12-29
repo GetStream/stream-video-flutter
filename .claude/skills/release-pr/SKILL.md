@@ -22,7 +22,11 @@ allowed-tools:
 Opens a release PR for stream-video-flutter. Branch `release/v<X.Y.Z>` → base `main` →
 title `chore(repo): release v<X.Y.Z>`.
 
-The repo versions in **lockstep**: all six packages share one `X.Y.Z`, and a single `vX.Y.Z` tag releases them all.
+The repo versions in **lockstep**: all seven packages share one `X.Y.Z`, and a single `vX.Y.Z` tag releases them all.
+
+`stream_video_hls` takes the shared version bump, but it is not on pub.dev yet: `lint:pub` and `release:pub` in the
+root `pubspec.yaml` skip it until its first version is published by hand, after that release's `stream_video` and
+`stream_video_flutter` are live. Tell the user the release does not publish it.
 
 **This skill only opens the PR.** After merge, tagging and pub.dev publishing happen via `release_tag.yml` +
 `release_publish.yml` — automatic for both stable and pre-release.
@@ -76,13 +80,14 @@ Edit these by hand, then let `melos bs` propagate the rest.
 
 **Edit:**
 
-- Root `pubspec.yaml` — in the `melos.command.bootstrap.dependencies` block, bump all six `stream_video*: ^<version>`
+- Root `pubspec.yaml` — in the `melos.command.bootstrap.dependencies` block, bump all seven `stream_video*: ^<version>`
   entries. Locate with `grep -n "stream_video.*: \^" pubspec.yaml`.
-- Each `packages/*/pubspec.yaml` (6 files) — set `version: <version>`. Do **not** touch the intra-package
+- Each `packages/*/pubspec.yaml` (7 files) — set `version: <version>`. Do **not** touch the intra-package
   `stream_video*` constraints, `packages/*/example/pubspec.yaml`, or `dogfooding/pubspec.yaml` — bootstrap syncs all
   of those from the deps block. (`dogfooding` has its own independent app version; bump it only if the app itself is
   being released.)
-- `s.version` in the 5 iOS podspecs: `packages/*/ios/*.podspec`.
+- `s.version` in the 6 iOS podspecs: `packages/*/ios/*.podspec`.
+- `packages/stream_video_hls/README.md` — set both versions in the setup snippet to `^<version>`.
 
 **Then run:**
 
@@ -113,8 +118,8 @@ gh pr diff <prev-release-pr-number> --name-only   # for comparison
 
 ### 3. Finalise the CHANGELOGs
 
-Six files: `packages/{stream_video, stream_video_flutter, stream_video_push_notification,
-stream_video_noise_cancellation, stream_video_screen_sharing, stream_video_filters}/CHANGELOG.md`.
+Seven files: `packages/{stream_video, stream_video_flutter, stream_video_push_notification,
+stream_video_noise_cancellation, stream_video_screen_sharing, stream_video_filters, stream_video_hls}/CHANGELOG.md`.
 
 For each, **apply the first matching rule below** — it's a decision tree, not a sequence:
 

@@ -1829,7 +1829,7 @@ class Call {
 
           final error = result.getErrorOrNull();
 
-          if (error is UnsupportedPlaybackError) {
+          if (error is UnsupportedPlaybackException) {
             _logger.e(() => '[join] unusable playback grant, not retrying');
             await leave(reason: DisconnectReason.failure(error));
             return result;
@@ -2451,12 +2451,12 @@ class Call {
 
   /// Why the join cannot use [playback], or null when it can. A grant comes
   /// without SFU credentials, so the join cannot fall back to WebRTC.
-  UnsupportedPlaybackError? _validatePlayback(
+  UnsupportedPlaybackException? _validatePlayback(
     PlaybackResponse playback, {
     required bool allowed,
   }) {
     if (!allowed || playback.type != PlaybackResponseTypeEnum.hls) {
-      return UnsupportedPlaybackError(
+      return UnsupportedPlaybackException(
         message:
             'received a ${playback.type} playback grant that this join did '
             'not ask for',
@@ -2464,7 +2464,7 @@ class Call {
     }
     // The message does not echo the URL: it may carry a signature.
     if (!isHttpsUrl(playback.playlistUrl)) {
-      return const UnsupportedPlaybackError(
+      return const UnsupportedPlaybackException(
         message: 'received an HLS playback grant without an https URL',
       );
     }
@@ -2485,7 +2485,7 @@ class Call {
         stateManager: _stateManager,
         playerFactory: _streamVideo.options.hlsPlayerFactory!,
         playlistUrl: grant.playback.playlistUrl,
-        sessionEndedAt: grant.callSession.endedAt,
+        callSession: grant.callSession,
         callEvents: _callEvents.asStream(),
         audioPlayoutPaused: _rtcMediaDeviceNotifier.audioPlayoutPausedChanges,
         createStatsReporter: _hlsStatsReporterFactory(grant),
@@ -2505,7 +2505,7 @@ class Call {
       // The grant comes without SFU credentials, so there is nothing to
       // retry with. No cause: the error itself may print the playlist URL.
       return Result.failure(
-        UnsupportedPlaybackError(message: message, stackTrace: stackTrace),
+        UnsupportedPlaybackException(message: message, stackTrace: stackTrace),
       );
     }
 
@@ -3454,9 +3454,6 @@ class Call {
   Future<void> _clear(String src) async {
     _logger.d(() => '[clear] src: $src');
 
-    // Released first, so the player's timers stop with the call.
-    await _disposeHls();
-
     for (final timer in [
       ..._reactionTimers.values,
       ..._captionsTimers.values,
@@ -3474,6 +3471,9 @@ class Call {
     await _flushAndStopSfuStatsReporter();
     _subscriptions.cancelAll();
     _cancelables.cancelAll();
+    // Awaited last, so a slow player does not keep the call active and block
+    // joining it again.
+    final hlsDisposed = _disposeHls();
 
     // These emit a state, and `_clear` can run from a listener of that state,
     // so they wait for that emit to finish and for the call to stop listening.
@@ -3542,6 +3542,8 @@ class Call {
     if (identical(_streamVideo.state.incomingCall.valueOrNull, this)) {
       await _streamVideo.state.setIncomingCall(null);
     }
+
+    await hlsDisposed;
 
     _logger.v(() => '[clear] completed');
   }

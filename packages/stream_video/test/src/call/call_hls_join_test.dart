@@ -7,6 +7,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/core/client_state.dart';
 import 'package:stream_video/src/shared_emitter.dart';
 import 'package:stream_video/src/webrtc/peer_connection.dart';
 import 'package:stream_video/src/webrtc/rtc_media_device/device_enumeration_trigger.dart';
@@ -34,6 +35,7 @@ CallMetadata _metadataWithEgress(
   CallEgress egress, {
   bool backstage = false,
   DateTime? endedAt,
+  String sessionId = 'call-session',
   DateTime? sessionEndedAt,
 }) {
   final metadata = SampleCallData.defaultCallMetadata;
@@ -58,7 +60,7 @@ CallMetadata _metadataWithEgress(
       endedAt: endedAt,
     ),
     settings: metadata.settings,
-    session: CallSessionData(endedAt: sessionEndedAt),
+    session: CallSessionData(id: sessionId, endedAt: sessionEndedAt),
     users: metadata.users,
     members: metadata.members,
   );
@@ -465,7 +467,7 @@ void main() {
       final result = await call.join();
 
       expect(result.isFailure, isTrue);
-      expect(disconnectError(call), isA<UnsupportedPlaybackError>());
+      expect(disconnectError(call), isA<UnsupportedPlaybackException>());
       expect(joinRequests, hasLength(1));
       expect(call.state.value.status, isA<CallStatusDisconnected>());
       expect(playerFactory.players, isEmpty);
@@ -484,7 +486,7 @@ void main() {
       final result = await call.join(enableHlsPlayback: true);
 
       expect(result.isFailure, isTrue);
-      expect(disconnectError(call), isA<UnsupportedPlaybackError>());
+      expect(disconnectError(call), isA<UnsupportedPlaybackException>());
       expect(joinRequests, hasLength(1));
       expect(playerFactory.players, isEmpty);
     });
@@ -503,7 +505,7 @@ void main() {
 
       expect(result.isFailure, isTrue);
       final error = disconnectError(call);
-      expect(error, isA<UnsupportedPlaybackError>());
+      expect(error, isA<UnsupportedPlaybackException>());
       expect(error.toString(), isNot(contains('hls.example.com')));
       expect(joinRequests, hasLength(1));
     });
@@ -632,6 +634,77 @@ void main() {
         logger.messages.where((m) => m.startsWith('[clear] src:')),
         hasLength(1),
       );
+    });
+  });
+
+  group('joining again while the player is slow to release', () {
+    late MutableClientState clientState;
+
+    setUp(() {
+      clientState = MutableClientState(
+        User(info: SampleCallData.defaultUserInfo),
+        StreamVideoOptions(hlsPlayerFactory: playerFactory),
+      );
+      when(() => streamVideo.state).thenReturn(clientState);
+    });
+
+    /// Another instance of the same call, with its own state.
+    Call buildSecondCall() {
+      stateManager = CallStateNotifier(
+        CallState(
+          preferences: DefaultCallPreferences(),
+          currentUserId: SampleCallData.defaultUserInfo.id,
+          callCid: SampleCallData.defaultCid,
+        ),
+      );
+      return buildCall();
+    }
+
+    void endRemotely(CallStateNotifier manager) {
+      manager.state = manager.callState.copyWith(
+        status: CallStatus.disconnected(DisconnectReason.ended()),
+      );
+    }
+
+    test('after a leave the call ended during keeps the new call '
+        'active', () async {
+      final firstState = stateManager;
+      final first = buildCall();
+      await first.join(enableHlsPlayback: true);
+      final gate = playerFactory.last.disposeGate = Completer<void>();
+      final leave = first.leave();
+      await pumpEventQueue();
+      endRemotely(firstState);
+      await pumpEventQueue();
+
+      final second = buildSecondCall();
+      final join = second.join(enableHlsPlayback: true);
+      await pumpEventQueue();
+      gate.complete();
+      final result = await join;
+      await leave;
+
+      expect(result.isSuccess, isTrue);
+      expect(clientState.activeCalls.value, [same(second)]);
+      expect(clientState.watchedCalls.value, [same(second)]);
+    });
+
+    test('after a remote end keeps the new call active', () async {
+      final firstState = stateManager;
+      final first = buildCall();
+      await first.join(enableHlsPlayback: true);
+      final gate = playerFactory.last.disposeGate = Completer<void>();
+      endRemotely(firstState);
+      await pumpEventQueue();
+
+      final second = buildSecondCall();
+      final result = await second.join(enableHlsPlayback: true);
+      gate.complete();
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isTrue);
+      expect(clientState.activeCalls.value, [same(second)]);
+      expect(clientState.watchedCalls.value, [same(second)]);
     });
   });
 
@@ -928,6 +1001,37 @@ void main() {
 
       expect(call.state.value.status, isA<CallStatusDisconnected>());
       expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('leaves a call whose session is gone', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(call, _metadataWithEgress(egress, sessionId: ''));
+
+      expect(call.state.value.status, isA<CallStatusDisconnected>());
+      expect(playerFactory.last.disposed, isTrue);
+    });
+
+    test('keeps a call whose session a new one replaced', () async {
+      final call = await joinWith(_metadataWithEgress(egress));
+
+      await rewatch(
+        call,
+        _metadataWithEgress(egress, sessionId: 'next-session'),
+      );
+
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(playerFactory.last.disposed, isFalse);
+    });
+
+    test('keeps a call that had no session at the join', () async {
+      final metadata = _metadataWithEgress(egress, sessionId: '');
+      final call = await joinWith(metadata);
+
+      await rewatch(call, metadata);
+
+      expect(call.state.value.status, isA<CallStatusConnected>());
+      expect(playerFactory.last.disposed, isFalse);
     });
 
     test('keeps a call that had already ended at the join', () async {

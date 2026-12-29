@@ -688,9 +688,15 @@ class StreamVideo extends Disposable {
       switch (result) {
         case Success(:final data):
           for (final queried in data.calls) {
-            state.watchedCalls.value
-                .firstWhereOrNull((it) => it.callCid == queried.call.cid)
-                ?.onRewatched(queried.call);
+            // An active call may not be in the watched calls: they hold one
+            // instance per cid, such as the lobby's.
+            final instances = {
+              ...state.watchedCalls.value,
+              ...state.activeCalls.value,
+            }.where((it) => it.callCid == queried.call.cid);
+            for (final call in instances) {
+              call.onRewatched(queried.call);
+            }
           }
         case Failure(:final error):
           _logger.e(() => '[rewatchCalls] failed: $error');
