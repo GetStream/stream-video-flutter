@@ -19,14 +19,15 @@ Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behavi
 | `manager.applyVideoEffects([a, b])`                                   | No equivalent: a call has one filter at a time                    |
 
 - `setVideoFilter` returns a `Result` and keeps the previous filter when it fails. The 1.x methods returned nothing.
-- `StreamVideoFilters` has static methods only: write `StreamVideoFilters.isSupported()`, without `()` after the class name.
+- `StreamVideoFilters` has static methods only: write `StreamVideoFilters.isSupported()`, without `()` after the class name. `StreamVideoFilters().isBackgroundEffectSupported()` of 1.x is replaced by it.
 - `BlurIntensity` is a class, not an enum: `name` is `effectName`, there is no `index`, and a `switch` over it needs a `default`.
 - For a filter in the lobby preview, use `StreamLobbyController.setVideoFilter` instead of the `track:` parameter.
-- The moderation blur takes the filter to apply: `VideoModerationConfig.blur(filter: FullFrameBlurFilter(), duration: ...)`. `VideoModerationConfig.applyBlur` is removed.
+- The moderation blur takes the filter to apply: `VideoModerationConfig.blur(filter: FullFrameBlurFilter(), duration: ...)`. The filter comes from `stream_video_filters` and is not `const`, so drop a `const` in front of the config or around it. `VideoModerationConfig.applyBlur` is removed.
 - A custom native filter is registered as before. On Android, update its imports to `io.getstream.webrtc`.
 
 **Behaviour changes**
 
+- When the moderation blur cannot be applied, the camera is turned off. 1.x left the video as it was.
 - On iOS below 15, applying a filter now fails instead of doing nothing. Show the filter options only when `StreamVideoFilters.isSupported()` is true.
 - The filters now also run on macOS 12 and above, and on web. A web build gains about 10 MB of assets, which `StreamVideoFilters.webOptions` can serve from another location.
 - While a filter is set, `RtcLocalTrack.mediaTrack` is the filtered video. Code that works on the camera itself reads `capturedTrack`.

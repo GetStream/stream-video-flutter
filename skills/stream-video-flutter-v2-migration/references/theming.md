@@ -13,7 +13,9 @@ MaterialApp(
     extensions: [
       StreamTheme(
         brightness: Brightness.light,
-        colorScheme: StreamColorScheme.light(accentPrimary: Colors.teal),
+        colorScheme: StreamColorScheme.light(
+          brand: StreamColorSwatch.fromColor(Colors.teal),
+        ),
       ),
       StreamVideoTheme.light(),
     ],
@@ -34,12 +36,12 @@ Component themes on `StreamVideoTheme`:
 | `localVideoTheme`                             | Deprecated and not read. Use `floatingParticipantTileTheme`.                                                                                                                       |
 | `incomingCallTheme`, `outgoingCallTheme`      | Deprecated and not read. Use `incomingCallContentTheme` and `outgoingCallContentTheme`.                                                                                            |
 | `lobbyViewTheme`                              | Same name, new shape: it takes one `style`, a `StreamLobbyViewStyle`. The 1.x properties no longer compile.                                                                         |
-| `userAvatarTheme`                             | Only `constraints`, `initialsBackground` and the color of `initialsTextStyle` are applied. Style avatars through `avatarTheme` on `StreamTheme`.                                                                      |
+| `userAvatarTheme`                             | Only `constraints`, rounded up to an avatar size of the design system, and `initialsBackground` are applied, and the color of `initialsTextStyle` when `initialsBackground` is set. Style avatars through `avatarTheme` on `StreamTheme`.                                                                      |
 | `callControlsTheme`                           | The bar's own properties still apply. The `option*` properties only reach the deprecated `CallControlOption`. Style the buttons through `buttonTheme` on `StreamTheme`.              |
 | `callContentTheme.callContentBackgroundColor` | Nullable. The default is the design system's app background instead of a fixed dark color. Set it to keep a fixed color.                                                             |
 | `livestreamTheme`                             | Only the three `hostsGrid*` properties are read. The rest is deprecated: use `liveIndicatorTheme`, `spectatorsIndicatorTheme`, `callDurationBadgeTheme` and `livestreamTileTheme`. |
 
-- A `callParticipantTheme` passed to the `StreamVideoTheme(...)` constructor is still applied, apart from the three properties listed under Participants and layouts, so tiles styled that way keep their old look. Set through `copyWith` or the `StreamCallParticipantTheme` widget, it has no effect.
+- A `callParticipantTheme` passed to the `StreamVideoTheme(...)` constructor is still applied, apart from the three properties listed under Participants and layouts, so its colors and sizes carry over into the new tile layout. Properties you leave out get their 1.x defaults, not the new design. Set through `copyWith` or the `StreamCallParticipantTheme` widget, it has no effect.
 - Member access on `callParticipantTheme` needs a null check.
 - `StreamCallParticipantThemeData.copyWith` takes `showSpeakerBorder`, `speakerBorderThickness` and `speakerBorderColor` instead of the `dominantSpeaker*` names. `dart fix` renames them.
 - Every icon comes from the design system through `context.streamIcons`. The package's own `StreamIcons` font is removed.
@@ -47,7 +49,7 @@ Component themes on `StreamVideoTheme`:
 **Behaviour changes**
 
 - The default look changed throughout: tiles, call controls, app bar, lobby, ringing screens and livestream screens follow the design system. Compare your screens after the upgrade.
-- `StreamVideoTheme.merge` now keeps the other theme's `callControlsTheme` and `localVideoTheme`. A value that 1.x dropped silently starts to apply.
+- A `callControlsTheme` passed to the `StreamVideoTheme(...)` constructor or through `merge` was dropped silently by 1.x, and now applies.
 
 For the new theme, see [Video theme](https://getstream.io/video/docs/flutter/v2/video-theme/).
 

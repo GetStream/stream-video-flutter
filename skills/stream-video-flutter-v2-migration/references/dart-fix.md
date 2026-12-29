@@ -18,7 +18,11 @@ dart fix --dry-run --code=deprecated_member_use,undefined_named_parameter,undefi
 3. Read each file, then run the same command with `--apply` instead of `--dry-run`.
 4. Compare the file with what you read. `deprecated_member_use` also covers deprecations from Flutter and other packages, for example `withOpacity`, which becomes `withValues`. Put back every change that is not a Stream Video API. The dry run keeps proposing those: ignore them.
 
+`dart fix` only migrates a file that imports a Stream package directly. In a file that gets the SDK through a file of the app that exports it, it proposes nothing: make the same changes there by hand, from the analyzer's messages.
+
 ### Restore the Material and Cupertino imports
+
+> This section holds while the SDK is built on `package:flutter/material.dart`. Check the `pubspec.yaml` of the installed `stream_video_flutter` in the pub cache first, before and again after the upgrade. If it depends on `material_ui`, the SDK's themes need the `material_ui` types: do not restore the imports, and tell the user that the app has to move to `material_ui`.
 
 On Flutter 3.47 and later, `package:flutter/material.dart` and `package:flutter/cupertino.dart` are deprecated, and `dart fix --apply` also applies Flutter's own migration: the imports become `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`, and, when it runs without `--code`, `pubspec.yaml` can gain `material_ui: any` and `cupertino_ui: any`. The SDK's themes and widgets are built on `package:flutter/material.dart`, so an app that moves stops compiling, for example with `The element type 'StreamTheme' can't be assigned to the list type 'ThemeExtension<dynamic>'`. `--code=` cannot leave this out: it shares the code `deprecated_member_use` with the SDK's fixes.
 
@@ -35,7 +39,7 @@ After upgrading, `dart fix` migrates:
 
 | Area              | What is migrated                                                                                                                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Errors and events | `VideoError` to `StreamVideoException`, every `CoordinatorCall*Event` to `StreamCall*Event`, `user` to `acceptedBy` and `rejectedBy` on the accepted and rejected events, `CallKitEvent` to `RingingEvent`                                                 |
+| Errors and events | `VideoError` to `StreamVideoException`, every `CoordinatorCall*Event` and `CoordinatorIngress*Event` to `StreamCall*Event`, `user` to `acceptedBy` and `rejectedBy` on the accepted and rejected events, `CallKitEvent` to `RingingEvent`                                                 |
 | Calls             | `DisconnectReason.callEnded()` to `nativeCallEnded()`, `NoiseCancellationSettingsMode` to `FeatureActivationMode`                                                                                                                                           |
 | Call controls     | The ten control renames (see Call controls), the removed color parameters, `initialLayout` to `layout`                                                                                                                                    |
 | Livestream        | `LivestreamSpeakerphoneOption` to `StreamLivestreamMuteButton`, with its two icon themes |

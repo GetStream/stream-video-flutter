@@ -105,7 +105,7 @@ Work in the order below. The order matters: the first step finds what would stop
 
 Before touching any version, run `dart fix` as `references/dart-fix.md` describes: only on the files that use the SDK, only with the listed codes, a dry run first, and `--apply` once the user agrees. 2.0 removes some methods that 1.x deprecated, and removes their automatic fixes with them, so this is the only moment those fixes can run.
 
-The same diagnostic code also covers deprecations that are not Stream's. Put those changes back after every apply, before you analyze. The most important one: on Flutter 3.47 and later, both runs move the files from `package:flutter/material.dart` and `cupertino.dart` to separate packages, which does not compile with Stream's themes. `references/dart-fix.md` has the steps.
+The same diagnostic code also covers deprecations that are not Stream's. Put those changes back after every apply, before you analyze. The most important one: on Flutter 3.47 and later, both runs move the files from `package:flutter/material.dart` and `cupertino.dart` to separate packages, which does not compile with Stream's themes as long as the SDK itself uses `package:flutter/material.dart`. `references/dart-fix.md` has the check and the steps.
 
 ### 3. Upgrade the build
 
@@ -117,7 +117,7 @@ Follow `references/build.md`:
 
 ### 4. Run `dart fix` again, then fix what is left
 
-- Run `dart fix` again in the same way, until it proposes nothing but changes you put back. It handles most plain renames, so do not do those by hand.
+- Run `dart fix` again in the same way, until it proposes nothing but changes you put back. It handles most plain renames, so do those by hand only in files it does not cover, as `references/dart-fix.md` explains.
 - `flutter analyze` (or `dart analyze`). Fix the errors area by area, reading the matching reference for each. A sensible order is client, results and streams, calls, audio, filters, widgets, then tests, because later areas depend on types from earlier ones.
 - Fix deprecation warnings that come from the SDK too. Deprecated 1.x names still compile, but some no longer do what they did (the deprecated call control button and several theme fields, for example).
 - Prefer the smallest change that keeps the app's behaviour. Where 2.0 changed a default, the references say which argument restores the 1.x behaviour; use it unless the user wants the new default.

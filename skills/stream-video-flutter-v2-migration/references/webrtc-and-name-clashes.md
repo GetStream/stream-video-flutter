@@ -16,8 +16,8 @@ Skip this section if your code only imports the `stream_video` packages.
 
 `stream_video` now exports a fixed list of names from `stream_core`, and `stream_video_flutter` exports the design system's widgets and themes. A name of your own, or one from another package, can therefore clash with an SDK name and stop compiling as ambiguous. Known cases:
 
-- `User`, `Result`, `Success`, `CurrentPlatform`, `PlatformType`, `RetryPolicy`, `StreamUserAvatar` and `StreamTextTheme` are also exported by `stream_chat_flutter`.
-- So are names of the generated API models, such as `Command`, `Role`, `PushProvider`, `MessageResponse`, `DraftResponse`, `ListDevicesResponse`, `QueryPollsResponse` and `QueryUsersResponse`.
+- `User`, `Result`, `Success`, `CurrentPlatform`, `PlatformType`, `PushProvider`, `RetryPolicy`, `Role`, `StreamUserAvatar` and `StreamTextTheme` are also exported by `stream_chat_flutter`.
+- So are names of the generated API models, such as `Command`, `MessageResponse`, `DraftResponse`, `ListDevicesResponse`, `QueryPollsResponse` and `QueryUsersResponse`.
 - A widget of your own named like a design system component, such as `StreamButton` or `StreamAvatar`.
 - `StreamIcons` now means the design system's icon set.
 

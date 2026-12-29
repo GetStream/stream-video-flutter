@@ -45,7 +45,8 @@ final text = switch (result) {
 | 1.x                                                | 2.0                                             |
 | -------------------------------------------------- | ----------------------------------------------- |
 | `call.state.valueStream`, `call.state.asStream()`  | `call.state`                                    |
-| `call.state.valueOrNull`, `call.state.hasValue`    | `call.state.value`                              |
+| `call.state.valueOrNull`                           | `call.state.value`                              |
+| `call.state.hasValue`                              | Remove the check: there is always a value       |
 | `call.callEvents.asStream()`                       | `call.callEvents`                               |
 | `call.state.firstWhere(test, timeLimit: duration)` | `call.state.firstWhere(test).timeout(duration)` |
 
@@ -54,16 +55,17 @@ final text = switch (result) {
 **Behaviour changes**
 
 - A value equal to the previous one is no longer emitted. Code that used a repeated identical state as a tick stops firing.
+- `StreamVideo.instance.state.incomingCall`, `activeCall`, `outgoingCall` and `appLifecycleState` start with `null`: a listener gets `null` as soon as it subscribes, and `.value` returns `null` instead of throwing. In 1.x they emitted nothing until the first call. Check a listener that closes a screen on `null`.
 - `call.callEvents` carries only the events of that call. In 1.x it also delivered the events of every other call the user was involved in. Listen to `StreamVideo.instance.events` for those.
 
 ### Events
 
 `StreamVideo.instance.events` now delivers the same `StreamCall*Event` types as `call.callEvents`. The `CoordinatorCall*Event` names are deprecated aliases, and `dart fix` renames them. `CoordinatorConnectedEvent`, `CoordinatorDisconnectedEvent`, `CoordinatorReconnectedEvent` and `CoordinatorHealthCheckEvent` keep their names.
 
-- Reading an event or checking its type keeps compiling. Constructing a `CoordinatorCall*Event`, in a test for example, does not: `callCid` is positional, the created and ringing events take their fields directly instead of `data:`, and the accepted and rejected events have no `user:`. Code that constructs a `StreamCallRingingEvent` has to add `video:`.
+- Reading an event or checking its type keeps compiling, apart from the `custom` maps below. Constructing a `CoordinatorCall*Event`, in a test for example, does not: `callCid` is positional, the created and ringing events take their fields directly instead of `data:`, and the accepted and rejected events have no `user:`. Code that constructs a `StreamCallRingingEvent` has to add `video:`.
 - `event.data` on the created and ringing events is deprecated. Read `event.callCid` and `event.metadata`.
 - A `switch` that had cases for both `CoordinatorCallEndedEvent` and `StreamCallEndedEvent` now has the same case twice. Remove one.
-- Most `custom` maps on events and models are `Map<String, Object?>`, so a value can be null.
+- The `custom` map of some events, such as the reaction and custom events, is now a `Map<String, Object?>`, so a value can be null. `call.state.value.custom` is still a `Map<String, Object>`.
 
 **Behaviour changes**
 

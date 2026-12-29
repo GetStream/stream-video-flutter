@@ -25,6 +25,7 @@ Smaller changes:
 **Behaviour changes**
 
 - Nothing mutes the microphone during an audio interruption unless you set `audioInterruptionReaction`. The default is `none`.
+- On Android, a call held by the Telecom integration of the push package reports no interruptions, so `audioInterruptionReaction` does nothing for it. The push guide covers how a held call behaves.
 - On Android, `regainAndroidAudioFocus` acts only during a call.
 - On Android, a call shown in the system call UI follows the audio output the system routes it to, so `CallState.audioOutputDevice` changes when the user picks an output there.
 - On web, `setAudioOutputDevice` fails in Safari and other WebKit browsers. Hide your output picker when `RtcMediaDeviceNotifier.isAudioOutputSelectionSupported` is false.

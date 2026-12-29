@@ -22,6 +22,8 @@ The other `stream_video_*` packages share the same version. Then check the follo
 
 - **`stream_video` on its own.** `stream_video` is now a pure Dart package, without the Flutter plugins it needs to run in an app. Depend on `stream_video_flutter`, which exports everything in `stream_video`. Keep `stream_video` in your `pubspec.yaml` only if your code imports `package:stream_video/stream_video.dart`.
 - **Packages you used through the SDK.** `stream_video_push_notification` no longer depends on `firebase_core`, `firebase_messaging` and `stream_video_flutter`, and `stream_video` no longer depends on `battery_plus`, `connectivity_plus`, `device_info_plus`, `package_info_plus` or `thermal`. Add the ones your own code imports to your `pubspec.yaml`.
+- **`stream_video` through an add-on.** `stream_video_filters` and `stream_video_noise_cancellation` no longer depend on `stream_video`. An app that got the SDK only through one of them has to add `stream_video_flutter`.
+- **`permission_handler`.** `stream_video_flutter` now depends on `permission_handler: ^12.0.1`. An app that pins an older major version does not resolve: tell the user, and ask before raising it.
 - **WebRTC packages.** If your `pubspec.yaml` names them: `stream_webrtc_flutter` is now `^5.0.0`, `dart_webrtc` is replaced by `stream_dart_webrtc` and `webrtc_interface` by `stream_webrtc_interface`. See Using the WebRTC plugin directly.
 - **`stream_video_screen_sharing`** has no Dart API any more. Remove any Dart import of it. The package still provides the handler for the iOS broadcast extension.
 - **Stream Chat.** The SDK now depends on `stream_core` and `stream_core_flutter`, which Stream Chat uses too. Use a `stream_chat_flutter` version that resolves with them, and see Name clashes.
@@ -38,7 +40,7 @@ The iOS and macOS plugins are distributed as Swift packages. CocoaPods is not su
 ### Android, Windows and Linux
 
 - Raise `minSdk` to 23 if you use `stream_video_push_notification` and your app sets a lower value.
-- If `android/settings.gradle` declares the repositories itself, for example with `FAIL_ON_PROJECT_REPOS` or a Maven mirror, add Stream's repository and JitPack there. The Android WebRTC build is published only to Stream's repository, and the WebRTC plugin takes one dependency from JitPack. Otherwise the plugins add both for you.
+- If `android/settings.gradle` declares the repositories itself, for example with `PREFER_SETTINGS`, `FAIL_ON_PROJECT_REPOS` or a Maven mirror, add Stream's repository and JitPack there. The Android WebRTC build is published only to Stream's repository, and the WebRTC plugin takes one dependency from JitPack. Otherwise the plugins add both for you.
 
   ```groovy
   dependencyResolutionManagement {

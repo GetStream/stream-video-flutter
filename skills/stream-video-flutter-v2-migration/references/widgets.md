@@ -39,7 +39,7 @@ Many files moved, so imports of files under `package:stream_video_flutter/src/` 
   );
   ```
 
-- `StreamCallContent.callFastReconnectingOverlayBuilder` is removed. Use `callConnectionBannerBuilder`, which gets the call status in `CallConnectionBannerProperties`.
+- `StreamCallContent.callFastReconnectingOverlayBuilder` is removed. Use `callConnectionBannerBuilder`, which gets the call status in `CallConnectionBannerProperties`. It is built for every status, connected included, so return an empty widget, such as `SizedBox.shrink()`, when there is nothing to show. Its result is not a direct child of a `Stack` any more, so it cannot be a `Positioned`. `CallFastReconnectingOverlayBuilder` and `CallFastReconnectingProperties` are removed with it.
 - `CallNotConnectedProperties.isMigrating` and `isReconnecting` are removed. Read `call.state.value.status`.
 - `CallAppBar` no longer takes `elevation` or `leadingWidth`. It has a `style`, and a `primary` flag that makes it pad itself for the status bar.
 
@@ -50,7 +50,7 @@ Many files moved, so imports of files under `package:stream_video_flutter/src/` 
   A left call cannot be joined again, so anything that disposes the container and builds a new one for the same call now ends the call: a page without keep-alive in a `PageView` or `TabBarView`, an `AnimatedSwitcher`, or `pushReplacement` to another screen with the same call. Keep one container mounted for the call, give it a `GlobalKey` when it moves within the tree, and build it only on the call screen, not in a lobby before it. To keep the call running after the container is gone, pass `leaveCallOnDispose: false` and call `Call.leave` yourself. See [Call Container](https://getstream.io/video/docs/flutter/v2/call-container/#leaving-the-call-when-the-screen-closes).
 
 - **Call screens close their own route.** When a call ends and you have not passed `onCallDisconnected`, `StreamCallContainer` and `LivestreamPlayer` close the route they are in, instead of whichever route is on top. A dialog or another screen above them is left open, and a screen that is not on top when its call ends waits until it is. See [Call Container](https://getstream.io/video/docs/flutter/v2/call-container/#when-the-call-ends).
-- **Participants stay on screen during a reconnect.** `StreamCallContent` shows a connection banner over them instead of replacing the screen, and `callNotConnectedBuilder` is only used before the call first connects and after it has disconnected. The default "Connecting" and "Reconnecting" text is gone.
+- **Participants stay on screen during a reconnect.** `StreamCallContent` shows a connection banner over them instead of replacing the screen, and `callNotConnectedBuilder` is only used before the call first connects and after it has disconnected. The default "Connecting" and "Reconnecting" text is replaced by the banner.
 - **The default layout is `auto`**, not `grid`. See Participants and layouts.
 - **The app bar is 72 high** instead of 56, and takes the app background color. `CallAppBar` still works in your own `Scaffold.appBar`. If you set its height through `CallAppBarTheme`, wrap it in a `PreferredSize` of `CallAppBar.heightOf(context, primary: false)`, because a `Scaffold` reads the height before the theme is available.
 - **The debug overlay on double tap is removed** from `StreamCallContent`.
@@ -95,13 +95,13 @@ See [Call controls](https://getstream.io/video/docs/flutter/v2/ui-cookbook/repla
   );
   ```
 
-  The `Sort` and `Filter` typedefs are renamed to `CallParticipantSort` and `CallParticipantFilter`.
+  The `Filter` typedef is renamed to `CallParticipantFilter`. `Sort` was a typedef for a comparator, and the `CallParticipantSort` class replaces it.
 
-- **`ParticipantLayoutMode` has new values:** `auto`, `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`, next to `grid`. `spotlight` and `pictureInPicture` are deprecated names for `speakerTop` and `speakerOneToOne`; `dart fix` renames both. An exhaustive `switch` needs the new cases. The `index` of each value changed, so if you store a layout by index, store it by name.
+- **`ParticipantLayoutMode` has new values:** `auto`, `speakerTop`, `speakerBottom`, `speakerLeft`, `speakerRight` and `speakerOneToOne`, next to `grid`. `spotlight` and `pictureInPicture` are deprecated names for `speakerTop` and `speakerOneToOne`; `dart fix` renames both. An exhaustive `switch` needs a `default`, or a case for every value. The two deprecated names are still values of their own, and `dart fix` renames their cases away, so with only the new names it does not compile. The `index` of each value changed, so if you store a layout by index, store it by name.
 - **`enableLocalVideo` is `enableFloatingSelfView`**, and `localVideoParticipantBuilder` is `floatingSelfViewBuilder`. `dart fix` renames both.
 - **`StreamCallParticipant` is deprecated** in favour of `StreamParticipantTile`. Its constructor is no longer `const`, and its parameters are no longer fields: read `tile.props.participant`. `StreamParticipantTile` takes its look from one `style`, a `StreamParticipantTileStyle`.
 - **`StreamUserAvatar` takes only `user`, `onTap` and `onLongPress`.** Its constructor is no longer `const`, and `avatar.user` is `avatar.props.user`. The size, shape, color and builder parameters are removed: the avatar is always a circle, sized and colored through `avatarTheme` on `StreamTheme`. To draw avatars yourself, replace the avatar with a component builder.
-- **`isMobileLandscape`, `isMobilePortrait` and `compareScreenShareMode` are removed.** For the orientation, use `MediaQuery.orientationOf(context)`.
+- **`isMobileLandscape`, `isMobilePortrait` and `compareScreenShareMode` are removed.** Replace the first two with `isMobileDevice && MediaQuery.orientationOf(context) == Orientation.landscape`, or `Orientation.portrait`. Keep `isMobileDevice`: the old functions were always false on desktop.
 - **`StreamVideoRenderer` is a `StatelessWidget`.** This only breaks a subclass, or a `GlobalKey` typed to its state.
 
 **Behaviour changes**
@@ -109,7 +109,7 @@ See [Call controls](https://getstream.io/video/docs/flutter/v2/ui-cookbook/repla
 - **The default layout is `auto`.** `StreamCallContent` and `StreamCallParticipants` used `grid`. With one other participant, `auto` shows them full screen with your own video floating over it, on desktop too. In 1.x a desktop call between two people showed two equal tiles. With more participants `auto` shows a grid, and floats your own video only on mobile with at most two other participants. Pass `layoutMode: ParticipantLayoutMode.grid` for equal tiles.
 - **`grid` gives the local participant a tile.** In 1.x the local video floated over the grid on mobile. `enableFloatingSelfView` is only read by `auto` and `speakerOneToOne`.
 - **`pictureInPicture` drew a grid** in 1.x. Under its new name, `speakerOneToOne`, it shows one participant with a floating self-view. If you used it to get a grid, pass `grid`.
-- **The grid changed.** It shows 12 tiles per page on a large window instead of 16, and chooses its small or large form by window size, not by platform. A `CallParticipantsGridView` you build yourself defaults to 8 pixel gaps instead of 16. Set `mainAxisSpacing`, `crossAxisSpacing` and `pageSize` on `StreamCallParticipantsGridThemeData` to change them.
+- **The grid changed.** It chooses its small or large form by window size, not by platform: a window of at least 768 by 480 shows 12 tiles per page, where 1.x showed 16 on desktop, and a smaller one 6. Set `pageSize`, `compactPageSize`, `mainAxisSpacing` and `crossAxisSpacing` on `StreamCallParticipantsGridThemeData` to change them.
 - **The floating self-view is 140 by 228** instead of 125 by 150, and keeps clear of the safe area by itself. If your layout added the safe-area inset to its padding, remove that.
 - **The participant tile is redesigned:** rounded corners, a thinner speaking outline, and one toolbar with the name and the connection quality. On a small tile it hides the parts that do not fit. `participantLabelAlignment`, `connectionLevelAlignment` and `enabledMicrophoneColor` are ignored; `dart fix` removes them from `StreamCallParticipant`.
 
@@ -139,7 +139,7 @@ StreamLobbyView(
 
 - `StreamLobbyView` builds no `Scaffold`, app bar, close button or background. Wrap it in your own screen.
 - It no longer creates the call. It reads a call that exists, so create the call before you show the lobby, or in `onJoinCallPressed` as above.
-- The options passed to `onJoinCallPressed` carry the preview's camera and microphone tracks. Pass them on to `call.join` or `StreamCallContainer(callConnectOptions:)` unchanged, and do not use those tracks yourself afterwards.
+- The options passed to `onJoinCallPressed` carry the preview's camera and microphone tracks. `isEnabled` is false for such an option, so check `!options.camera.isDisabled` to know whether the camera is on. Pass them on to `call.join` or `StreamCallContainer(callConnectOptions:)` unchanged, and do not use those tracks yourself afterwards.
 
 See [Call lobby](https://getstream.io/video/docs/flutter/v2/ui-cookbook/call-lobby/).
 
@@ -149,7 +149,7 @@ See [Call lobby](https://getstream.io/video/docs/flutter/v2/ui-cookbook/call-lob
 
 **Behaviour changes**
 
-- The outgoing call screen opens the camera while the call rings, when the call's connect options have the camera enabled, and shows it blurred as the background. The camera permission prompt can therefore appear during ringing. To keep the camera closed until the call is answered, disable it in the connect options with `call.setConnectOptions`, as shown under Moved and changed methods.
+- The outgoing call screen opens the camera while the call rings, when the call's connect options have the camera enabled, and shows it blurred as the background. The camera permission prompt can therefore appear during ringing. To avoid that, place the call with the camera off: disable it in the connect options with `call.setConnectOptions` before the screen is shown, as in `calls.md`. The camera then stays off after the call is answered, until the user or your code turns it on.
 - Both screens are redesigned, and their texts are localized.
 
 See [Outgoing call](https://getstream.io/video/docs/flutter/v2/outgoing-call/) and [Incoming call](https://getstream.io/video/docs/flutter/v2/ui-cookbook/incoming-call/).
@@ -165,8 +165,10 @@ See [Outgoing call](https://getstream.io/video/docs/flutter/v2/outgoing-call/) a
 
 - **`LivestreamPlayer` stays on its ended view.** When the host ends the livestream and you have not passed `onCallDisconnected`, `LivestreamPlayer` now shows its ended view and stays on it, instead of closing the route. For any other disconnect it closes its own route. Without a `backButtonBuilder`, the ended view shows a back button. See [Watching a livestream](https://getstream.io/video/docs/flutter/v2/ui-cookbook/watching-a-livestream/#when-the-livestream-ends).
 - **`LivestreamPlayer` leaves on dispose**, but only a call it joined itself through an auto-join `joinBehaviour`. Pass `leaveCallOnDispose: false` for a mini player that outlives the screen.
-- **Defaults changed.** `showRecordingsWhenEnded` is `false` (was `true`), and `videoFit` is `VideoFit.adaptive` (was `VideoFit.contain`). Pass the old values to keep the 1.x behaviour.
-- **The layout is new.** The video sits in a tile under an app bar that shows the duration, and `backButtonBuilder` is drawn at the start of that app bar.
+- **Defaults changed.** `showRecordingsWhenEnded` is `false` (was `true`), and `videoFit` is `VideoFit.adaptive` (was `VideoFit.contain`). `showRecordings` of `LivestreamEndedContent` is `false` too. Pass the old values to keep the 1.x behaviour.
+- **The mute button is off by default.** 1.x always showed it. Pass `showMuteToggle: true` to `LivestreamPlayer`.
+- **A host without video is shown as an avatar.** `livestreamHostsUnavailableBuilder` runs only when neither a participant with the `host` role nor the creator of the call is in it.
+- **The layout is new.** The video sits in a tile under an app bar that shows the duration, and `backButtonBuilder` is drawn at the start of that app bar. In fullscreen there is no app bar, so no back button either, and the system back leaves fullscreen first.
 - **`LivestreamContent`, `LivestreamEndedContent` and `LivestreamBackstageContent` build no `Scaffold`.** Wrap them when you use them on their own.
 
 ### Picture-in-picture

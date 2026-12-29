@@ -21,12 +21,12 @@ Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behavi
 
 ### Lifecycle
 
-- **Dispose calls you no longer need.** `call.dispose()` is new. It leaves the call if it is joined and closes its streams. A call the client tracks, because it was joined, rings or is watched, stays tracked until it is left or disposed, or the client is disposed.
+- **Dispose calls you no longer need.** `call.dispose()` is new. It leaves the call if it is joined and closes its streams. A call the client tracks, because it was joined, rings or is watched, stays tracked until it is left or disposed, or the client is disposed. Disposing an incoming call does not decline it: call `reject()` first.
 - **A call that was left cannot be joined again.** After `leave`, `end`, `reject`, `dispose`, a failed join or a call that ended, `join()` returns a `CallLeftException` at once. Joining a left call again did not work in 1.x either, but it failed late and with an untyped error. Create a new `Call` with `StreamVideo.instance.makeCall` for every join.
 
 **Behaviour changes**
 
-- **`leave()` reports `DisconnectReasonLeft`.** In 1.x a call you left disconnected with `DisconnectReasonCancelled` carrying your own user id. `DisconnectReasonCancelled` now only means that the caller cancelled the ring. Update checks on the reason, and pass an initiator from your own hang-up button:
+- **`leave()` reports `DisconnectReasonLeft`.** In 1.x a call you left disconnected with `DisconnectReasonCancelled` carrying your own user id. `DisconnectReasonCancelled` now only means that the caller cancelled the ring. A cancelled ring can also end the callee's call with a `DisconnectReasonRejected` whose reason is `CallRejectReason.creatorRejected()`, so handle both. Update checks on the reason, and pass an initiator from your own hang-up button:
 
   ```dart
   await call.leave(
@@ -103,9 +103,11 @@ See [Network disruptions](https://getstream.io/video/docs/flutter/v2/ui-cookbook
 - The generated API models changed. The enums are named for their values and lost the `Enum` suffix: `AudioSettingsRequestDefaultDeviceEnum` is `AudioDefaultDevice`, for example. The old names are deprecated aliases, but `.value`, `.values`, `fromJson` and `toJson` on them are gone, and a `switch` over one needs a `default`.
 - `IngressSourceRequestFpsEnum` and `IngressAudioEncodingOptionsRequestChannelsEnum` are aliases of `int`: replace a constant such as `IngressSourceRequestFpsEnum.number30` with its number, `30`.
 - The generated models are immutable. A field can no longer be assigned, and `fromJson` takes a `Map<String, dynamic>` and throws on invalid input instead of returning null.
-- `SortParamRequest.type`, as passed to `StreamVideo.queryCalls(sorts:)`, is a `SortParamType` instead of a `String`, and `CallRecording.recordingType` is a `RecordingType`.
-- A few generated names changed: `AutomodMode.aI` is `AutomodMode.ai`.
+- `SortParamRequest.type`, as passed to `StreamVideo.queryCalls(sorts:)`, is a `SortParamType` instead of a `String`.
+- `CallRecording.recordingType` is a `CallRecordingType` instead of a `String`. It is not the `RecordingType` enum that `startRecording` takes.
+- `VideoSettingsRequestCameraFacingEnum.external_` and `VideoSettingsResponseCameraFacingEnum.external_` are `CameraFacing.external`.
+- The generated client, such as `ApiClient` and `ProductVideoApi`, is no longer exported.
 
 ### Participant sorting
 
-`ifInvisibleBy` takes a priority instead of a comparator. A priority is a function that returns a number for one participant, higher first. Pass the priority of the same name: `ifInvisibleBy(dominantSpeaker)` becomes `ifInvisibleBy(dominantSpeakerPriority)`. The same goes for `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority(type)`, `byParticipantSourcePriority(sources)`, `byVideoIngressSourcePriority()` and `byRolePriority(roles)`. Rewrite a comparator of your own as a priority. The plain comparators, such as `pinned` and `dominantSpeaker`, keep their names. For the `sort:` parameter of the widgets, see Participants and layouts.
+`ifInvisibleBy` takes a priority instead of a comparator. A priority is a function that returns a number for one participant, higher first. Pass the priority of the same name: `ifInvisibleBy(dominantSpeaker)` becomes `ifInvisibleBy(dominantSpeakerPriority)`. The same goes for `speakingPriority`, `screenSharingPriority`, `publishingVideoPriority`, `publishingAudioPriority`, `byReactionTypePriority(type)`, `byParticipantSourcePriority(sources)`, `byVideoIngressSourcePriority()` and `byRolePriority(roles)`. Rewrite a comparator of your own as a priority. If you sort a list of participants yourself, use `sortParticipants(participants, sort: comparator)` instead of `List.sort`: with a plain sort, `ifInvisibleBy` now puts an off-screen speaker ahead of the participants on screen. The plain comparators, such as `pinned` and `dominantSpeaker`, keep their names. For the `sort:` parameter of the widgets, see Participants and layouts.

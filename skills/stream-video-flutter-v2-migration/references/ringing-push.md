@@ -8,7 +8,7 @@ Follow [Push notifications and CallKit: migrating to v2](https://getstream.io/vi
 
 In short:
 
-- The ringing methods moved from `StreamVideo` to `StreamVideo.ringing`, with the same names: `StreamVideo.instance.ringing.observeCoreRingingEvents(...)`. The old ones are deprecated.
+- The ringing methods moved from `StreamVideo` to `StreamVideo.ringing`, with the same names: `StreamVideo.instance.ringing.observeCoreRingingEvents(...)`. The old ones are deprecated. One did not move: `disposeAfterResolvingRinging` is only on `StreamVideo`, deprecated. `StreamVideoPushHandler.handleBackgroundMessage` replaces the whole background set-up it belongs to.
 - On Android the SDK can deliver Stream's ringing pushes itself, through `StreamVideoPushHandler.registerBackgroundHandler`. To keep `firebase_messaging`, call `StreamVideoPushHandler.handleBackgroundMessage` from your Firebase background handler.
 - `endCall`, `endCallByCid`, `endAllCalls`, `muteCall`, `holdCall`, `startOutgoingCall`, `setCallConnected` and `getDevicePushTokenVoIP` moved off the `PushNotificationManager` interface. Existing calls compile, with a deprecation warning, only in files that import `stream_video_push_notification`. `setCallMutedByCid` and `activeCalls` stay on the interface. Call the ones that moved on `StreamVideoPushNotificationManager`, from `package:stream_video_push_notification/stream_video_push_notification.dart`:
 
@@ -19,6 +19,7 @@ In short:
   ```
 
 - `RingingEvent` has a new subtype, `ActionCallDismissed`, which an exhaustive `switch` has to cover, and `ActionCallToggleGroup` is removed.
+- `currentActiveCalls`, `removedStoredTokens` and `isAcceptedOnThisDevice` are removed. See the guide.
 - On iOS, `StreamVideoPKDelegateManager` is renamed to `VoIPPushRegistryHandler`, and the audio session options of `IOSPushConfiguration` no longer have an effect.
 
 **Behaviour changes**
@@ -30,5 +31,7 @@ In short:
 - On iOS, a `CXStartCallAction` from the app's own `CXCallController` is failed. Start outgoing calls with the plugin's `startOutgoingCall`, and call `setCallConnected` once each one connects.
 - On iOS, the plugin no longer activates `AVAudioSession`. CallKit does, so do not activate it yourself during a CallKit call.
 - On Android, `muteCall` does nothing. Use `call.setMicrophoneEnabled(enabled: false)`. `holdCall` does nothing unless the Telecom integration is on.
-- On Android, a dismissed ring, or a call accepted in the app, reports `ActionCallDismissed` with a `CallDismissReason` instead of `ActionCallEnded`. An unanswered ring reports `ActionCallTimeout`, after the call's `autoRejectTimeout` instead of a fixed 30 seconds. Code that listens only for `ActionCallEnded` stops running for these.
+- On Android, `dismissRingingCallByCid` reports `ActionCallDismissed` with a `CallDismissReason` instead of `ActionCallEnded`. Code that listens only for `ActionCallEnded` stops running for it.
+- On Android, two events are new. Accepting a call in the app reports `ActionCallDismissed` with `CallDismissReason.accepted`, which does not mean that the call ended. An unanswered ring reports `ActionCallTimeout` after the call's `autoRejectTimeout`. In 1.x its notification disappeared after 30 seconds, without an event.
+- `disposeAfterResolvingRinging` disposes the client on `ActionCallDismissed`, and no longer on `ActionCallTimeout`.
 - On Android with neither a registered handler nor a Firebase background handler, the app rings only while it is open.

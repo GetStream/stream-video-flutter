@@ -30,9 +30,9 @@ Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behavi
 
 - A `userToken` without a `user_id` claim, or one that is not a JWT, still makes the `StreamVideo` constructor throw, now with an `ArgumentError` or a `FormatException`. Update a `catch` that names the 1.x error type.
 - A token whose `user_id` is not the client's user is rejected by the SDK itself, without being sent to the server, and the client does not connect with it.
-- A token whose `exp` claim has passed is replaced through `tokenLoader` before it is used. The loader also runs when the client is created, even with `autoConnect: false`. In 1.x it ran in `connect()` and after the server rejected a token, so it can now run earlier and more often.
+- A token whose `exp` claim has passed is replaced through `tokenLoader` before it is used. The loader can therefore run more often. As in 1.x, it also runs when the client is created, even with `autoConnect: false`.
 - `onTokenUpdated` is no longer awaited. An `async` callback still compiles, but the SDK may use the token before the callback has stored it. With a `userToken`, it now fires just after the constructor returns, not inside it.
-- A `tokenLoader` that throws while the connection is being re-established ends the connection as an authentication failure, unless the error is a timeout or a network error, which is retried. In 1.x the connection kept retrying whatever the error.
+- A `tokenLoader` that throws while the connection is being re-established ends the connection as an authentication failure. Only a `TimeoutException`, or a `DioException` for a timeout or a connection error, is retried. A `SocketException`, or the `ClientException` of `package:http`, ends the connection too: catch it in the loader and throw a `TimeoutException` instead, or call `connect()` again. In 1.x the connection kept retrying whatever the error.
 - `User.anonymous()` with a `userToken` whose `user_id` is not `!anon` throws in the constructor. 1.x ignored the token.
 
 ### Creating the client
@@ -98,6 +98,7 @@ Other changes to the constructor and its options:
   Show the failure or retry it, as fits the app. `reset` and `dispose` without a successful `disconnect()` leave the device registered.
 
 - `connect()` after `dispose()` fails. Create a new client.
+- A first `connect()` that fails, for example because the device is offline, is not retried in the background. 1.x kept trying. Call `connect()` again, for example once the network is back. A connection that was established once still reconnects by itself.
 - `connect()` while the user is connected now registers the push device, unless you pass `registerPushDevice: false`. In 1.x it did nothing.
 - `disconnect()` also unregisters the push device when the user never connected, and leaves the user disconnected even when unregistering fails.
 - Calls to `connect()` and `disconnect()` run one at a time, in the order they were made. A `disconnect()` no longer cancels a `connect()` that is in flight.
