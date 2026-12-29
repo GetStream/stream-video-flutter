@@ -1140,6 +1140,11 @@ class Call {
     );
   }
 
+  /// Hands the call its current state, [metadata], after the client watched
+  /// it again on a new coordinator connection. Only an HLS call takes it.
+  @internal
+  void onRewatched(CallMetadata metadata) => _connection.onRewatched(metadata);
+
   /// Enables the given SFU client capabilities for this call.
   ///
   /// Should be configured before `call.join()` is called. Changes made after

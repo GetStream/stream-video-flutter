@@ -14,6 +14,7 @@ import 'package:stream_video/src/token/token_source.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../fixtures/coordinator_json.dart';
+import '../logger/impl/test_logger.dart';
 
 const _playlistUrl = 'https://hls.example.com/call/master.m3u8';
 
@@ -120,6 +121,24 @@ void main() {
     final grant = (transport as CallJoinTransportHls).playback;
     expect(grant.type, PlaybackResponseType.hls);
     expect(grant.playlistUrl, _playlistUrl);
+  });
+
+  test('keeps the tokens and the playlist URL out of the log', () async {
+    playback = {
+      'type': 'hls',
+      'playlist_url': _playlistUrl,
+      'reason': 'percentage',
+      'stats_token': 'stats-token',
+    };
+    final logger = installRecordingLogger(priority: Priority.verbose);
+
+    await join(enableHlsPlayback: true);
+
+    final joinLogs = logger.messages.where((m) => m.contains('[joinCall]'));
+    expect(joinLogs, contains(contains('completed')));
+    for (final secret in [_playlistUrl, 'stats-token', 'sfu-token']) {
+      expect(joinLogs, isNot(contains(contains(secret))));
+    }
   });
 
   test('reads an answer without a grant as the SFU transport', () async {

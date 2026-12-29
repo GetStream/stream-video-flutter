@@ -231,8 +231,10 @@ be built in parallel.
   `sfuLiveEnded()` (leaves unless backstage is enabled and the user has `join-backstage`), egress
   `running` with a changed https URL (compared to the egress URL seen at the grant, which may
   differ from the signed grant URL) → new player, then `playbackType`; a generation counter drops
-  overtaken restarts. Disposed in `_clear`.
-- **Reconnect** returns early while on HLS.
+  overtaken restarts. Disposed in `_clear`; `playbackType` goes back to WebRTC with the disconnect.
+- **Reconnect** returns early while on HLS. When the coordinator socket connects again,
+  `StreamVideo._rewatchCalls` hands the queried call to `Call.onRewatched`, so an end, a return to
+  backstage or a broadcast restart missed while the socket was down still reaches the viewer.
 - **Counts**: the coordinator participant-count event and session counts apply while on HLS.
   `call.hls_broadcasting_started` now copies the call and the playlist URL into the egress.
 - **Android service**: an HLS call is an active call, so `StreamLivestreamViewerService` (or the

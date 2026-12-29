@@ -26,6 +26,7 @@ class CallHlsPlayback {
     required this._playlistUrl,
     required this._callEvents,
     required this._audioPlayoutPaused,
+    this._callSession = const CallSessionData(),
     this._createStatsReporter,
     this._setPlaybackBlocked,
     @visibleForTesting this.loadTimeout = defaultLoadTimeout,
@@ -54,6 +55,13 @@ class CallHlsPlayback {
   final HlsPlayerFactory _playerFactory;
   final Stream<StreamCallEvent> _callEvents;
   final Stream<bool> _audioPlayoutPaused;
+
+  /// The call session at the join. Only an end that differs from its own
+  /// ends the playback.
+  final CallSessionData _callSession;
+
+  /// When the call had ended at the join, if it had.
+  DateTime? _callEndedAt;
 
   final HlsStatsReporterFactory? _createStatsReporter;
 
@@ -105,6 +113,7 @@ class CallHlsPlayback {
     final initialState = _stateManager.callState;
     var wasBackstage = initialState.isBackstage;
     _egressUrl = initialState.egress.hlsPlaylistUrl;
+    _callEndedAt = initialState.endedAt;
 
     _subscriptions
       ..add(
@@ -201,7 +210,8 @@ class CallHlsPlayback {
     }
   }
 
-  /// Stops playback and puts the call state back to WebRTC.
+  /// Stops playback. The call state keeps [PlaybackType.hls] until the call is
+  /// disconnected.
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
@@ -212,10 +222,6 @@ class CallHlsPlayback {
     }
     _subscriptions.clear();
     await _releaseSession();
-
-    _stateManager.state = _stateManager.callState.copyWith(
-      playbackType: const PlaybackType.webRtc(),
-    );
   }
 
   void _createSession() {
@@ -447,6 +453,22 @@ class CallHlsPlayback {
   void _onBackToBackstage() {
     _logger.i(() => '[onBackToBackstage]');
     _stateManager.sfuLiveEnded();
+  }
+
+  /// Ends the playback when [metadata] shows that the call or its session
+  /// ended since the join. A call without a session, when the join had one,
+  /// counts as ended. A session that a new one already replaced does not: the
+  /// viewer stays for the broadcast that goes on.
+  void endIfEnded(CallMetadata metadata) {
+    final callEndedAt = metadata.details.endedAt;
+    final sessionEndedAt = metadata.session.endedAt;
+    final sessionGone =
+        _callSession.id.isNotEmpty && metadata.session.id.isEmpty;
+    final ended =
+        (callEndedAt != null && callEndedAt != _callEndedAt) ||
+        (sessionEndedAt != null && sessionEndedAt != _callSession.endedAt) ||
+        sessionGone;
+    if (ended) _onSessionEnded();
   }
 
   void _onSessionEnded() {
