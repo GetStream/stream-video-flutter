@@ -37,6 +37,9 @@ class StreamFloatingParticipantTileStyleDefaults
   double get elevation => _elevation.level2;
 
   @override
+  Color get shadowColor => _colorScheme.shadowColor;
+
+  @override
   FloatingViewAlignment get initialAlignment => FloatingViewAlignment.topRight;
 
   @override

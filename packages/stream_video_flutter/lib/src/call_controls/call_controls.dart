@@ -101,9 +101,11 @@ class PortraitCallControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StreamCallControlsTheme.of(context);
+    final colorScheme = context.streamColorScheme;
 
     return Material(
       elevation: elevation ?? theme.elevation,
+      shadowColor: colorScheme.shadowColor,
       borderRadius: borderRadius ?? theme.borderRadius,
       color: backgroundColor ?? theme.backgroundColor,
       child: SafeArea(
