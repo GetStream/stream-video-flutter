@@ -78,6 +78,7 @@
 - With `closedCaptionsVisibilityDurationMs` at 0 or less, captions stay until newer ones replace them.
 - Guest users are created once, with their `name`, `image` and `custom` data.
 - WebRTC is reached through `stream_webrtc_interface` 1.0.0; Flutter apps get `stream_webrtc_flutter` 5.0.0 through `stream_video_flutter`.
+- The minimum `dio` version is 5.10.0.
 
 ### 🐞 Fixed
 
