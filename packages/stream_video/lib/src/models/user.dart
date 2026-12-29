@@ -1,5 +1,7 @@
+import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart' show User, UserType;
 
+import 'call_metadata.dart';
 import 'user_info.dart';
 
 extension UserInfoExtension on User {
@@ -10,6 +12,18 @@ extension UserInfoExtension on User {
     role: role,
     teams: teams,
     extraData: custom,
+  );
+}
+
+@internal
+extension UserToCallUserExtension on User {
+  CallUser toCallUser() => CallUser(
+    id: id,
+    name: originalName ?? '',
+    roles: [role],
+    image: image ?? '',
+    custom: custom,
+    teams: teams,
   );
 }
 

@@ -481,8 +481,8 @@ class _LivestreamPlayerState extends State<LivestreamPlayer>
     return RepaintBoundary(child: _buildPlayer(context));
   }
 
-  // A host ending the call disconnects the viewers before `endedAt` is
-  // known, so that disconnect counts as ended too.
+  // The viewers can be disconnected by the end without `endedAt` being known,
+  // so that disconnect counts as ended too.
   static ({bool isBackstage, bool hasEnded}) _playerData(CallState state) => (
     isBackstage: state.isBackstage,
     hasEnded:

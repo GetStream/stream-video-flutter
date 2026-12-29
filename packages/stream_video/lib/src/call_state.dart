@@ -84,6 +84,7 @@ class CallState extends Equatable {
       updatedAt: null,
       startsAt: null,
       endedAt: null,
+      endedBy: null,
       startedAt: null,
       liveStartedAt: null,
       liveEndedAt: null,
@@ -132,6 +133,7 @@ class CallState extends Equatable {
     required this.updatedAt,
     required this.startsAt,
     required this.endedAt,
+    required this.endedBy,
     required this.startedAt,
     required this.liveStartedAt,
     required this.liveEndedAt,
@@ -181,6 +183,13 @@ class CallState extends Equatable {
   final DateTime? createdAt;
   final DateTime? startsAt;
   final DateTime? endedAt;
+
+  /// The user who ended the call for everyone, if known.
+  ///
+  /// This is the current user after a successful `Call.end`, unless someone
+  /// else was already reported. It stays `null` when no user ended the call,
+  /// or when this side disconnected before learning who did.
+  final CallUser? endedBy;
   final DateTime? updatedAt;
   final DateTime? startedAt;
   final DateTime? liveStartedAt;
@@ -343,6 +352,7 @@ class CallState extends Equatable {
     DateTime? updatedAt,
     DateTime? startsAt,
     DateTime? endedAt,
+    CallUser? endedBy,
     DateTime? startedAt,
     DateTime? liveStartedAt,
     DateTime? liveEndedAt,
@@ -391,6 +401,7 @@ class CallState extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       startsAt: startsAt ?? this.startsAt,
       endedAt: endedAt ?? this.endedAt,
+      endedBy: endedBy ?? this.endedBy,
       startedAt: startedAt ?? this.startedAt,
       liveStartedAt: liveStartedAt ?? this.liveStartedAt,
       liveEndedAt: liveEndedAt ?? this.liveEndedAt,
@@ -504,6 +515,7 @@ class CallState extends Equatable {
       updatedAt: updatedAt,
       startsAt: startsAt,
       endedAt: endedAt,
+      endedBy: endedBy,
       startedAt: session.startedAt,
       liveStartedAt: session.liveStartedAt,
       liveEndedAt: session.liveEndedAt,
@@ -552,6 +564,7 @@ class CallState extends Equatable {
     updatedAt,
     startsAt,
     endedAt,
+    endedBy,
     startedAt,
     liveStartedAt,
     liveEndedAt,
@@ -573,6 +586,7 @@ class CallState extends Equatable {
   String toString() {
     return 'CallState(status: $status, currentUserId: $currentUserId,'
         ' callCid: $callCid, createdByUser: $createdByUser,'
+        ' endedBy: ${endedBy?.id},'
         ' sessionId: $sessionId, isRecording: $isRecording,'
         ' isVideoModerated: $isVideoModerated,'
         ' isAudioSuspended: $isAudioSuspended,'
