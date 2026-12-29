@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+import 'package:stream_core/stream_core.dart';
 
 import '../../../../open_api/video/coordinator/api.dart' as open;
 import '../../../stream_video.dart';
@@ -12,6 +13,7 @@ import '../../http/stream_connection_id_interceptor.dart';
 import '../../http/stream_retry_interceptor.dart';
 import '../../latency/latency_service.dart';
 import '../../location/location_service.dart';
+import '../../models/call_joined_data.dart';
 import '../../telemetry/client_event_reporter.dart';
 import '../../token/token_source.dart';
 import '../models/coordinator_connection_state.dart';
@@ -399,10 +401,14 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
     _user = null;
 
-    final closedResult = await closeConnection();
+    final alreadyClosed = _ws?.isDisconnected ?? true;
+    final closedResult = alreadyClosed
+        ? const Result<None>.success(none)
+        : await closeConnection();
 
     // Always dispose regardless of closeConnection result
     await _disposeWebSocket();
+    _connectionState.value = const CoordinatorDisconnected();
 
     return closedResult.when(
       success: (_) => const Result.success(none),
@@ -726,6 +732,31 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     }
   }
 
+  @override
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  }) async {
+    try {
+      _logger.v(() => '[reportHlsStats] cid: $callCid, type: ${request.type}');
+      final result = await _defaultApi.reportHLSStats(
+        type: callCid.type.value,
+        id: callCid.id,
+        reportHLSStatsRequest: request,
+      );
+      return result.fold<Result<None>>(
+        onSuccess: (_) => const Result.success(none),
+        onFailure: (error, stackTrace) => Result.failure(
+          StreamVideoExceptions.compose(error, stackTrace),
+          stackTrace,
+        ),
+      );
+    } catch (e, stk) {
+      _logger.w(() => '[reportHlsStats] failed: $e\n$stk');
+      return Result.failure(StreamVideoExceptions.compose(e, stk), stk);
+    }
+  }
+
   /// Attempts to join a Call. If successful, gives us more information
   /// about the user and the call itself.
   @override
@@ -739,13 +770,15 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
     int? membersLimit,
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
+    bool enableHlsPlayback = false,
+    String? unifiedSessionId,
   }) async {
     try {
       _logger.d(
         () =>
             '[joinCall] cid: $callCid'
             ', ringing: $ringing, create: $create , migratingFrom: $migratingFrom'
-            ', video: $video',
+            ', video: $video, enableHlsPlayback: $enableHlsPlayback',
       );
       final location = await _locationService.getLocation();
       _logger.v(() => '[joinCall] location: $location');
@@ -763,10 +796,24 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
           video: video,
           hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
           e2ee: e2ee,
+          playbackCapabilities: enableHlsPlayback
+              ? const [open.JoinCallRequestPlaybackCapabilities.hls]
+              : null,
+          unifiedSessionId: unifiedSessionId,
         ),
       );
 
-      _logger.v(() => '[joinCall] completed: $result');
+      // Not the whole answer: it holds the SFU token, the HLS stats token and
+      // the playlist URL, which may carry a signature.
+      _logger.v(
+        () => result.fold(
+          onSuccess: (data) =>
+              '[joinCall] completed: created: ${data.created}'
+              ', duration: ${data.duration}'
+              ', playback: ${data.playback?.type}',
+          onFailure: (error, _) => '[joinCall] failed: $error',
+        ),
+      );
 
       return result.fold<Result<CoordinatorJoined>>(
         onSuccess: (data) => Result.success(
@@ -777,7 +824,13 @@ class CoordinatorClientOpenApi extends CoordinatorClient {
               members: data.members,
               ownCapabilities: data.ownCapabilities,
             ),
-            credentials: data.credentials.toCallCredentials(),
+            // With a playback grant the credentials are blank.
+            transport: switch (data.playback) {
+              final playback? => CallJoinTransportHls(playback),
+              null => CallJoinTransportSfu(
+                data.credentials.toCallCredentials(),
+              ),
+            },
             members: data.members.toCallMembers(),
             users: data.members.toCallUsers(),
             duration: data.duration,

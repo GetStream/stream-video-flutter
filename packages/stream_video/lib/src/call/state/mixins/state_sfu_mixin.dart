@@ -2,7 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:state_notifier/state_notifier.dart';
 
 import '../../../../stream_video.dart';
-import '../../../models/call_participant_pin.dart';
 import '../../../sfu/data/events/sfu_events.dart';
 import '../../../sfu/data/models/sfu_call_ended_reason.dart';
 import '../../../sfu/data/models/sfu_inbound_video_state.dart';

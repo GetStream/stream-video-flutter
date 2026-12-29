@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:stream_video_flutter/src/renderer/rendered_video_sizes.dart';
+import 'package:stream_video_flutter/hls.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart' hide Finder;
 
 import '../../../mocks.dart';
@@ -751,5 +751,39 @@ void main() {
     expect(overlayOfContent, same(rootOverlay));
 
     await enterPictureInPicture(tester, false);
+  });
+
+  testWidgets('on HLS, takes the shape of the HLS video, also with a custom '
+      'builder', (tester) async {
+    final call = _FakeCall(
+      CallState(
+        currentUserId: 'me',
+        callCid: StreamCallCid(cid: 'livestream:test'),
+        preferences: DefaultCallPreferences(),
+      ).copyWith(
+        playbackType: const PlaybackType.hls(
+          playlistUrl: 'https://hls.example.com/live.m3u8',
+        ),
+      ),
+    );
+    await pumpView(
+      tester,
+      call,
+      configuration: PictureInPictureConfiguration(
+        enablePictureInPicture: true,
+        androidPiPConfiguration: AndroidPictureInPictureConfiguration(
+          callPictureInPictureWidgetBuilder: (_, _) => const SizedBox(),
+        ),
+      ),
+    );
+
+    RenderedVideoSizes.instance.report(
+      hlsVideoTrackId(StreamCallCid(cid: 'livestream:test')),
+      renderer,
+      landscape,
+    );
+    await settleParams(tester);
+
+    expect(sentAspectRatios.last, {'width': 1920, 'height': 1080});
   });
 }

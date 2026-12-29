@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IndividualRecordingResponse {
-  /// Create a copy of IndividualRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IndividualRecordingResponseCopyWith<IndividualRecordingResponse>
-  get copyWith =>
-      _$IndividualRecordingResponseCopyWithImpl<IndividualRecordingResponse>(
-        this as IndividualRecordingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as IndividualRecordingResponse;
@@ -45,39 +34,5 @@ mixin _$IndividualRecordingResponse {
   String toString() {
     final _this = this as IndividualRecordingResponse;
     return 'IndividualRecordingResponse(status: ${_this.status})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IndividualRecordingResponseCopyWith<$Res> {
-  factory $IndividualRecordingResponseCopyWith(
-    IndividualRecordingResponse value,
-    $Res Function(IndividualRecordingResponse) _then,
-  ) = _$IndividualRecordingResponseCopyWithImpl;
-  @useResult
-  $Res call({String status});
-}
-
-/// @nodoc
-class _$IndividualRecordingResponseCopyWithImpl<$Res>
-    implements $IndividualRecordingResponseCopyWith<$Res> {
-  _$IndividualRecordingResponseCopyWithImpl(this._self, this._then);
-
-  final IndividualRecordingResponse _self;
-  final $Res Function(IndividualRecordingResponse) _then;
-
-  /// Create a copy of IndividualRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? status = null}) {
-    return _then(
-      IndividualRecordingResponse(
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

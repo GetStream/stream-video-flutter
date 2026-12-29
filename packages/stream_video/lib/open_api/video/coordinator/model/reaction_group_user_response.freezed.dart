@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReactionGroupUserResponse {
-  /// Create a copy of ReactionGroupUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReactionGroupUserResponseCopyWith<ReactionGroupUserResponse> get copyWith =>
-      _$ReactionGroupUserResponseCopyWithImpl<ReactionGroupUserResponse>(
-        this as ReactionGroupUserResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ReactionGroupUserResponse;
@@ -47,51 +37,5 @@ mixin _$ReactionGroupUserResponse {
   String toString() {
     final _this = this as ReactionGroupUserResponse;
     return 'ReactionGroupUserResponse(createdAt: ${_this.createdAt}, user: ${_this.user}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReactionGroupUserResponseCopyWith<$Res> {
-  factory $ReactionGroupUserResponseCopyWith(
-    ReactionGroupUserResponse value,
-    $Res Function(ReactionGroupUserResponse) _then,
-  ) = _$ReactionGroupUserResponseCopyWithImpl;
-  @useResult
-  $Res call({DateTime createdAt, UserResponse? user, String userId});
-}
-
-/// @nodoc
-class _$ReactionGroupUserResponseCopyWithImpl<$Res>
-    implements $ReactionGroupUserResponseCopyWith<$Res> {
-  _$ReactionGroupUserResponseCopyWithImpl(this._self, this._then);
-
-  final ReactionGroupUserResponse _self;
-  final $Res Function(ReactionGroupUserResponse) _then;
-
-  /// Create a copy of ReactionGroupUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? user = freezed,
-    Object? userId = null,
-  }) {
-    return _then(
-      ReactionGroupUserResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

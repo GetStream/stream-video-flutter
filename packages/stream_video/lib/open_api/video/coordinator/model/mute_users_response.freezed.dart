@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MuteUsersResponse {
-  /// Create a copy of MuteUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MuteUsersResponseCopyWith<MuteUsersResponse> get copyWith =>
-      _$MuteUsersResponseCopyWithImpl<MuteUsersResponse>(
-        this as MuteUsersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MuteUsersResponse;
@@ -44,39 +34,5 @@ mixin _$MuteUsersResponse {
   String toString() {
     final _this = this as MuteUsersResponse;
     return 'MuteUsersResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MuteUsersResponseCopyWith<$Res> {
-  factory $MuteUsersResponseCopyWith(
-    MuteUsersResponse value,
-    $Res Function(MuteUsersResponse) _then,
-  ) = _$MuteUsersResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$MuteUsersResponseCopyWithImpl<$Res>
-    implements $MuteUsersResponseCopyWith<$Res> {
-  _$MuteUsersResponseCopyWithImpl(this._self, this._then);
-
-  final MuteUsersResponse _self;
-  final $Res Function(MuteUsersResponse) _then;
-
-  /// Create a copy of MuteUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      MuteUsersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

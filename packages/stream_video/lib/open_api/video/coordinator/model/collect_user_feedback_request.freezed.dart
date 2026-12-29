@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CollectUserFeedbackRequest {
-  /// Create a copy of CollectUserFeedbackRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CollectUserFeedbackRequestCopyWith<CollectUserFeedbackRequest>
-  get copyWith =>
-      _$CollectUserFeedbackRequestCopyWithImpl<CollectUserFeedbackRequest>(
-        this as CollectUserFeedbackRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CollectUserFeedbackRequest;
@@ -61,73 +50,5 @@ mixin _$CollectUserFeedbackRequest {
   String toString() {
     final _this = this as CollectUserFeedbackRequest;
     return 'CollectUserFeedbackRequest(custom: ${_this.custom}, rating: ${_this.rating}, reason: ${_this.reason}, sdk: ${_this.sdk}, sdkVersion: ${_this.sdkVersion}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CollectUserFeedbackRequestCopyWith<$Res> {
-  factory $CollectUserFeedbackRequestCopyWith(
-    CollectUserFeedbackRequest value,
-    $Res Function(CollectUserFeedbackRequest) _then,
-  ) = _$CollectUserFeedbackRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? custom,
-    int rating,
-    String? reason,
-    String sdk,
-    String sdkVersion,
-    String? userSessionId,
-  });
-}
-
-/// @nodoc
-class _$CollectUserFeedbackRequestCopyWithImpl<$Res>
-    implements $CollectUserFeedbackRequestCopyWith<$Res> {
-  _$CollectUserFeedbackRequestCopyWithImpl(this._self, this._then);
-
-  final CollectUserFeedbackRequest _self;
-  final $Res Function(CollectUserFeedbackRequest) _then;
-
-  /// Create a copy of CollectUserFeedbackRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? rating = null,
-    Object? reason = freezed,
-    Object? sdk = null,
-    Object? sdkVersion = null,
-    Object? userSessionId = freezed,
-  }) {
-    return _then(
-      CollectUserFeedbackRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        rating: null == rating
-            ? _self.rating
-            : rating // ignore: cast_nullable_to_non_nullable
-                  as int,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sdk: null == sdk
-            ? _self.sdk
-            : sdk // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sdkVersion: null == sdkVersion
-            ? _self.sdkVersion
-            : sdkVersion // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: freezed == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

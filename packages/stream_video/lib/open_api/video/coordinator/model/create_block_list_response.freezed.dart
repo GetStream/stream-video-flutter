@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CreateBlockListResponse {
-  /// Create a copy of CreateBlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateBlockListResponseCopyWith<CreateBlockListResponse> get copyWith =>
-      _$CreateBlockListResponseCopyWithImpl<CreateBlockListResponse>(
-        this as CreateBlockListResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CreateBlockListResponse;
@@ -46,43 +36,5 @@ mixin _$CreateBlockListResponse {
   String toString() {
     final _this = this as CreateBlockListResponse;
     return 'CreateBlockListResponse(blocklist: ${_this.blocklist}, duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateBlockListResponseCopyWith<$Res> {
-  factory $CreateBlockListResponseCopyWith(
-    CreateBlockListResponse value,
-    $Res Function(CreateBlockListResponse) _then,
-  ) = _$CreateBlockListResponseCopyWithImpl;
-  @useResult
-  $Res call({BlockListResponse? blocklist, String duration});
-}
-
-/// @nodoc
-class _$CreateBlockListResponseCopyWithImpl<$Res>
-    implements $CreateBlockListResponseCopyWith<$Res> {
-  _$CreateBlockListResponseCopyWithImpl(this._self, this._then);
-
-  final CreateBlockListResponse _self;
-  final $Res Function(CreateBlockListResponse) _then;
-
-  /// Create a copy of CreateBlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? blocklist = freezed, Object? duration = null}) {
-    return _then(
-      CreateBlockListResponse(
-        blocklist: freezed == blocklist
-            ? _self.blocklist
-            : blocklist // ignore: cast_nullable_to_non_nullable
-                  as BlockListResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

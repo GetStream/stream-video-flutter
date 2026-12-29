@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallParticipantsRequest {
-  /// Create a copy of QueryCallParticipantsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallParticipantsRequestCopyWith<QueryCallParticipantsRequest>
-  get copyWith =>
-      _$QueryCallParticipantsRequestCopyWithImpl<QueryCallParticipantsRequest>(
-        this as QueryCallParticipantsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallParticipantsRequest;
@@ -50,39 +39,5 @@ mixin _$QueryCallParticipantsRequest {
   String toString() {
     final _this = this as QueryCallParticipantsRequest;
     return 'QueryCallParticipantsRequest(filterConditions: ${_this.filterConditions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallParticipantsRequestCopyWith<$Res> {
-  factory $QueryCallParticipantsRequestCopyWith(
-    QueryCallParticipantsRequest value,
-    $Res Function(QueryCallParticipantsRequest) _then,
-  ) = _$QueryCallParticipantsRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? filterConditions});
-}
-
-/// @nodoc
-class _$QueryCallParticipantsRequestCopyWithImpl<$Res>
-    implements $QueryCallParticipantsRequestCopyWith<$Res> {
-  _$QueryCallParticipantsRequestCopyWithImpl(this._self, this._then);
-
-  final QueryCallParticipantsRequest _self;
-  final $Res Function(QueryCallParticipantsRequest) _then;
-
-  /// Create a copy of QueryCallParticipantsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? filterConditions = freezed}) {
-    return _then(
-      QueryCallParticipantsRequest(
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-      ),
-    );
   }
 }

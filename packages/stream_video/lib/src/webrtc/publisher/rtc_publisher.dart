@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 
 import '../../../stream_video.dart';
@@ -1487,7 +1488,8 @@ class RtcPublisher {
   ) async {
     final track = getPublisherTrackByType(SfuTrackType.video);
     if (track == null) {
-      _logger.w(() => '[setVideoInputDevice] rejected (track is null)');
+      // Expected while the camera is off.
+      _logger.d(() => '[setVideoInputDevice] rejected (track is null)');
       return failureWithError('Track is null');
     }
 

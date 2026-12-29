@@ -52,11 +52,13 @@ jobs:
           product="${BASH_REMATCH[1]}"
           version="${BASH_REMATCH[2]}"
 
-          # stream-video releases every publishable package under packages/.
+          # stream-video releases every publishable package under packages/,
+          # except stream_video_hls until its first version is published by
+          # hand (as in lint:pub and release:pub in the root pubspec.yaml).
           # Any other tag names one package under webrtc/: its name without the
           # stream_ prefix, in kebab case (webrtc-flutter → stream_webrtc_flutter).
           if [[ "$product" == "stream-video" ]]; then
-            pubspecs="$(grep -LE '^publish_to:[[:space:]]*none' packages/*/pubspec.yaml || true)"
+            pubspecs="$(grep -LE '^publish_to:[[:space:]]*none' packages/*/pubspec.yaml | grep -v '^packages/stream_video_hls/' || true)"
             changelog="packages/stream_video_flutter/CHANGELOG.md"
           else
             pkg="stream_${product//-/_}"

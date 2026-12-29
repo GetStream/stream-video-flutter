@@ -249,11 +249,6 @@ class StreamVideoTheme extends ThemeExtension<StreamVideoTheme> {
           height: 40,
           width: 40,
         ),
-        initialsTextStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: colorTheme.barsBg,
-        ),
         selectionColor: colorTheme.accentPrimary,
         selectionThickness: 4,
       ),

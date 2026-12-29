@@ -16,6 +16,7 @@ import 'call/call.dart';
 import 'call/call_host.dart';
 import 'call/call_ringing_state.dart';
 import 'call/call_type.dart';
+import 'call/hls/hls_player.dart';
 import 'call/media/ios_broadcast_screen_share.dart';
 import 'coordinator/coordinator_client.dart';
 import 'coordinator/models/coordinator_events.dart';
@@ -426,6 +427,9 @@ class StreamVideo extends Disposable implements CallHost {
   ///
   /// This is useful if you want to re-initialise the SDK with a different
   /// API key.
+  ///
+  /// If [disconnect] is true, disconnects the user first and ignores a
+  /// failure. Call [StreamVideo.disconnect] yourself to handle it.
   static Future<void> reset({bool disconnect = false}) async {
     if (disconnect && _instanceHolder.isInitialized()) {
       await _instanceHolder.instance.disconnect();
@@ -705,9 +709,13 @@ class StreamVideo extends Disposable implements CallHost {
     );
   }
 
-  /// Disconnects the user from the Stream Video service, and unregisters the
-  /// push device. The user ends up disconnected even when a step fails; the
-  /// result reports a failure to close the connection.
+  /// Disconnects the user and unregisters the push device.
+  ///
+  /// The user ends up disconnected even when a step fails. The result reports
+  /// a failure to close the connection or to unregister the push device.
+  ///
+  /// If the push device could not be unregistered, the user keeps getting
+  /// pushes on it. Call this again on the same client to retry.
   ///
   /// Leaves every active call first, so none keeps publishing audio and
   /// video after the user is gone. This also happens when the connection has
@@ -799,6 +807,8 @@ class StreamVideo extends Disposable implements CallHost {
     }
   }
 
+  /// Watches the watched calls again on a new connection, and hands each one
+  /// its current state: events sent while the socket was down are lost.
   void _rewatchCalls() {
     final watched = state.watchedCalls.value;
     if (watched.isEmpty) return;
@@ -813,7 +823,16 @@ class StreamVideo extends Disposable implements CallHost {
           },
         },
       ).then((result) {
-        if (result case Failure(:final error)) {
+        if (result case Success(:final data)) {
+          for (final queried in data.calls) {
+            final instances = state.watchedCalls.value.where(
+              (call) => call.callCid == queried.call.cid,
+            );
+            for (final call in instances) {
+              call.onRewatched(queried.call);
+            }
+          }
+        } else if (result case Failure(:final error)) {
           _logger.e(
             () =>
                 '[rewatchCalls] re-watching ${watched.length} call(s) '
@@ -1197,6 +1216,7 @@ class StreamVideoOptions {
     this.ringStatePolling = const RingStatePollingSettings(),
     this.audioConfigurationPolicy = const BroadcasterAudioPolicy(),
     this.ringingAudioConfigurationPolicy,
+    this.hlsPlayerFactory,
   });
 
   final String coordinatorRpcUrl;
@@ -1300,6 +1320,13 @@ class StreamVideoOptions {
   /// record, such as [AudioConfigurationPolicy.viewer], since CallKit needs
   /// it. The package reads the policy when the client is created.
   final AudioConfigurationPolicy? ringingAudioConfigurationPolicy;
+
+  /// Plays the calls the coordinator sends to HLS. Pass
+  /// `StreamHlsPlayerFactory()` from the `stream_video_hls` package.
+  ///
+  /// A join asks for HLS only when it passes `enableHlsPlayback` and this is
+  /// set on a platform it supports.
+  final HlsPlayerFactory? hlsPlayerFactory;
 
   /// The policy of a ringing call that sets none of its own:
   /// [ringingAudioConfigurationPolicy], else [audioConfigurationPolicy].

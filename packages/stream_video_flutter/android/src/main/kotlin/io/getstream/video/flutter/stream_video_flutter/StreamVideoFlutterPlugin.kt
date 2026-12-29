@@ -11,6 +11,7 @@ import io.getstream.log.StreamLog
 import io.getstream.log.taggedLogger
 import io.getstream.video.flutter.stream_video_flutter.service.notification.IdentifiedNotification
 import io.getstream.video.flutter.stream_video_flutter.service.notification.registerNotificationActionReceiverAsFlow
+import io.getstream.video.flutter.stream_video_flutter.thermal.ThermalStatusHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,7 @@ class StreamVideoFlutterPlugin: FlutterPlugin, ActivityAware, PluginRegistry.New
 
   private var channel: MethodChannel? = null
   private var handler: MethodCallHandlerImpl? = null
+  private var thermalStatusHandler: ThermalStatusHandler? = null
 
   private var activityBinding: ActivityPluginBinding? = null
 
@@ -44,6 +46,9 @@ class StreamVideoFlutterPlugin: FlutterPlugin, ActivityAware, PluginRegistry.New
       setMethodCallHandler(MethodCallHandlerImpl(binding.applicationContext, getActivity).also {
         handler = it
       })
+    }
+    thermalStatusHandler = ThermalStatusHandler(binding.applicationContext, binding.binaryMessenger).also {
+      it.start()
     }
     scope.launch {
       binding.applicationContext.registerNotificationActionReceiverAsFlow().collect {
@@ -101,6 +106,8 @@ class StreamVideoFlutterPlugin: FlutterPlugin, ActivityAware, PluginRegistry.New
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     Log.i(TAG, "[onDetachedFromEngine] no args")
     channel?.setMethodCallHandler(null)
+    thermalStatusHandler?.stop()
+    thermalStatusHandler = null
     scope.coroutineContext.cancelChildren()
   }
 

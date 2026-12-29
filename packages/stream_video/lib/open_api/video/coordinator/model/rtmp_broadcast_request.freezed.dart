@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RTMPBroadcastRequest {
-  /// Create a copy of RTMPBroadcastRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RTMPBroadcastRequestCopyWith<RTMPBroadcastRequest> get copyWith =>
-      _$RTMPBroadcastRequestCopyWithImpl<RTMPBroadcastRequest>(
-        this as RTMPBroadcastRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RTMPBroadcastRequest;
@@ -58,67 +48,5 @@ mixin _$RTMPBroadcastRequest {
   String toString() {
     final _this = this as RTMPBroadcastRequest;
     return 'RTMPBroadcastRequest(layout: ${_this.layout}, name: ${_this.name}, quality: ${_this.quality}, streamKey: ${_this.streamKey}, streamUrl: ${_this.streamUrl})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RTMPBroadcastRequestCopyWith<$Res> {
-  factory $RTMPBroadcastRequestCopyWith(
-    RTMPBroadcastRequest value,
-    $Res Function(RTMPBroadcastRequest) _then,
-  ) = _$RTMPBroadcastRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    LayoutSettingsRequest? layout,
-    String name,
-    RTMPBroadcastRequestQuality? quality,
-    String? streamKey,
-    String streamUrl,
-  });
-}
-
-/// @nodoc
-class _$RTMPBroadcastRequestCopyWithImpl<$Res>
-    implements $RTMPBroadcastRequestCopyWith<$Res> {
-  _$RTMPBroadcastRequestCopyWithImpl(this._self, this._then);
-
-  final RTMPBroadcastRequest _self;
-  final $Res Function(RTMPBroadcastRequest) _then;
-
-  /// Create a copy of RTMPBroadcastRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? layout = freezed,
-    Object? name = null,
-    Object? quality = freezed,
-    Object? streamKey = freezed,
-    Object? streamUrl = null,
-  }) {
-    return _then(
-      RTMPBroadcastRequest(
-        layout: freezed == layout
-            ? _self.layout
-            : layout // ignore: cast_nullable_to_non_nullable
-                  as LayoutSettingsRequest?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        quality: freezed == quality
-            ? _self.quality
-            : quality // ignore: cast_nullable_to_non_nullable
-                  as RTMPBroadcastRequestQuality?,
-        streamKey: freezed == streamKey
-            ? _self.streamKey
-            : streamKey // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        streamUrl: null == streamUrl
-            ? _self.streamUrl
-            : streamUrl // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

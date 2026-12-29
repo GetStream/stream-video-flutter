@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QualityScoreReportResponse {
-  /// Create a copy of QualityScoreReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QualityScoreReportResponseCopyWith<QualityScoreReportResponse>
-  get copyWith =>
-      _$QualityScoreReportResponseCopyWithImpl<QualityScoreReportResponse>(
-        this as QualityScoreReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QualityScoreReportResponse;
@@ -47,39 +36,5 @@ mixin _$QualityScoreReportResponse {
   String toString() {
     final _this = this as QualityScoreReportResponse;
     return 'QualityScoreReportResponse(daily: ${_this.daily})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QualityScoreReportResponseCopyWith<$Res> {
-  factory $QualityScoreReportResponseCopyWith(
-    QualityScoreReportResponse value,
-    $Res Function(QualityScoreReportResponse) _then,
-  ) = _$QualityScoreReportResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DailyAggregateQualityScoreReportResponse> daily});
-}
-
-/// @nodoc
-class _$QualityScoreReportResponseCopyWithImpl<$Res>
-    implements $QualityScoreReportResponseCopyWith<$Res> {
-  _$QualityScoreReportResponseCopyWithImpl(this._self, this._then);
-
-  final QualityScoreReportResponse _self;
-  final $Res Function(QualityScoreReportResponse) _then;
-
-  /// Create a copy of QualityScoreReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? daily = null}) {
-    return _then(
-      QualityScoreReportResponse(
-        daily: null == daily
-            ? _self.daily
-            : daily // ignore: cast_nullable_to_non_nullable
-                  as List<DailyAggregateQualityScoreReportResponse>,
-      ),
-    );
   }
 }

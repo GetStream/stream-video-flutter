@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$LimitsSettingsRequest {
-  /// Create a copy of LimitsSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $LimitsSettingsRequestCopyWith<LimitsSettingsRequest> get copyWith =>
-      _$LimitsSettingsRequestCopyWithImpl<LimitsSettingsRequest>(
-        this as LimitsSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as LimitsSettingsRequest;
@@ -62,61 +52,5 @@ mixin _$LimitsSettingsRequest {
   String toString() {
     final _this = this as LimitsSettingsRequest;
     return 'LimitsSettingsRequest(maxDurationSeconds: ${_this.maxDurationSeconds}, maxParticipants: ${_this.maxParticipants}, maxParticipantsExcludeOwner: ${_this.maxParticipantsExcludeOwner}, maxParticipantsExcludeRoles: ${_this.maxParticipantsExcludeRoles})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $LimitsSettingsRequestCopyWith<$Res> {
-  factory $LimitsSettingsRequestCopyWith(
-    LimitsSettingsRequest value,
-    $Res Function(LimitsSettingsRequest) _then,
-  ) = _$LimitsSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    int? maxDurationSeconds,
-    int? maxParticipants,
-    bool? maxParticipantsExcludeOwner,
-    List<String>? maxParticipantsExcludeRoles,
-  });
-}
-
-/// @nodoc
-class _$LimitsSettingsRequestCopyWithImpl<$Res>
-    implements $LimitsSettingsRequestCopyWith<$Res> {
-  _$LimitsSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final LimitsSettingsRequest _self;
-  final $Res Function(LimitsSettingsRequest) _then;
-
-  /// Create a copy of LimitsSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? maxDurationSeconds = freezed,
-    Object? maxParticipants = freezed,
-    Object? maxParticipantsExcludeOwner = freezed,
-    Object? maxParticipantsExcludeRoles = freezed,
-  }) {
-    return _then(
-      LimitsSettingsRequest(
-        maxDurationSeconds: freezed == maxDurationSeconds
-            ? _self.maxDurationSeconds
-            : maxDurationSeconds // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        maxParticipants: freezed == maxParticipants
-            ? _self.maxParticipants
-            : maxParticipants // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        maxParticipantsExcludeOwner: freezed == maxParticipantsExcludeOwner
-            ? _self.maxParticipantsExcludeOwner
-            : maxParticipantsExcludeOwner // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        maxParticipantsExcludeRoles: freezed == maxParticipantsExcludeRoles
-            ? _self.maxParticipantsExcludeRoles
-            : maxParticipantsExcludeRoles // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

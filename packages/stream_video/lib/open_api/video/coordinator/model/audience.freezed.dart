@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Audience {
-  /// Create a copy of Audience
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AudienceCopyWith<Audience> get copyWith =>
-      _$AudienceCopyWithImpl<Audience>(this as Audience, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Audience;
@@ -94,106 +87,5 @@ mixin _$Audience {
   String toString() {
     final _this = this as Audience;
     return 'Audience(avgConcurrentViewers: ${_this.avgConcurrentViewers}, concurrencyByMinute: ${_this.concurrencyByMinute}, concurrencyMaxBy5min: ${_this.concurrencyMaxBy5min}, hoursWatched: ${_this.hoursWatched}, peakAt: ${_this.peakAt}, peakConcurrentViewers: ${_this.peakConcurrentViewers}, rampUpMinTo90pctPeak: ${_this.rampUpMinTo90pctPeak}, retentionAt90pctMark: ${_this.retentionAt90pctMark}, retentionAtMidpoint: ${_this.retentionAtMidpoint}, shape: ${_this.shape}, uniqueViewers: ${_this.uniqueViewers}, viewerConnections: ${_this.viewerConnections})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AudienceCopyWith<$Res> {
-  factory $AudienceCopyWith(Audience value, $Res Function(Audience) _then) =
-      _$AudienceCopyWithImpl;
-  @useResult
-  $Res call({
-    int avgConcurrentViewers,
-    List<ConcurrencyMinute> concurrencyByMinute,
-    ConcurrencyBuckets? concurrencyMaxBy5min,
-    double hoursWatched,
-    String? peakAt,
-    int peakConcurrentViewers,
-    int? rampUpMinTo90pctPeak,
-    double? retentionAt90pctMark,
-    double? retentionAtMidpoint,
-    String? shape,
-    int uniqueViewers,
-    int viewerConnections,
-  });
-}
-
-/// @nodoc
-class _$AudienceCopyWithImpl<$Res> implements $AudienceCopyWith<$Res> {
-  _$AudienceCopyWithImpl(this._self, this._then);
-
-  final Audience _self;
-  final $Res Function(Audience) _then;
-
-  /// Create a copy of Audience
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? avgConcurrentViewers = null,
-    Object? concurrencyByMinute = null,
-    Object? concurrencyMaxBy5min = freezed,
-    Object? hoursWatched = null,
-    Object? peakAt = freezed,
-    Object? peakConcurrentViewers = null,
-    Object? rampUpMinTo90pctPeak = freezed,
-    Object? retentionAt90pctMark = freezed,
-    Object? retentionAtMidpoint = freezed,
-    Object? shape = freezed,
-    Object? uniqueViewers = null,
-    Object? viewerConnections = null,
-  }) {
-    return _then(
-      Audience(
-        avgConcurrentViewers: null == avgConcurrentViewers
-            ? _self.avgConcurrentViewers
-            : avgConcurrentViewers // ignore: cast_nullable_to_non_nullable
-                  as int,
-        concurrencyByMinute: null == concurrencyByMinute
-            ? _self.concurrencyByMinute
-            : concurrencyByMinute // ignore: cast_nullable_to_non_nullable
-                  as List<ConcurrencyMinute>,
-        concurrencyMaxBy5min: freezed == concurrencyMaxBy5min
-            ? _self.concurrencyMaxBy5min
-            : concurrencyMaxBy5min // ignore: cast_nullable_to_non_nullable
-                  as ConcurrencyBuckets?,
-        hoursWatched: null == hoursWatched
-            ? _self.hoursWatched
-            : hoursWatched // ignore: cast_nullable_to_non_nullable
-                  as double,
-        peakAt: freezed == peakAt
-            ? _self.peakAt
-            : peakAt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        peakConcurrentViewers: null == peakConcurrentViewers
-            ? _self.peakConcurrentViewers
-            : peakConcurrentViewers // ignore: cast_nullable_to_non_nullable
-                  as int,
-        rampUpMinTo90pctPeak: freezed == rampUpMinTo90pctPeak
-            ? _self.rampUpMinTo90pctPeak
-            : rampUpMinTo90pctPeak // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        retentionAt90pctMark: freezed == retentionAt90pctMark
-            ? _self.retentionAt90pctMark
-            : retentionAt90pctMark // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        retentionAtMidpoint: freezed == retentionAtMidpoint
-            ? _self.retentionAtMidpoint
-            : retentionAtMidpoint // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        shape: freezed == shape
-            ? _self.shape
-            : shape // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        uniqueViewers: null == uniqueViewers
-            ? _self.uniqueViewers
-            : uniqueViewers // ignore: cast_nullable_to_non_nullable
-                  as int,
-        viewerConnections: null == viewerConnections
-            ? _self.viewerConnections
-            : viewerConnections // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

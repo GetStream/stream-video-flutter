@@ -1,7 +1,6 @@
 import 'package:stream_core/stream_core.dart';
 
 import '../call_state.dart';
-import '../models/call_participant_pin.dart';
 import '../models/models.dart';
 import '../sfu/data/events/sfu_events.dart';
 import '../sfu/data/models/sfu_audio_level.dart';

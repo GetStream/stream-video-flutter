@@ -41,9 +41,7 @@ class StreamCallReactionPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final reactions = StreamVideoTheme.of(
-      context,
-    ).callControlsTheme.callReactions;
+    final reactions = StreamCallControlsTheme.of(context).callReactions;
     final raiseHand = reactions
         .where((it) => it.emojiCode == _raiseHandEmojiCode)
         .firstOrNull;

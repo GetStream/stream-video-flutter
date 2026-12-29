@@ -219,6 +219,29 @@ void main() {
     },
   );
 
+  test('a disconnect succeeds when the socket is already closed', () async {
+    await client.connectUser(const UserInfo(id: 'user-1'));
+    sockets.single.drop();
+
+    final result = await client.disconnectUser();
+
+    expect(result.isSuccess, isTrue);
+    verifyNever(sockets.single.disconnect);
+    verify(sockets.single.dispose).called(1);
+  });
+
+  test('connects again after a disconnect that follows a drop', () async {
+    const user = UserInfo(id: 'user-1');
+    await client.connectUser(user);
+    sockets.single.drop();
+    await client.disconnectUser();
+
+    await client.connectUser(user);
+
+    expect(sockets, hasLength(2));
+    expect(client.isConnected, isTrue);
+  });
+
   test('a disconnect closes and disposes the socket', () async {
     await client.connectUser(const UserInfo(id: 'user-1'));
 

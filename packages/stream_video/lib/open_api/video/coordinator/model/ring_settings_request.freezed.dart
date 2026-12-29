@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RingSettingsRequest {
-  /// Create a copy of RingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RingSettingsRequestCopyWith<RingSettingsRequest> get copyWith =>
-      _$RingSettingsRequestCopyWithImpl<RingSettingsRequest>(
-        this as RingSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RingSettingsRequest;
@@ -56,55 +46,5 @@ mixin _$RingSettingsRequest {
   String toString() {
     final _this = this as RingSettingsRequest;
     return 'RingSettingsRequest(autoCancelTimeoutMs: ${_this.autoCancelTimeoutMs}, incomingCallTimeoutMs: ${_this.incomingCallTimeoutMs}, missedCallTimeoutMs: ${_this.missedCallTimeoutMs})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RingSettingsRequestCopyWith<$Res> {
-  factory $RingSettingsRequestCopyWith(
-    RingSettingsRequest value,
-    $Res Function(RingSettingsRequest) _then,
-  ) = _$RingSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    int autoCancelTimeoutMs,
-    int incomingCallTimeoutMs,
-    int? missedCallTimeoutMs,
-  });
-}
-
-/// @nodoc
-class _$RingSettingsRequestCopyWithImpl<$Res>
-    implements $RingSettingsRequestCopyWith<$Res> {
-  _$RingSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final RingSettingsRequest _self;
-  final $Res Function(RingSettingsRequest) _then;
-
-  /// Create a copy of RingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? autoCancelTimeoutMs = null,
-    Object? incomingCallTimeoutMs = null,
-    Object? missedCallTimeoutMs = freezed,
-  }) {
-    return _then(
-      RingSettingsRequest(
-        autoCancelTimeoutMs: null == autoCancelTimeoutMs
-            ? _self.autoCancelTimeoutMs
-            : autoCancelTimeoutMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        incomingCallTimeoutMs: null == incomingCallTimeoutMs
-            ? _self.incomingCallTimeoutMs
-            : incomingCallTimeoutMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-        missedCallTimeoutMs: freezed == missedCallTimeoutMs
-            ? _self.missedCallTimeoutMs
-            : missedCallTimeoutMs // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

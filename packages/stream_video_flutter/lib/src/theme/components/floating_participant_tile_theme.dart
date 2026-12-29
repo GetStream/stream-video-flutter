@@ -127,7 +127,7 @@ class StreamFloatingParticipantTileStyle
 
   /// The color of the elevation shadow.
   ///
-  /// Defaults to the host app's `ThemeData.shadowColor`.
+  /// Defaults to `colorScheme.shadowColor`.
   final Color? shadowColor;
 
   /// The corner the floating view starts in.

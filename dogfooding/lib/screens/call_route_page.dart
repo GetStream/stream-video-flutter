@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+import 'package:stream_video_hls/stream_video_hls.dart';
 
 import '../app/user_auth_controller.dart';
 import '../core/model/environment.dart';
@@ -269,6 +270,12 @@ class _CallRoutePageState extends State<CallRoutePage> {
         onCallDisconnected: _onViewerDisconnected,
         // Closing the page leaves the call; see [dispose].
         leaveCallOnDispose: false,
+        hls: const LivestreamHlsOptions(
+          videoBuilder: StreamHlsVideoRenderer.builder,
+        ),
+        pictureInPictureConfiguration: const PictureInPictureConfiguration(
+          enablePictureInPicture: true,
+        ),
         backButtonBuilder: (context) => StreamToolbarButton.icon(
           icon: Icon(context.streamIcons.xmark),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,

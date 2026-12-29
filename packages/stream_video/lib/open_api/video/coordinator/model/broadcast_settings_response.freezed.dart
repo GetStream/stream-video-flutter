@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BroadcastSettingsResponse {
-  /// Create a copy of BroadcastSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BroadcastSettingsResponseCopyWith<BroadcastSettingsResponse> get copyWith =>
-      _$BroadcastSettingsResponseCopyWithImpl<BroadcastSettingsResponse>(
-        this as BroadcastSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BroadcastSettingsResponse;
@@ -46,47 +36,5 @@ mixin _$BroadcastSettingsResponse {
   String toString() {
     final _this = this as BroadcastSettingsResponse;
     return 'BroadcastSettingsResponse(enabled: ${_this.enabled}, hls: ${_this.hls}, rtmp: ${_this.rtmp})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BroadcastSettingsResponseCopyWith<$Res> {
-  factory $BroadcastSettingsResponseCopyWith(
-    BroadcastSettingsResponse value,
-    $Res Function(BroadcastSettingsResponse) _then,
-  ) = _$BroadcastSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool enabled, HLSSettingsResponse hls, RTMPSettingsResponse rtmp});
-}
-
-/// @nodoc
-class _$BroadcastSettingsResponseCopyWithImpl<$Res>
-    implements $BroadcastSettingsResponseCopyWith<$Res> {
-  _$BroadcastSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final BroadcastSettingsResponse _self;
-  final $Res Function(BroadcastSettingsResponse) _then;
-
-  /// Create a copy of BroadcastSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = null, Object? hls = null, Object? rtmp = null}) {
-    return _then(
-      BroadcastSettingsResponse(
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        hls: null == hls
-            ? _self.hls
-            : hls // ignore: cast_nullable_to_non_nullable
-                  as HLSSettingsResponse,
-        rtmp: null == rtmp
-            ? _self.rtmp
-            : rtmp // ignore: cast_nullable_to_non_nullable
-                  as RTMPSettingsResponse,
-      ),
-    );
   }
 }

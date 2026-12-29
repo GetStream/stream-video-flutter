@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StatsOptions {
-  /// Create a copy of StatsOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StatsOptionsCopyWith<StatsOptions> get copyWith =>
-      _$StatsOptionsCopyWithImpl<StatsOptions>(
-        this as StatsOptions,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StatsOptions;
@@ -59,60 +49,5 @@ mixin _$StatsOptions {
   String toString() {
     final _this = this as StatsOptions;
     return 'StatsOptions(enableHlsStats: ${_this.enableHlsStats}, enableRtcStats: ${_this.enableRtcStats}, reportingHlsIntervalMs: ${_this.reportingHlsIntervalMs}, reportingIntervalMs: ${_this.reportingIntervalMs})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StatsOptionsCopyWith<$Res> {
-  factory $StatsOptionsCopyWith(
-    StatsOptions value,
-    $Res Function(StatsOptions) _then,
-  ) = _$StatsOptionsCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? enableHlsStats,
-    bool enableRtcStats,
-    int? reportingHlsIntervalMs,
-    int reportingIntervalMs,
-  });
-}
-
-/// @nodoc
-class _$StatsOptionsCopyWithImpl<$Res> implements $StatsOptionsCopyWith<$Res> {
-  _$StatsOptionsCopyWithImpl(this._self, this._then);
-
-  final StatsOptions _self;
-  final $Res Function(StatsOptions) _then;
-
-  /// Create a copy of StatsOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? enableHlsStats = freezed,
-    Object? enableRtcStats = null,
-    Object? reportingHlsIntervalMs = freezed,
-    Object? reportingIntervalMs = null,
-  }) {
-    return _then(
-      StatsOptions(
-        enableHlsStats: freezed == enableHlsStats
-            ? _self.enableHlsStats
-            : enableHlsStats // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enableRtcStats: null == enableRtcStats
-            ? _self.enableRtcStats
-            : enableRtcStats // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        reportingHlsIntervalMs: freezed == reportingHlsIntervalMs
-            ? _self.reportingHlsIntervalMs
-            : reportingHlsIntervalMs // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        reportingIntervalMs: null == reportingIntervalMs
-            ? _self.reportingIntervalMs
-            : reportingIntervalMs // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

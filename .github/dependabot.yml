@@ -28,6 +28,7 @@ updates:
       - "/dogfooding"
       - "/packages/stream_video"
       - "/packages/stream_video_flutter"
+      - "/packages/stream_video_hls"
       - "/packages/stream_video_noise_cancellation"
       - "/packages/stream_video_push_notification"
       - "/packages/stream_video_screen_sharing"

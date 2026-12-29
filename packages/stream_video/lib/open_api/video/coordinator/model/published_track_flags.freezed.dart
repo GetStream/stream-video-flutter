@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PublishedTrackFlags {
-  /// Create a copy of PublishedTrackFlags
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PublishedTrackFlagsCopyWith<PublishedTrackFlags> get copyWith =>
-      _$PublishedTrackFlagsCopyWithImpl<PublishedTrackFlags>(
-        this as PublishedTrackFlags,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PublishedTrackFlags;
@@ -56,56 +46,5 @@ mixin _$PublishedTrackFlags {
   String toString() {
     final _this = this as PublishedTrackFlags;
     return 'PublishedTrackFlags(audio: ${_this.audio}, screenshare: ${_this.screenshare}, screenshareAudio: ${_this.screenshareAudio}, video: ${_this.video})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PublishedTrackFlagsCopyWith<$Res> {
-  factory $PublishedTrackFlagsCopyWith(
-    PublishedTrackFlags value,
-    $Res Function(PublishedTrackFlags) _then,
-  ) = _$PublishedTrackFlagsCopyWithImpl;
-  @useResult
-  $Res call({bool audio, bool screenshare, bool screenshareAudio, bool video});
-}
-
-/// @nodoc
-class _$PublishedTrackFlagsCopyWithImpl<$Res>
-    implements $PublishedTrackFlagsCopyWith<$Res> {
-  _$PublishedTrackFlagsCopyWithImpl(this._self, this._then);
-
-  final PublishedTrackFlags _self;
-  final $Res Function(PublishedTrackFlags) _then;
-
-  /// Create a copy of PublishedTrackFlags
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audio = null,
-    Object? screenshare = null,
-    Object? screenshareAudio = null,
-    Object? video = null,
-  }) {
-    return _then(
-      PublishedTrackFlags(
-        audio: null == audio
-            ? _self.audio
-            : audio // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        screenshare: null == screenshare
-            ? _self.screenshare
-            : screenshare // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        screenshareAudio: null == screenshareAudio
-            ? _self.screenshareAudio
-            : screenshareAudio // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        video: null == video
-            ? _self.video
-            : video // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
   }
 }

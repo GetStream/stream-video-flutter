@@ -97,7 +97,7 @@ void main() {
   testWidgets('LivestreamPlayer builds the livestream widgets it covers', (
     tester,
   ) async {
-    // The speakerphone toggle only shows where playout can be paused.
+    // The mute toggle only shows where playout can be paused.
     CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
     addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
     overrideAudioPlayoutPauseSupport(supported: true);
@@ -111,7 +111,7 @@ void main() {
         home: LivestreamPlayer(
           call: call,
           joinBehaviour: LivestreamJoinBehaviour.manualJoin,
-          showSpeakerphoneToggle: true,
+          showMuteToggle: true,
         ),
       ),
     );
@@ -119,6 +119,6 @@ void main() {
 
     expect(find.byType(LivestreamContent), findsOneWidget);
     expect(find.byType(StreamLivestreamTile), findsOneWidget);
-    expect(find.byType(LivestreamSpeakerphoneOption), findsOneWidget);
+    expect(find.byType(StreamLivestreamMuteButton), findsOneWidget);
   });
 }

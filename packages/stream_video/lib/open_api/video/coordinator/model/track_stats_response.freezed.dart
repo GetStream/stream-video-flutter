@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$TrackStatsResponse {
-  /// Create a copy of TrackStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TrackStatsResponseCopyWith<TrackStatsResponse> get copyWith =>
-      _$TrackStatsResponseCopyWithImpl<TrackStatsResponse>(
-        this as TrackStatsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as TrackStatsResponse;
@@ -46,43 +36,5 @@ mixin _$TrackStatsResponse {
   String toString() {
     final _this = this as TrackStatsResponse;
     return 'TrackStatsResponse(durationSeconds: ${_this.durationSeconds}, trackType: ${_this.trackType})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TrackStatsResponseCopyWith<$Res> {
-  factory $TrackStatsResponseCopyWith(
-    TrackStatsResponse value,
-    $Res Function(TrackStatsResponse) _then,
-  ) = _$TrackStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({int durationSeconds, String trackType});
-}
-
-/// @nodoc
-class _$TrackStatsResponseCopyWithImpl<$Res>
-    implements $TrackStatsResponseCopyWith<$Res> {
-  _$TrackStatsResponseCopyWithImpl(this._self, this._then);
-
-  final TrackStatsResponse _self;
-  final $Res Function(TrackStatsResponse) _then;
-
-  /// Create a copy of TrackStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? durationSeconds = null, Object? trackType = null}) {
-    return _then(
-      TrackStatsResponse(
-        durationSeconds: null == durationSeconds
-            ? _self.durationSeconds
-            : durationSeconds // ignore: cast_nullable_to_non_nullable
-                  as int,
-        trackType: null == trackType
-            ? _self.trackType
-            : trackType // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

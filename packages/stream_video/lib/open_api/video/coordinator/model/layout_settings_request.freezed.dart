@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$LayoutSettingsRequest {
-  /// Create a copy of LayoutSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $LayoutSettingsRequestCopyWith<LayoutSettingsRequest> get copyWith =>
-      _$LayoutSettingsRequestCopyWithImpl<LayoutSettingsRequest>(
-        this as LayoutSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as LayoutSettingsRequest;
@@ -60,67 +50,5 @@ mixin _$LayoutSettingsRequest {
   String toString() {
     final _this = this as LayoutSettingsRequest;
     return 'LayoutSettingsRequest(detectOrientation: ${_this.detectOrientation}, externalAppUrl: ${_this.externalAppUrl}, externalCssUrl: ${_this.externalCssUrl}, name: ${_this.name}, options: ${_this.options})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $LayoutSettingsRequestCopyWith<$Res> {
-  factory $LayoutSettingsRequestCopyWith(
-    LayoutSettingsRequest value,
-    $Res Function(LayoutSettingsRequest) _then,
-  ) = _$LayoutSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? detectOrientation,
-    String? externalAppUrl,
-    String? externalCssUrl,
-    LayoutName name,
-    Map<String, Object?>? options,
-  });
-}
-
-/// @nodoc
-class _$LayoutSettingsRequestCopyWithImpl<$Res>
-    implements $LayoutSettingsRequestCopyWith<$Res> {
-  _$LayoutSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final LayoutSettingsRequest _self;
-  final $Res Function(LayoutSettingsRequest) _then;
-
-  /// Create a copy of LayoutSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? detectOrientation = freezed,
-    Object? externalAppUrl = freezed,
-    Object? externalCssUrl = freezed,
-    Object? name = null,
-    Object? options = freezed,
-  }) {
-    return _then(
-      LayoutSettingsRequest(
-        detectOrientation: freezed == detectOrientation
-            ? _self.detectOrientation
-            : detectOrientation // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        externalAppUrl: freezed == externalAppUrl
-            ? _self.externalAppUrl
-            : externalAppUrl // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        externalCssUrl: freezed == externalCssUrl
-            ? _self.externalCssUrl
-            : externalCssUrl // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as LayoutName,
-        options: freezed == options
-            ? _self.options
-            : options // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-      ),
-    );
   }
 }

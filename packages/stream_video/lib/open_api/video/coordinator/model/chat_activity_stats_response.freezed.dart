@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChatActivityStatsResponse {
-  /// Create a copy of ChatActivityStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChatActivityStatsResponseCopyWith<ChatActivityStatsResponse> get copyWith =>
-      _$ChatActivityStatsResponseCopyWithImpl<ChatActivityStatsResponse>(
-        this as ChatActivityStatsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ChatActivityStatsResponse;
@@ -44,39 +34,5 @@ mixin _$ChatActivityStatsResponse {
   String toString() {
     final _this = this as ChatActivityStatsResponse;
     return 'ChatActivityStatsResponse(messages: ${_this.messages})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChatActivityStatsResponseCopyWith<$Res> {
-  factory $ChatActivityStatsResponseCopyWith(
-    ChatActivityStatsResponse value,
-    $Res Function(ChatActivityStatsResponse) _then,
-  ) = _$ChatActivityStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({MessageStatsResponse? messages});
-}
-
-/// @nodoc
-class _$ChatActivityStatsResponseCopyWithImpl<$Res>
-    implements $ChatActivityStatsResponseCopyWith<$Res> {
-  _$ChatActivityStatsResponseCopyWithImpl(this._self, this._then);
-
-  final ChatActivityStatsResponse _self;
-  final $Res Function(ChatActivityStatsResponse) _then;
-
-  /// Create a copy of ChatActivityStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? messages = freezed}) {
-    return _then(
-      ChatActivityStatsResponse(
-        messages: freezed == messages
-            ? _self.messages
-            : messages // ignore: cast_nullable_to_non_nullable
-                  as MessageStatsResponse?,
-      ),
-    );
   }
 }

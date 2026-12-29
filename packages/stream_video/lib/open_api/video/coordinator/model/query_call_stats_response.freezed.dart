@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallStatsResponse {
-  /// Create a copy of QueryCallStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallStatsResponseCopyWith<QueryCallStatsResponse> get copyWith =>
-      _$QueryCallStatsResponseCopyWithImpl<QueryCallStatsResponse>(
-        this as QueryCallStatsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallStatsResponse;
@@ -56,61 +46,5 @@ mixin _$QueryCallStatsResponse {
   String toString() {
     final _this = this as QueryCallStatsResponse;
     return 'QueryCallStatsResponse(duration: ${_this.duration}, next: ${_this.next}, prev: ${_this.prev}, reports: ${_this.reports})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallStatsResponseCopyWith<$Res> {
-  factory $QueryCallStatsResponseCopyWith(
-    QueryCallStatsResponse value,
-    $Res Function(QueryCallStatsResponse) _then,
-  ) = _$QueryCallStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? next,
-    String? prev,
-    List<CallStatsReportSummaryResponse> reports,
-  });
-}
-
-/// @nodoc
-class _$QueryCallStatsResponseCopyWithImpl<$Res>
-    implements $QueryCallStatsResponseCopyWith<$Res> {
-  _$QueryCallStatsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryCallStatsResponse _self;
-  final $Res Function(QueryCallStatsResponse) _then;
-
-  /// Create a copy of QueryCallStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? reports = null,
-  }) {
-    return _then(
-      QueryCallStatsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        reports: null == reports
-            ? _self.reports
-            : reports // ignore: cast_nullable_to_non_nullable
-                  as List<CallStatsReportSummaryResponse>,
-      ),
-    );
   }
 }

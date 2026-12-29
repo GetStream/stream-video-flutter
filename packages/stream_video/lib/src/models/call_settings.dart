@@ -1365,3 +1365,11 @@ enum RecordingType {
     }
   }
 }
+
+/// The mode of a call's noise cancellation setting.
+@Deprecated('Use FeatureActivationMode instead.')
+typedef NoiseCancellationSettingsMode = FeatureActivationMode;
+
+/// The mode of a call's noise cancellation setting.
+@Deprecated('Use FeatureActivationMode instead.')
+typedef NoiceCancellationSettingsMode = FeatureActivationMode;

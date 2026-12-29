@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Field {
-  /// Create a copy of Field
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FieldCopyWith<Field> get copyWith =>
-      _$FieldCopyWithImpl<Field>(this as Field, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Field;
@@ -45,48 +38,5 @@ mixin _$Field {
   String toString() {
     final _this = this as Field;
     return 'Field(short: ${_this.short}, title: ${_this.title}, value: ${_this.value})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FieldCopyWith<$Res> {
-  factory $FieldCopyWith(Field value, $Res Function(Field) _then) =
-      _$FieldCopyWithImpl;
-  @useResult
-  $Res call({bool short, String title, String value});
-}
-
-/// @nodoc
-class _$FieldCopyWithImpl<$Res> implements $FieldCopyWith<$Res> {
-  _$FieldCopyWithImpl(this._self, this._then);
-
-  final Field _self;
-  final $Res Function(Field) _then;
-
-  /// Create a copy of Field
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? short = null,
-    Object? title = null,
-    Object? value = null,
-  }) {
-    return _then(
-      Field(
-        short: null == short
-            ? _self.short
-            : short // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        title: null == title
-            ? _self.title
-            : title // ignore: cast_nullable_to_non_nullable
-                  as String,
-        value: null == value
-            ? _self.value
-            : value // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

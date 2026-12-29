@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BackstageSettingsResponse {
-  /// Create a copy of BackstageSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BackstageSettingsResponseCopyWith<BackstageSettingsResponse> get copyWith =>
-      _$BackstageSettingsResponseCopyWithImpl<BackstageSettingsResponse>(
-        this as BackstageSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BackstageSettingsResponse;
@@ -49,43 +39,5 @@ mixin _$BackstageSettingsResponse {
   String toString() {
     final _this = this as BackstageSettingsResponse;
     return 'BackstageSettingsResponse(enabled: ${_this.enabled}, joinAheadTimeSeconds: ${_this.joinAheadTimeSeconds})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BackstageSettingsResponseCopyWith<$Res> {
-  factory $BackstageSettingsResponseCopyWith(
-    BackstageSettingsResponse value,
-    $Res Function(BackstageSettingsResponse) _then,
-  ) = _$BackstageSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool enabled, int? joinAheadTimeSeconds});
-}
-
-/// @nodoc
-class _$BackstageSettingsResponseCopyWithImpl<$Res>
-    implements $BackstageSettingsResponseCopyWith<$Res> {
-  _$BackstageSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final BackstageSettingsResponse _self;
-  final $Res Function(BackstageSettingsResponse) _then;
-
-  /// Create a copy of BackstageSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = null, Object? joinAheadTimeSeconds = freezed}) {
-    return _then(
-      BackstageSettingsResponse(
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        joinAheadTimeSeconds: freezed == joinAheadTimeSeconds
-            ? _self.joinAheadTimeSeconds
-            : joinAheadTimeSeconds // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

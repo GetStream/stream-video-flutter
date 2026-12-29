@@ -499,9 +499,7 @@ class _StreamPictureInPictureWebViewState
 
   Future<bool> _openDocumentWindow(PictureInPictureBrowser browser) async {
     final background =
-        StreamVideoTheme.of(
-          context,
-        ).callContentTheme.callContentBackgroundColor ??
+        StreamCallContentTheme.of(context).callContentBackgroundColor ??
         context.streamColorScheme.backgroundApp;
     final viewId = await browser.openDocumentWindow(
       size: _lastWindowSize ?? _webConfiguration.windowSize,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/src/telemetry/client_event_types.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -53,7 +54,7 @@ CoordinatorJoined _autoOnJoined() {
       users: const {},
       members: const {},
     ),
-    credentials: SampleCallData.defaultCredentials,
+    transport: CallJoinTransportSfu(SampleCallData.defaultCredentials),
   );
 }
 

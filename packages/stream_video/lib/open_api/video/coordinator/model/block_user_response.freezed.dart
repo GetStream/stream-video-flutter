@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BlockUserResponse {
-  /// Create a copy of BlockUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockUserResponseCopyWith<BlockUserResponse> get copyWith =>
-      _$BlockUserResponseCopyWithImpl<BlockUserResponse>(
-        this as BlockUserResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as BlockUserResponse;
@@ -44,39 +34,5 @@ mixin _$BlockUserResponse {
   String toString() {
     final _this = this as BlockUserResponse;
     return 'BlockUserResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockUserResponseCopyWith<$Res> {
-  factory $BlockUserResponseCopyWith(
-    BlockUserResponse value,
-    $Res Function(BlockUserResponse) _then,
-  ) = _$BlockUserResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$BlockUserResponseCopyWithImpl<$Res>
-    implements $BlockUserResponseCopyWith<$Res> {
-  _$BlockUserResponseCopyWithImpl(this._self, this._then);
-
-  final BlockUserResponse _self;
-  final $Res Function(BlockUserResponse) _then;
-
-  /// Create a copy of BlockUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      BlockUserResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

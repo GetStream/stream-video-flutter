@@ -510,6 +510,22 @@ void main() {
       expect(released, ['mic']);
     });
 
+    test('a muted capture is stopped before its filters are released, so '
+        'none of it is sent unfiltered', () async {
+      final rtcPublisher = publisher();
+      bool? stoppedWhenReleased;
+      rtcPublisher.onLocalCaptureReleased = (track) async {
+        stoppedWhenReleased = fakeMediaOf(track).stopped;
+      };
+      final track = (await rtcPublisher.publishAudioTrack(
+        track: localMic(),
+      )).getDataOrNull()!;
+
+      await rtcPublisher.muteTrack(trackId: track.trackId);
+
+      expect(stoppedWhenReleased, isTrue);
+    });
+
     group('refilterTrack', () {
       test('sends what the filters now make of the held track', () async {
         final rtcPublisher = publisher();

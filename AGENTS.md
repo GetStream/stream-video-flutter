@@ -42,6 +42,17 @@ setup actions or the workflows don't run native tests.
 The `webrtc/` packages include the root `analysis_options.yaml` like the rest,
 but turn off the rules their upstream code doesn't follow yet.
 
+## Public repository
+
+This repository is public. Every commit, and every pull request, even a closed one, can be read by anyone, and removing content once it was pushed needs GitHub Support. Never add details of Stream's private backend or internal tooling, in code, docs, scripts, agent instructions or skills:
+- database names, schemas, tables and columns;
+- service names, ports, topology and internal hostnames;
+- names, paths and layout of private repositories, and their binaries and flags;
+- internal environment variables, feature flags, test profiles and credentials;
+- logs, configs or command output from those systems.
+
+The public API, as the SDK uses it, is fine. Tooling and agent skills that need backend internals, such as running the backend locally, belong in a private repository. If a change needs such details, stop and ask instead of committing them.
+
 ## Releases
 
 The `packages/` packages share one version and release together under one tag,
@@ -368,9 +379,9 @@ The `GetStream` organization's IP allow list refuses every GitHub API call made 
 runners, reads included, and pushes with git. Checking out and OIDC (Codecov, pub.dev, the web deploys) work there. So
 jobs that only check out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP
 group (`github-public-amd64`), billed per minute, and stay small — do the heavy work in a free job and hand the result
-over. `legacy_version_analyze` gates on stream-core-flutter's reusable `detect_changes.yml`; the main and `webrtc` gates
+over. `legacy_version_analyze` gates on stream-actions-flutter's reusable `detect_changes.yml`; the main and `webrtc` gates
 keep `dorny/paths-filter`, with `token: ''` so it diffs with git, because they emit per-package and per-platform lists.
 When a gate fails, the main and `webrtc` workflows' final checks (`sdk-verified`, `webrtc-verified`) fail too, while
 `legacy_version_analyze`'s job still runs, since a skipped required check passes. `update_goldens` commits through
-stream-core-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which
+stream-actions-flutter's `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which
 Dependabot keeps current on `main` and `v2`.

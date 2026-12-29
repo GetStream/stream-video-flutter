@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RawRecordingSettingsRequest {
-  /// Create a copy of RawRecordingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RawRecordingSettingsRequestCopyWith<RawRecordingSettingsRequest>
-  get copyWith =>
-      _$RawRecordingSettingsRequestCopyWithImpl<RawRecordingSettingsRequest>(
-        this as RawRecordingSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RawRecordingSettingsRequest;
@@ -46,43 +35,5 @@ mixin _$RawRecordingSettingsRequest {
   String toString() {
     final _this = this as RawRecordingSettingsRequest;
     return 'RawRecordingSettingsRequest(audioOnly: ${_this.audioOnly}, mode: ${_this.mode})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RawRecordingSettingsRequestCopyWith<$Res> {
-  factory $RawRecordingSettingsRequestCopyWith(
-    RawRecordingSettingsRequest value,
-    $Res Function(RawRecordingSettingsRequest) _then,
-  ) = _$RawRecordingSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? audioOnly, FeatureActivationMode mode});
-}
-
-/// @nodoc
-class _$RawRecordingSettingsRequestCopyWithImpl<$Res>
-    implements $RawRecordingSettingsRequestCopyWith<$Res> {
-  _$RawRecordingSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final RawRecordingSettingsRequest _self;
-  final $Res Function(RawRecordingSettingsRequest) _then;
-
-  /// Create a copy of RawRecordingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? audioOnly = freezed, Object? mode = null}) {
-    return _then(
-      RawRecordingSettingsRequest(
-        audioOnly: freezed == audioOnly
-            ? _self.audioOnly
-            : audioOnly // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-      ),
-    );
   }
 }

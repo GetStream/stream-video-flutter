@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SIPTrunkResponse {
-  /// Create a copy of SIPTrunkResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SIPTrunkResponseCopyWith<SIPTrunkResponse> get copyWith =>
-      _$SIPTrunkResponseCopyWithImpl<SIPTrunkResponse>(
-        this as SIPTrunkResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SIPTrunkResponse;
@@ -72,91 +62,5 @@ mixin _$SIPTrunkResponse {
   String toString() {
     final _this = this as SIPTrunkResponse;
     return 'SIPTrunkResponse(allowedIps: ${_this.allowedIps}, createdAt: ${_this.createdAt}, id: ${_this.id}, name: ${_this.name}, numbers: ${_this.numbers}, password: ${_this.password}, updatedAt: ${_this.updatedAt}, uri: ${_this.uri}, username: ${_this.username})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SIPTrunkResponseCopyWith<$Res> {
-  factory $SIPTrunkResponseCopyWith(
-    SIPTrunkResponse value,
-    $Res Function(SIPTrunkResponse) _then,
-  ) = _$SIPTrunkResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String> allowedIps,
-    DateTime createdAt,
-    String id,
-    String name,
-    List<String> numbers,
-    String password,
-    DateTime updatedAt,
-    String uri,
-    String username,
-  });
-}
-
-/// @nodoc
-class _$SIPTrunkResponseCopyWithImpl<$Res>
-    implements $SIPTrunkResponseCopyWith<$Res> {
-  _$SIPTrunkResponseCopyWithImpl(this._self, this._then);
-
-  final SIPTrunkResponse _self;
-  final $Res Function(SIPTrunkResponse) _then;
-
-  /// Create a copy of SIPTrunkResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? allowedIps = null,
-    Object? createdAt = null,
-    Object? id = null,
-    Object? name = null,
-    Object? numbers = null,
-    Object? password = null,
-    Object? updatedAt = null,
-    Object? uri = null,
-    Object? username = null,
-  }) {
-    return _then(
-      SIPTrunkResponse(
-        allowedIps: null == allowedIps
-            ? _self.allowedIps
-            : allowedIps // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        numbers: null == numbers
-            ? _self.numbers
-            : numbers // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        password: null == password
-            ? _self.password
-            : password // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        uri: null == uri
-            ? _self.uri
-            : uri // ignore: cast_nullable_to_non_nullable
-                  as String,
-        username: null == username
-            ? _self.username
-            : username // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

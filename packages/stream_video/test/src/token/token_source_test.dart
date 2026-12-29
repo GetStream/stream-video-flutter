@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/token/token_source.dart';
 import 'package:stream_video/stream_video.dart';
 

@@ -93,9 +93,27 @@ class RemoteAudioPlayback {
   /// unblocked.
   final _blockedDuringReattach = <String, int>{};
 
+  /// Playback outside these renderers that the autoplay policy blocked, such
+  /// as an HLS stream, with what retries it.
+  final _blockedSources = <String, Future<void> Function()>{};
+
+  /// Marks the playback [id] outside these renderers as blocked by the
+  /// autoplay policy, retried by [resume] from a gesture, or no longer
+  /// blocked when [resume] is null.
+  void setSourceBlocked(String id, {Future<void> Function()? resume}) {
+    if (resume == null) {
+      _blockedSources.remove(id);
+    } else {
+      _blockedSources[id] = resume;
+    }
+    _notifyBlocked();
+  }
+
   void _notifyBlocked() {
     final blocked =
-        _blockedDuringReattach.isNotEmpty || _renderers.values.any(_isBlocked);
+        _blockedDuringReattach.isNotEmpty ||
+        _blockedSources.isNotEmpty ||
+        _renderers.values.any(_isBlocked);
     if (blocked == _blockedController.value) return;
 
     _blockedController.add(blocked);
@@ -242,6 +260,7 @@ class RemoteAudioPlayback {
 
     await Future.wait([
       for (final renderer in {...blocked, ...recovering}) renderer.resume(),
+      for (final resume in [..._blockedSources.values]) resume(),
     ]);
   }
 

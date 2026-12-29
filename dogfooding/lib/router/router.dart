@@ -3,6 +3,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import '../app/user_auth_controller.dart';
 import '../di/injector.dart';
+import 'browser_history.dart';
 import 'routes.dart';
 
 /// Where a link wanted to go while nobody was logged in.
@@ -17,7 +18,10 @@ GoRouter initRouter(UserAuthController authNotifier) {
   // shared and reloaded.
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
+  final browserHistory = BrowserHistory.maybeCreate();
+
   final router = GoRouter(
+    initialLocation: browserHistory?.initialLocation,
     routes: [
       ShellRoute(
         routes: [
@@ -68,6 +72,8 @@ GoRouter initRouter(UserAuthController authNotifier) {
       router.go(state.uri.replace(path: '$_joinPrefix/$callId').toString());
     },
   );
+
+  browserHistory?.attach(router);
 
   // Leaving a `/join` page the app was opened on lands on home with the join's
   // query still in the address. Home reads no query, so it is dropped.

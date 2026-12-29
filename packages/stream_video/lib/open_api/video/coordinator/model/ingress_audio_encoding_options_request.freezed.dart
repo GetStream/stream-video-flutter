@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IngressAudioEncodingOptionsRequest {
-  /// Create a copy of IngressAudioEncodingOptionsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IngressAudioEncodingOptionsRequestCopyWith<
-    IngressAudioEncodingOptionsRequest
-  >
-  get copyWith =>
-      _$IngressAudioEncodingOptionsRequestCopyWithImpl<
-        IngressAudioEncodingOptionsRequest
-      >(this as IngressAudioEncodingOptionsRequest, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as IngressAudioEncodingOptionsRequest;
@@ -55,51 +43,5 @@ mixin _$IngressAudioEncodingOptionsRequest {
   String toString() {
     final _this = this as IngressAudioEncodingOptionsRequest;
     return 'IngressAudioEncodingOptionsRequest(bitrate: ${_this.bitrate}, channels: ${_this.channels}, enableDtx: ${_this.enableDtx})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IngressAudioEncodingOptionsRequestCopyWith<$Res> {
-  factory $IngressAudioEncodingOptionsRequestCopyWith(
-    IngressAudioEncodingOptionsRequest value,
-    $Res Function(IngressAudioEncodingOptionsRequest) _then,
-  ) = _$IngressAudioEncodingOptionsRequestCopyWithImpl;
-  @useResult
-  $Res call({int bitrate, int channels, bool? enableDtx});
-}
-
-/// @nodoc
-class _$IngressAudioEncodingOptionsRequestCopyWithImpl<$Res>
-    implements $IngressAudioEncodingOptionsRequestCopyWith<$Res> {
-  _$IngressAudioEncodingOptionsRequestCopyWithImpl(this._self, this._then);
-
-  final IngressAudioEncodingOptionsRequest _self;
-  final $Res Function(IngressAudioEncodingOptionsRequest) _then;
-
-  /// Create a copy of IngressAudioEncodingOptionsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bitrate = null,
-    Object? channels = null,
-    Object? enableDtx = freezed,
-  }) {
-    return _then(
-      IngressAudioEncodingOptionsRequest(
-        bitrate: null == bitrate
-            ? _self.bitrate
-            : bitrate // ignore: cast_nullable_to_non_nullable
-                  as int,
-        channels: null == channels
-            ? _self.channels
-            : channels // ignore: cast_nullable_to_non_nullable
-                  as int,
-        enableDtx: freezed == enableDtx
-            ? _self.enableDtx
-            : enableDtx // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

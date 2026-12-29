@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$KickUserResponse {
-  /// Create a copy of KickUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $KickUserResponseCopyWith<KickUserResponse> get copyWith =>
-      _$KickUserResponseCopyWithImpl<KickUserResponse>(
-        this as KickUserResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as KickUserResponse;
@@ -44,39 +34,5 @@ mixin _$KickUserResponse {
   String toString() {
     final _this = this as KickUserResponse;
     return 'KickUserResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $KickUserResponseCopyWith<$Res> {
-  factory $KickUserResponseCopyWith(
-    KickUserResponse value,
-    $Res Function(KickUserResponse) _then,
-  ) = _$KickUserResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$KickUserResponseCopyWithImpl<$Res>
-    implements $KickUserResponseCopyWith<$Res> {
-  _$KickUserResponseCopyWithImpl(this._self, this._then);
-
-  final KickUserResponse _self;
-  final $Res Function(KickUserResponse) _then;
-
-  /// Create a copy of KickUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      KickUserResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

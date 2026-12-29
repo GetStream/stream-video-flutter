@@ -11,6 +11,8 @@ workspace:
   - packages/stream_video_filters
   - packages/stream_video_flutter
   - packages/stream_video_flutter/example
+  - packages/stream_video_hls
+  - packages/stream_video_hls/example
   - packages/stream_video_noise_cancellation
   - packages/stream_video_noise_cancellation/example
   - packages/stream_video_push_notification
@@ -31,6 +33,13 @@ dependency_overrides:
   # flutter_launcher_icons ^0.14.4 depends on cli_util ^0.4.1
   # melos >=8.7.0 depends on cli_util >=0.5.0 <0.7.0
   cli_util: ^0.5.1
+  # stream_chat_flutter, which dogfooding uses, needs the published
+  # stream_core_flutter, so stream_core_flutter is overridden with its git ref.
+  stream_core_flutter: &stream_core_flutter
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: 342a7908666f8ff34aaadbea0cbfa9e4b122b505
+      path: packages/stream_core_flutter
 
 melos:
   ignore:
@@ -53,7 +62,7 @@ melos:
         package_info_plus: ">=9.0.0 <11.0.0"
         share_plus: ^13.0.0
         stream_core: ^0.5.3
-        stream_core_flutter: ^0.5.5
+        stream_core_flutter: *stream_core_flutter
         stream_chat_flutter: ^10.6.0
         stream_dart_webrtc: ^1.0.0
         stream_webrtc_flutter: ^5.0.0
@@ -61,6 +70,7 @@ melos:
         stream_video: ^2.0.0-alpha
         stream_video_filters: ^2.0.0-alpha
         stream_video_flutter: ^2.0.0-alpha
+        stream_video_hls: ^2.0.0-alpha
         stream_video_noise_cancellation: ^2.0.0-alpha
         stream_video_push_notification: ^2.0.0-alpha
         stream_video_screen_sharing: ^2.0.0-alpha
@@ -137,6 +147,10 @@ melos:
         scope: "*webrtc*"
         dirExists: test
 
+    update:web_hls:
+      run: bash packages/stream_video_hls/tool/web_bundle/update.sh
+      description: Copies the pinned hls.js build into stream_video_hls/web_files, or moves to the version given after `--`.
+
     webrtc:update:e2ee_worker:
       run: bash webrtc/stream_dart_webrtc/tool/e2ee_worker/update.sh
       description: Rebuild the browser's E2EE worker from @stream-io/video-client; pass a version after -- to move to it.
@@ -151,23 +165,27 @@ melos:
 
     lint:pub:
       # release_publish.yml scopes this to the packages of one tag with
-      # MELOS_PACKAGES. stream_dart_webrtc and stream_webrtc_interface are skipped
-      # until their first version is published by hand; include them after that,
+      # MELOS_PACKAGES. stream_dart_webrtc, stream_webrtc_interface and
+      # stream_video_hls are skipped until their first version is published by
+      # hand; include them after that,
       # here, in release:pub and in release_tag.yml.
       run: |
         melos exec -c 1 --no-published --no-private --order-dependents \
-          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface -- \
+          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface \
+          --ignore=stream_video_hls -- \
               "flutter pub publish -n"
       description: Dry-run `pub publish` for every unpublished package (pre-publish gate).
 
     release:pub:
       # release_publish.yml scopes this to the packages of one tag with
-      # MELOS_PACKAGES. stream_dart_webrtc and stream_webrtc_interface are skipped
-      # until their first version is published by hand; include them after that,
+      # MELOS_PACKAGES. stream_dart_webrtc, stream_webrtc_interface and
+      # stream_video_hls are skipped until their first version is published by
+      # hand; include them after that,
       # here, in lint:pub and in release_tag.yml.
       run: |
         melos exec -c 1 --no-published --no-private --order-dependents \
-          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface -- \
+          --ignore=stream_dart_webrtc --ignore=stream_webrtc_interface \
+          --ignore=stream_video_hls -- \
               "flutter pub publish -f"
       description: Publish every unpublished package to pub.dev, in dependency order.
 

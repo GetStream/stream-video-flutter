@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/protobuf/video/sfu/event/events.pb.dart'
     as sfu_events;
 import 'package:stream_video/protobuf/video/sfu/signal_rpc/signal.pb.dart'

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$HLSSettingsResponse {
-  /// Create a copy of HLSSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HLSSettingsResponseCopyWith<HLSSettingsResponse> get copyWith =>
-      _$HLSSettingsResponseCopyWithImpl<HLSSettingsResponse>(
-        this as HLSSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as HLSSettingsResponse;
@@ -55,51 +45,5 @@ mixin _$HLSSettingsResponse {
   String toString() {
     final _this = this as HLSSettingsResponse;
     return 'HLSSettingsResponse(autoOn: ${_this.autoOn}, enabled: ${_this.enabled}, qualityTracks: ${_this.qualityTracks})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HLSSettingsResponseCopyWith<$Res> {
-  factory $HLSSettingsResponseCopyWith(
-    HLSSettingsResponse value,
-    $Res Function(HLSSettingsResponse) _then,
-  ) = _$HLSSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool autoOn, bool enabled, List<String> qualityTracks});
-}
-
-/// @nodoc
-class _$HLSSettingsResponseCopyWithImpl<$Res>
-    implements $HLSSettingsResponseCopyWith<$Res> {
-  _$HLSSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final HLSSettingsResponse _self;
-  final $Res Function(HLSSettingsResponse) _then;
-
-  /// Create a copy of HLSSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? autoOn = null,
-    Object? enabled = null,
-    Object? qualityTracks = null,
-  }) {
-    return _then(
-      HLSSettingsResponse(
-        autoOn: null == autoOn
-            ? _self.autoOn
-            : autoOn // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        qualityTracks: null == qualityTracks
-            ? _self.qualityTracks
-            : qualityTracks // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

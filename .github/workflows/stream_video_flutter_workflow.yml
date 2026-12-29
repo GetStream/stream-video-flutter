@@ -36,7 +36,9 @@ jobs:
       # native code its example app builds against; see "Detect Native Changes".
       android_test_packages: ${{ steps.native_tests.outputs.android }}
       ios_test_packages: ${{ steps.native_tests.outputs.ios }}
+      macos_test_packages: ${{ steps.native_tests.outputs.macos }}
       web_filters: ${{ steps.filter.outputs.web_filters }}
+      web_hls: ${{ steps.filter.outputs.web_hls }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,12 +73,16 @@ jobs:
               - 'packages/stream_video_filters/web_files/**'
               - 'packages/stream_video_filters/tool/web_bundle/**'
               - '.github/workflows/stream_video_flutter_workflow.yml'
+            web_hls:
+              - 'packages/stream_video_hls/web_files/**'
+              - 'packages/stream_video_hls/tool/web_bundle/**'
+              - '.github/workflows/stream_video_flutter_workflow.yml'
 
       # One filter per package and platform, named <platform>_<package>, over
       # the native code its tests build: the package's own, its example app's,
       # and the native code of the packages that example also builds. An iOS
-      # package is listed only when its example has RunnerTests, since each one
-      # takes a macOS runner.
+      # or macOS package is listed only when its example has RunnerTests, since
+      # each one takes a macOS runner.
       - name: 🔍 Detect Native Changes
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: native
@@ -89,12 +95,27 @@ jobs:
             android_stream_video_flutter:
               - 'packages/stream_video_flutter/android/**'
               - 'packages/stream_video_flutter/example/android/**'
+            android_stream_video_hls:
+              - 'packages/stream_video_hls/android/**'
+              - 'packages/stream_video_hls/example/android/**'
+              # The Dart side of the channels, which HlsChannelContractTest reads.
+              - 'packages/stream_video_hls/lib/src/method_channel_hls_player.dart'
+              - 'packages/stream_video/lib/src/models/playback_type.dart'
             android_stream_video_noise_cancellation:
               - 'packages/stream_video_noise_cancellation/android/**'
               - 'packages/stream_video_noise_cancellation/example/android/**'
             android_stream_video_push_notification:
               - 'packages/stream_video_push_notification/android/**'
               - 'packages/stream_video_push_notification/example/android/**'
+            ios_stream_video_hls:
+              - 'packages/stream_video_hls/darwin/**'
+              - 'packages/stream_video_hls/example/ios/**'
+              - 'packages/stream_video_flutter/ios/**'
+              - 'webrtc/stream_webrtc_flutter/ios/**'
+            macos_stream_video_hls:
+              - 'packages/stream_video_hls/darwin/**'
+              - 'packages/stream_video_hls/example/macos/**'
+              - 'webrtc/stream_webrtc_flutter/macos/**'
             ios_stream_video_noise_cancellation:
               - 'packages/stream_video_noise_cancellation/ios/**'
               - 'packages/stream_video_noise_cancellation/example/ios/**'
@@ -114,7 +135,7 @@ jobs:
           if [[ "$DRAFT" == "true" ]]; then
             CHANGES='[]'
           fi
-          for platform in android ios; do
+          for platform in android ios macos; do
             packages=$(jq -c --arg prefix "${platform}_" \
               'map(select(startswith($prefix)) | ltrimstr($prefix))' <<< "$CHANGES")
             echo "$platform=$packages" >> "$GITHUB_OUTPUT"
@@ -233,6 +254,39 @@ jobs:
             exit 1
           fi
 
+  # The hls.js files of stream_video_hls are built from the version pinned in
+  # tool/web_bundle, and committed. Rebuilding them has to give the committed
+  # files back.
+  web_hls:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true' && (github.event_name == 'push' || needs.gate.outputs.web_hls == 'true')
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Anonymous checkout: the org IP allow list refuses only signed-in requests.
+      - name: Git Checkout
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPOSITORY"
+          git fetch -q --depth=1 --no-tags origin "$SHA"
+          git checkout -q --detach FETCH_HEAD
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+
+      - name: Rebuild the hls.js files
+        run: bash packages/stream_video_hls/tool/web_bundle/update.sh
+
+      - name: Compare with the committed files
+        run: |
+          if ! git diff --exit-code --stat -- packages/stream_video_hls/web_files/ \
+              || [[ -n "$(git ls-files --others --exclude-standard -- packages/stream_video_hls/web_files/)" ]]; then
+            echo "::error::packages/stream_video_hls/web_files does not match tool/web_bundle. Run 'melos run update:web_hls' and commit the result."
+            exit 1
+          fi
+
   # Gates cognitive complexity on the declarations a PR touches.
   #
   # PR-only: on a push there is no base ref, and the scanner would then check
@@ -269,6 +323,7 @@ jobs:
             packages/stream_video/lib/stream_video.dart
             packages/stream_video_filters/lib
             packages/stream_video_flutter/lib
+            packages/stream_video_hls/lib
             packages/stream_video_noise_cancellation/lib
             packages/stream_video_push_notification/lib
             packages/stream_video_screen_sharing/lib
@@ -406,6 +461,38 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: .github/workflows/scripts/native-tests.sh ios "packages/$PACKAGE"
+
+  # The macOS unit tests of each package, run through its example app's
+  # RunnerTests target.
+  macos-unit-tests:
+    needs: gate
+    if: needs.gate.outputs.macos_test_packages != '[]'
+    name: macOS unit tests (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.gate.outputs.macos_test_packages) }}
+    timeout-minutes: 45
+    runs-on: xcode-27
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/select-xcode
+
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: 🧩 Setup Melos
+        uses: ./.github/actions/setup-melos
+
+      - name: 🧪 macOS Unit Tests
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: .github/workflows/scripts/native-tests.sh macos "packages/$PACKAGE"
 
   # Reports the coverage of the lines a PR changes, and of the whole branch
   # against the target branch, as a PR comment. Fails when the changed lines
@@ -545,7 +632,7 @@ jobs:
   # passed or was skipped by the gate.
   sdk-verified:
     if: always()
-    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, web_filters, flutter-free]
+    needs: [gate, analyze, complexity, build, coverage, ios-unit-tests, macos-unit-tests, web_filters, web_hls, flutter-free]
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:

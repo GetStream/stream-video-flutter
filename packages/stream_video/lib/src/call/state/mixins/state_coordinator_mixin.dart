@@ -250,11 +250,12 @@ mixin StateCoordinatorMixin on StateNotifier<CallState> {
     }
 
     // Applied in every status, so a watched call that was not joined also
-    // gets its `endedAt`.
+    // gets its `endedAt` and `endedBy`.
     final endedState = state
         .copyFromMetadata(event.metadata, updateMembers: false)
         .copyWith(
           endedAt: event.metadata.details.endedAt ?? event.createdAt,
+          endedBy: event.endedBy,
         );
 
     if (state.status is! CallStatusActive) {
@@ -465,8 +466,16 @@ mixin StateCoordinatorMixin on StateNotifier<CallState> {
       return;
     }
 
-    state = state.copyWith(
+    // The event's call may not carry the playlist yet.
+    final updated = state.copyFromMetadata(
+      event.metadata,
+      updateMembers: false,
+    );
+    state = updated.copyWith(
       isBroadcasting: true,
+      egress: updated.egress.hlsPlaylistUrl == null
+          ? updated.egress.copyWith(hlsPlaylistUrl: event.hlsPlaylistUrl)
+          : null,
     );
   }
 

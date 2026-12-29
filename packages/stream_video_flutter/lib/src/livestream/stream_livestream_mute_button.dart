@@ -22,15 +22,15 @@ import '../../../stream_video_flutter.dart';
 /// Pausing playout is supported on Android, iOS, macOS and web
 /// ([PlatformAudioController.isAudioPlayoutPauseSupported]); elsewhere the
 /// button is not shown.
-class LivestreamSpeakerphoneOption extends StatefulWidget {
-  /// Creates a new instance of [LivestreamSpeakerphoneOption].
-  const LivestreamSpeakerphoneOption({
+class StreamLivestreamMuteButton extends StatefulWidget {
+  /// Creates a new instance of [StreamLivestreamMuteButton].
+  const StreamLivestreamMuteButton({
     super.key,
     required this.call,
-    this.enabledSpeakerphoneIconTheme = const IconThemeData(
+    this.unmutedIconTheme = const IconThemeData(
       color: Colors.white,
     ),
-    this.disabledSpeakerphoneIconTheme = const IconThemeData(
+    this.mutedIconTheme = const IconThemeData(
       color: Colors.white,
     ),
     this.type = StreamButtonType.ghost,
@@ -41,10 +41,10 @@ class LivestreamSpeakerphoneOption extends StatefulWidget {
   final Call call;
 
   /// The theme that is applied while the stream's audio is playing.
-  final IconThemeData enabledSpeakerphoneIconTheme;
+  final IconThemeData unmutedIconTheme;
 
   /// The theme that is applied while the stream's audio is muted.
-  final IconThemeData disabledSpeakerphoneIconTheme;
+  final IconThemeData mutedIconTheme;
 
   /// The variant of the button.
   ///
@@ -57,11 +57,13 @@ class LivestreamSpeakerphoneOption extends StatefulWidget {
   final StreamButtonSize size;
 
   @override
-  State<LivestreamSpeakerphoneOption> createState() => _ToggleSpeakerState();
+  State<StreamLivestreamMuteButton> createState() =>
+      _StreamLivestreamMuteButtonState();
 }
 
-class _ToggleSpeakerState extends State<LivestreamSpeakerphoneOption> {
-  late final _logger = taggedLogger(tag: 'SV:LivestreamSpeakerphoneOption');
+class _StreamLivestreamMuteButtonState
+    extends State<StreamLivestreamMuteButton> {
+  late final _logger = taggedLogger(tag: 'SV:LivestreamMuteButton');
 
   final _audioController = PlatformAudioController.instance;
   StreamSubscription<bool>? _pausedSubscription;
@@ -138,9 +140,7 @@ class _ToggleSpeakerState extends State<LivestreamSpeakerphoneOption> {
       return const SizedBox.shrink();
     }
 
-    final iconTheme = _muted
-        ? widget.disabledSpeakerphoneIconTheme
-        : widget.enabledSpeakerphoneIconTheme;
+    final iconTheme = _muted ? widget.mutedIconTheme : widget.unmutedIconTheme;
     return StreamButton.icon(
       icon: Icon(_muted ? context.streamIcons.mute : context.streamIcons.audio),
       style: StreamButtonStyle.secondary,
@@ -150,6 +150,55 @@ class _ToggleSpeakerState extends State<LivestreamSpeakerphoneOption> {
         foregroundColor: iconTheme.color,
       ),
       onPressed: _toggle,
+    );
+  }
+}
+
+/// LivestreamSpeakerphoneOption is [StreamLivestreamMuteButton] now.
+@Deprecated('Use StreamLivestreamMuteButton instead.')
+class LivestreamSpeakerphoneOption extends StatelessWidget {
+  /// Creates a new instance of [LivestreamSpeakerphoneOption].
+  @Deprecated('Use StreamLivestreamMuteButton instead.')
+  const LivestreamSpeakerphoneOption({
+    super.key,
+    required this.call,
+    @Deprecated('Use unmutedIconTheme instead.')
+    this.enabledSpeakerphoneIconTheme = const IconThemeData(
+      color: Colors.white,
+    ),
+    @Deprecated('Use mutedIconTheme instead.')
+    this.disabledSpeakerphoneIconTheme = const IconThemeData(
+      color: Colors.white,
+    ),
+    this.type = StreamButtonType.ghost,
+    this.size = StreamButtonSize.large,
+  });
+
+  /// Represents a call.
+  final Call call;
+
+  /// The theme that is applied while the stream's audio is playing.
+  @Deprecated('Use unmutedIconTheme instead.')
+  final IconThemeData enabledSpeakerphoneIconTheme;
+
+  /// The theme that is applied while the stream's audio is muted.
+  @Deprecated('Use mutedIconTheme instead.')
+  final IconThemeData disabledSpeakerphoneIconTheme;
+
+  /// The variant of the button.
+  final StreamButtonType type;
+
+  /// The size of the button.
+  final StreamButtonSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamLivestreamMuteButton(
+      call: call,
+      unmutedIconTheme: enabledSpeakerphoneIconTheme,
+      mutedIconTheme: disabledSpeakerphoneIconTheme,
+      type: type,
+      size: size,
     );
   }
 }

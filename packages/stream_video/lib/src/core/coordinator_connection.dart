@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:synchronized/synchronized.dart';
@@ -108,7 +110,7 @@ class CoordinatorConnection {
 
     if (_connection.isConnected) {
       _logger.d(() => '[connect] rejected (already connected)');
-      if (registerPushDevice) _registerPushDevice();
+      if (registerPushDevice) unawaited(_registerPushDevice());
       // The cache can be briefly empty while a token refresh is in flight;
       // getToken serves the cached token when present and otherwise waits
       // for the refresh instead of failing.
@@ -175,17 +177,21 @@ class CoordinatorConnection {
     } catch (e, stk) {
       _logger.e(() => '[connect] setting up the connection failed: $e\n$stk');
     }
-    if (registerPushDevice) _registerPushDevice();
+    if (registerPushDevice) unawaited(_registerPushDevice());
 
     return Result.success(token);
   }
 
-  void _registerPushDevice() {
-    try {
-      _pushNotificationManager()?.registerDevice();
-    } catch (e, stk) {
-      _logger.e(() => '[connect] registering the push device failed: $e\n$stk');
-    }
+  Future<void> _registerPushDevice() async {
+    final manager = _pushNotificationManager();
+    if (manager == null) return;
+
+    final result = await runCatchingResult(manager.registerDevice);
+    result.onFailure((error, stk) {
+      _logger.w(
+        () => '[connect] registering the push device failed: $error\n$stk',
+      );
+    });
   }
 
   /// Disconnects the user, and with [unregisterPushDevice] unregisters the
@@ -195,7 +201,7 @@ class CoordinatorConnection {
   /// socket dropped earlier and is still reconnecting: that is closed too.
   /// With no connect started since the last disconnect, it only unregisters
   /// the push device, if asked to and not done yet. Returns the failure of
-  /// closing the socket, if it failed.
+  /// closing the socket, or else of unregistering the push device.
   ///
   /// [beforeDisconnect] runs first, inside the same turn, so a connect asked
   /// for meanwhile still runs after this disconnect.
@@ -213,20 +219,15 @@ class CoordinatorConnection {
     _logger.i(() => '[disconnect] currentUser.id: ${_state.currentUser.id}');
     _userConnected = false;
 
+    var unregistered = const Result.success(none);
     if (unregisterPushDevice && !_pushDeviceUnregistered) {
-      try {
-        await _pushNotificationManager()?.unregisterDevice();
-        _pushDeviceUnregistered = true;
-      } catch (e, stk) {
-        _logger.e(
-          () => '[disconnect] unregistering the push device failed: $e\n$stk',
-        );
-      }
+      unregistered = await _unregisterPushDevice();
+      _pushDeviceUnregistered = unregistered.isSuccess;
     }
 
     if (_disconnected) {
       _logger.v(() => '[disconnect] skipped (no connect since the last one)');
-      return const Result.success(none);
+      return unregistered;
     }
 
     // Closes a socket that is still reconnecting after a drop as well; with
@@ -250,6 +251,19 @@ class CoordinatorConnection {
     _connection = ConnectionState.disconnected(_state.currentUser.id);
     _disconnected = true;
     _logger.v(() => '[disconnect] completed');
+    return result.isFailure ? result : unregistered;
+  }
+
+  Future<Result<None>> _unregisterPushDevice() async {
+    final manager = _pushNotificationManager();
+    if (manager == null) return const Result.success(none);
+
+    final result = await runCatchingResult(manager.unregisterDevice);
+    result.onFailure((error, stk) {
+      _logger.w(
+        () => '[disconnect] unregistering the push device failed: $error\n$stk',
+      );
+    });
     return result;
   }
 

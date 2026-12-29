@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallSessionResponse {
-  /// Create a copy of CallSessionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallSessionResponseCopyWith<CallSessionResponse> get copyWith =>
-      _$CallSessionResponseCopyWithImpl<CallSessionResponse>(
-        this as CallSessionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallSessionResponse;
@@ -93,109 +83,5 @@ mixin _$CallSessionResponse {
   String toString() {
     final _this = this as CallSessionResponse;
     return 'CallSessionResponse(acceptedBy: ${_this.acceptedBy}, anonymousParticipantCount: ${_this.anonymousParticipantCount}, endedAt: ${_this.endedAt}, id: ${_this.id}, liveEndedAt: ${_this.liveEndedAt}, liveStartedAt: ${_this.liveStartedAt}, missedBy: ${_this.missedBy}, participants: ${_this.participants}, participantsCountByRole: ${_this.participantsCountByRole}, rejectedBy: ${_this.rejectedBy}, startedAt: ${_this.startedAt}, timerEndsAt: ${_this.timerEndsAt})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallSessionResponseCopyWith<$Res> {
-  factory $CallSessionResponseCopyWith(
-    CallSessionResponse value,
-    $Res Function(CallSessionResponse) _then,
-  ) = _$CallSessionResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, DateTime> acceptedBy,
-    int anonymousParticipantCount,
-    DateTime? endedAt,
-    String id,
-    DateTime? liveEndedAt,
-    DateTime? liveStartedAt,
-    Map<String, DateTime> missedBy,
-    List<CallParticipantResponse> participants,
-    Map<String, int> participantsCountByRole,
-    Map<String, DateTime> rejectedBy,
-    DateTime? startedAt,
-    DateTime? timerEndsAt,
-  });
-}
-
-/// @nodoc
-class _$CallSessionResponseCopyWithImpl<$Res>
-    implements $CallSessionResponseCopyWith<$Res> {
-  _$CallSessionResponseCopyWithImpl(this._self, this._then);
-
-  final CallSessionResponse _self;
-  final $Res Function(CallSessionResponse) _then;
-
-  /// Create a copy of CallSessionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? acceptedBy = null,
-    Object? anonymousParticipantCount = null,
-    Object? endedAt = freezed,
-    Object? id = null,
-    Object? liveEndedAt = freezed,
-    Object? liveStartedAt = freezed,
-    Object? missedBy = null,
-    Object? participants = null,
-    Object? participantsCountByRole = null,
-    Object? rejectedBy = null,
-    Object? startedAt = freezed,
-    Object? timerEndsAt = freezed,
-  }) {
-    return _then(
-      CallSessionResponse(
-        acceptedBy: null == acceptedBy
-            ? _self.acceptedBy
-            : acceptedBy // ignore: cast_nullable_to_non_nullable
-                  as Map<String, DateTime>,
-        anonymousParticipantCount: null == anonymousParticipantCount
-            ? _self.anonymousParticipantCount
-            : anonymousParticipantCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        endedAt: freezed == endedAt
-            ? _self.endedAt
-            : endedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        liveEndedAt: freezed == liveEndedAt
-            ? _self.liveEndedAt
-            : liveEndedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        liveStartedAt: freezed == liveStartedAt
-            ? _self.liveStartedAt
-            : liveStartedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        missedBy: null == missedBy
-            ? _self.missedBy
-            : missedBy // ignore: cast_nullable_to_non_nullable
-                  as Map<String, DateTime>,
-        participants: null == participants
-            ? _self.participants
-            : participants // ignore: cast_nullable_to_non_nullable
-                  as List<CallParticipantResponse>,
-        participantsCountByRole: null == participantsCountByRole
-            ? _self.participantsCountByRole
-            : participantsCountByRole // ignore: cast_nullable_to_non_nullable
-                  as Map<String, int>,
-        rejectedBy: null == rejectedBy
-            ? _self.rejectedBy
-            : rejectedBy // ignore: cast_nullable_to_non_nullable
-                  as Map<String, DateTime>,
-        startedAt: freezed == startedAt
-            ? _self.startedAt
-            : startedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        timerEndsAt: freezed == timerEndsAt
-            ? _self.timerEndsAt
-            : timerEndsAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }

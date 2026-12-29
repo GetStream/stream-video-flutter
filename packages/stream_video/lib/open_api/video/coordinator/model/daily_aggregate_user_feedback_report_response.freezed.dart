@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DailyAggregateUserFeedbackReportResponse {
-  /// Create a copy of DailyAggregateUserFeedbackReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DailyAggregateUserFeedbackReportResponseCopyWith<
-    DailyAggregateUserFeedbackReportResponse
-  >
-  get copyWith =>
-      _$DailyAggregateUserFeedbackReportResponseCopyWithImpl<
-        DailyAggregateUserFeedbackReportResponse
-      >(this as DailyAggregateUserFeedbackReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as DailyAggregateUserFeedbackReportResponse;
@@ -47,46 +35,5 @@ mixin _$DailyAggregateUserFeedbackReportResponse {
   String toString() {
     final _this = this as DailyAggregateUserFeedbackReportResponse;
     return 'DailyAggregateUserFeedbackReportResponse(date: ${_this.date}, report: ${_this.report})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DailyAggregateUserFeedbackReportResponseCopyWith<$Res> {
-  factory $DailyAggregateUserFeedbackReportResponseCopyWith(
-    DailyAggregateUserFeedbackReportResponse value,
-    $Res Function(DailyAggregateUserFeedbackReportResponse) _then,
-  ) = _$DailyAggregateUserFeedbackReportResponseCopyWithImpl;
-  @useResult
-  $Res call({String date, UserFeedbackReport report});
-}
-
-/// @nodoc
-class _$DailyAggregateUserFeedbackReportResponseCopyWithImpl<$Res>
-    implements $DailyAggregateUserFeedbackReportResponseCopyWith<$Res> {
-  _$DailyAggregateUserFeedbackReportResponseCopyWithImpl(
-    this._self,
-    this._then,
-  );
-
-  final DailyAggregateUserFeedbackReportResponse _self;
-  final $Res Function(DailyAggregateUserFeedbackReportResponse) _then;
-
-  /// Create a copy of DailyAggregateUserFeedbackReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? date = null, Object? report = null}) {
-    return _then(
-      DailyAggregateUserFeedbackReportResponse(
-        date: null == date
-            ? _self.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        report: null == report
-            ? _self.report
-            : report // ignore: cast_nullable_to_non_nullable
-                  as UserFeedbackReport,
-      ),
-    );
   }
 }

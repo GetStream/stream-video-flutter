@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PoorTail {
-  /// Create a copy of PoorTail
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PoorTailCopyWith<PoorTail> get copyWith =>
-      _$PoorTailCopyWithImpl<PoorTail>(this as PoorTail, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as PoorTail;
@@ -58,70 +51,5 @@ mixin _$PoorTail {
   String toString() {
     final _this = this as PoorTail;
     return 'PoorTail(healthyPct: ${_this.healthyPct}, healthyViewers: ${_this.healthyViewers}, note: ${_this.note}, poorByCause: ${_this.poorByCause}, poorTotal: ${_this.poorTotal}, supporting: ${_this.supporting})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PoorTailCopyWith<$Res> {
-  factory $PoorTailCopyWith(PoorTail value, $Res Function(PoorTail) _then) =
-      _$PoorTailCopyWithImpl;
-  @useResult
-  $Res call({
-    double? healthyPct,
-    int healthyViewers,
-    String note,
-    PoorByCause poorByCause,
-    int poorTotal,
-    Supporting supporting,
-  });
-}
-
-/// @nodoc
-class _$PoorTailCopyWithImpl<$Res> implements $PoorTailCopyWith<$Res> {
-  _$PoorTailCopyWithImpl(this._self, this._then);
-
-  final PoorTail _self;
-  final $Res Function(PoorTail) _then;
-
-  /// Create a copy of PoorTail
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? healthyPct = freezed,
-    Object? healthyViewers = null,
-    Object? note = null,
-    Object? poorByCause = null,
-    Object? poorTotal = null,
-    Object? supporting = null,
-  }) {
-    return _then(
-      PoorTail(
-        healthyPct: freezed == healthyPct
-            ? _self.healthyPct
-            : healthyPct // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        healthyViewers: null == healthyViewers
-            ? _self.healthyViewers
-            : healthyViewers // ignore: cast_nullable_to_non_nullable
-                  as int,
-        note: null == note
-            ? _self.note
-            : note // ignore: cast_nullable_to_non_nullable
-                  as String,
-        poorByCause: null == poorByCause
-            ? _self.poorByCause
-            : poorByCause // ignore: cast_nullable_to_non_nullable
-                  as PoorByCause,
-        poorTotal: null == poorTotal
-            ? _self.poorTotal
-            : poorTotal // ignore: cast_nullable_to_non_nullable
-                  as int,
-        supporting: null == supporting
-            ? _self.supporting
-            : supporting // ignore: cast_nullable_to_non_nullable
-                  as Supporting,
-      ),
-    );
   }
 }

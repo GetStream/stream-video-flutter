@@ -1,0 +1,6 @@
+# Checked with `dart fix --compare-to-golden` (melos run test:fixes). These
+# files sit inside the package, so its deprecations are reported by the
+# same-package lint.
+linter:
+  rules:
+    - deprecated_member_use_from_same_package

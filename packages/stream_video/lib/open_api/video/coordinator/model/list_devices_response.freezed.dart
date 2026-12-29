@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ListDevicesResponse {
-  /// Create a copy of ListDevicesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ListDevicesResponseCopyWith<ListDevicesResponse> get copyWith =>
-      _$ListDevicesResponseCopyWithImpl<ListDevicesResponse>(
-        this as ListDevicesResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ListDevicesResponse;
@@ -52,43 +42,5 @@ mixin _$ListDevicesResponse {
   String toString() {
     final _this = this as ListDevicesResponse;
     return 'ListDevicesResponse(devices: ${_this.devices}, duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ListDevicesResponseCopyWith<$Res> {
-  factory $ListDevicesResponseCopyWith(
-    ListDevicesResponse value,
-    $Res Function(ListDevicesResponse) _then,
-  ) = _$ListDevicesResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DeviceResponse> devices, String duration});
-}
-
-/// @nodoc
-class _$ListDevicesResponseCopyWithImpl<$Res>
-    implements $ListDevicesResponseCopyWith<$Res> {
-  _$ListDevicesResponseCopyWithImpl(this._self, this._then);
-
-  final ListDevicesResponse _self;
-  final $Res Function(ListDevicesResponse) _then;
-
-  /// Create a copy of ListDevicesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? devices = null, Object? duration = null}) {
-    return _then(
-      ListDevicesResponse(
-        devices: null == devices
-            ? _self.devices
-            : devices // ignore: cast_nullable_to_non_nullable
-                  as List<DeviceResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

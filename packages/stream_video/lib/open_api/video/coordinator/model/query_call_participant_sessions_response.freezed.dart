@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallParticipantSessionsResponse {
-  /// Create a copy of QueryCallParticipantSessionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallParticipantSessionsResponseCopyWith<
-    QueryCallParticipantSessionsResponse
-  >
-  get copyWith =>
-      _$QueryCallParticipantSessionsResponseCopyWithImpl<
-        QueryCallParticipantSessionsResponse
-      >(this as QueryCallParticipantSessionsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallParticipantSessionsResponse;
@@ -84,97 +72,5 @@ mixin _$QueryCallParticipantSessionsResponse {
   String toString() {
     final _this = this as QueryCallParticipantSessionsResponse;
     return 'QueryCallParticipantSessionsResponse(callId: ${_this.callId}, callSessionId: ${_this.callSessionId}, callType: ${_this.callType}, duration: ${_this.duration}, next: ${_this.next}, participantsSessions: ${_this.participantsSessions}, prev: ${_this.prev}, session: ${_this.session}, totalParticipantDuration: ${_this.totalParticipantDuration}, totalParticipantSessions: ${_this.totalParticipantSessions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallParticipantSessionsResponseCopyWith<$Res> {
-  factory $QueryCallParticipantSessionsResponseCopyWith(
-    QueryCallParticipantSessionsResponse value,
-    $Res Function(QueryCallParticipantSessionsResponse) _then,
-  ) = _$QueryCallParticipantSessionsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String callId,
-    String callSessionId,
-    String callType,
-    int duration,
-    String? next,
-    List<ParticipantSessionDetails> participantsSessions,
-    String? prev,
-    CallSessionResponse? session,
-    int totalParticipantDuration,
-    int totalParticipantSessions,
-  });
-}
-
-/// @nodoc
-class _$QueryCallParticipantSessionsResponseCopyWithImpl<$Res>
-    implements $QueryCallParticipantSessionsResponseCopyWith<$Res> {
-  _$QueryCallParticipantSessionsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryCallParticipantSessionsResponse _self;
-  final $Res Function(QueryCallParticipantSessionsResponse) _then;
-
-  /// Create a copy of QueryCallParticipantSessionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callId = null,
-    Object? callSessionId = null,
-    Object? callType = null,
-    Object? duration = null,
-    Object? next = freezed,
-    Object? participantsSessions = null,
-    Object? prev = freezed,
-    Object? session = freezed,
-    Object? totalParticipantDuration = null,
-    Object? totalParticipantSessions = null,
-  }) {
-    return _then(
-      QueryCallParticipantSessionsResponse(
-        callId: null == callId
-            ? _self.callId
-            : callId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callSessionId: null == callSessionId
-            ? _self.callSessionId
-            : callSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as int,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        participantsSessions: null == participantsSessions
-            ? _self.participantsSessions
-            : participantsSessions // ignore: cast_nullable_to_non_nullable
-                  as List<ParticipantSessionDetails>,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        session: freezed == session
-            ? _self.session
-            : session // ignore: cast_nullable_to_non_nullable
-                  as CallSessionResponse?,
-        totalParticipantDuration: null == totalParticipantDuration
-            ? _self.totalParticipantDuration
-            : totalParticipantDuration // ignore: cast_nullable_to_non_nullable
-                  as int,
-        totalParticipantSessions: null == totalParticipantSessions
-            ? _self.totalParticipantSessions
-            : totalParticipantSessions // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

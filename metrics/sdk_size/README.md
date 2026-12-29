@@ -20,7 +20,9 @@ with `flutter create --empty`, adds the variant's `dependencies.yaml` and
 - iOS: `Runner.app`, built with `--no-codesign`.
 
 Each variant's size is what it adds on top of `baseline`, an empty
-`MaterialApp`. A variant's `main.dart` has to use the SDK the way an app would.
+`MaterialApp`. An add-on package is measured against the SDK it plugs into
+instead, as `_bases` in `measure.dart` lists: `stream_video_hls` shows what it
+adds on top of `stream_video_flutter`. A variant's `main.dart` has to use the SDK the way an app would.
 Otherwise tree shaking removes the Dart code, and only the native libraries are
 counted.
 

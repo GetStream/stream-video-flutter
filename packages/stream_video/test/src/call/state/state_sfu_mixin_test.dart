@@ -2,7 +2,6 @@ import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
-import 'package:stream_video/src/models/call_participant_pin.dart';
 import 'package:stream_video/src/sfu/data/events/sfu_events.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_audio_level.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';

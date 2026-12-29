@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ConcurrencyBuckets {
-  /// Create a copy of ConcurrencyBuckets
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ConcurrencyBucketsCopyWith<ConcurrencyBuckets> get copyWith =>
-      _$ConcurrencyBucketsCopyWithImpl<ConcurrencyBuckets>(
-        this as ConcurrencyBuckets,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ConcurrencyBuckets;
@@ -52,51 +42,5 @@ mixin _$ConcurrencyBuckets {
   String toString() {
     final _this = this as ConcurrencyBuckets;
     return 'ConcurrencyBuckets(bucketMinutes: ${_this.bucketMinutes}, max: ${_this.max}, start: ${_this.start})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ConcurrencyBucketsCopyWith<$Res> {
-  factory $ConcurrencyBucketsCopyWith(
-    ConcurrencyBuckets value,
-    $Res Function(ConcurrencyBuckets) _then,
-  ) = _$ConcurrencyBucketsCopyWithImpl;
-  @useResult
-  $Res call({int bucketMinutes, List<int> max, String start});
-}
-
-/// @nodoc
-class _$ConcurrencyBucketsCopyWithImpl<$Res>
-    implements $ConcurrencyBucketsCopyWith<$Res> {
-  _$ConcurrencyBucketsCopyWithImpl(this._self, this._then);
-
-  final ConcurrencyBuckets _self;
-  final $Res Function(ConcurrencyBuckets) _then;
-
-  /// Create a copy of ConcurrencyBuckets
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bucketMinutes = null,
-    Object? max = null,
-    Object? start = null,
-  }) {
-    return _then(
-      ConcurrencyBuckets(
-        bucketMinutes: null == bucketMinutes
-            ? _self.bucketMinutes
-            : bucketMinutes // ignore: cast_nullable_to_non_nullable
-                  as int,
-        max: null == max
-            ? _self.max
-            : max // ignore: cast_nullable_to_non_nullable
-                  as List<int>,
-        start: null == start
-            ? _self.start
-            : start // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

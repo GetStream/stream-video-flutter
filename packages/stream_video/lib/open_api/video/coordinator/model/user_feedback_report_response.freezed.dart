@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UserFeedbackReportResponse {
-  /// Create a copy of UserFeedbackReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserFeedbackReportResponseCopyWith<UserFeedbackReportResponse>
-  get copyWith =>
-      _$UserFeedbackReportResponseCopyWithImpl<UserFeedbackReportResponse>(
-        this as UserFeedbackReportResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as UserFeedbackReportResponse;
@@ -47,39 +36,5 @@ mixin _$UserFeedbackReportResponse {
   String toString() {
     final _this = this as UserFeedbackReportResponse;
     return 'UserFeedbackReportResponse(daily: ${_this.daily})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserFeedbackReportResponseCopyWith<$Res> {
-  factory $UserFeedbackReportResponseCopyWith(
-    UserFeedbackReportResponse value,
-    $Res Function(UserFeedbackReportResponse) _then,
-  ) = _$UserFeedbackReportResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DailyAggregateUserFeedbackReportResponse> daily});
-}
-
-/// @nodoc
-class _$UserFeedbackReportResponseCopyWithImpl<$Res>
-    implements $UserFeedbackReportResponseCopyWith<$Res> {
-  _$UserFeedbackReportResponseCopyWithImpl(this._self, this._then);
-
-  final UserFeedbackReportResponse _self;
-  final $Res Function(UserFeedbackReportResponse) _then;
-
-  /// Create a copy of UserFeedbackReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? daily = null}) {
-    return _then(
-      UserFeedbackReportResponse(
-        daily: null == daily
-            ? _self.daily
-            : daily // ignore: cast_nullable_to_non_nullable
-                  as List<DailyAggregateUserFeedbackReportResponse>,
-      ),
-    );
   }
 }

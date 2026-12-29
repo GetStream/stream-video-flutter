@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RawRecordingResponse {
-  /// Create a copy of RawRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RawRecordingResponseCopyWith<RawRecordingResponse> get copyWith =>
-      _$RawRecordingResponseCopyWithImpl<RawRecordingResponse>(
-        this as RawRecordingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RawRecordingResponse;
@@ -44,39 +34,5 @@ mixin _$RawRecordingResponse {
   String toString() {
     final _this = this as RawRecordingResponse;
     return 'RawRecordingResponse(status: ${_this.status})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RawRecordingResponseCopyWith<$Res> {
-  factory $RawRecordingResponseCopyWith(
-    RawRecordingResponse value,
-    $Res Function(RawRecordingResponse) _then,
-  ) = _$RawRecordingResponseCopyWithImpl;
-  @useResult
-  $Res call({String status});
-}
-
-/// @nodoc
-class _$RawRecordingResponseCopyWithImpl<$Res>
-    implements $RawRecordingResponseCopyWith<$Res> {
-  _$RawRecordingResponseCopyWithImpl(this._self, this._then);
-
-  final RawRecordingResponse _self;
-  final $Res Function(RawRecordingResponse) _then;
-
-  /// Create a copy of RawRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? status = null}) {
-    return _then(
-      RawRecordingResponse(
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

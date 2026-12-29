@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:stream_chat_flutter/stream_chat_flutter.dart' hide User;
+import 'package:stream_chat_flutter/stream_chat_flutter.dart' hide Result, User;
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
 import '../core/model/environment.dart';
@@ -68,11 +68,17 @@ class UserAuthController extends ChangeNotifier {
   }
 
   /// Logs out the current user.
-  Future<void> logout() async {
-    _currentUser = null;
-
-    if (_authRepo != null) {
-      await _authRepo!.logout();
+  ///
+  /// If that fails, the user stays logged in but is disconnected, and logging
+  /// out again retries. If [force] is true, disconnecting is skipped, which is
+  /// meant for use after a failed logout.
+  Future<Result<None>> logout({bool force = false}) async {
+    final authRepo = _authRepo;
+    if (authRepo != null) {
+      if (!force) {
+        final result = await authRepo.logout();
+        if (result.isFailure) return result;
+      }
       _authRepo = null;
 
       // Unregister the video client.
@@ -84,8 +90,10 @@ class UserAuthController extends ChangeNotifier {
       locator.unregister<UserChatRepository>();
     }
 
+    _currentUser = null;
     await _prefs.clearUserCredentials();
     notifyListeners();
+    return const Result.success(none);
   }
 }
 

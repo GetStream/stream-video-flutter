@@ -36,6 +36,30 @@ void main() {
         ),
       );
 
+  testWidgets('shows the reactions of a StreamCallControlsTheme above it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      TestWrapper(
+        child: StreamCallControlsTheme(
+          data: const StreamCallControlsThemeData(
+            callReactions: [
+              CallReactionData(type: 'heart', emojiCode: ':heart:', icon: '❤️'),
+            ],
+          ),
+          child: SizedBox(
+            width: 400,
+            child: StreamCallReactionPicker(call: MockCall()),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('❤️'), findsOneWidget);
+    // The app-wide reactions are replaced, not added to.
+    expect(find.text('👍'), findsNothing);
+  });
+
   testWidgets('shows no raise-hand button without a :raise-hand: reaction', (
     tester,
   ) async {

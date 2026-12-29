@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallParticipantCountReportResponse {
-  /// Create a copy of CallParticipantCountReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallParticipantCountReportResponseCopyWith<
-    CallParticipantCountReportResponse
-  >
-  get copyWith =>
-      _$CallParticipantCountReportResponseCopyWithImpl<
-        CallParticipantCountReportResponse
-      >(this as CallParticipantCountReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallParticipantCountReportResponse;
@@ -48,39 +36,5 @@ mixin _$CallParticipantCountReportResponse {
   String toString() {
     final _this = this as CallParticipantCountReportResponse;
     return 'CallParticipantCountReportResponse(daily: ${_this.daily})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallParticipantCountReportResponseCopyWith<$Res> {
-  factory $CallParticipantCountReportResponseCopyWith(
-    CallParticipantCountReportResponse value,
-    $Res Function(CallParticipantCountReportResponse) _then,
-  ) = _$CallParticipantCountReportResponseCopyWithImpl;
-  @useResult
-  $Res call({List<DailyAggregateCallParticipantCountReportResponse> daily});
-}
-
-/// @nodoc
-class _$CallParticipantCountReportResponseCopyWithImpl<$Res>
-    implements $CallParticipantCountReportResponseCopyWith<$Res> {
-  _$CallParticipantCountReportResponseCopyWithImpl(this._self, this._then);
-
-  final CallParticipantCountReportResponse _self;
-  final $Res Function(CallParticipantCountReportResponse) _then;
-
-  /// Create a copy of CallParticipantCountReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? daily = null}) {
-    return _then(
-      CallParticipantCountReportResponse(
-        daily: null == daily
-            ? _self.daily
-            : daily // ignore: cast_nullable_to_non_nullable
-                  as List<DailyAggregateCallParticipantCountReportResponse>,
-      ),
-    );
   }
 }

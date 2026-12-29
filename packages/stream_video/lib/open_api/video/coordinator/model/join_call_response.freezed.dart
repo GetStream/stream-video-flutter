@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$JoinCallResponse {
-  /// Create a copy of JoinCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $JoinCallResponseCopyWith<JoinCallResponse> get copyWith =>
-      _$JoinCallResponseCopyWithImpl<JoinCallResponse>(
-        this as JoinCallResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as JoinCallResponse;
@@ -74,91 +64,5 @@ mixin _$JoinCallResponse {
   String toString() {
     final _this = this as JoinCallResponse;
     return 'JoinCallResponse(call: ${_this.call}, created: ${_this.created}, credentials: ${_this.credentials}, duration: ${_this.duration}, members: ${_this.members}, membership: ${_this.membership}, ownCapabilities: ${_this.ownCapabilities}, playback: ${_this.playback}, statsOptions: ${_this.statsOptions})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $JoinCallResponseCopyWith<$Res> {
-  factory $JoinCallResponseCopyWith(
-    JoinCallResponse value,
-    $Res Function(JoinCallResponse) _then,
-  ) = _$JoinCallResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    CallResponse call,
-    bool created,
-    Credentials credentials,
-    String duration,
-    List<MemberResponse> members,
-    MemberResponse? membership,
-    List<OwnCapability> ownCapabilities,
-    PlaybackResponse? playback,
-    StatsOptions statsOptions,
-  });
-}
-
-/// @nodoc
-class _$JoinCallResponseCopyWithImpl<$Res>
-    implements $JoinCallResponseCopyWith<$Res> {
-  _$JoinCallResponseCopyWithImpl(this._self, this._then);
-
-  final JoinCallResponse _self;
-  final $Res Function(JoinCallResponse) _then;
-
-  /// Create a copy of JoinCallResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? call = null,
-    Object? created = null,
-    Object? credentials = null,
-    Object? duration = null,
-    Object? members = null,
-    Object? membership = freezed,
-    Object? ownCapabilities = null,
-    Object? playback = freezed,
-    Object? statsOptions = null,
-  }) {
-    return _then(
-      JoinCallResponse(
-        call: null == call
-            ? _self.call
-            : call // ignore: cast_nullable_to_non_nullable
-                  as CallResponse,
-        created: null == created
-            ? _self.created
-            : created // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        credentials: null == credentials
-            ? _self.credentials
-            : credentials // ignore: cast_nullable_to_non_nullable
-                  as Credentials,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<MemberResponse>,
-        membership: freezed == membership
-            ? _self.membership
-            : membership // ignore: cast_nullable_to_non_nullable
-                  as MemberResponse?,
-        ownCapabilities: null == ownCapabilities
-            ? _self.ownCapabilities
-            : ownCapabilities // ignore: cast_nullable_to_non_nullable
-                  as List<OwnCapability>,
-        playback: freezed == playback
-            ? _self.playback
-            : playback // ignore: cast_nullable_to_non_nullable
-                  as PlaybackResponse?,
-        statsOptions: null == statsOptions
-            ? _self.statsOptions
-            : statsOptions // ignore: cast_nullable_to_non_nullable
-                  as StatsOptions,
-      ),
-    );
   }
 }

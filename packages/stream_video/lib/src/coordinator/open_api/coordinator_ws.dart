@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../globals.dart';

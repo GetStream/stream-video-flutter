@@ -189,11 +189,12 @@ def read_results(name)
 end
 
 # One collapsible table per platform and variant: what the variant adds on top
-# of an empty app, per component, with the change against the base branch.
+# of its base, per component, with the change against the base branch.
 def render_breakdown(breakdown, benchmark, base_branch, skipped, sha)
   lines = [BREAKDOWN_HEADER, '']
   artifacts = ENV['GITHUB_RUN_ID'] ? "the `sdk-size-analysis` artifacts of #{run_link}" : 'the analysis files'
-  lines << 'What each SDK adds to an empty release app, per Dart package and native library. ' \
+  lines << 'What each SDK adds to an empty release app, per Dart package and native library, ' \
+           'and what `stream_video_hls` adds on top of `stream_video_flutter`. ' \
            "Dart sizes are uncompressed symbol sizes. Open #{artifacts} " \
            'in the DevTools App Size tool to drill down further.'
   lines << ''

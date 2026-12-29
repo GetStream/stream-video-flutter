@@ -12,9 +12,6 @@ import io.getstream.video.flutter.stream_video_push_notification.telecom.FakeTel
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomEventSource
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomIntegration
 import io.getstream.video.flutter.stream_video_push_notification.telecom.TelecomPermissions
-import io.mockk.Runs
-import io.mockk.every
-import io.mockk.just
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
@@ -81,13 +78,15 @@ class RingingComponentsTest {
     }
 
     @Test
-    fun `a call registered with Telecom promotes the ringing service again`() {
+    fun `a call registered with Telecom leaves the ringing service alone`() {
         mockkObject(IncomingCallNotificationService.Companion)
-        every { IncomingCallNotificationService.repromoteRingingForeground() } just Runs
         try {
             ring("call-1")
 
-            verify(exactly = 1) { IncomingCallNotificationService.repromoteRingingForeground() }
+            // Every promotion of the ringing service posts its notification again, and a post
+            // while the heads-up slides in makes it blink: the ring starts the service once, and
+            // Telecom holding the call adds nothing to it.
+            verify(exactly = 1) { IncomingCallNotificationService.startRinging(any(), any()) }
         } finally {
             unmockkObject(IncomingCallNotificationService.Companion)
         }

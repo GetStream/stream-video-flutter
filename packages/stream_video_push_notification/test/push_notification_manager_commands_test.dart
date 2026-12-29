@@ -15,10 +15,10 @@ class _AppManager extends PushNotificationManager {
   Stream<RingingEvent> get onCallEvent => const Stream.empty();
 
   @override
-  void registerDevice() {}
+  Future<Result<None>> registerDevice() async => const Result.success(none);
 
   @override
-  Future<void> unregisterDevice() async {}
+  Future<Result<None>> unregisterDevice() async => const Result.success(none);
 
   @override
   Future<void> showIncomingCall({

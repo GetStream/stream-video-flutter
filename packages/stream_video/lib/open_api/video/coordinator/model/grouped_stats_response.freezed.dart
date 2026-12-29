@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GroupedStatsResponse {
-  /// Create a copy of GroupedStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GroupedStatsResponseCopyWith<GroupedStatsResponse> get copyWith =>
-      _$GroupedStatsResponseCopyWithImpl<GroupedStatsResponse>(
-        this as GroupedStatsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as GroupedStatsResponse;
@@ -45,43 +35,5 @@ mixin _$GroupedStatsResponse {
   String toString() {
     final _this = this as GroupedStatsResponse;
     return 'GroupedStatsResponse(name: ${_this.name}, unique: ${_this.unique})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GroupedStatsResponseCopyWith<$Res> {
-  factory $GroupedStatsResponseCopyWith(
-    GroupedStatsResponse value,
-    $Res Function(GroupedStatsResponse) _then,
-  ) = _$GroupedStatsResponseCopyWithImpl;
-  @useResult
-  $Res call({String name, int unique});
-}
-
-/// @nodoc
-class _$GroupedStatsResponseCopyWithImpl<$Res>
-    implements $GroupedStatsResponseCopyWith<$Res> {
-  _$GroupedStatsResponseCopyWithImpl(this._self, this._then);
-
-  final GroupedStatsResponse _self;
-  final $Res Function(GroupedStatsResponse) _then;
-
-  /// Create a copy of GroupedStatsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? name = null, Object? unique = null}) {
-    return _then(
-      GroupedStatsResponse(
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        unique: null == unique
-            ? _self.unique
-            : unique // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DeleteRecordingResponse {
-  /// Create a copy of DeleteRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteRecordingResponseCopyWith<DeleteRecordingResponse> get copyWith =>
-      _$DeleteRecordingResponseCopyWithImpl<DeleteRecordingResponse>(
-        this as DeleteRecordingResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as DeleteRecordingResponse;
@@ -44,39 +34,5 @@ mixin _$DeleteRecordingResponse {
   String toString() {
     final _this = this as DeleteRecordingResponse;
     return 'DeleteRecordingResponse(duration: ${_this.duration})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteRecordingResponseCopyWith<$Res> {
-  factory $DeleteRecordingResponseCopyWith(
-    DeleteRecordingResponse value,
-    $Res Function(DeleteRecordingResponse) _then,
-  ) = _$DeleteRecordingResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$DeleteRecordingResponseCopyWithImpl<$Res>
-    implements $DeleteRecordingResponseCopyWith<$Res> {
-  _$DeleteRecordingResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteRecordingResponse _self;
-  final $Res Function(DeleteRecordingResponse) _then;
-
-  /// Create a copy of DeleteRecordingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      DeleteRecordingResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

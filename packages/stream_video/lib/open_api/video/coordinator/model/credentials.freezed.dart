@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Credentials {
-  /// Create a copy of Credentials
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CredentialsCopyWith<Credentials> get copyWith =>
-      _$CredentialsCopyWithImpl<Credentials>(this as Credentials, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Credentials;
@@ -52,54 +45,5 @@ mixin _$Credentials {
   String toString() {
     final _this = this as Credentials;
     return 'Credentials(iceServers: ${_this.iceServers}, server: ${_this.server}, token: ${_this.token})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CredentialsCopyWith<$Res> {
-  factory $CredentialsCopyWith(
-    Credentials value,
-    $Res Function(Credentials) _then,
-  ) = _$CredentialsCopyWithImpl;
-  @useResult
-  $Res call({
-    List<ICEServerResponse> iceServers,
-    SFUResponse server,
-    String token,
-  });
-}
-
-/// @nodoc
-class _$CredentialsCopyWithImpl<$Res> implements $CredentialsCopyWith<$Res> {
-  _$CredentialsCopyWithImpl(this._self, this._then);
-
-  final Credentials _self;
-  final $Res Function(Credentials) _then;
-
-  /// Create a copy of Credentials
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? iceServers = null,
-    Object? server = null,
-    Object? token = null,
-  }) {
-    return _then(
-      Credentials(
-        iceServers: null == iceServers
-            ? _self.iceServers
-            : iceServers // ignore: cast_nullable_to_non_nullable
-                  as List<ICEServerResponse>,
-        server: null == server
-            ? _self.server
-            : server // ignore: cast_nullable_to_non_nullable
-                  as SFUResponse,
-        token: null == token
-            ? _self.token
-            : token // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

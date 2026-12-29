@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantCountOverTimeResponse {
-  /// Create a copy of ParticipantCountOverTimeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ParticipantCountOverTimeResponseCopyWith<ParticipantCountOverTimeResponse>
-  get copyWith =>
-      _$ParticipantCountOverTimeResponseCopyWithImpl<
-        ParticipantCountOverTimeResponse
-      >(this as ParticipantCountOverTimeResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as ParticipantCountOverTimeResponse;
@@ -49,39 +39,5 @@ mixin _$ParticipantCountOverTimeResponse {
   String toString() {
     final _this = this as ParticipantCountOverTimeResponse;
     return 'ParticipantCountOverTimeResponse(byMinute: ${_this.byMinute})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ParticipantCountOverTimeResponseCopyWith<$Res> {
-  factory $ParticipantCountOverTimeResponseCopyWith(
-    ParticipantCountOverTimeResponse value,
-    $Res Function(ParticipantCountOverTimeResponse) _then,
-  ) = _$ParticipantCountOverTimeResponseCopyWithImpl;
-  @useResult
-  $Res call({List<ParticipantCountByMinuteResponse>? byMinute});
-}
-
-/// @nodoc
-class _$ParticipantCountOverTimeResponseCopyWithImpl<$Res>
-    implements $ParticipantCountOverTimeResponseCopyWith<$Res> {
-  _$ParticipantCountOverTimeResponseCopyWithImpl(this._self, this._then);
-
-  final ParticipantCountOverTimeResponse _self;
-  final $Res Function(ParticipantCountOverTimeResponse) _then;
-
-  /// Create a copy of ParticipantCountOverTimeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? byMinute = freezed}) {
-    return _then(
-      ParticipantCountOverTimeResponse(
-        byMinute: freezed == byMinute
-            ? _self.byMinute
-            : byMinute // ignore: cast_nullable_to_non_nullable
-                  as List<ParticipantCountByMinuteResponse>?,
-      ),
-    );
   }
 }

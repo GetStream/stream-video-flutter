@@ -157,7 +157,7 @@ class DefaultStreamFloatingParticipantTile extends StatelessWidget {
         // Elevation rather than a painted shadow, so the self-view lifts off
         // the call the same way every other raised Stream surface does.
         elevation: style?.elevation ?? defaults.elevation,
-        shadowColor: style?.shadowColor,
+        shadowColor: style?.shadowColor ?? defaults.shadowColor,
         color: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: borderRadius),
         // Clips whatever is inside to the same corners, so a replaced tile

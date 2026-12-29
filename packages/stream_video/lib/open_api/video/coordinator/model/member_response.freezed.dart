@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MemberResponse {
-  /// Create a copy of MemberResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MemberResponseCopyWith<MemberResponse> get copyWith =>
-      _$MemberResponseCopyWithImpl<MemberResponse>(
-        this as MemberResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as MemberResponse;
@@ -62,79 +52,5 @@ mixin _$MemberResponse {
   String toString() {
     final _this = this as MemberResponse;
     return 'MemberResponse(createdAt: ${_this.createdAt}, custom: ${_this.custom}, deletedAt: ${_this.deletedAt}, role: ${_this.role}, updatedAt: ${_this.updatedAt}, user: ${_this.user}, userId: ${_this.userId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MemberResponseCopyWith<$Res> {
-  factory $MemberResponseCopyWith(
-    MemberResponse value,
-    $Res Function(MemberResponse) _then,
-  ) = _$MemberResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime createdAt,
-    Map<String, Object?> custom,
-    DateTime? deletedAt,
-    String? role,
-    DateTime updatedAt,
-    UserResponse user,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$MemberResponseCopyWithImpl<$Res>
-    implements $MemberResponseCopyWith<$Res> {
-  _$MemberResponseCopyWithImpl(this._self, this._then);
-
-  final MemberResponse _self;
-  final $Res Function(MemberResponse) _then;
-
-  /// Create a copy of MemberResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? custom = null,
-    Object? deletedAt = freezed,
-    Object? role = freezed,
-    Object? updatedAt = null,
-    Object? user = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      MemberResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        deletedAt: freezed == deletedAt
-            ? _self.deletedAt
-            : deletedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        role: freezed == role
-            ? _self.role
-            : role // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

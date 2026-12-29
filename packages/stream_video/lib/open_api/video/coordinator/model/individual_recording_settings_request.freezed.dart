@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$IndividualRecordingSettingsRequest {
-  /// Create a copy of IndividualRecordingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IndividualRecordingSettingsRequestCopyWith<
-    IndividualRecordingSettingsRequest
-  >
-  get copyWith =>
-      _$IndividualRecordingSettingsRequestCopyWithImpl<
-        IndividualRecordingSettingsRequest
-      >(this as IndividualRecordingSettingsRequest, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as IndividualRecordingSettingsRequest;
@@ -53,46 +41,5 @@ mixin _$IndividualRecordingSettingsRequest {
   String toString() {
     final _this = this as IndividualRecordingSettingsRequest;
     return 'IndividualRecordingSettingsRequest(mode: ${_this.mode}, outputTypes: ${_this.outputTypes})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IndividualRecordingSettingsRequestCopyWith<$Res> {
-  factory $IndividualRecordingSettingsRequestCopyWith(
-    IndividualRecordingSettingsRequest value,
-    $Res Function(IndividualRecordingSettingsRequest) _then,
-  ) = _$IndividualRecordingSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    FeatureActivationMode mode,
-    List<IndividualRecordingSettingsRequestOutputTypes>? outputTypes,
-  });
-}
-
-/// @nodoc
-class _$IndividualRecordingSettingsRequestCopyWithImpl<$Res>
-    implements $IndividualRecordingSettingsRequestCopyWith<$Res> {
-  _$IndividualRecordingSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final IndividualRecordingSettingsRequest _self;
-  final $Res Function(IndividualRecordingSettingsRequest) _then;
-
-  /// Create a copy of IndividualRecordingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? mode = null, Object? outputTypes = freezed}) {
-    return _then(
-      IndividualRecordingSettingsRequest(
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-        outputTypes: freezed == outputTypes
-            ? _self.outputTypes
-            : outputTypes // ignore: cast_nullable_to_non_nullable
-                  as List<IndividualRecordingSettingsRequestOutputTypes>?,
-      ),
-    );
   }
 }

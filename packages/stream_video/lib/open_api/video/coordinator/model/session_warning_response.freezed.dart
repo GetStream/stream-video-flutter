@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SessionWarningResponse {
-  /// Create a copy of SessionWarningResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SessionWarningResponseCopyWith<SessionWarningResponse> get copyWith =>
-      _$SessionWarningResponseCopyWithImpl<SessionWarningResponse>(
-        this as SessionWarningResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SessionWarningResponse;
@@ -46,51 +36,5 @@ mixin _$SessionWarningResponse {
   String toString() {
     final _this = this as SessionWarningResponse;
     return 'SessionWarningResponse(code: ${_this.code}, time: ${_this.time}, warning: ${_this.warning})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SessionWarningResponseCopyWith<$Res> {
-  factory $SessionWarningResponseCopyWith(
-    SessionWarningResponse value,
-    $Res Function(SessionWarningResponse) _then,
-  ) = _$SessionWarningResponseCopyWithImpl;
-  @useResult
-  $Res call({String code, DateTime? time, String warning});
-}
-
-/// @nodoc
-class _$SessionWarningResponseCopyWithImpl<$Res>
-    implements $SessionWarningResponseCopyWith<$Res> {
-  _$SessionWarningResponseCopyWithImpl(this._self, this._then);
-
-  final SessionWarningResponse _self;
-  final $Res Function(SessionWarningResponse) _then;
-
-  /// Create a copy of SessionWarningResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? code = null,
-    Object? time = freezed,
-    Object? warning = null,
-  }) {
-    return _then(
-      SessionWarningResponse(
-        code: null == code
-            ? _self.code
-            : code // ignore: cast_nullable_to_non_nullable
-                  as String,
-        time: freezed == time
-            ? _self.time
-            : time // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        warning: null == warning
-            ? _self.warning
-            : warning // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$StartRecordingRequest {
-  /// Create a copy of StartRecordingRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $StartRecordingRequestCopyWith<StartRecordingRequest> get copyWith =>
-      _$StartRecordingRequestCopyWithImpl<StartRecordingRequest>(
-        this as StartRecordingRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as StartRecordingRequest;
@@ -48,39 +38,5 @@ mixin _$StartRecordingRequest {
   String toString() {
     final _this = this as StartRecordingRequest;
     return 'StartRecordingRequest(recordingExternalStorage: ${_this.recordingExternalStorage})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $StartRecordingRequestCopyWith<$Res> {
-  factory $StartRecordingRequestCopyWith(
-    StartRecordingRequest value,
-    $Res Function(StartRecordingRequest) _then,
-  ) = _$StartRecordingRequestCopyWithImpl;
-  @useResult
-  $Res call({String? recordingExternalStorage});
-}
-
-/// @nodoc
-class _$StartRecordingRequestCopyWithImpl<$Res>
-    implements $StartRecordingRequestCopyWith<$Res> {
-  _$StartRecordingRequestCopyWithImpl(this._self, this._then);
-
-  final StartRecordingRequest _self;
-  final $Res Function(StartRecordingRequest) _then;
-
-  /// Create a copy of StartRecordingRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? recordingExternalStorage = freezed}) {
-    return _then(
-      StartRecordingRequest(
-        recordingExternalStorage: freezed == recordingExternalStorage
-            ? _self.recordingExternalStorage
-            : recordingExternalStorage // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

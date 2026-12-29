@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$TranscriptionSettingsRequest {
-  /// Create a copy of TranscriptionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TranscriptionSettingsRequestCopyWith<TranscriptionSettingsRequest>
-  get copyWith =>
-      _$TranscriptionSettingsRequestCopyWithImpl<TranscriptionSettingsRequest>(
-        this as TranscriptionSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as TranscriptionSettingsRequest;
@@ -59,67 +48,5 @@ mixin _$TranscriptionSettingsRequest {
   String toString() {
     final _this = this as TranscriptionSettingsRequest;
     return 'TranscriptionSettingsRequest(closedCaptionMode: ${_this.closedCaptionMode}, language: ${_this.language}, mode: ${_this.mode}, speechSegmentConfig: ${_this.speechSegmentConfig}, translation: ${_this.translation})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TranscriptionSettingsRequestCopyWith<$Res> {
-  factory $TranscriptionSettingsRequestCopyWith(
-    TranscriptionSettingsRequest value,
-    $Res Function(TranscriptionSettingsRequest) _then,
-  ) = _$TranscriptionSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    FeatureActivationMode? closedCaptionMode,
-    TranscriptionLanguage? language,
-    FeatureActivationMode? mode,
-    SpeechSegmentConfig? speechSegmentConfig,
-    TranslationSettings? translation,
-  });
-}
-
-/// @nodoc
-class _$TranscriptionSettingsRequestCopyWithImpl<$Res>
-    implements $TranscriptionSettingsRequestCopyWith<$Res> {
-  _$TranscriptionSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final TranscriptionSettingsRequest _self;
-  final $Res Function(TranscriptionSettingsRequest) _then;
-
-  /// Create a copy of TranscriptionSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? closedCaptionMode = freezed,
-    Object? language = freezed,
-    Object? mode = freezed,
-    Object? speechSegmentConfig = freezed,
-    Object? translation = freezed,
-  }) {
-    return _then(
-      TranscriptionSettingsRequest(
-        closedCaptionMode: freezed == closedCaptionMode
-            ? _self.closedCaptionMode
-            : closedCaptionMode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode?,
-        language: freezed == language
-            ? _self.language
-            : language // ignore: cast_nullable_to_non_nullable
-                  as TranscriptionLanguage?,
-        mode: freezed == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode?,
-        speechSegmentConfig: freezed == speechSegmentConfig
-            ? _self.speechSegmentConfig
-            : speechSegmentConfig // ignore: cast_nullable_to_non_nullable
-                  as SpeechSegmentConfig?,
-        translation: freezed == translation
-            ? _self.translation
-            : translation // ignore: cast_nullable_to_non_nullable
-                  as TranslationSettings?,
-      ),
-    );
   }
 }

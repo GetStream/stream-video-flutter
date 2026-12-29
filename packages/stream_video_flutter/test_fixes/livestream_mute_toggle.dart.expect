@@ -1,0 +1,10 @@
+import 'package:flutter/widgets.dart';
+import 'package:stream_video_flutter/stream_video_flutter.dart';
+
+void migrate(Call call) {
+  StreamLivestreamMuteButton(
+    call: call,
+    unmutedIconTheme: const IconThemeData(),
+    mutedIconTheme: const IconThemeData(),
+  );
+}

@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 /// It also tells where on screen a track is drawn, from the renderers that
 /// reported with their [BuildContext]. Changing a size schedules a frame,
 /// since the sizes are read after each frame.
-class RenderedVideoSizes {
+final class RenderedVideoSizes {
   RenderedVideoSizes._();
 
   /// The registry shared by every renderer.
@@ -86,7 +86,8 @@ class RenderedVideoSizes {
     if (sizeOf(trackId) != previous) _scheduleFrame();
   }
 
-  /// Clears every recorded size. For tests.
+  /// Clears every recorded size.
+  @visibleForTesting
   void debugReset() => _sizes.clear();
 
   void _scheduleFrame() => SchedulerBinding.instance.ensureVisualUpdate();

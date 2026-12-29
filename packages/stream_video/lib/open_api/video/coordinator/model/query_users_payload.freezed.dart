@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryUsersPayload {
-  /// Create a copy of QueryUsersPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryUsersPayloadCopyWith<QueryUsersPayload> get copyWith =>
-      _$QueryUsersPayloadCopyWithImpl<QueryUsersPayload>(
-        this as QueryUsersPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryUsersPayload;
@@ -77,97 +67,5 @@ mixin _$QueryUsersPayload {
   String toString() {
     final _this = this as QueryUsersPayload;
     return 'QueryUsersPayload(filterConditions: ${_this.filterConditions}, idGt: ${_this.idGt}, idGte: ${_this.idGte}, idLt: ${_this.idLt}, idLte: ${_this.idLte}, includeDeactivatedUsers: ${_this.includeDeactivatedUsers}, limit: ${_this.limit}, offset: ${_this.offset}, presence: ${_this.presence}, sort: ${_this.sort})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryUsersPayloadCopyWith<$Res> {
-  factory $QueryUsersPayloadCopyWith(
-    QueryUsersPayload value,
-    $Res Function(QueryUsersPayload) _then,
-  ) = _$QueryUsersPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?> filterConditions,
-    String? idGt,
-    String? idGte,
-    String? idLt,
-    String? idLte,
-    bool? includeDeactivatedUsers,
-    int? limit,
-    int? offset,
-    bool? presence,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryUsersPayloadCopyWithImpl<$Res>
-    implements $QueryUsersPayloadCopyWith<$Res> {
-  _$QueryUsersPayloadCopyWithImpl(this._self, this._then);
-
-  final QueryUsersPayload _self;
-  final $Res Function(QueryUsersPayload) _then;
-
-  /// Create a copy of QueryUsersPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = null,
-    Object? idGt = freezed,
-    Object? idGte = freezed,
-    Object? idLt = freezed,
-    Object? idLte = freezed,
-    Object? includeDeactivatedUsers = freezed,
-    Object? limit = freezed,
-    Object? offset = freezed,
-    Object? presence = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryUsersPayload(
-        filterConditions: null == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        idGt: freezed == idGt
-            ? _self.idGt
-            : idGt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        idGte: freezed == idGte
-            ? _self.idGte
-            : idGte // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        idLt: freezed == idLt
-            ? _self.idLt
-            : idLt // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        idLte: freezed == idLte
-            ? _self.idLte
-            : idLte // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        includeDeactivatedUsers: freezed == includeDeactivatedUsers
-            ? _self.includeDeactivatedUsers
-            : includeDeactivatedUsers // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        offset: freezed == offset
-            ? _self.offset
-            : offset // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        presence: freezed == presence
-            ? _self.presence
-            : presence // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

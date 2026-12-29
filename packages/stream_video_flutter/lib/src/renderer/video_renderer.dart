@@ -173,7 +173,6 @@ enum VideoFit {
 /// of [viewSize].
 ///
 /// [VideoFit.cover] and [VideoFit.contain] are returned as they are.
-@visibleForTesting
 VideoFit resolveVideoFit(
   VideoFit videoFit, {
   required double videoAspectRatio,

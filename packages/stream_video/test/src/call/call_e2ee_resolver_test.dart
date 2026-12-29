@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/stream_video.dart';
 
 import 'fixtures/call_test_helpers.dart';
@@ -180,6 +181,8 @@ void main() {
             named: 'hintHighScaleLivestreamPublisher',
           ),
           e2ee: false,
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).called(1);
     });

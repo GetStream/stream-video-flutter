@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SendCallDataRequest {
-  /// Create a copy of SendCallDataRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SendCallDataRequestCopyWith<SendCallDataRequest> get copyWith =>
-      _$SendCallDataRequestCopyWithImpl<SendCallDataRequest>(
-        this as SendCallDataRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SendCallDataRequest;
@@ -54,61 +44,5 @@ mixin _$SendCallDataRequest {
   String toString() {
     final _this = this as SendCallDataRequest;
     return 'SendCallDataRequest(data: ${_this.data}, seq: ${_this.seq}, topic: ${_this.topic}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SendCallDataRequestCopyWith<$Res> {
-  factory $SendCallDataRequestCopyWith(
-    SendCallDataRequest value,
-    $Res Function(SendCallDataRequest) _then,
-  ) = _$SendCallDataRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? data,
-    int seq,
-    String topic,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$SendCallDataRequestCopyWithImpl<$Res>
-    implements $SendCallDataRequestCopyWith<$Res> {
-  _$SendCallDataRequestCopyWithImpl(this._self, this._then);
-
-  final SendCallDataRequest _self;
-  final $Res Function(SendCallDataRequest) _then;
-
-  /// Create a copy of SendCallDataRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? seq = null,
-    Object? topic = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      SendCallDataRequest(
-        data: freezed == data
-            ? _self.data
-            : data // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        seq: null == seq
-            ? _self.seq
-            : seq // ignore: cast_nullable_to_non_nullable
-                  as int,
-        topic: null == topic
-            ? _self.topic
-            : topic // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

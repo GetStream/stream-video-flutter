@@ -543,6 +543,54 @@ void main() {
       verify(() => harness.session.leave(reason: 'meeting over')).called(1);
     });
 
+    test('says this user ended it, by the time it disconnects', () async {
+      final call = harness.buildCall();
+      await call.join();
+      final states = <CallState>[];
+      final subscription = call.state.listen(states.add);
+      addTearDown(subscription.cancel);
+
+      await call.end();
+      await pumpEventQueue();
+
+      final state = states.firstWhere((s) => s.status.isDisconnected);
+      expect(state.endedBy?.id, SampleCallData.defaultUserInfo.id);
+    });
+
+    test('says this user ended it when the SFU event comes first', () async {
+      final call = harness.buildCall();
+      await call.join();
+      when(() => harness.permissionsManager.endCall()).thenAnswer((_) async {
+        await harness.emitSfu(
+          harness.session,
+          const SfuCallEndedEvent(callEndedReason: SfuCallEndedReason.ended),
+        );
+        return const Result.success(none);
+      });
+
+      await call.end();
+      await pumpEventQueue();
+
+      expect(
+        call.state.value.endedBy?.id,
+        SampleCallData.defaultUserInfo.id,
+      );
+    });
+
+    test('that fails does not say this user ended it', () async {
+      when(() => harness.permissionsManager.endCall()).thenAnswer(
+        (_) async => const Result.failure(
+          StreamVideoException(message: 'end refused'),
+        ),
+      );
+      final call = harness.buildCall();
+      await call.join();
+
+      await call.end();
+
+      expect(call.state.value.endedBy, isNull);
+    });
+
     test('without an initiator reports unknown, not a backend end', () async {
       final call = harness.buildCall();
       await call.join();
@@ -698,6 +746,28 @@ void main() {
           const DisconnectReason.left(initiator: LeaveInitiator.user),
         ),
       ]);
+      expect(
+        call.state.value.endedBy?.id,
+        SampleCallData.defaultUserInfo.id,
+      );
+    });
+
+    test('keeps its reason when a listener leaves on seeing the end', () async {
+      final call = harness.buildCall();
+      await call.join();
+      final subscription = call
+          .partialState((state) => state.endedBy)
+          .where((endedBy) => endedBy != null)
+          .listen((_) => unawaited(call.leave()));
+      addTearDown(subscription.cancel);
+
+      await call.end(initiator: LeaveInitiator.user);
+      await pumpEventQueue();
+
+      expect(
+        (call.state.value.status as CallStatusDisconnected).reason,
+        const DisconnectReason.ended(initiator: LeaveInitiator.user),
+      );
     });
 
     test(

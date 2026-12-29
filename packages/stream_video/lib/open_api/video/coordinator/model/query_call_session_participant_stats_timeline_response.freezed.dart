@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallSessionParticipantStatsTimelineResponse {
-  /// Create a copy of QueryCallSessionParticipantStatsTimelineResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallSessionParticipantStatsTimelineResponseCopyWith<
-    QueryCallSessionParticipantStatsTimelineResponse
-  >
-  get copyWith =>
-      _$QueryCallSessionParticipantStatsTimelineResponseCopyWithImpl<
-        QueryCallSessionParticipantStatsTimelineResponse
-      >(this as QueryCallSessionParticipantStatsTimelineResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallSessionParticipantStatsTimelineResponse;
@@ -66,84 +54,5 @@ mixin _$QueryCallSessionParticipantStatsTimelineResponse {
   String toString() {
     final _this = this as QueryCallSessionParticipantStatsTimelineResponse;
     return 'QueryCallSessionParticipantStatsTimelineResponse(callId: ${_this.callId}, callSessionId: ${_this.callSessionId}, callType: ${_this.callType}, duration: ${_this.duration}, events: ${_this.events}, userId: ${_this.userId}, userSessionId: ${_this.userSessionId})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallSessionParticipantStatsTimelineResponseCopyWith<
-  $Res
-> {
-  factory $QueryCallSessionParticipantStatsTimelineResponseCopyWith(
-    QueryCallSessionParticipantStatsTimelineResponse value,
-    $Res Function(QueryCallSessionParticipantStatsTimelineResponse) _then,
-  ) = _$QueryCallSessionParticipantStatsTimelineResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String callId,
-    String callSessionId,
-    String callType,
-    String duration,
-    List<CallParticipantTimeline> events,
-    String userId,
-    String userSessionId,
-  });
-}
-
-/// @nodoc
-class _$QueryCallSessionParticipantStatsTimelineResponseCopyWithImpl<$Res>
-    implements $QueryCallSessionParticipantStatsTimelineResponseCopyWith<$Res> {
-  _$QueryCallSessionParticipantStatsTimelineResponseCopyWithImpl(
-    this._self,
-    this._then,
-  );
-
-  final QueryCallSessionParticipantStatsTimelineResponse _self;
-  final $Res Function(QueryCallSessionParticipantStatsTimelineResponse) _then;
-
-  /// Create a copy of QueryCallSessionParticipantStatsTimelineResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? callId = null,
-    Object? callSessionId = null,
-    Object? callType = null,
-    Object? duration = null,
-    Object? events = null,
-    Object? userId = null,
-    Object? userSessionId = null,
-  }) {
-    return _then(
-      QueryCallSessionParticipantStatsTimelineResponse(
-        callId: null == callId
-            ? _self.callId
-            : callId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callSessionId: null == callSessionId
-            ? _self.callSessionId
-            : callSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        callType: null == callType
-            ? _self.callType
-            : callType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        events: null == events
-            ? _self.events
-            : events // ignore: cast_nullable_to_non_nullable
-                  as List<CallParticipantTimeline>,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userSessionId: null == userSessionId
-            ? _self.userSessionId
-            : userSessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

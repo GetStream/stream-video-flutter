@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$VideoReactionResponse {
-  /// Create a copy of VideoReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoReactionResponseCopyWith<VideoReactionResponse> get copyWith =>
-      _$VideoReactionResponseCopyWithImpl<VideoReactionResponse>(
-        this as VideoReactionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as VideoReactionResponse;
@@ -53,61 +43,5 @@ mixin _$VideoReactionResponse {
   String toString() {
     final _this = this as VideoReactionResponse;
     return 'VideoReactionResponse(custom: ${_this.custom}, emojiCode: ${_this.emojiCode}, type: ${_this.type}, user: ${_this.user})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoReactionResponseCopyWith<$Res> {
-  factory $VideoReactionResponseCopyWith(
-    VideoReactionResponse value,
-    $Res Function(VideoReactionResponse) _then,
-  ) = _$VideoReactionResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? custom,
-    String? emojiCode,
-    String type,
-    UserResponse user,
-  });
-}
-
-/// @nodoc
-class _$VideoReactionResponseCopyWithImpl<$Res>
-    implements $VideoReactionResponseCopyWith<$Res> {
-  _$VideoReactionResponseCopyWithImpl(this._self, this._then);
-
-  final VideoReactionResponse _self;
-  final $Res Function(VideoReactionResponse) _then;
-
-  /// Create a copy of VideoReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? emojiCode = freezed,
-    Object? type = null,
-    Object? user = null,
-  }) {
-    return _then(
-      VideoReactionResponse(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        emojiCode: freezed == emojiCode
-            ? _self.emojiCode
-            : emojiCode // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

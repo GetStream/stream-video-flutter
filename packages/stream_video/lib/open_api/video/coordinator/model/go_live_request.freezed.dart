@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GoLiveRequest {
-  /// Create a copy of GoLiveRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GoLiveRequestCopyWith<GoLiveRequest> get copyWith =>
-      _$GoLiveRequestCopyWithImpl<GoLiveRequest>(
-        this as GoLiveRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as GoLiveRequest;
@@ -86,91 +76,5 @@ mixin _$GoLiveRequest {
   String toString() {
     final _this = this as GoLiveRequest;
     return 'GoLiveRequest(recordingStorageName: ${_this.recordingStorageName}, startClosedCaption: ${_this.startClosedCaption}, startCompositeRecording: ${_this.startCompositeRecording}, startHls: ${_this.startHls}, startIndividualRecording: ${_this.startIndividualRecording}, startRawRecording: ${_this.startRawRecording}, startRecording: ${_this.startRecording}, startTranscription: ${_this.startTranscription}, transcriptionStorageName: ${_this.transcriptionStorageName})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GoLiveRequestCopyWith<$Res> {
-  factory $GoLiveRequestCopyWith(
-    GoLiveRequest value,
-    $Res Function(GoLiveRequest) _then,
-  ) = _$GoLiveRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String? recordingStorageName,
-    bool? startClosedCaption,
-    bool? startCompositeRecording,
-    bool? startHls,
-    bool? startIndividualRecording,
-    bool? startRawRecording,
-    bool? startRecording,
-    bool? startTranscription,
-    String? transcriptionStorageName,
-  });
-}
-
-/// @nodoc
-class _$GoLiveRequestCopyWithImpl<$Res>
-    implements $GoLiveRequestCopyWith<$Res> {
-  _$GoLiveRequestCopyWithImpl(this._self, this._then);
-
-  final GoLiveRequest _self;
-  final $Res Function(GoLiveRequest) _then;
-
-  /// Create a copy of GoLiveRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? recordingStorageName = freezed,
-    Object? startClosedCaption = freezed,
-    Object? startCompositeRecording = freezed,
-    Object? startHls = freezed,
-    Object? startIndividualRecording = freezed,
-    Object? startRawRecording = freezed,
-    Object? startRecording = freezed,
-    Object? startTranscription = freezed,
-    Object? transcriptionStorageName = freezed,
-  }) {
-    return _then(
-      GoLiveRequest(
-        recordingStorageName: freezed == recordingStorageName
-            ? _self.recordingStorageName
-            : recordingStorageName // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        startClosedCaption: freezed == startClosedCaption
-            ? _self.startClosedCaption
-            : startClosedCaption // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startCompositeRecording: freezed == startCompositeRecording
-            ? _self.startCompositeRecording
-            : startCompositeRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startHls: freezed == startHls
-            ? _self.startHls
-            : startHls // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startIndividualRecording: freezed == startIndividualRecording
-            ? _self.startIndividualRecording
-            : startIndividualRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startRawRecording: freezed == startRawRecording
-            ? _self.startRawRecording
-            : startRawRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startRecording: freezed == startRecording
-            ? _self.startRecording
-            : startRecording // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        startTranscription: freezed == startTranscription
-            ? _self.startTranscription
-            : startTranscription // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        transcriptionStorageName: freezed == transcriptionStorageName
-            ? _self.transcriptionStorageName
-            : transcriptionStorageName // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

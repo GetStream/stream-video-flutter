@@ -62,6 +62,14 @@ class CallWithoutMediaException extends StreamVideoException {
       );
 }
 
+/// Returned by `Call.join` when the coordinator granted a playback this
+/// join cannot use: one it did not ask for, of an unknown type, or an HLS
+/// playlist that is not on https. The join is not retried.
+class UnsupportedPlaybackException extends StreamVideoException {
+  /// Creates an [UnsupportedPlaybackException].
+  const UnsupportedPlaybackException(String message) : super(message: message);
+}
+
 /// A failure that carries what caused it.
 class StreamVideoExceptionWithCause extends StreamVideoException {
   /// Creates a [StreamVideoExceptionWithCause].

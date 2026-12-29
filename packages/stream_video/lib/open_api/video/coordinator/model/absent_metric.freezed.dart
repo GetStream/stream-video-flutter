@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AbsentMetric {
-  /// Create a copy of AbsentMetric
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AbsentMetricCopyWith<AbsentMetric> get copyWith =>
-      _$AbsentMetricCopyWithImpl<AbsentMetric>(
-        this as AbsentMetric,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as AbsentMetric;
@@ -46,42 +36,5 @@ mixin _$AbsentMetric {
   String toString() {
     final _this = this as AbsentMetric;
     return 'AbsentMetric(metric: ${_this.metric}, reason: ${_this.reason})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AbsentMetricCopyWith<$Res> {
-  factory $AbsentMetricCopyWith(
-    AbsentMetric value,
-    $Res Function(AbsentMetric) _then,
-  ) = _$AbsentMetricCopyWithImpl;
-  @useResult
-  $Res call({String metric, String reason});
-}
-
-/// @nodoc
-class _$AbsentMetricCopyWithImpl<$Res> implements $AbsentMetricCopyWith<$Res> {
-  _$AbsentMetricCopyWithImpl(this._self, this._then);
-
-  final AbsentMetric _self;
-  final $Res Function(AbsentMetric) _then;
-
-  /// Create a copy of AbsentMetric
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? metric = null, Object? reason = null}) {
-    return _then(
-      AbsentMetric(
-        metric: null == metric
-            ? _self.metric
-            : metric // ignore: cast_nullable_to_non_nullable
-                  as String,
-        reason: null == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

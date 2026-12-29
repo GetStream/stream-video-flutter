@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$FrameRecordingSettingsResponse {
-  /// Create a copy of FrameRecordingSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FrameRecordingSettingsResponseCopyWith<FrameRecordingSettingsResponse>
-  get copyWith =>
-      _$FrameRecordingSettingsResponseCopyWithImpl<
-        FrameRecordingSettingsResponse
-      >(this as FrameRecordingSettingsResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as FrameRecordingSettingsResponse;
@@ -56,55 +46,5 @@ mixin _$FrameRecordingSettingsResponse {
   String toString() {
     final _this = this as FrameRecordingSettingsResponse;
     return 'FrameRecordingSettingsResponse(captureIntervalInSeconds: ${_this.captureIntervalInSeconds}, mode: ${_this.mode}, quality: ${_this.quality})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FrameRecordingSettingsResponseCopyWith<$Res> {
-  factory $FrameRecordingSettingsResponseCopyWith(
-    FrameRecordingSettingsResponse value,
-    $Res Function(FrameRecordingSettingsResponse) _then,
-  ) = _$FrameRecordingSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    int captureIntervalInSeconds,
-    FeatureActivationMode mode,
-    String? quality,
-  });
-}
-
-/// @nodoc
-class _$FrameRecordingSettingsResponseCopyWithImpl<$Res>
-    implements $FrameRecordingSettingsResponseCopyWith<$Res> {
-  _$FrameRecordingSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final FrameRecordingSettingsResponse _self;
-  final $Res Function(FrameRecordingSettingsResponse) _then;
-
-  /// Create a copy of FrameRecordingSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? captureIntervalInSeconds = null,
-    Object? mode = null,
-    Object? quality = freezed,
-  }) {
-    return _then(
-      FrameRecordingSettingsResponse(
-        captureIntervalInSeconds: null == captureIntervalInSeconds
-            ? _self.captureIntervalInSeconds
-            : captureIntervalInSeconds // ignore: cast_nullable_to_non_nullable
-                  as int,
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-        quality: freezed == quality
-            ? _self.quality
-            : quality // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

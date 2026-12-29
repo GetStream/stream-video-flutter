@@ -55,10 +55,15 @@ dependencies:
   share_plus: ^13.0.0
   shared_preferences: ^2.5.3
   stream_chat_flutter: ^10.6.0
-  stream_core_flutter: ^0.5.5
+  stream_core_flutter:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: 342a7908666f8ff34aaadbea0cbfa9e4b122b505
+      path: packages/stream_core_flutter
   stream_video: ^2.0.0-alpha
   stream_video_filters: ^2.0.0-alpha
   stream_video_flutter: ^2.0.0-alpha
+  stream_video_hls: ^2.0.0-alpha
   stream_video_noise_cancellation: ^2.0.0-alpha
   stream_video_push_notification: ^2.0.0-alpha
   stream_video_screen_sharing: ^2.0.0-alpha

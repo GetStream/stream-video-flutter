@@ -18,7 +18,6 @@ import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_participant.dart';
 import 'package:stream_video/src/webrtc/peer_connection_factory.dart';
 import 'package:stream_video/src/webrtc/rtc_media_device/device_enumeration_trigger.dart';
-import 'package:stream_video/src/webrtc/sdp/policy/sdp_policy.dart';
 import 'package:stream_video/src/ws/ws.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -255,6 +254,8 @@ MockCoordinatorClient setupMockCoordinatorClient({
       video: any(named: 'video'),
       membersLimit: any(named: 'membersLimit'),
       e2ee: any(named: 'e2ee'),
+      enableHlsPlayback: any(named: 'enableHlsPlayback'),
+      unifiedSessionId: any(named: 'unifiedSessionId'),
     ),
   ).thenAnswer(
     (_) => Future.value(
@@ -286,6 +287,9 @@ MockRtcMediaDeviceNotifier setupMockRtcMediaDeviceNotifier() {
   when(
     () => rtcMediaDeviceNotifier.enumerateDevicesFor(any()),
   ).thenAnswer((_) => Future.value(const Result.success([])));
+  when(
+    () => rtcMediaDeviceNotifier.onDeviceChange,
+  ).thenAnswer((_) => const Stream.empty());
   return rtcMediaDeviceNotifier;
 }
 

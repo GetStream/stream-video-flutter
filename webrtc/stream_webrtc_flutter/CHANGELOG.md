@@ -7,11 +7,13 @@
 * **Breaking:** [Android] uses the repackaged WebRTC build, `stream-video-webrtc-android-repackaged`. Its classes are in `io.getstream.webrtc` instead of `org.webrtc`.
 * **Breaking:** [Android] an app that declares its Maven repositories in `settings.gradle`, for example with `FAIL_ON_PROJECT_REPOS` or through a Maven mirror, has to add `maven { url "https://stream-io-repo.com" }` there; the repackaged build is only published to that repository.
 * [Android/iOS/macOS] WebRTC ignores loopback network adapters by default, as native WebRTC does.
+* [Android] fix: cloning a local video track no longer removes the video effects running on its source.
+* [Android] fix: removing every video effect of a track that is already stopped or disposed no longer fails.
 * [Android] fix: `networkIgnoreMask` is built correctly when an adapter is listed twice or together with `adapterTypeAny`.
 * **Breaking:** [iOS/macOS] CocoaPods is no longer supported; enable Flutter's Swift Package Manager.
 * Added `NativeWebRtcEngine`, the `WebRtcEngine` of the native platforms.
 * The end-to-end encryption types moved to `stream_webrtc_interface`; this package still exports them.
-* **Breaking:** `EncryptionManager.create` needs a registered `WebRtcEngine` and throws `UnsupportedError` on web; `isSupported` is false without one.
+* **Breaking:** `EncryptionManager.create` needs a registered `WebRtcEngine`; `isSupported` is false without one. On web it throws `UnsupportedError` only in a browser without encoded transforms.
 * The native engine's audio renderers do nothing; the platform plays remote audio.
 * Added `platformEvents.createSpeechActivityDetector`, which detects speech while the microphone is muted on Android, iOS, macOS and the browser.
 * The README lists the native audio and video processing hooks as public API.

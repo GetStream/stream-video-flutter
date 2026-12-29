@@ -5,6 +5,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/core/connection_state.dart';
 import 'package:stream_video/stream_video.dart';
 
+import '../../test_helpers.dart';
+import '../call/fixtures/data.dart';
 import '../fixtures/stream_video_fixture.dart';
 
 class _MockPushNotificationManager extends Mock
@@ -32,6 +34,14 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
+  void registerDeviceAnswers(Future<Result<None>> Function() answer) {
+    when(push.registerDevice).thenAnswer((_) => answer());
+  }
+
+  void unregisterDeviceAnswers(Future<Result<None>> Function() answer) {
+    when(push.unregisterDevice).thenAnswer((_) => answer());
+  }
+
   VerificationResult verifyConnectUser() => verify(
     () => fixture.client.connectUser(
       any(),
@@ -41,7 +51,8 @@ void main() {
 
   setUp(() {
     push = _MockPushNotificationManager();
-    when(push.unregisterDevice).thenAnswer((_) async {});
+    registerDeviceAnswers(() async => const Result.success(none));
+    unregisterDeviceAnswers(() async => const Result.success(none));
     when(push.dispose).thenAnswer((_) async {});
     fixture = StreamVideoFixture(
       pushNotificationManagerProvider: (_, _) => push,
@@ -286,10 +297,27 @@ void main() {
     final result = await fixture.streamVideo.connect();
     expect(result.isSuccess, isTrue);
 
-    when(push.registerDevice).thenReturn(null);
+    registerDeviceAnswers(() async => const Result.success(none));
     await fixture.streamVideo.connect();
 
     verify(push.registerDevice).called(2);
+  });
+
+  test('a failed push registration does not fail the connect', () async {
+    registerDeviceAnswers(() async => failureWithError('offline'));
+
+    final result = await fixture.streamVideo.connect();
+
+    expect(result.isSuccess, isTrue);
+    expect(connection().isConnected, isTrue);
+  });
+
+  test('a pending push registration does not block a connect', () async {
+    registerDeviceAnswers(() => Completer<Result<None>>().future);
+
+    final result = await fixture.streamVideo.connect();
+
+    expect(result.isSuccess, isTrue);
   });
 
   test('a disconnect after the socket dropped still closes it', () async {
@@ -375,25 +403,42 @@ void main() {
 
   test('a failed unregister is tried again by the next disconnect', () async {
     await fixture.streamVideo.connect();
-    when(push.unregisterDevice).thenThrow(StateError('push'));
+    unregisterDeviceAnswers(() async => failureWithError('offline'));
+
+    final failed = await fixture.streamVideo.disconnect();
+    final failedAgain = await fixture.streamVideo.disconnect();
+    unregisterDeviceAnswers(() async => const Result.success(none));
+    final retried = await fixture.streamVideo.disconnect();
     await fixture.streamVideo.disconnect();
 
-    when(push.unregisterDevice).thenAnswer((_) async {});
-    await fixture.streamVideo.disconnect();
-
-    verify(push.unregisterDevice).called(2);
+    expect(failed.getErrorOrNull()?.message, 'offline');
+    expect(failedAgain.getErrorOrNull()?.message, 'offline');
+    expect(retried.isSuccess, isTrue);
+    verify(push.unregisterDevice).called(3);
     verify(fixture.client.disconnectUser).called(1);
   });
 
-  test('a failed unregister does not stop the disconnect', () async {
+  test('an unregister that throws does not stop the disconnect', () async {
     await fixture.streamVideo.connect();
     when(push.unregisterDevice).thenThrow(StateError('push'));
 
     final result = await fixture.streamVideo.disconnect();
 
-    expect(result.isSuccess, isTrue);
+    expect(result.isFailure, isTrue);
     verify(fixture.client.disconnectUser).called(1);
     expect(connection().isDisconnected, isTrue);
+  });
+
+  test('returns the socket failure when unregistering fails too', () async {
+    await fixture.streamVideo.connect();
+    unregisterDeviceAnswers(() async => failureWithError('push'));
+    when(
+      fixture.client.disconnectUser,
+    ).thenAnswer((_) async => failureWithError('ws'));
+
+    final result = await fixture.streamVideo.disconnect();
+
+    expect(result.getErrorOrNull()?.message, 'ws');
   });
 
   test(
@@ -451,5 +496,49 @@ void main() {
         watch: true,
       ),
     ).called(1);
+  });
+
+  test('the watched calls take the state the re-watch returns', () async {
+    final metadata = SampleCallData.defaultCallMetadata;
+    when(
+      () => fixture.client.queryCalls(
+        filterConditions: any(named: 'filterConditions'),
+        next: any(named: 'next'),
+        prev: any(named: 'prev'),
+        sorts: any(named: 'sorts'),
+        limit: any(named: 'limit'),
+        watch: any(named: 'watch'),
+      ),
+    ).thenAnswer(
+      (_) async => Result.success(
+        QueriedCalls(
+          calls: [QueriedCall(call: metadata, members: const [])],
+        ),
+      ),
+    );
+    await fixture.streamVideo.connect();
+    MockCall watch(StreamCallCid cid) {
+      final call = MockCall();
+      when(() => call.callCid).thenReturn(cid);
+      when(call.dispose).thenAnswer((_) async {});
+      fixture.streamVideo.state.setWatchedCall(call);
+      return call;
+    }
+
+    final returned = watch(metadata.cid);
+    final sameCall = watch(metadata.cid);
+    final missing = watch(StreamCallCid(cid: 'livestream:not-returned'));
+
+    fixture.events.emit(
+      const CoordinatorConnectedEvent(
+        userId: 'test-user',
+        connectionId: 'connection-id',
+      ),
+    );
+    await pumpEventQueue();
+
+    verify(() => returned.onRewatched(metadata)).called(1);
+    verify(() => sameCall.onRewatched(metadata)).called(1);
+    verifyNever(() => missing.onRewatched(metadata));
   });
 }

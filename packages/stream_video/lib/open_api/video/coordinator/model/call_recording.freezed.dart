@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallRecording {
-  /// Create a copy of CallRecording
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallRecordingCopyWith<CallRecording> get copyWith =>
-      _$CallRecordingCopyWithImpl<CallRecording>(
-        this as CallRecording,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallRecording;
@@ -61,73 +51,5 @@ mixin _$CallRecording {
   String toString() {
     final _this = this as CallRecording;
     return 'CallRecording(endTime: ${_this.endTime}, filename: ${_this.filename}, recordingType: ${_this.recordingType}, sessionId: ${_this.sessionId}, startTime: ${_this.startTime}, url: ${_this.url})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallRecordingCopyWith<$Res> {
-  factory $CallRecordingCopyWith(
-    CallRecording value,
-    $Res Function(CallRecording) _then,
-  ) = _$CallRecordingCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime endTime,
-    String filename,
-    RecordingType recordingType,
-    String sessionId,
-    DateTime startTime,
-    String url,
-  });
-}
-
-/// @nodoc
-class _$CallRecordingCopyWithImpl<$Res>
-    implements $CallRecordingCopyWith<$Res> {
-  _$CallRecordingCopyWithImpl(this._self, this._then);
-
-  final CallRecording _self;
-  final $Res Function(CallRecording) _then;
-
-  /// Create a copy of CallRecording
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? endTime = null,
-    Object? filename = null,
-    Object? recordingType = null,
-    Object? sessionId = null,
-    Object? startTime = null,
-    Object? url = null,
-  }) {
-    return _then(
-      CallRecording(
-        endTime: null == endTime
-            ? _self.endTime
-            : endTime // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        filename: null == filename
-            ? _self.filename
-            : filename // ignore: cast_nullable_to_non_nullable
-                  as String,
-        recordingType: null == recordingType
-            ? _self.recordingType
-            : recordingType // ignore: cast_nullable_to_non_nullable
-                  as RecordingType,
-        sessionId: null == sessionId
-            ? _self.sessionId
-            : sessionId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        startTime: null == startTime
-            ? _self.startTime
-            : startTime // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        url: null == url
-            ? _self.url
-            : url // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

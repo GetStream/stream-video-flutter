@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RecordSettingsResponse {
-  /// Create a copy of RecordSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RecordSettingsResponseCopyWith<RecordSettingsResponse> get copyWith =>
-      _$RecordSettingsResponseCopyWithImpl<RecordSettingsResponse>(
-        this as RecordSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RecordSettingsResponse;
@@ -47,51 +37,5 @@ mixin _$RecordSettingsResponse {
   String toString() {
     final _this = this as RecordSettingsResponse;
     return 'RecordSettingsResponse(audioOnly: ${_this.audioOnly}, mode: ${_this.mode}, quality: ${_this.quality})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RecordSettingsResponseCopyWith<$Res> {
-  factory $RecordSettingsResponseCopyWith(
-    RecordSettingsResponse value,
-    $Res Function(RecordSettingsResponse) _then,
-  ) = _$RecordSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool audioOnly, FeatureActivationMode mode, String quality});
-}
-
-/// @nodoc
-class _$RecordSettingsResponseCopyWithImpl<$Res>
-    implements $RecordSettingsResponseCopyWith<$Res> {
-  _$RecordSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final RecordSettingsResponse _self;
-  final $Res Function(RecordSettingsResponse) _then;
-
-  /// Create a copy of RecordSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audioOnly = null,
-    Object? mode = null,
-    Object? quality = null,
-  }) {
-    return _then(
-      RecordSettingsResponse(
-        audioOnly: null == audioOnly
-            ? _self.audioOnly
-            : audioOnly // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        mode: null == mode
-            ? _self.mode
-            : mode // ignore: cast_nullable_to_non_nullable
-                  as FeatureActivationMode,
-        quality: null == quality
-            ? _self.quality
-            : quality // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

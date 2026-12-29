@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PerSDKUsageReport {
-  /// Create a copy of PerSDKUsageReport
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PerSDKUsageReportCopyWith<PerSDKUsageReport> get copyWith =>
-      _$PerSDKUsageReportCopyWithImpl<PerSDKUsageReport>(
-        this as PerSDKUsageReport,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as PerSDKUsageReport;
@@ -52,43 +42,5 @@ mixin _$PerSDKUsageReport {
   String toString() {
     final _this = this as PerSDKUsageReport;
     return 'PerSDKUsageReport(byVersion: ${_this.byVersion}, total: ${_this.total})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PerSDKUsageReportCopyWith<$Res> {
-  factory $PerSDKUsageReportCopyWith(
-    PerSDKUsageReport value,
-    $Res Function(PerSDKUsageReport) _then,
-  ) = _$PerSDKUsageReportCopyWithImpl;
-  @useResult
-  $Res call({Map<String, int> byVersion, int total});
-}
-
-/// @nodoc
-class _$PerSDKUsageReportCopyWithImpl<$Res>
-    implements $PerSDKUsageReportCopyWith<$Res> {
-  _$PerSDKUsageReportCopyWithImpl(this._self, this._then);
-
-  final PerSDKUsageReport _self;
-  final $Res Function(PerSDKUsageReport) _then;
-
-  /// Create a copy of PerSDKUsageReport
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? byVersion = null, Object? total = null}) {
-    return _then(
-      PerSDKUsageReport(
-        byVersion: null == byVersion
-            ? _self.byVersion
-            : byVersion // ignore: cast_nullable_to_non_nullable
-                  as Map<String, int>,
-        total: null == total
-            ? _self.total
-            : total // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ScreensharingSettingsRequest {
-  /// Create a copy of ScreensharingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ScreensharingSettingsRequestCopyWith<ScreensharingSettingsRequest>
-  get copyWith =>
-      _$ScreensharingSettingsRequestCopyWithImpl<ScreensharingSettingsRequest>(
-        this as ScreensharingSettingsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as ScreensharingSettingsRequest;
@@ -57,55 +46,5 @@ mixin _$ScreensharingSettingsRequest {
   String toString() {
     final _this = this as ScreensharingSettingsRequest;
     return 'ScreensharingSettingsRequest(accessRequestEnabled: ${_this.accessRequestEnabled}, enabled: ${_this.enabled}, targetResolution: ${_this.targetResolution})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ScreensharingSettingsRequestCopyWith<$Res> {
-  factory $ScreensharingSettingsRequestCopyWith(
-    ScreensharingSettingsRequest value,
-    $Res Function(ScreensharingSettingsRequest) _then,
-  ) = _$ScreensharingSettingsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? accessRequestEnabled,
-    bool? enabled,
-    TargetResolution? targetResolution,
-  });
-}
-
-/// @nodoc
-class _$ScreensharingSettingsRequestCopyWithImpl<$Res>
-    implements $ScreensharingSettingsRequestCopyWith<$Res> {
-  _$ScreensharingSettingsRequestCopyWithImpl(this._self, this._then);
-
-  final ScreensharingSettingsRequest _self;
-  final $Res Function(ScreensharingSettingsRequest) _then;
-
-  /// Create a copy of ScreensharingSettingsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? accessRequestEnabled = freezed,
-    Object? enabled = freezed,
-    Object? targetResolution = freezed,
-  }) {
-    return _then(
-      ScreensharingSettingsRequest(
-        accessRequestEnabled: freezed == accessRequestEnabled
-            ? _self.accessRequestEnabled
-            : accessRequestEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        targetResolution: freezed == targetResolution
-            ? _self.targetResolution
-            : targetResolution // ignore: cast_nullable_to_non_nullable
-                  as TargetResolution?,
-      ),
-    );
   }
 }

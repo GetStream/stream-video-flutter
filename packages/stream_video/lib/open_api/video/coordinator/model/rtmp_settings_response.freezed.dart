@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$RTMPSettingsResponse {
-  /// Create a copy of RTMPSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RTMPSettingsResponseCopyWith<RTMPSettingsResponse> get copyWith =>
-      _$RTMPSettingsResponseCopyWithImpl<RTMPSettingsResponse>(
-        this as RTMPSettingsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as RTMPSettingsResponse;
@@ -46,43 +36,5 @@ mixin _$RTMPSettingsResponse {
   String toString() {
     final _this = this as RTMPSettingsResponse;
     return 'RTMPSettingsResponse(enabled: ${_this.enabled}, quality: ${_this.quality})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RTMPSettingsResponseCopyWith<$Res> {
-  factory $RTMPSettingsResponseCopyWith(
-    RTMPSettingsResponse value,
-    $Res Function(RTMPSettingsResponse) _then,
-  ) = _$RTMPSettingsResponseCopyWithImpl;
-  @useResult
-  $Res call({bool enabled, String quality});
-}
-
-/// @nodoc
-class _$RTMPSettingsResponseCopyWithImpl<$Res>
-    implements $RTMPSettingsResponseCopyWith<$Res> {
-  _$RTMPSettingsResponseCopyWithImpl(this._self, this._then);
-
-  final RTMPSettingsResponse _self;
-  final $Res Function(RTMPSettingsResponse) _then;
-
-  /// Create a copy of RTMPSettingsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = null, Object? quality = null}) {
-    return _then(
-      RTMPSettingsResponse(
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        quality: null == quality
-            ? _self.quality
-            : quality // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

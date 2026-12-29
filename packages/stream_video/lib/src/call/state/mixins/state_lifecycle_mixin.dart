@@ -1,6 +1,8 @@
+import 'package:clock/clock.dart';
 import 'package:state_notifier/state_notifier.dart';
 
 import '../../../../stream_video.dart';
+import '../../../models/call_joined_data.dart';
 import '../../../utils/collection_changes.dart';
 
 final _logger = taggedLogger(tag: 'SV:CallState:Lifecycle');
@@ -31,6 +33,16 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       status: CallStatus.idle(),
       sessionId: '',
       callParticipants: const [],
+    );
+  }
+
+  /// Records that [user], the local one, ended the call through `Call.end`.
+  /// An end already recorded, such as by `call.ended`, stands.
+  void lifecycleCallEndedByMe(CallUser user) {
+    _logWithState('lifecycleCallEndedByMe', 'userId: ${user.id}');
+    state = state.copyWith(
+      endedAt: state.endedAt ?? clock.now(),
+      endedBy: state.endedBy ?? user,
     );
   }
 
@@ -176,11 +188,19 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
     );
   }
 
+  /// Reports the call disconnected for [reason], once its teardown is done.
+  ///
+  /// Also puts the playback of an HLS call back to WebRTC, so an HLS renderer
+  /// lets go of the released player. A call that ended remotely is already
+  /// disconnected and keeps its reason.
   void lifecycleCallDisconnected({DisconnectReason? reason}) {
     if (state.status.isDisconnected) {
       _logger.i(
         () => '[lifecycleCallDisconnected] already disconnected',
       );
+      if (state.playbackType.isHls) {
+        state = state.copyWith(playbackType: const PlaybackType.webRtc());
+      }
 
       return;
     }
@@ -193,6 +213,7 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       ),
       sessionId: '',
       callParticipants: const [],
+      playbackType: const PlaybackType.webRtc(),
     );
   }
 

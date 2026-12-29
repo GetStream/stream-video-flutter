@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ParticipantCountByMinuteResponse {
-  /// Create a copy of ParticipantCountByMinuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ParticipantCountByMinuteResponseCopyWith<ParticipantCountByMinuteResponse>
-  get copyWith =>
-      _$ParticipantCountByMinuteResponseCopyWithImpl<
-        ParticipantCountByMinuteResponse
-      >(this as ParticipantCountByMinuteResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as ParticipantCountByMinuteResponse;
@@ -56,61 +46,5 @@ mixin _$ParticipantCountByMinuteResponse {
   String toString() {
     final _this = this as ParticipantCountByMinuteResponse;
     return 'ParticipantCountByMinuteResponse(first: ${_this.first}, last: ${_this.last}, max: ${_this.max}, min: ${_this.min}, startTs: ${_this.startTs})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ParticipantCountByMinuteResponseCopyWith<$Res> {
-  factory $ParticipantCountByMinuteResponseCopyWith(
-    ParticipantCountByMinuteResponse value,
-    $Res Function(ParticipantCountByMinuteResponse) _then,
-  ) = _$ParticipantCountByMinuteResponseCopyWithImpl;
-  @useResult
-  $Res call({int first, int last, int max, int min, DateTime startTs});
-}
-
-/// @nodoc
-class _$ParticipantCountByMinuteResponseCopyWithImpl<$Res>
-    implements $ParticipantCountByMinuteResponseCopyWith<$Res> {
-  _$ParticipantCountByMinuteResponseCopyWithImpl(this._self, this._then);
-
-  final ParticipantCountByMinuteResponse _self;
-  final $Res Function(ParticipantCountByMinuteResponse) _then;
-
-  /// Create a copy of ParticipantCountByMinuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? first = null,
-    Object? last = null,
-    Object? max = null,
-    Object? min = null,
-    Object? startTs = null,
-  }) {
-    return _then(
-      ParticipantCountByMinuteResponse(
-        first: null == first
-            ? _self.first
-            : first // ignore: cast_nullable_to_non_nullable
-                  as int,
-        last: null == last
-            ? _self.last
-            : last // ignore: cast_nullable_to_non_nullable
-                  as int,
-        max: null == max
-            ? _self.max
-            : max // ignore: cast_nullable_to_non_nullable
-                  as int,
-        min: null == min
-            ? _self.min
-            : min // ignore: cast_nullable_to_non_nullable
-                  as int,
-        startTs: null == startTs
-            ? _self.startTs
-            : startTs // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-      ),
-    );
   }
 }

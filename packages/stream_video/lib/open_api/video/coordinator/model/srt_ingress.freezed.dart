@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SRTIngress {
-  /// Create a copy of SRTIngress
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SRTIngressCopyWith<SRTIngress> get copyWith =>
-      _$SRTIngressCopyWithImpl<SRTIngress>(this as SRTIngress, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as SRTIngress;
@@ -41,38 +34,5 @@ mixin _$SRTIngress {
   String toString() {
     final _this = this as SRTIngress;
     return 'SRTIngress(address: ${_this.address})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SRTIngressCopyWith<$Res> {
-  factory $SRTIngressCopyWith(
-    SRTIngress value,
-    $Res Function(SRTIngress) _then,
-  ) = _$SRTIngressCopyWithImpl;
-  @useResult
-  $Res call({String address});
-}
-
-/// @nodoc
-class _$SRTIngressCopyWithImpl<$Res> implements $SRTIngressCopyWith<$Res> {
-  _$SRTIngressCopyWithImpl(this._self, this._then);
-
-  final SRTIngress _self;
-  final $Res Function(SRTIngress) _then;
-
-  /// Create a copy of SRTIngress
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? address = null}) {
-    return _then(
-      SRTIngress(
-        address: null == address
-            ? _self.address
-            : address // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

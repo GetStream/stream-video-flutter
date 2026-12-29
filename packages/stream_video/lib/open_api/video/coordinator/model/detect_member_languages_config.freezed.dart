@@ -14,17 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DetectMemberLanguagesConfig {
-  /// Create a copy of DetectMemberLanguagesConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DetectMemberLanguagesConfigCopyWith<DetectMemberLanguagesConfig>
-  get copyWith =>
-      _$DetectMemberLanguagesConfigCopyWithImpl<DetectMemberLanguagesConfig>(
-        this as DetectMemberLanguagesConfig,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as DetectMemberLanguagesConfig;
@@ -47,46 +36,5 @@ mixin _$DetectMemberLanguagesConfig {
   String toString() {
     final _this = this as DetectMemberLanguagesConfig;
     return 'DetectMemberLanguagesConfig(maxLanguages: ${_this.maxLanguages}, minMemberShare: ${_this.minMemberShare})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DetectMemberLanguagesConfigCopyWith<$Res> {
-  factory $DetectMemberLanguagesConfigCopyWith(
-    DetectMemberLanguagesConfig value,
-    $Res Function(DetectMemberLanguagesConfig) _then,
-  ) = _$DetectMemberLanguagesConfigCopyWithImpl;
-  @useResult
-  $Res call({int? maxLanguages, int? minMemberShare});
-}
-
-/// @nodoc
-class _$DetectMemberLanguagesConfigCopyWithImpl<$Res>
-    implements $DetectMemberLanguagesConfigCopyWith<$Res> {
-  _$DetectMemberLanguagesConfigCopyWithImpl(this._self, this._then);
-
-  final DetectMemberLanguagesConfig _self;
-  final $Res Function(DetectMemberLanguagesConfig) _then;
-
-  /// Create a copy of DetectMemberLanguagesConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? maxLanguages = freezed,
-    Object? minMemberShare = freezed,
-  }) {
-    return _then(
-      DetectMemberLanguagesConfig(
-        maxLanguages: freezed == maxLanguages
-            ? _self.maxLanguages
-            : maxLanguages // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        minMemberShare: freezed == minMemberShare
-            ? _self.minMemberShare
-            : minMemberShare // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

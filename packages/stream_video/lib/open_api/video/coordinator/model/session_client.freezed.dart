@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SessionClient {
-  /// Create a copy of SessionClient
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SessionClientCopyWith<SessionClient> get copyWith =>
-      _$SessionClientCopyWithImpl<SessionClient>(
-        this as SessionClient,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as SessionClient;
@@ -57,67 +47,5 @@ mixin _$SessionClient {
   String toString() {
     final _this = this as SessionClient;
     return 'SessionClient(ip: ${_this.ip}, location: ${_this.location}, name: ${_this.name}, networkType: ${_this.networkType}, version: ${_this.version})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SessionClientCopyWith<$Res> {
-  factory $SessionClientCopyWith(
-    SessionClient value,
-    $Res Function(SessionClient) _then,
-  ) = _$SessionClientCopyWithImpl;
-  @useResult
-  $Res call({
-    String? ip,
-    CallStatsLocation? location,
-    String? name,
-    String? networkType,
-    String? version,
-  });
-}
-
-/// @nodoc
-class _$SessionClientCopyWithImpl<$Res>
-    implements $SessionClientCopyWith<$Res> {
-  _$SessionClientCopyWithImpl(this._self, this._then);
-
-  final SessionClient _self;
-  final $Res Function(SessionClient) _then;
-
-  /// Create a copy of SessionClient
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? ip = freezed,
-    Object? location = freezed,
-    Object? name = freezed,
-    Object? networkType = freezed,
-    Object? version = freezed,
-  }) {
-    return _then(
-      SessionClient(
-        ip: freezed == ip
-            ? _self.ip
-            : ip // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        location: freezed == location
-            ? _self.location
-            : location // ignore: cast_nullable_to_non_nullable
-                  as CallStatsLocation?,
-        name: freezed == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        networkType: freezed == networkType
-            ? _self.networkType
-            : networkType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        version: freezed == version
-            ? _self.version
-            : version // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_core/stream_core.dart' show CloseCode;
 import 'package:stream_video/protobuf/video/sfu/event/events.pb.dart'
     as sfu_events;
 import 'package:stream_video/protobuf/video/sfu/models/models.pbenum.dart';
@@ -229,6 +232,62 @@ void main() {
         _expectReconnectingClearedOnBoth(harness);
       },
     );
+  });
+
+  group('fastReconnect on a session that closes', () {
+    test('before it starts, leaves the socket closed', () async {
+      final harness = _connectedHarness();
+      await harness.session.close(CloseCode.normalClosure);
+
+      final result = await harness.session.fastReconnect(
+        reconnectDetails: _reconnectDetails,
+      );
+
+      expect(result.getErrorOrNull()?.message, contains('session closed'));
+      verifyNever(harness.sfuWS.recreate);
+      expect(harness.joinRequests, isEmpty);
+    });
+
+    test('while the SDPs are made, leaves the socket closed', () async {
+      final harness = _connectedHarness();
+      final sdp = Completer<String>();
+      when(
+        () => harness.pcFactory.getGenericSdp(any()),
+      ).thenAnswer((_) => sdp.future);
+
+      final reconnect = harness.session.fastReconnect(
+        reconnectDetails: _reconnectDetails,
+      );
+      await pumpEventQueue();
+      await harness.session.close(CloseCode.normalClosure);
+      sdp.complete('v=0');
+
+      final result = await reconnect;
+      expect(result.getErrorOrNull()?.message, contains('session closed'));
+      verifyNever(harness.sfuWS.recreate);
+      expect(harness.joinRequests, isEmpty);
+    });
+
+    test('while the socket reopens, closes it again without joining', () async {
+      final harness = _connectedHarness();
+      final reopened = Completer<Result<None>>();
+      when(harness.sfuWS.recreate).thenAnswer((_) => reopened.future);
+
+      final reconnect = harness.session.fastReconnect(
+        reconnectDetails: _reconnectDetails,
+      );
+      await pumpEventQueue();
+      await harness.session.close(CloseCode.normalClosure);
+      clearInteractions(harness.sfuWS);
+      reopened.complete(const Result.success(none));
+
+      final result = await reconnect;
+      expect(result.getErrorOrNull()?.message, contains('session closed'));
+      expect(harness.joinRequests, isEmpty);
+      verify(
+        () => harness.sfuWS.disconnect(CloseCode.normalClosure, any()),
+      ).called(1);
+    });
   });
 
   group('fastReconnect join request', () {

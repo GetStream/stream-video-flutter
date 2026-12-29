@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallClosedCaption {
-  /// Create a copy of CallClosedCaption
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallClosedCaptionCopyWith<CallClosedCaption> get copyWith =>
-      _$CallClosedCaptionCopyWithImpl<CallClosedCaption>(
-        this as CallClosedCaption,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as CallClosedCaption;
@@ -68,91 +58,5 @@ mixin _$CallClosedCaption {
   String toString() {
     final _this = this as CallClosedCaption;
     return 'CallClosedCaption(endTime: ${_this.endTime}, id: ${_this.id}, language: ${_this.language}, service: ${_this.service}, speakerId: ${_this.speakerId}, startTime: ${_this.startTime}, text: ${_this.text}, translated: ${_this.translated}, user: ${_this.user})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallClosedCaptionCopyWith<$Res> {
-  factory $CallClosedCaptionCopyWith(
-    CallClosedCaption value,
-    $Res Function(CallClosedCaption) _then,
-  ) = _$CallClosedCaptionCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime endTime,
-    String id,
-    String language,
-    String? service,
-    String speakerId,
-    DateTime startTime,
-    String text,
-    bool translated,
-    UserResponse user,
-  });
-}
-
-/// @nodoc
-class _$CallClosedCaptionCopyWithImpl<$Res>
-    implements $CallClosedCaptionCopyWith<$Res> {
-  _$CallClosedCaptionCopyWithImpl(this._self, this._then);
-
-  final CallClosedCaption _self;
-  final $Res Function(CallClosedCaption) _then;
-
-  /// Create a copy of CallClosedCaption
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? endTime = null,
-    Object? id = null,
-    Object? language = null,
-    Object? service = freezed,
-    Object? speakerId = null,
-    Object? startTime = null,
-    Object? text = null,
-    Object? translated = null,
-    Object? user = null,
-  }) {
-    return _then(
-      CallClosedCaption(
-        endTime: null == endTime
-            ? _self.endTime
-            : endTime // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        language: null == language
-            ? _self.language
-            : language // ignore: cast_nullable_to_non_nullable
-                  as String,
-        service: freezed == service
-            ? _self.service
-            : service // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        speakerId: null == speakerId
-            ? _self.speakerId
-            : speakerId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        startTime: null == startTime
-            ? _self.startTime
-            : startTime // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        text: null == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String,
-        translated: null == translated
-            ? _self.translated
-            : translated // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

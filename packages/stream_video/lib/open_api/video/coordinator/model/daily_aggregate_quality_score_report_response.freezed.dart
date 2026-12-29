@@ -14,18 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DailyAggregateQualityScoreReportResponse {
-  /// Create a copy of DailyAggregateQualityScoreReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DailyAggregateQualityScoreReportResponseCopyWith<
-    DailyAggregateQualityScoreReportResponse
-  >
-  get copyWith =>
-      _$DailyAggregateQualityScoreReportResponseCopyWithImpl<
-        DailyAggregateQualityScoreReportResponse
-      >(this as DailyAggregateQualityScoreReportResponse, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as DailyAggregateQualityScoreReportResponse;
@@ -47,46 +35,5 @@ mixin _$DailyAggregateQualityScoreReportResponse {
   String toString() {
     final _this = this as DailyAggregateQualityScoreReportResponse;
     return 'DailyAggregateQualityScoreReportResponse(date: ${_this.date}, report: ${_this.report})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DailyAggregateQualityScoreReportResponseCopyWith<$Res> {
-  factory $DailyAggregateQualityScoreReportResponseCopyWith(
-    DailyAggregateQualityScoreReportResponse value,
-    $Res Function(DailyAggregateQualityScoreReportResponse) _then,
-  ) = _$DailyAggregateQualityScoreReportResponseCopyWithImpl;
-  @useResult
-  $Res call({String date, QualityScoreReport report});
-}
-
-/// @nodoc
-class _$DailyAggregateQualityScoreReportResponseCopyWithImpl<$Res>
-    implements $DailyAggregateQualityScoreReportResponseCopyWith<$Res> {
-  _$DailyAggregateQualityScoreReportResponseCopyWithImpl(
-    this._self,
-    this._then,
-  );
-
-  final DailyAggregateQualityScoreReportResponse _self;
-  final $Res Function(DailyAggregateQualityScoreReportResponse) _then;
-
-  /// Create a copy of DailyAggregateQualityScoreReportResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? date = null, Object? report = null}) {
-    return _then(
-      DailyAggregateQualityScoreReportResponse(
-        date: null == date
-            ? _self.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        report: null == report
-            ? _self.report
-            : report // ignore: cast_nullable_to_non_nullable
-                  as QualityScoreReport,
-      ),
-    );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+import 'package:stream_video_hls/stream_video_hls.dart';
 
 import '../core/model/environment.dart';
 import '../core/repos/token_service.dart';
@@ -42,6 +43,9 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
       final streamVideo = StreamVideo.create(
         tokenResponse.apiKey,
         user: User(id: userId),
+        options: StreamVideoOptions(
+          hlsPlayerFactory: const StreamHlsPlayerFactory(),
+        ),
         tokenLoader: (userId) async {
           final token = await _tokenService.loadToken(
             userId: userId,
@@ -107,7 +111,16 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
   @override
   Widget build(BuildContext context) {
     if (_call case final call?) {
-      return LivestreamPlayer(call: call, backButtonBuilder: _closeButton);
+      return LivestreamPlayer(
+        call: call,
+        backButtonBuilder: _closeButton,
+        hls: const LivestreamHlsOptions(
+          videoBuilder: StreamHlsVideoRenderer.builder,
+        ),
+        pictureInPictureConfiguration: const PictureInPictureConfiguration(
+          enablePictureInPicture: true,
+        ),
+      );
     }
 
     final error = _error;

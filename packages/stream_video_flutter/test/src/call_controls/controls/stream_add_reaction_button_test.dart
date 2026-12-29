@@ -115,6 +115,45 @@ void main() {
 
   for (final (name, platform) in [
     ('menu', TargetPlatform.macOS),
+    ('sheet', TargetPlatform.android),
+  ]) {
+    testWidgets('the $name shows the reactions of a StreamCallControlsTheme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        TestWrapper(
+          platform: platform,
+          child: SizedBox.expand(
+            child: StreamCallControlsTheme(
+              data: const StreamCallControlsThemeData(
+                callReactions: [
+                  CallReactionData(
+                    type: 'heart',
+                    emojiCode: ':heart:',
+                    icon: '❤️',
+                  ),
+                ],
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: StreamAddReactionButton(call: call),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(StreamAddReactionButton));
+      await tester.pumpAndSettle();
+
+      // On mobile the picker opens in a sheet on the root navigator, which
+      // the theme reaches only as an InheritedTheme the sheet captures.
+      expect(find.text('❤️'), findsOneWidget);
+      expect(find.text('👍'), findsNothing);
+    });
+  }
+
+  for (final (name, platform) in [
+    ('menu', TargetPlatform.macOS),
     ('sheet', TargetPlatform.iOS),
   ]) {
     for (final label in ['👍', 'Raise hand']) {

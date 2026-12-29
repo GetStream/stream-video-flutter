@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:meta/meta.dart';
+import 'package:stream_core/stream_core.dart';
 
 import '../../../globals.dart';
 import '../../../protobuf/video/sfu/event/events.pb.dart' as sfu_events;
@@ -172,6 +173,7 @@ class CallSession extends Disposable with _CallSessionMedia {
     statsReporter: () => statsReporter,
     tracer: _tracer,
     logTag: '$_tag-$sessionSeq',
+    isLeavingOrClosed: () => _isLeavingOrClosed,
   );
 
   late final _joinRequestBuilder = SfuJoinRequestBuilder(
@@ -567,10 +569,11 @@ class CallSession extends Disposable with _CallSessionMedia {
 
   /// Resumes this session on a new socket.
   ///
-  /// Fails when the socket cannot be recreated, the join is not answered, or
-  /// the SFU did not resume the session. A resumed join restarts the
-  /// publisher's ICE, renegotiates it and replays the remote tracks; the
-  /// result is the renegotiation's failure if it failed, else the join.
+  /// Fails when the session is closed, the socket cannot be recreated, the
+  /// join is not answered, or the SFU did not resume the session. A resumed
+  /// join restarts the publisher's ICE, renegotiates it and replays the remote
+  /// tracks; the result is the renegotiation's failure if it failed, else the
+  /// join.
   Future<Result<({SfuCallState callState, Duration fastReconnectDeadline})?>>
   fastReconnect({
     required sfu_events.ReconnectDetails reconnectDetails,
@@ -643,12 +646,26 @@ class CallSession extends Disposable with _CallSessionMedia {
     // Fails before the socket is touched when the SDPs cannot be made.
     await _joinRequestBuilder.prepareSdps();
 
+    // Closing the session closes only the socket it has then, so one opened
+    // after that would stay open.
+    if (_isLeavingOrClosed) {
+      return failureWithError('session closed before the socket reopened');
+    }
+
     _logger.d(() => '[fastReconnect] sfu not connected, recreating');
     final wsResult = await sfuWS.recreate();
     if (wsResult is Failure) {
       return failureWithError(
         'SFU WS reconnect failed: ${wsResult.videoError.message}',
       );
+    }
+
+    if (_isLeavingOrClosed) {
+      await sfuWS.disconnect(
+        CloseCode.normalClosure,
+        'dart-client: session closed',
+      );
+      return failureWithError('session closed while the socket reopened');
     }
 
     _logger.d(() => '[fastReconnect] sfu connected, sending join request');

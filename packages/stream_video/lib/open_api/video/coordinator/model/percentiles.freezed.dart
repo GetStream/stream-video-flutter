@@ -14,13 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Percentiles {
-  /// Create a copy of Percentiles
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PercentilesCopyWith<Percentiles> get copyWith =>
-      _$PercentilesCopyWithImpl<Percentiles>(this as Percentiles, _$identity);
-
   @override
   bool operator ==(Object other) {
     final _this = this as Percentiles;
@@ -41,42 +34,5 @@ mixin _$Percentiles {
   String toString() {
     final _this = this as Percentiles;
     return 'Percentiles(p50: ${_this.p50}, p95: ${_this.p95})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PercentilesCopyWith<$Res> {
-  factory $PercentilesCopyWith(
-    Percentiles value,
-    $Res Function(Percentiles) _then,
-  ) = _$PercentilesCopyWithImpl;
-  @useResult
-  $Res call({double? p50, double? p95});
-}
-
-/// @nodoc
-class _$PercentilesCopyWithImpl<$Res> implements $PercentilesCopyWith<$Res> {
-  _$PercentilesCopyWithImpl(this._self, this._then);
-
-  final Percentiles _self;
-  final $Res Function(Percentiles) _then;
-
-  /// Create a copy of Percentiles
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? p50 = freezed, Object? p95 = freezed}) {
-    return _then(
-      Percentiles(
-        p50: freezed == p50
-            ? _self.p50
-            : p50 // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        p95: freezed == p95
-            ? _self.p95
-            : p95 // ignore: cast_nullable_to_non_nullable
-                  as double?,
-      ),
-    );
   }
 }

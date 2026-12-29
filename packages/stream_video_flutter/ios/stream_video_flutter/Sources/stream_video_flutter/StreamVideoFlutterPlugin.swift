@@ -9,6 +9,8 @@ public class StreamVideoFlutterPlugin: NSObject, FlutterPlugin {
         let instance = StreamVideoFlutterPlugin()
         registrar.addMethodCallDelegate(instance, channel: channel)
 
+        ThermalStatusHandler.register(with: registrar.messenger())
+
         let factory = StreamPictureInPictureNativeViewFactory(messenger: registrar.messenger())
         registrar.register(
             factory,

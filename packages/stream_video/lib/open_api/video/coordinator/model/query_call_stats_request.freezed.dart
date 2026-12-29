@@ -14,16 +14,6 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryCallStatsRequest {
-  /// Create a copy of QueryCallStatsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryCallStatsRequestCopyWith<QueryCallStatsRequest> get copyWith =>
-      _$QueryCallStatsRequestCopyWithImpl<QueryCallStatsRequest>(
-        this as QueryCallStatsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     final _this = this as QueryCallStatsRequest;
@@ -58,67 +48,5 @@ mixin _$QueryCallStatsRequest {
   String toString() {
     final _this = this as QueryCallStatsRequest;
     return 'QueryCallStatsRequest(filterConditions: ${_this.filterConditions}, limit: ${_this.limit}, next: ${_this.next}, prev: ${_this.prev}, sort: ${_this.sort})';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryCallStatsRequestCopyWith<$Res> {
-  factory $QueryCallStatsRequestCopyWith(
-    QueryCallStatsRequest value,
-    $Res Function(QueryCallStatsRequest) _then,
-  ) = _$QueryCallStatsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filterConditions,
-    int? limit,
-    String? next,
-    String? prev,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryCallStatsRequestCopyWithImpl<$Res>
-    implements $QueryCallStatsRequestCopyWith<$Res> {
-  _$QueryCallStatsRequestCopyWithImpl(this._self, this._then);
-
-  final QueryCallStatsRequest _self;
-  final $Res Function(QueryCallStatsRequest) _then;
-
-  /// Create a copy of QueryCallStatsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryCallStatsRequest(
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }
