@@ -45,10 +45,10 @@ pushes that arrive before the user opens it do not ring.
 The plugin's `StreamPushReceiver` gets every Firebase message next to the app's own handling and
 takes only the pushes that ring or end a ring, `call.ring` and `call.missed`. While the app is
 running, also in the background or behind the lock screen, the push goes to the running client,
-so one client answers the ring. When no client is running, or the app's activity is gone, it goes
-to a background Flutter engine of the plugin's own, which runs
-`createPushStreamVideo`, checks the call still rings, and disposes the client once the ring is
-over.
+so one client answers the ring. When no client is running, the app's activity is gone, or the
+running client does not answer within 8 seconds, it goes to a background Flutter engine of the
+plugin's own, which runs `createPushStreamVideo`, checks the call still rings, and disposes the
+client once the ring is over.
 
 An app that keeps `firebase_messaging` for its own pushes registers the background handler as well
 and can keep passing Stream's pushes to `StreamVideoPushHandler.handleBackgroundMessage`. A push

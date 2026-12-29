@@ -1,5 +1,6 @@
 package io.getstream.video.flutter.stream_video_push_notification.messaging
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +14,8 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Push
 import io.mockk.every
 import com.google.firebase.messaging.RemoteMessage
 import io.mockk.mockk
+import io.mockk.spyk
+import io.mockk.verify
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,6 +47,10 @@ class StreamPushRouterTest {
             answers += onResult
         }
     }
+
+    private var settled = 0
+
+    private fun handleRing() = StreamPushRouter.handle(context, ring) { settled++ }
 
     private val ring = mapOf(
         "sender" to "stream.video",
@@ -168,6 +175,99 @@ class StreamPushRouterTest {
         assertTrue(enqueued.isEmpty())
         assertEquals(PushClaims.State.HANDLED, claimOf())
     }
+
+    @Test
+    fun `a push is settled once the app's engine answers it`() {
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+
+        handleRing()
+        assertEquals("while the app's engine runs it", 0, settled)
+
+        ready.answers.single()(Result.success(true))
+        shadowOf(Looper.getMainLooper())
+            .idleFor(Duration.ofMillis(StreamPushRouter.APP_ENGINE_TIMEOUT_MS))
+        assertEquals(1, settled)
+    }
+
+    @Test
+    fun `a push the app's Dart failed on is settled`() {
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+
+        handleRing()
+        ready.answers.single()(Result.failure(IllegalStateException("error: getCall failed")))
+
+        assertEquals(1, settled)
+    }
+
+    @Test
+    fun `a push the app engine does not take is settled once it is queued for the background engine`() {
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+        var queuedWhenSettled = 0
+
+        StreamPushRouter.handle(context, ring) { queuedWhenSettled = enqueued.size }
+        ready.answers.single()(Result.failure(ForegroundPushUnanswered("the engine went away")))
+
+        assertEquals(1, queuedWhenSettled)
+    }
+
+    @Test
+    fun `a push the app engine never answers is settled at the timeout, within a broadcast's 10 s`() {
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+        assertTrue(StreamPushRouter.APP_ENGINE_TIMEOUT_MS < 10_000)
+
+        handleRing()
+        shadowOf(Looper.getMainLooper())
+            .idleFor(Duration.ofMillis(StreamPushRouter.APP_ENGINE_TIMEOUT_MS))
+        assertEquals(1, settled)
+
+        ready.answers.single()(Result.success(true))
+        assertEquals("not again by the late answer", 1, settled)
+    }
+
+    @Test
+    fun `a push for the background engine and one pending already are settled at once`() {
+        handleRing()
+        assertEquals(1, settled)
+
+        handleRing()
+        assertEquals(2, settled)
+        assertEquals(1, enqueued.size)
+    }
+
+    @Test
+    fun `a push the plugin does not take is not settled`() {
+        assertFalse(StreamPushRouter.handle(context, mapOf("sender" to "other")) { settled++ })
+
+        assertEquals(0, settled)
+    }
+
+    @Test
+    fun `the receiver keeps its broadcast open until the app's engine answers`() {
+        val ready = FakeTarget(isReady = true).also { ForegroundPushTargets.add(it) }
+        val broadcast = mockk<BroadcastReceiver.PendingResult>(relaxed = true)
+        val receiver = spyk(StreamPushReceiver()) { every { goAsync() } returns broadcast }
+
+        receiver.onReceive(context, pushIntent(ring))
+        verify(exactly = 0) { broadcast.finish() }
+
+        ready.answers.single()(Result.success(true))
+        verify(exactly = 1) { broadcast.finish() }
+    }
+
+    @Test
+    fun `the receiver finishes the broadcast of a push the plugin does not take`() {
+        val broadcast = mockk<BroadcastReceiver.PendingResult>(relaxed = true)
+        val receiver = spyk(StreamPushReceiver()) { every { goAsync() } returns broadcast }
+
+        receiver.onReceive(context, pushIntent(mapOf("sender" to "other")))
+
+        verify(exactly = 1) { broadcast.finish() }
+    }
+
+    private fun pushIntent(data: Map<String, String>) =
+        Intent("com.google.android.c2dm.intent.RECEIVE").putExtras(
+            Bundle().apply { data.forEach { (key, value) -> putString(key, value) } },
+        )
 
     @Test
     fun `a missed call is routed too`() {

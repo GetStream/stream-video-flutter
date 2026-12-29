@@ -35,7 +35,7 @@ internal data class RingingCall(
     val showFullScreenOnLockScreen: Boolean = true,
     val incomingCallNotificationChannelName: String? = null,
     val missedCallNotificationChannelName: String? = null,
-    /** Null to derive the missed-call notification id from [id]. */
+    /** Null to derive the missed-call notification id from [callCid], or [id] without one. */
     val missedNotificationId: Int? = null,
     val showMissedCallNotification: Boolean = true,
     val missedNotificationCount: Int = 1,

@@ -31,8 +31,12 @@ internal object StreamPushRouter {
 
     private const val TAG = "StreamPushRouter"
 
-    /** How long the app's engine may take to answer a push before the background one runs it. */
-    const val APP_ENGINE_TIMEOUT_MS = 15_000L
+    /**
+     * How long the app's engine may take to answer a push before the background one runs it.
+     * [StreamPushReceiver] keeps its broadcast open that long, so it has to stay below the 10 s
+     * the system gives a foreground broadcast, which a high-priority push is.
+     */
+    const val APP_ENGINE_TIMEOUT_MS = 8_000L
     private const val SENDER = "stream.video"
 
     /**
@@ -65,25 +69,34 @@ internal object StreamPushRouter {
     /**
      * Routes [data] if the plugin [accepts] it, on the main thread, and answers whether it does.
      * The same push delivered again while it is pending is not routed again. Any thread.
+     *
+     * For a push it accepts, [onSettled] is called once, on the main thread: when the app's engine
+     * answered, or when the push is queued for the background engine, whose job keeps the process
+     * alive from there. Until then the caller has to keep the process alive.
      */
-    fun handle(context: Context, data: Map<String, String>): Boolean {
+    fun handle(
+        context: Context,
+        data: Map<String, String>,
+        onSettled: () -> Unit = {},
+    ): Boolean {
         if (!accepts(context, data)) return false
 
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            route(context, data)
+            route(context, data, onSettled)
         } else {
-            Handler(Looper.getMainLooper()).post { route(context, data) }
+            Handler(Looper.getMainLooper()).post { route(context, data, onSettled) }
         }
         return true
     }
 
-    private fun route(context: Context, data: Map<String, String>) {
+    private fun route(context: Context, data: Map<String, String>, onSettled: () -> Unit) {
         val callCid = data.getValue("call_cid")
         val type = data["type"]
         val claims = claims()
         val claim = claims.claim(type, callCid)
         if (claim == null) {
             Log.d(TAG, "[route] $type for $callCid is pending already")
+            onSettled()
             return
         }
 
@@ -91,6 +104,7 @@ internal object StreamPushRouter {
         if (target == null) {
             Log.i(TAG, "[route] $type for $callCid to the background engine")
             enqueue(context, data, claim)
+            onSettled()
             return
         }
 
@@ -105,6 +119,7 @@ internal object StreamPushRouter {
             if (settled) return@Runnable
             settled = true
             toBackground("no answer within $APP_ENGINE_TIMEOUT_MS ms")
+            onSettled()
         }
         mainHandler.postDelayed(timeout, APP_ENGINE_TIMEOUT_MS)
         target.handlePush(data) { result ->
@@ -124,6 +139,7 @@ internal object StreamPushRouter {
                     }
                 },
             )
+            onSettled()
         }
     }
 }

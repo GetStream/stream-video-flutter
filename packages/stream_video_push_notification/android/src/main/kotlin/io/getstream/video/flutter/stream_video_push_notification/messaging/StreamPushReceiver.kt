@@ -12,6 +12,10 @@ import com.google.firebase.messaging.RemoteMessage
  * routes the Stream pushes. It takes no message away from the app's own Firebase handling or any
  * other SDK's, and never aborts the broadcast.
  *
+ * It keeps the broadcast open until the app's engine answered the push or the background engine
+ * took it over. Nothing else keeps a backgrounded app running meanwhile: the system may freeze its
+ * process seconds after the broadcast ends, and the ring with it.
+ *
  * An app that wants to route Stream pushes itself removes this receiver from its merged manifest
  * with `tools:node="remove"` and calls [StreamPushMessageHandler.handleMessage].
  */
@@ -19,7 +23,12 @@ internal class StreamPushReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val extras = intent.extras ?: return
-        StreamPushRouter.handle(context.applicationContext, dataOf(extras))
+        // Null only when the system did not deliver the broadcast, as in a test.
+        val broadcast: PendingResult? = goAsync()
+        val taken = StreamPushRouter.handle(context.applicationContext, dataOf(extras)) {
+            broadcast?.finish()
+        }
+        if (!taken) broadcast?.finish()
     }
 
     companion object {
