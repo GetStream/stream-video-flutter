@@ -7,6 +7,7 @@ import 'package:synchronized/synchronized.dart';
 import '../../globals.dart' show videoEnvironmentManager;
 import '../coordinator/coordinator_client.dart';
 import '../coordinator/models/coordinator_events.dart';
+import '../errors/stream_video_exception.dart';
 import '../errors/stream_video_exception_composer.dart';
 import '../logger/impl/tagged_logger.dart';
 import '../models/stream_video_event.dart';
@@ -60,6 +61,14 @@ class CoordinatorConnection {
   /// events leave it alone, so a closed or dropped socket keeps it set.
   bool _userConnected = false;
 
+  /// Paces the retries of a connect that failed on the network.
+  final _retryStrategy = RetryStrategy();
+  Timer? _retryTimer;
+
+  /// Whether a failed connect asked to register the push device, which its
+  /// retry then does.
+  bool _retryRegistersPushDevice = false;
+
   ConnectionState get _connection => _state.connection.value;
 
   set _connection(ConnectionState newState) {
@@ -78,16 +87,72 @@ class CoordinatorConnection {
   /// only applies to the connect that opens the socket. [registerPushDevice]
   /// registers the push device, also while the user is connected; the push
   /// notification manager skips a token it already registered.
+  ///
+  /// One that fails on the network returns the failure and is tried again in
+  /// the background, until the user is connected or disconnected.
   Future<Result<UserToken>> connect({
     required bool includeUserDetails,
     required bool registerPushDevice,
   }) {
     return _lock.synchronized(
-      () => _connect(
+      () => _connectOrRetry(
         includeUserDetails: includeUserDetails,
         registerPushDevice: registerPushDevice,
       ),
     );
+  }
+
+  Future<Result<UserToken>> _connectOrRetry({
+    required bool includeUserDetails,
+    required bool registerPushDevice,
+  }) async {
+    final result = await _connect(
+      includeUserDetails: includeUserDetails,
+      registerPushDevice: registerPushDevice,
+    );
+    if (result case Failure() when _isNetworkFailure(result.videoError)) {
+      _retryRegistersPushDevice |= registerPushDevice;
+      _scheduleRetry(includeUserDetails: includeUserDetails);
+    } else {
+      _retryStrategy.resetConsecutiveFailures();
+    }
+    return result;
+  }
+
+  bool _isNetworkFailure(StreamVideoException error) =>
+      switch (error.rawCause) {
+        TimeoutException() => true,
+        StreamNetworkException(:final isCancelled) => !isCancelled,
+        _ => false,
+      };
+
+  void _scheduleRetry({required bool includeUserDetails}) {
+    final delay = _retryStrategy.getDelayAfterTheFailure();
+    _logger.d(() => '[connect] trying again in ${delay.inMilliseconds}ms');
+
+    _retryTimer?.cancel();
+    late final Timer timer;
+    timer = _retryTimer = Timer(delay, () {
+      unawaited(
+        _lock.synchronized(() async {
+          // A disconnect that ran first has called it off.
+          if (!identical(timer, _retryTimer)) return;
+          final registerPushDevice = _retryRegistersPushDevice;
+          _retryRegistersPushDevice = false;
+          await _connectOrRetry(
+            includeUserDetails: includeUserDetails,
+            registerPushDevice: registerPushDevice,
+          );
+        }),
+      );
+    });
+  }
+
+  void _cancelRetry() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _retryRegistersPushDevice = false;
+    _retryStrategy.resetConsecutiveFailures();
   }
 
   Future<Result<UserToken>> _connect({
@@ -218,6 +283,7 @@ class CoordinatorConnection {
   Future<Result<None>> _disconnect({required bool unregisterPushDevice}) async {
     _logger.i(() => '[disconnect] currentUser.id: ${_state.currentUser.id}');
     _userConnected = false;
+    _cancelRetry();
 
     var unregistered = const Result.success(none);
     if (unregisterPushDevice && !_pushDeviceUnregistered) {

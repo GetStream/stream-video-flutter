@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/src/core/connection_state.dart';
+import 'package:stream_video/src/errors/stream_video_exception_composer.dart';
 import 'package:stream_video/stream_video.dart';
 
 import '../fixtures/stream_video_fixture.dart';
@@ -31,6 +33,13 @@ void main() {
       ),
     ).thenAnswer((_) => answer());
   }
+
+  /// Fails every connect as the socket does while offline.
+  void connectUserFailsOffline() => connectUserAnswers(
+    () async => Result.failure(
+      StreamVideoExceptions.compose(TimeoutException('offline')),
+    ),
+  );
 
   void registerDeviceAnswers(Future<Result<None>> Function() answer) {
     when(push.registerDevice).thenAnswer((_) => answer());
@@ -220,6 +229,117 @@ void main() {
 
     expect(result.isFailure, isTrue);
     expect(connection().isFailed, isTrue);
+  });
+
+  group('a connect that failed on the network', () {
+    test('is tried again until it connects', () {
+      fakeAsync((async) {
+        connectUserFailsOffline();
+        Result<UserToken>? result;
+        fixture.streamVideo.connect().then((it) => result = it);
+        async.flushMicrotasks();
+        expect(result?.isFailure, isTrue);
+        expect(connection().isFailed, isTrue);
+
+        async.elapse(const Duration(minutes: 1));
+        verifyConnectUser().called(greaterThan(2));
+        verifyNever(push.registerDevice);
+
+        connectUserAnswers(() async => const Result.success(none));
+        async.elapse(const Duration(seconds: 25));
+        expect(connection().isConnected, isTrue);
+        verifyConnectUser().called(1);
+        verify(push.registerDevice).called(1);
+
+        async.elapse(const Duration(minutes: 1));
+        verifyNever(
+          () => fixture.client.connectUser(
+            any(),
+            includeUserDetails: any(named: 'includeUserDetails'),
+          ),
+        );
+      });
+    });
+
+    test('is not tried again after a disconnect or a dispose', () {
+      for (final stop in [
+        fixture.streamVideo.disconnect,
+        fixture.streamVideo.dispose,
+      ]) {
+        fakeAsync((async) {
+          connectUserFailsOffline();
+          fixture.streamVideo.connect();
+          async.flushMicrotasks();
+          stop();
+          async.elapse(const Duration(minutes: 1));
+
+          verifyConnectUser().called(1);
+          expect(connection().isDisconnected, isTrue);
+        });
+      }
+    });
+
+    test('is not tried again when it comes due behind a disconnect', () {
+      fakeAsync((async) {
+        connectUserFailsOffline();
+        fixture.streamVideo.connect();
+        async.flushMicrotasks();
+
+        // Holds the turn while the disconnect and then the retry queue up.
+        final opened = Completer<Result<None>>();
+        connectUserAnswers(() => opened.future);
+        fixture.streamVideo.connect();
+        fixture.streamVideo.disconnect();
+        async.elapse(const Duration(minutes: 1));
+        opened.complete(const Result.success(none));
+        async.elapse(const Duration(minutes: 1));
+
+        verifyConnectUser().called(2);
+        expect(connection().isDisconnected, isTrue);
+      });
+    });
+
+    test('still registers the push device after another connect that did '
+        'not ask to', () {
+      fakeAsync((async) {
+        connectUserFailsOffline();
+        fixture.streamVideo.connect();
+        fixture.streamVideo.connect(registerPushDevice: false);
+        async.flushMicrotasks();
+
+        connectUserAnswers(() async => const Result.success(none));
+        async.elapse(const Duration(minutes: 1));
+
+        expect(connection().isConnected, isTrue);
+        verify(push.registerDevice).called(1);
+      });
+    });
+  });
+
+  test('a connect the server refuses is not tried again', () {
+    fakeAsync((async) {
+      connectUserAnswers(
+        () async => Result.failure(
+          StreamVideoExceptions.compose(
+            StreamApiException.fromApiError(
+              const StreamApiError(
+                code: StreamErrorCode.tokenExpired,
+                details: [],
+                duration: '1ms',
+                message: 'refused',
+                moreInfo: '',
+                statusCode: 401,
+              ),
+            ),
+          ),
+        ),
+      );
+      fixture.streamVideo.connect();
+      async.elapse(const Duration(minutes: 1));
+
+      verifyConnectUser().called(1);
+      expect(connection().isFailed, isTrue);
+    });
   });
 
   test('the socket\'s own events move the connection state', () async {
