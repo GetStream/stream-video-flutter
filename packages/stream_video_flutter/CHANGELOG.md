@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐞 Fixed
+
+- `LivestreamPlayer` now shows that the livestream ended when the host ends the call and the viewer is disconnected first.
+
 ## 1.9.1
 
 ### 🐞 Fixed
