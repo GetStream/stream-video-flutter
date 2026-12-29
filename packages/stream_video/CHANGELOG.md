@@ -12,6 +12,10 @@
 
 - `CoordinatorClient.joinCall` takes optional `enableHlsPlayback` and `unifiedSessionId`, and `CoordinatorClient` has a new `reportHlsStats` method. Only a class that implements `CoordinatorClient` has to change.
 
+### 🐞 Fixed
+
+- Fixed `CallState.endedAt` sometimes staying null after the call ended for everyone.
+
 ## 1.9.1
 
 ### 🐞 Fixed

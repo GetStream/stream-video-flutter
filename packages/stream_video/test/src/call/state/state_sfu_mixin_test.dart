@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_video/src/call/state/call_state_notifier.dart';
 import 'package:stream_video/src/sfu/data/events/sfu_events.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_audio_level.dart';
+import 'package:stream_video/src/sfu/data/models/sfu_call_ended_reason.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_call_state.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_connection_info.dart';
 import 'package:stream_video/src/sfu/data/models/sfu_inbound_video_state.dart';
@@ -114,6 +115,39 @@ CallStateNotifier _notifier(List<CallParticipantState> participants) {
 }
 
 void main() {
+  group('sfuCallEnded', () {
+    for (final (reason, setsEndedAt) in [
+      (SfuCallEndedReason.ended, true),
+      (SfuCallEndedReason.sessionEnded, true),
+      (SfuCallEndedReason.unspecified, true),
+      (SfuCallEndedReason.kicked, false),
+      (SfuCallEndedReason.liveEnded, false),
+    ]) {
+      test(
+        '$reason disconnects and ${setsEndedAt ? 'sets' : 'leaves'} endedAt',
+        () {
+          final notifier = _notifier([_participant(userId: 'alice')])
+            ..sfuCallEnded(SfuCallEndedEvent(callEndedReason: reason));
+
+          expect(notifier.callState.status, isA<CallStatusDisconnected>());
+          expect(notifier.callState.endedAt, setsEndedAt ? isNotNull : isNull);
+        },
+      );
+    }
+
+    test('keeps the endedAt it already has', () {
+      final endedAt = DateTime.utc(2026, 12, 23, 12);
+      final notifier =
+          CallStateNotifier(
+            _notifier(const []).callState.copyWith(endedAt: endedAt),
+          )..sfuCallEnded(
+            const SfuCallEndedEvent(callEndedReason: SfuCallEndedReason.ended),
+          );
+
+      expect(notifier.callState.endedAt, endedAt);
+    });
+  });
+
   group('sfuUpdateAudioLevelChanged', () {
     test('does not emit when every participant stays silent', () async {
       final notifier = _notifier([_participant(userId: 'alice')]);

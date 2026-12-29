@@ -11,6 +11,10 @@
 
 - Taps on a `LivestreamPlayer` without `allowDiagnostics`, or playing over HLS, are handled at once; over HLS it shows no diagnostics.
 
+### 🐞 Fixed
+
+- `LivestreamPlayer` now shows that the livestream ended when the host ends the call and the viewer is disconnected first.
+
 ## 1.9.1
 
 ### 🐞 Fixed
