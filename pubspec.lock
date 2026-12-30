@@ -1104,10 +1104,10 @@ packages:
     dependency: transitive
     description:
       name: jose
-      sha256: a0a339d0a0652dc1bd89f8b92d38479e07e16db83858fb55fa57212479f323f7
+      sha256: c25c7d116e1de952a21d28935f974f0d267931885ecaa8ddffce50c384191808
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.5+2"
+    version: "0.3.6"
   json_annotation:
     dependency: transitive
     description:
