@@ -61,12 +61,11 @@ class CoordinatorConnection {
   /// events leave it alone, so a closed or dropped socket keeps it set.
   bool _userConnected = false;
 
-  /// Paces the retries of a connect that failed on the network.
   final _retryStrategy = RetryStrategy();
   Timer? _retryTimer;
 
-  /// Whether a failed connect asked to register the push device, which its
-  /// retry then does.
+  // Whether a failed connect asked to register the push device, which its
+  // retry then does.
   bool _retryRegistersPushDevice = false;
 
   ConnectionState get _connection => _state.connection.value;
@@ -88,8 +87,9 @@ class CoordinatorConnection {
   /// registers the push device, also while the user is connected; the push
   /// notification manager skips a token it already registered.
   ///
-  /// One that fails on the network returns the failure and is tried again in
-  /// the background, until the user is connected or disconnected.
+  /// One that fails on the network returns the failure and is tried again
+  /// until the user is connected, an attempt fails for another reason, or
+  /// [disconnect] or [dispose] is called.
   Future<Result<UserToken>> connect({
     required bool includeUserDetails,
     required bool registerPushDevice,

@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:stream_core/stream_core.dart';
 import 'package:stream_video/src/token/token_provider_factory.dart';
 import 'package:stream_video/stream_video.dart';
@@ -119,6 +121,36 @@ void main() {
           expect(loaderCalls, 1);
         },
       );
+
+      for (final error in [
+        const SocketException('offline'),
+        const HttpException('connection closed'),
+        const HandshakeException('handshake'),
+        http.ClientException('offline'),
+      ]) {
+        test('reports a ${error.runtimeType} from tokenLoader as a network '
+            'failure', () async {
+          final provider = build(tokenLoader: (_) async => throw error);
+
+          await expectLater(
+            provider.loadToken('user-1'),
+            throwsA(
+              isA<StreamNetworkException>().having(
+                (it) => it.cause,
+                'cause',
+                same(error),
+              ),
+            ),
+          );
+        });
+      }
+
+      test('passes on any other error from tokenLoader', () async {
+        const error = FormatException('refused');
+        final provider = build(tokenLoader: (_) async => throw error);
+
+        await expectLater(provider.loadToken('user-1'), throwsA(same(error)));
+      });
     });
 
     group('anonymous user', () {

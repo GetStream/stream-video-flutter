@@ -699,10 +699,10 @@ class StreamVideo extends Disposable implements CallHost {
   /// again itself. [registerPushDevice] registers the push device, also
   /// while the user is connected.
   ///
-  /// When it fails on the network, such as while offline, this returns the
-  /// failure and the client keeps trying in the background, until the user is
-  /// connected or [disconnect] is called. Follow [ClientState.connection] to
-  /// know when it connects.
+  /// If the connect fails on the network, such as while offline, this returns
+  /// the failure and the client keeps retrying until the user is connected, an
+  /// attempt fails for another reason, or [disconnect] or [dispose] is called.
+  /// [ClientState.connection] reports when it connects.
   Future<Result<UserToken>> connect({
     bool? includeUserDetails,
     bool registerPushDevice = true,

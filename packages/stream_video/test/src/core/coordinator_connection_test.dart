@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,22 +262,30 @@ void main() {
       });
     });
 
-    test('is not tried again after a disconnect or a dispose', () {
-      for (final stop in [
-        fixture.streamVideo.disconnect,
-        fixture.streamVideo.dispose,
-      ]) {
-        fakeAsync((async) {
-          connectUserFailsOffline();
-          fixture.streamVideo.connect();
-          async.flushMicrotasks();
-          stop();
-          async.elapse(const Duration(minutes: 1));
+    test('is not tried again after a disconnect', () {
+      fakeAsync((async) {
+        connectUserFailsOffline();
+        fixture.streamVideo.connect();
+        async.flushMicrotasks();
+        fixture.streamVideo.disconnect();
+        async.elapse(const Duration(minutes: 1));
 
-          verifyConnectUser().called(1);
-          expect(connection().isDisconnected, isTrue);
-        });
-      }
+        verifyConnectUser().called(1);
+        expect(connection().isDisconnected, isTrue);
+      });
+    });
+
+    test('is not tried again after a dispose', () {
+      fakeAsync((async) {
+        connectUserFailsOffline();
+        fixture.streamVideo.connect();
+        async.flushMicrotasks();
+        fixture.streamVideo.dispose();
+        async.elapse(const Duration(minutes: 1));
+
+        verifyConnectUser().called(1);
+        expect(connection().isDisconnected, isTrue);
+      });
     });
 
     test('is not tried again when it comes due behind a disconnect', () {
@@ -339,6 +348,46 @@ void main() {
 
       verifyConnectUser().called(1);
       expect(connection().isFailed, isTrue);
+    });
+  });
+
+  group('a connect whose token loader failed', () {
+    // Fails the first load with [error].
+    StreamVideo clientFailingWith(Exception error) {
+      var loads = 0;
+      final client = StreamVideo.forTesting(
+        'test-api-key',
+        user: fixture.user,
+        tokenLoader: (userId) async {
+          if (loads++ == 0) throw error;
+          return fakeJwt(userId);
+        },
+        options: StreamVideoOptions(autoConnect: false),
+        coordinatorClient: fixture.client,
+      );
+      addTearDown(client.dispose);
+      return client;
+    }
+
+    test('on the network is tried again', () {
+      fakeAsync((async) {
+        final client = clientFailingWith(const SocketException('offline'));
+        client.connect();
+        async.elapse(const Duration(minutes: 1));
+
+        expect(client.state.connection.value.isConnected, isTrue);
+        verifyConnectUser().called(1);
+      });
+    });
+
+    test('for another reason is not tried again', () {
+      fakeAsync((async) {
+        final client = clientFailingWith(Exception('refused'));
+        client.connect();
+        async.elapse(const Duration(minutes: 1));
+
+        expect(client.state.connection.value.isFailed, isTrue);
+      });
     });
   });
 
