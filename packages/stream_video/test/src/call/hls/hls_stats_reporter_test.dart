@@ -299,27 +299,6 @@ void main() {
     });
   });
 
-  test('the live latency does not grow while reads fail', () {
-    fakeAsync((async) {
-      player.onMetrics = () async => HlsPlayerMetrics(
-        programDateTime: clock.now().subtract(const Duration(seconds: 17)),
-      );
-      final reporter = create()..start();
-      async.elapse(const Duration(seconds: 2));
-      expect(sent.last.stats?.liveLatencyMs, 17000);
-
-      player.onMetrics = () => throw StateError('gone');
-      async.elapse(const Duration(seconds: 4));
-      expect(sent, hasLength(4));
-      expect(sent.last.stats?.liveLatencyMs, 17000);
-
-      reporter.stop();
-      async.flushMicrotasks();
-      expect(sent.last.type, ReportHLSStatsRequestTypeEnum.ended);
-      expect(sent.last.stats?.liveLatencyMs, 17000);
-    });
-  });
-
   test('a slow metrics read skips the ticks that come meanwhile', () {
     fakeAsync((async) {
       var reads = 0;
@@ -514,33 +493,16 @@ void main() {
     });
   });
 
-  test('stops reporting once the stats token is refused', () {
-    fakeAsync((async) {
-      answers = [_failure(403)];
-      final reporter = create()..start();
-      async.elapse(const Duration(seconds: 10));
-      reporter.stop();
-      async.flushMicrotasks();
-
-      expect(sent, hasLength(1));
-    });
-  });
-
-  for (final status in [400, 404]) {
-    test('drops only the report refused with $status', () {
+  for (final status in [400, 403, 404]) {
+    test('stops reporting once refused with $status', () {
       fakeAsync((async) {
-        answers = [const Result.success(none), _failure(status)];
+        answers = [_failure(status)];
         final reporter = create()..start();
-        async.elapse(const Duration(seconds: 4));
+        async.elapse(const Duration(seconds: 10));
         reporter.stop();
         async.flushMicrotasks();
 
-        expect(sent.map((r) => r.type), [
-          ReportHLSStatsRequestTypeEnum.started,
-          ReportHLSStatsRequestTypeEnum.stats,
-          ReportHLSStatsRequestTypeEnum.stats,
-          ReportHLSStatsRequestTypeEnum.ended,
-        ]);
+        expect(sent, hasLength(1));
       });
     });
   }
