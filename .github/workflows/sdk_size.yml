@@ -110,7 +110,8 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 15
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     permissions:
       contents: read
       pull-requests: write
@@ -159,7 +160,8 @@ jobs:
           && needs.measure-ios.result == 'success'))
     timeout-minutes: 15
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     permissions:
       contents: read
       pull-requests: write
