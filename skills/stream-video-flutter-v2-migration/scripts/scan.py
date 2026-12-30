@@ -114,7 +114,7 @@ RULES: list[tuple[str, str, tuple[str, ...], str, str]] = [
     ("client.md", "silent", DART, r"\bonTokenUpdated\b",
      "onTokenUpdated is no longer awaited, and fires at a different moment"),
     ("client.md", "silent", DART, r"\btokenLoader\b",
-     "tokenLoader now also runs before an expired token is used, and a throw ends the connection"),
+     "tokenLoader now also runs before an expired token is used, and a throw that is not a network failure ends the connection"),
     ("client.md", "silent", DART, r"\.name\s*(\?\?|==\s*null|\.isEmpty|\?\.)",
      "If this is a Stream user: user.name is non-null and falls back to the id; read originalName"),
     ("client.md", "silent", DART, r"\bStreamVideo\.reset\(|\.disconnect\(\)|\bStreamVideo\.instance\.dispose\(|\b(?!\w*Controller)\w*([Cc]lient|[Ss]treamVideo)\w*[?!]?\.dispose\(",

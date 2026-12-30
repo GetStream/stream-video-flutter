@@ -34,4 +34,5 @@ In short:
 - On Android, `dismissRingingCallByCid` reports `ActionCallDismissed` with a `CallDismissReason` instead of `ActionCallEnded`. Code that listens only for `ActionCallEnded` stops running for it.
 - On Android, two events are new. Accepting a call in the app reports `ActionCallDismissed` with `CallDismissReason.accepted`, which does not mean that the call ended. An unanswered ring reports `ActionCallTimeout` after the call's `autoRejectTimeout`. In 1.x its notification disappeared after 30 seconds, without an event.
 - `disposeAfterResolvingRinging` disposes the client on `ActionCallDismissed`, and no longer on `ActionCallTimeout`.
+- On Android, missed calls with the same call cid share one notification, which the latest one updates. In 1.x each ring left its own.
 - On Android with neither a registered handler nor a Firebase background handler, the app rings only while it is open.

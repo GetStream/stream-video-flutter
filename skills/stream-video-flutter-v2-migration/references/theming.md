@@ -49,6 +49,7 @@ Component themes on `StreamVideoTheme`:
 **Behaviour changes**
 
 - The default look changed throughout: tiles, call controls, app bar, lobby, ringing screens and livestream screens follow the design system. Compare your screens after the upgrade.
+- The call controls and the floating self-view take their shadow color from `shadowColor` on the `StreamColorScheme` of `StreamTheme`. `ThemeData.shadowColor` no longer affects them.
 - A `callControlsTheme` passed to the `StreamVideoTheme(...)` constructor or through `merge` was dropped silently by 1.x, and now applies.
 
 For the new theme, see [Video theme](https://getstream.io/video/docs/flutter/v2/video-theme/).
