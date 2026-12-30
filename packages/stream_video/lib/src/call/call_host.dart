@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart'
+    show AudioProcessorConfiguration;
 
 import '../core/client_state.dart';
 import '../models/user_info.dart';
@@ -47,6 +49,10 @@ abstract interface class CallHost {
 
   @internal
   bool isAudioProcessorConfigured();
+
+  /// Applies [configuration] to the audio processor, if there is one.
+  @internal
+  void configureAudioProcessor(AudioProcessorConfiguration configuration);
 
   @internal
   Future<Result<None>> setAudioProcessingEnabled(bool enabled);

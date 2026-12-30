@@ -20,6 +20,7 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerMockFallbackValues();
+    registerFallbackValue(const AudioProcessorConfiguration());
   });
 
   late ConnectionHarness harness;
@@ -117,6 +118,30 @@ void main() {
       await pumpEventQueue();
 
       expect(sent, ['started:session-0']);
+    });
+
+    test('hands the call type client options to the audio processor', () async {
+      setUpHarness();
+      const extraOptions = {
+        'noise_cancellation': {'engine': 'stream'},
+      };
+      harness.stubJoinCall(
+        () async => Result.success(
+          _joinedWithSettings(const CallSettings(extraOptions: extraOptions)),
+        ),
+      );
+      final call = harness.buildCall();
+
+      await call.join();
+
+      final configuration =
+          verify(
+                () => harness.streamVideo.configureAudioProcessor(
+                  captureAny(),
+                ),
+              ).captured.single
+              as AudioProcessorConfiguration;
+      expect(configuration.callExtraOptions, extraOptions);
     });
 
     test('does not tell the SFU when the device cannot run it', () async {

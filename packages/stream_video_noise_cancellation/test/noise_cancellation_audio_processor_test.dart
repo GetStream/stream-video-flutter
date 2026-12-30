@@ -131,6 +131,21 @@ void main() {
     test('runs natively, with no microphone filter', () {
       expect(NoiseCancellationAudioProcessor().toFilter(), isNull);
     });
+
+    test('ignores the call options natively', () async {
+      final processor = NoiseCancellationAudioProcessor()
+        ..configure(
+          const AudioProcessorConfiguration(
+            callExtraOptions: {
+              'noise_cancellation': {'engine': 'stream'},
+            },
+          ),
+        );
+
+      await processor.setEnabled(true);
+
+      expect(platform.calls, ['registerProcessor', 'setEnabled']);
+    });
   });
 
   group('MethodChannelStreamVideoNoiseCancellation', () {

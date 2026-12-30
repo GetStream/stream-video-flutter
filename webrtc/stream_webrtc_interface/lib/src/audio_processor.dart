@@ -29,4 +29,18 @@ abstract base class AudioProcessor {
   ///
   /// Return the same filter each time it is invoked.
   AudioFilter? toFilter() => null;
+
+  /// Applies the settings of a call, as the call joins and before it turns
+  /// the processing on. A processor that the calls share gets the settings
+  /// of the call that joined last. Does nothing unless overridden.
+  void configure(AudioProcessorConfiguration configuration) {}
+}
+
+/// The settings of a call that an [AudioProcessor] can use.
+final class AudioProcessorConfiguration {
+  const AudioProcessorConfiguration({this.callExtraOptions = const {}});
+
+  /// The client options of the call's type, the `extra_opts` of its
+  /// settings, as the server sends them.
+  final Map<String, Object?> callExtraOptions;
 }

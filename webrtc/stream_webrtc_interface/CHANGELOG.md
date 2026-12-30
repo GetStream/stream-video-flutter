@@ -3,6 +3,7 @@
 --------------------------------------------
 [Unreleased]
 
+* Added `AudioProcessor.configure` and `AudioProcessorConfiguration`, the settings of a call an audio processor can use.
 * Added `WebRtcCapabilities.needsEncodedInsertableStreams`.
 * Added `AudioProcessor`, moved from `stream_video`, with `toFilter` for a processor that filters the microphone stream itself.
 * Added `WebRtcCapabilities.supportsAudioProcessingModule`, whether a native audio processing module can be installed.
