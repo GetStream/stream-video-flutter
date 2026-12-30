@@ -4,12 +4,12 @@ library;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
 
 import 'src/video_effect_registry.dart';
 import 'src/video_filters.dart';
 import 'src/web/browser_filters.dart';
 import 'src/web/web_video_filters_options.dart';
+import 'src/webrtc_platform.dart' as rtc;
 import 'stream_video_filters_platform_interface.dart';
 
 export 'src/native_video_filter.dart';

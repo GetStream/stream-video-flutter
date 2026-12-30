@@ -6,7 +6,7 @@ import 'dart:js_interop_unsafe';
 import 'package:flutter/services.dart' show ByteData, rootBundle;
 import 'package:stream_dart_webrtc/stream_dart_webrtc.dart'
     show MediaStreamTrackWeb, MediaStreamWeb;
-import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
+import 'package:stream_webrtc_interface/stream_webrtc_interface.dart' as rtc;
 import 'package:web/web.dart' as web;
 
 import 'browser_effect.dart';

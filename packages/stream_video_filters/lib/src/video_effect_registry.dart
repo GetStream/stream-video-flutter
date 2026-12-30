@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:meta/meta.dart';
-import 'package:stream_webrtc_flutter/stream_webrtc_flutter.dart' as rtc;
+import 'webrtc_platform.dart' as rtc;
 
 /// The native effects attached to each local video track, and the effects
 /// whose processors are registered.
