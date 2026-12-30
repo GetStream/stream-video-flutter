@@ -1,6 +1,9 @@
+import 'package:http/http.dart' as http;
 import 'package:stream_core/stream_core.dart';
 
 import '../errors/stream_video_exception_composer.dart';
+import '../errors/transport_failure.dart'
+    if (dart.library.io) '../errors/transport_failure_io.dart';
 import '../models/models.dart';
 import 'token.dart';
 import 'token_manager_extension.dart';
@@ -114,11 +117,32 @@ TokenProvider _regularTokenProvider(
         initialToken = null;
         return token;
       }
-      return UserToken(await tokenLoader(userId));
+      return UserToken(await _loadToken(tokenLoader, userId));
     });
   }
   if (userToken != null) {
     return TokenProvider.static(UserToken(userToken));
   }
   throw ArgumentError('Either `userToken` or `tokenLoader` must be set');
+}
+
+// Reports a [tokenLoader] that failed on the network with a
+// [StreamNetworkException]. The [TokenManager] takes an error it does not know
+// for refused credentials, which are not retried.
+Future<String> _loadToken(TokenLoader tokenLoader, String userId) async {
+  try {
+    return await tokenLoader(userId);
+  } catch (e, stk) {
+    final isNetworkFailure =
+        e is http.ClientException || platformTransportFailureOf(e) != null;
+    if (!isNetworkFailure) rethrow;
+
+    Error.throwWithStackTrace(
+      StreamNetworkException(
+        message: 'The token loader failed on the network',
+        cause: e,
+      ),
+      stk,
+    );
+  }
 }
