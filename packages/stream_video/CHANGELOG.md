@@ -2,6 +2,9 @@
 
 ### 🐞 Fixed
 
+- Leaving a call while it was still joining or reconnecting no longer lets it connect again or leaves its session running.
+- A rejoin requested during a fast reconnect is no longer dropped when the fast reconnect succeeds.
+- A reconnect that needs several attempts no longer leaves an earlier connection, with its microphone and camera, running.
 - Fixed `CallState.endedAt` sometimes staying null after the call ended for everyone.
 
 ## 1.9.1

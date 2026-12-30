@@ -308,6 +308,9 @@ class Call {
 
   CallSession? get callSession => _session;
   CallSession? _previousSession;
+
+  // The session being replaced, kept until the call connects on another one.
+  CallSession? _replacedSession;
   StreamPeerConnectionFactory? _pcFactory;
 
   Future<Result<None>>? _pendingJoin;
@@ -528,6 +531,14 @@ class Call {
 
   // Completer that will be completed when call lifecycle ends (call leave is called)
   final Completer<void> _callLifecycleCompleter = Completer<void>();
+
+  // Whether the call was left or is disconnected.
+  //
+  // A call that is joined again starts out disconnected, so a join reads this
+  // only after it has changed the status.
+  bool get _isLeftOrEnded =>
+      _callLifecycleCompleter.isCompleted ||
+      state.value.status is CallStatusDisconnected;
 
   final Map<String, Timer> _reactionTimers = {};
   final Map<String, Timer> _captionsTimers = {};
@@ -1719,6 +1730,14 @@ class Call {
           ),
         );
 
+        // The attempt may have created or connected a session after the call
+        // was cleaned up.
+        if (_isLeftOrEnded) {
+          _logger.w(() => '[join] stopped (call was left)');
+          await _disposeSessions();
+          return result.isFailure ? result : Result.error('call was left');
+        }
+
         if (result.isSuccess) {
           _logger.v(() => '[join] attempt $attempt, cid: $callCid, success');
           sfuToForceExclude = null;
@@ -1787,6 +1806,11 @@ class Call {
         await Future<void>.delayed(
           _retryPolicy.backoff(attempt),
         );
+
+        if (_isLeftOrEnded) {
+          _logger.w(() => '[join] stopped (call was left before a retry)');
+          return Result.error('call was left');
+        }
       }
 
       if (disconnectOnMaxRetries) {
@@ -1916,7 +1940,7 @@ class Call {
     _credentials = joinedResult.data;
     _previousSession = _session;
 
-    if (_callLifecycleCompleter.isCompleted) {
+    if (_isLeftOrEnded) {
       _logger.w(() => '[join] rejected (call was left during joining)');
       return Result.error('call was left');
     }
@@ -1973,6 +1997,21 @@ class Call {
             _stateManager.callState.preferences.clientPublishOptions,
       );
 
+      if (_previousSession case final previous?) {
+        if (_replacedSession == null) {
+          _replacedSession = previous;
+        } else {
+          // A session is already being replaced, so this one is an attempt
+          // that failed.
+          await _releaseSession(
+            previous,
+            leaveReason: performingRejoin
+                ? 'Closing a failed rejoin attempt'
+                : null,
+          );
+        }
+      }
+
       if (performingMigration) {
         _awaitMigrationCompleteFuture = _session!.waitForMigrationComplete();
       }
@@ -1982,7 +2021,7 @@ class Call {
         sessionId: _session!.sessionId,
       );
 
-      if (_callLifecycleCompleter.isCompleted) {
+      if (_isLeftOrEnded) {
         _logger.w(
           () => '[join] rejected (call was left during session creation)',
         );
@@ -2021,6 +2060,13 @@ class Call {
         unifiedSessionId: _unifiedSessionId,
       );
 
+      if (_isLeftOrEnded) {
+        _logger.w(
+          () => '[join] rejected (call was left during fast reconnect)',
+        );
+        return Result.error('call was left');
+      }
+
       if (result.isFailure) {
         _logger.e(() => '[join] fast reconnecting failed: $result');
         return Result.error('fast reconnecting failed');
@@ -2045,13 +2091,20 @@ class Call {
       );
     }
 
-    if (performingRejoin) {
-      _logger.v(() => '[join] leaving previous session');
-      _previousSession?.leave(
-        reason:
-            'Closing previous WS after reconnect with strategy: ${_reconnectStrategy.name}',
+    // A migration still needs the session it moves off.
+    if (!performingMigration) {
+      await _releaseReplacedSession(
+        leaveReason: performingRejoin
+            ? 'Closing previous WS after reconnect with strategy: ${_reconnectStrategy.name}'
+            : null,
       );
-      await _previousSession?.dispose();
+
+      if (_isLeftOrEnded) {
+        _logger.w(
+          () => '[join] rejected (call was left while replacing the session)',
+        );
+        return Result.error('call was left');
+      }
     }
 
     // For migration we have to wait for confirmation before we can complete the flow
@@ -2078,6 +2131,37 @@ class Call {
     }
     _logger.v(() => '[join] completed');
     return const Result.success(none);
+  }
+
+  // Disposes the current session and the one it replaces. Safe to call again
+  // for a session already disposed.
+  Future<void> _disposeSessions() async {
+    for (final session in {?_session, ?_replacedSession}) {
+      await _releaseSession(session);
+    }
+    _replacedSession = null;
+  }
+
+  // Disposes the session the current one replaced.
+  Future<void> _releaseReplacedSession({String? leaveReason}) async {
+    final replaced = _replacedSession;
+    if (replaced == null) return;
+    await _releaseSession(replaced, leaveReason: leaveReason);
+    _replacedSession = null;
+  }
+
+  // Disposes [session], after sending a leave with [leaveReason] when one is
+  // given.
+  Future<void> _releaseSession(
+    CallSession session, {
+    String? leaveReason,
+  }) async {
+    if (leaveReason != null) session.leave(reason: leaveReason);
+    try {
+      await session.dispose();
+    } catch (e, stk) {
+      _logger.w(() => '[disposeSession] failed: $e, stackTrace: $stk');
+    }
   }
 
   Future<Result<CallCredentials>> _joinIfNeeded({
@@ -2375,7 +2459,7 @@ class Call {
       sessionId: session.sessionId,
     );
 
-    if (_callLifecycleCompleter.isCompleted) {
+    if (_isLeftOrEnded) {
       _logger.w(() => '[startSession] rejected (call was left)');
       return Result.error('call was left');
     }
@@ -2384,7 +2468,7 @@ class Call {
 
     // Checked again: the call can be left while the stereo request is
     // pending, and a torn-down session must not be started.
-    if (_callLifecycleCompleter.isCompleted) {
+    if (_isLeftOrEnded) {
       _logger.w(() => '[startSession] rejected (call was left)');
       return Result.error('call was left');
     }
@@ -2411,6 +2495,12 @@ class Call {
           _streamVideo.state.currentUser.type == UserType.anonymous,
       unifiedSessionId: _unifiedSessionId,
     );
+
+    // Nothing would stop the reporters below once the call was cleaned up.
+    if (_isLeftOrEnded) {
+      _logger.w(() => '[startSession] rejected (call was left)');
+      return Result.error('call was left');
+    }
 
     if (session.statsReporter != null) {
       _subscriptions.add(
@@ -2621,6 +2711,8 @@ class Call {
       return;
     }
 
+    var runPendingRejoin = false;
+
     await _callReconnectLock.synchronized(() async {
       _reconnectAttempts = 0;
       _reconnectStrategy = strategy;
@@ -2730,17 +2822,7 @@ class Call {
           final networkStatus = await _awaitNetworkAvailableFuture;
           _logger.v(() => '[reconnect] network: $networkStatus');
 
-          if (networkStatus == InternetStatus.disconnected) {
-            _logger.w(() => '[reconnect] reconnection timeout');
-            _session?.trace(TraceTag.callReconnectFailed, {
-              'strategy': strategy.name,
-              'error': 'reconnection timeout',
-            });
-            _stateManager.lifecycleCallReconnectingFailed();
-            return;
-          }
-
-          if (_callLifecycleCompleter.isCompleted) {
+          if (_isLeftOrEnded) {
             _logger.w(
               () => '[reconnect] rejected (call was left during network wait)',
             );
@@ -2748,6 +2830,17 @@ class Call {
               'strategy': strategy.name,
               'error': 'call was left',
             });
+            _reconnectStrategy = SfuReconnectionStrategy.unspecified;
+            return;
+          }
+
+          if (networkStatus == InternetStatus.disconnected) {
+            _logger.w(() => '[reconnect] reconnection timeout');
+            _session?.trace(TraceTag.callReconnectFailed, {
+              'strategy': strategy.name,
+              'error': 'reconnection timeout',
+            });
+            _stateManager.lifecycleCallReconnectingFailed();
             return;
           }
 
@@ -2843,9 +2936,23 @@ class Call {
           state.value.status is! CallStatusDisconnected &&
           state.value.status is! CallStatusReconnectionFailed);
 
+      // A fast reconnect keeps the session, so it does not cover a rejoin that
+      // was asked for meanwhile. A rejoin or migration replaces the session.
+      runPendingRejoin =
+          _isRejoinPending &&
+          _reconnectStrategy == SfuReconnectionStrategy.fast;
+
       // reset the reconnect strategy to unspecified after a successful reconnection
       _reconnectStrategy = SfuReconnectionStrategy.unspecified;
     });
+
+    if (runPendingRejoin) {
+      _logger.i(() => '[reconnect] running the rejoin asked for meanwhile');
+      await _reconnect(
+        SfuReconnectionStrategy.rejoin,
+        reconnectReason: 'rejoin requested during fast reconnect',
+      );
+    }
   }
 
   Future<Result<None>> _reconnectFast({String? reason}) async {
@@ -2879,11 +2986,17 @@ class Call {
     }
 
     await _previousSession?.close(StreamWebSocketCloseCode.disposeOldSocket);
+    await _releaseReplacedSession();
 
     final migrationResult = await _awaitMigrationCompleteFuture;
     if (migrationResult == null) {
       _logger.e(() => '[reconnectMigrate] migration failed');
       return Result.error('migration failed');
+    }
+
+    if (_isLeftOrEnded) {
+      _logger.w(() => '[reconnectMigrate] rejected (call was left)');
+      return Result.error('call was left');
     }
 
     return migrationResult.fold<Result<None>>(
@@ -3229,11 +3342,7 @@ class Call {
 
     _resetStereoPlayoutPreference();
 
-    if (_session != null) {
-      await _session!.dispose().catchError((Object e) {
-        _logger.w(() => '[clear] session dispose failed: $e');
-      });
-    }
+    await _disposeSessions();
 
     final pcFactory = _pcFactory;
     _pcFactory = null;
