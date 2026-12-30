@@ -18,6 +18,15 @@ set -u
 RING_DIR="${RING_DIR:-/tmp/stream-video-ringing}"
 SMOKE_DIR="$RING_DIR"   # redirect the reused library's output away from the smoke run
 
+# The phases source env.sh and caller-coords.sh from here, and the logs carry a push
+# token, so the directory has to be ours and closed to everyone else.
+(umask 077; mkdir -p "$RING_DIR") 2>/dev/null
+if [ -L "$RING_DIR" ] || [ ! -d "$RING_DIR" ] || [ ! -O "$RING_DIR" ]; then
+  echo "FATAL: $RING_DIR is not a directory you own. Set RING_DIR to one that is." >&2
+  return 1
+fi
+chmod 700 "$RING_DIR" || return 1
+
 _SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$_SKILL_ROOT/../../video-smoke-test/scripts/lib.sh"
@@ -69,8 +78,12 @@ resolve_main_activity() {
 # Users. The callee lives on the emulator (on two of them with RING_MULTI_DEVICE=1);
 # the caller runs the app on its own device. Both need a digit or underscore — the
 # emulator IME autocorrects plain words, which the smoke test found the hard way.
-RING_CALLEE="${RING_CALLEE:-ring_callee1}"
-RING_CALLER="${RING_CALLER:-ring_caller1}"
+#
+# The suffix is this machine's: the demo environment is shared, and with the same ids
+# everywhere two people running this at once would ring each other's emulators.
+_MACHINE_ID=$(printf '%s' "$(id -un)@$(hostname)" | cksum | cut -d' ' -f1)
+RING_CALLEE="${RING_CALLEE:-ring_callee_$_MACHINE_ID}"
+RING_CALLER="${RING_CALLER:-ring_caller_$_MACHINE_ID}"
 # Where the caller app runs.
 #   android — a second emulator, fully scripted (default)
 #   ios     — the iOS simulator; the ring is placed by the agent through the
@@ -82,6 +95,92 @@ RING_ENV="${RING_ENV:-pronto}"
 RING_TOKEN_HOST="${RING_TOKEN_HOST:-pronto.getstream.io}"
 RING_COORDINATOR="${RING_COORDINATOR:-https://video.stream-io-api.com}"
 
+# ---------------------------------------------------------------- run state
+# load_env — loads what preflight.sh recorded. Every phase but preflight starts here.
+#
+# The phases clear app data, switch radios off and hang up phone calls, so they may
+# only ever reach an emulator preflight pinned. ANDROID_SERIAL is dropped first: one
+# inherited from the shell, or no env.sh at all, would point bare `adb` at whatever
+# is attached, a real phone included.
+load_env() {
+  local s
+  unset ANDROID_SERIAL
+  if [ ! -f "$RING_DIR/env.sh" ]; then
+    echo "FATAL: no run in $RING_DIR. Run preflight.sh first." >&2; return 1
+  fi
+  # shellcheck source=/dev/null
+  . "$RING_DIR/env.sh"
+  for s in "${ANDROID_SERIAL:-none}" ${RING_CALLEE2_SERIAL:-} ${RING_CALLER_SERIAL:-}; do
+    case "$s" in
+      emulator-*) ;;
+      *) echo "FATAL: '$s' in $RING_DIR/env.sh is not an emulator. Run preflight.sh again." >&2
+         return 1 ;;
+    esac
+  done
+  derive_pkg
+}
+
+# remember_call <call-id> — records a call this run placed, so stop.sh can end it.
+remember_call() { [ -z "${1:-}" ] || echo "CALL_ID=$1" >>"$RING_DIR/env.sh"; }
+
+# begin_case <case> / end_case / skip_case <why>
+#
+# A case opens with an INCOMPLETE row that only its last line replaces, so one that
+# was interrupted can't read as passed. finish.sh also drops the case's earlier rows
+# at that point, which is what lets a retry clear a failure the first attempt left.
+begin_case() {
+  CASE_NAME="$1"
+  printf 'INCOMPLETE\tcase-%s\tstarted, but never ran to its end\n' "$CASE_NAME" >>"$RESULTS"
+  keep_awake   # finish.sh gives the device its power settings back
+}
+
+end_case() {
+  local c
+  # The checks that pass on a line being absent need a capture that was running.
+  for c in logcat caller-logcat callee2-logcat; do
+    if [ -f "$RING_DIR/$c.pid" ] && ! capture_alive "$c"; then
+      fail "log-capture-$CASE_NAME" "the $c capture died during the case; its log checks prove nothing"
+    fi
+  done
+  adb_alive || fail "device-$CASE_NAME" "the device stopped answering adb during the case"
+  pass "case-$CASE_NAME" "the case ran to its end"
+}
+
+# For a case that ran but could not judge what it is about.
+skip_case() { skip "case-$CASE_NAME" "$1"; }
+
+# keep_awake — screen on and out of idle. A dozing emulator defers FCM, and the ring
+# then never arrives, a failure that has nothing to do with the SDK.
+keep_awake() {
+  adb shell svc power stayon true >/dev/null 2>&1 || true
+  adb shell dumpsys deviceidle disable >/dev/null 2>&1 || true
+}
+
+# restore_device — undoes keep_awake and whatever an interrupted case left behind.
+restore_device() {
+  adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+  adb shell svc power stayon false >/dev/null 2>&1 || true
+  adb shell dumpsys deviceidle unforce >/dev/null 2>&1 || true
+  adb shell dumpsys deviceidle enable >/dev/null 2>&1 || true
+  callee_online
+  gsm_hangup
+  adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+}
+
+# adb_alive — the device answers. A dead adb makes every probe read "nothing there",
+# so a check that passes on absence has to ask this too.
+adb_alive() {
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+}
+
+# Lines are counted from the one AFTER the last, so a mark never includes a line that
+# was already there.
+logline() {
+  local n
+  n=$(cat "$1" 2>/dev/null | wc -l | tr -d ' ')
+  echo $(( ${n:-0} + 1 ))
+}
+
 # ---------------------------------------------------------------- logcat
 # Native tags carry the assertions that matter. Dart lines arrive through
 # `debugPrint`, which throttles to roughly 1KB/s: under `Priority.debug` they
@@ -89,23 +188,48 @@ RING_COORDINATOR="${RING_COORDINATOR:-https://video.stream-io-api.com}"
 # native tag or a dumpsys probe instead.
 RING_LOG_TAGS="StreamTelecomManager:V StreamTelecomRepo:V IncomingCallService:V \
 IncomingCallReceiver:V IncomingCallNotification:V TelecomIntegration:V RingingController:V \
-flutter:V"
+flutter:V AndroidRuntime:E libc:F DEBUG:F"
 
-start_logcat() {
-  stop_logcat
-  adb logcat -c >/dev/null 2>&1 || true
-  # shellcheck disable=SC2086
-  adb logcat -v time $RING_LOG_TAGS "*:S" >"$ANDROID_LOG" 2>&1 &
-  echo $! >"$RING_DIR/logcat.pid"
+# start_capture <name> <serial> <log> <filter...>
+#
+# Appends, and picks up from the last line already captured: a capture restarted
+# mid-run must neither lose what the log held nor miss what happened in between, or
+# finish.sh would judge crashes on a log that no longer has them. preflight.sh is
+# what starts the logs over. The pid is recorded with its command (record_bg), so
+# only a process that is still ours is ever killed.
+start_capture() {
+  local name="$1" serial="$2" log="$3" last pid; shift 3
+  stop_bg "$name" >/dev/null
+  last=$(grep -oE '^[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}' "$log" 2>/dev/null | tail -1)
+  if [ -n "$last" ]; then
+    adb -s "$serial" logcat -v time -T "$last" "$@" "*:S" >>"$log" 2>&1 &
+  else
+    adb -s "$serial" logcat -c >/dev/null 2>&1 || true
+    adb -s "$serial" logcat -v time "$@" "*:S" >>"$log" 2>&1 &
+  fi
+  pid=$!
   sleep 1
+  record_bg "$name" "$pid"
 }
 
-stop_logcat() {
-  if [ -f "$RING_DIR/logcat.pid" ]; then
-    kill "$(cat "$RING_DIR/logcat.pid")" 2>/dev/null || true
-    rm -f "$RING_DIR/logcat.pid"
-  fi
-  pkill -f "adb logcat -v time StreamTelecomManager" 2>/dev/null || true
+# capture_alive <name> — the capture behind that pid file is still running.
+capture_alive() {
+  local pid cmd
+  [ -f "$RING_DIR/$1.pid" ] || return 1
+  IFS=$'\t' read -r pid cmd <"$RING_DIR/$1.pid"
+  proc_is "$pid" "$cmd"
+}
+
+# shellcheck disable=SC2086
+start_logcat() { start_capture logcat "$ANDROID_SERIAL" "$ANDROID_LOG" $RING_LOG_TAGS; }
+stop_logcat()  { stop_bg logcat >/dev/null; }
+
+# app_crashed <log> — this app crashed, in Java/Kotlin or in native code. Other
+# processes on the device crash too, so only a line naming the package counts:
+#   E/AndroidRuntime( 1234): Process: <pkg>, PID: 1234
+#   F/DEBUG   ( 1234): pid: 1234, tid: 1234, name: main  >>> <pkg> <<<
+app_crashed() {
+  grep -qE "E/AndroidRuntime.*Process: $ANDROID_PKG[,:]|F/DEBUG.*>>> $ANDROID_PKG(:[^ ]+)? <<<" "$1"
 }
 
 # ---------------------------------------------------------------- app state
@@ -122,11 +246,11 @@ kill_app() {
   sleep 2
   local i
   for i in $(seq 1 12); do
-    pid_of_app >/dev/null || return 0
+    pid_of_app >/dev/null || { adb_alive; return; }
     adb shell am kill "$ANDROID_PKG" >/dev/null 2>&1
     sleep 2
   done
-  ! pid_of_app >/dev/null
+  ! pid_of_app >/dev/null && adb_alive
 }
 
 pid_of_app() {
@@ -146,18 +270,15 @@ background_app() {
 # nowhere, and the KEYCODE_BACK meant to hide the keyboard backgrounds the app
 # instead — after which every later tap lands on the launcher and the login
 # check fails for a reason that has nothing to do with the SDK.
-# ActivityTaskManager is not in RING_LOG_TAGS, so this reads the device buffer
-# directly rather than $ANDROID_LOG.
+# `-W` waits for this launch. The "Displayed" line in logcat does not tell one
+# launch from the one before it.
 launch_app() {
-  local i
-  adb shell am start -n "$(resolve_main_activity)" >/dev/null 2>&1
-  for i in $(seq 1 60); do
-    if adb logcat -d 2>/dev/null | grep -q "Displayed .*$ANDROID_PKG/"; then
-      sleep 2; return 0
-    fi
-    sleep 1
-  done
-  sleep 3
+  local out
+  out=$(adb shell am start -W -n "$(resolve_main_activity)" 2>&1 | tr -d '\r')
+  sleep 2
+  printf '%s\n' "$out" | grep -q "^Status: ok" && return 0
+  info "am start did not report the app as launched"
+  return 1
 }
 
 # ---------------------------------------------------------------- ui by id
@@ -215,10 +336,10 @@ device_locked() {
 
 # Dismisses every dismissible notification.
 #
-# Run before a ring whose outcome is judged by a notification appearing: a
-# missed-call notification from an earlier state would otherwise satisfy the
-# assertion without this ring producing one. The ringing service's own notification
-# is flagged NO_CLEAR and survives, which is fine — there is no ring in flight yet.
+# Run before a ring whose outcome is judged by a notification appearing. The ringing
+# service's own notification is flagged NO_CLEAR and survives, which is fine — there
+# is no ring in flight yet. Best effort: the button can be missing or off screen, so
+# new_missed_notification_present is what tells this ring's notification from an old one.
 clear_notifications() {
   expand_shade
   if ui_has_res "com.android.systemui:id/btn_clear_all"; then
@@ -409,9 +530,31 @@ caller_calibrated() {
     && [ -n "${C_DIRECT_X:-}" ] && [ -n "${C_DLG_FIELD_X:-}" ] && [ -n "${C_DLG_CALL_X:-}" ]
 }
 
+# write_default_caller_coords — writes CALLER_COORDS from the values measured on
+# a Pixel 10 AVD (1080x2424), scaled to the caller's own screen. A start, not a
+# guarantee: on another shape calibrate.sh shows whether each tap lands.
+write_default_caller_coords() {
+  caller_geometry >/dev/null || return 1
+  awk -v w="$CW" -v h="$CH" 'BEGIN {
+    sx = w / 1080; sy = h / 2424
+    printf "# Caller tap coordinates, absolute pixels, scaled from a 1080x2424 Pixel 10.\n"
+    printf "# Check them with calibrate.sh and edit here.\n"
+    printf "C_USER_X=%d;      C_USER_Y=%d\n",      540 * sx, 1473 * sy
+    printf "C_SIGNUP_X=%d;    C_SIGNUP_Y=%d\n",    540 * sx, 1639 * sy
+    printf "C_DIRECT_X=%d;    C_DIRECT_Y=%d\n",    540 * sx, 2006 * sy
+    printf "C_DLG_FIELD_X=%d; C_DLG_FIELD_Y=%d\n", 540 * sx, 1238 * sy
+    printf "C_DLG_CALL_X=%d;  C_DLG_CALL_Y=%d\n",  714 * sx, 1404 * sy
+    printf "C_FEEDBACK_X=%d;  C_FEEDBACK_Y=%d\n",  975 * sx, 597 * sy
+  }' >"$CALLER_COORDS"
+  # shellcheck source=/dev/null
+  . "$CALLER_COORDS"
+  info "wrote default caller coordinates for ${CW}x${CH} to $CALLER_COORDS"
+}
+
 require_caller_calibration() {
   caller_calibrated && return 0
-  echo "FATAL: the caller's tap coordinates are not calibrated for this device." >&2
+  write_default_caller_coords && caller_calibrated && return 0
+  echo "FATAL: the caller's tap coordinates are not set for this device." >&2
   echo "       Flutter screens cannot be addressed by resource id, and the caller's" >&2
   echo "       screen shape decides where its controls sit, so they must be measured." >&2
   echo "       Run: .claude/skills/video-ringing-test/scripts/calibrate.sh" >&2
@@ -420,21 +563,8 @@ require_caller_calibration() {
 
 CALLER_LOG="$RING_DIR/caller.log"
 
-start_caller_logcat() {
-  stop_caller_logcat
-  adbc logcat -c >/dev/null 2>&1 || true
-  # shellcheck disable=SC2086
-  adbc logcat -v time flutter:V "*:S" >"$CALLER_LOG" 2>&1 &
-  echo $! >"$RING_DIR/caller-logcat.pid"
-  sleep 1
-}
-
-stop_caller_logcat() {
-  if [ -f "$RING_DIR/caller-logcat.pid" ]; then
-    kill "$(cat "$RING_DIR/caller-logcat.pid")" 2>/dev/null || true
-    rm -f "$RING_DIR/caller-logcat.pid"
-  fi
-}
+start_caller_logcat() { start_capture caller-logcat "$RING_CALLER_SERIAL" "$CALLER_LOG" flutter:V; }
+stop_caller_logcat()  { stop_bg caller-logcat >/dev/null; }
 
 # ---------------------------------------------------------------- second callee
 # RING_MULTI_DEVICE=1 adds a second emulator logged in as the SAME user as the
@@ -455,29 +585,9 @@ on_callee2() {
   ( export ANDROID_SERIAL="$RING_CALLEE2_SERIAL"; ANDROID_LOG="$CALLEE2_LOG"; "$@" )
 }
 
-# Started with an explicit `-s`, never through ANDROID_SERIAL: stop_logcat's
-# fallback pkill matches `adb logcat -v time StreamTelecomManager`, and an
-# identical command line here would be killed every time the primary restarts.
-start_callee2_logcat() {
-  stop_callee2_logcat
-  adb -s "$RING_CALLEE2_SERIAL" logcat -c >/dev/null 2>&1 || true
-  # shellcheck disable=SC2086
-  adb -s "$RING_CALLEE2_SERIAL" logcat -v time $RING_LOG_TAGS "*:S" >"$CALLEE2_LOG" 2>&1 &
-  echo $! >"$RING_DIR/callee2-logcat.pid"
-  sleep 1
-}
-
-stop_callee2_logcat() {
-  if [ -f "$RING_DIR/callee2-logcat.pid" ]; then
-    kill "$(cat "$RING_DIR/callee2-logcat.pid")" 2>/dev/null || true
-    rm -f "$RING_DIR/callee2-logcat.pid"
-  fi
-}
-
-# logcat_alive <pid-file> — the capture behind it is still running.
-logcat_alive() {
-  [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null
-}
+# shellcheck disable=SC2086
+start_callee2_logcat() { start_capture callee2-logcat "$RING_CALLEE2_SERIAL" "$CALLEE2_LOG" $RING_LOG_TAGS; }
+stop_callee2_logcat()  { stop_bg callee2-logcat >/dev/null; }
 
 # ring_from_caller_app [callee]
 # Drives Direct Call on the caller emulator. Retries the whole sequence, because
@@ -520,16 +630,51 @@ ring_from_caller_app() {
 # the SDK is being judged on, and one deterministic request beats three taps that
 # can miss.
 cancel_ring() {
-  local call_id="$1" caller="${2:-$RING_CALLER}" auth token api_key
+  local call_id="$1" caller="${2:-$RING_CALLER}"
   [ -n "$call_id" ] || return 0
+  caller_post "$caller" "default/$call_id/mark_ended" '{}' >/dev/null
+}
+
+# caller_post <user> <path-under-/video/call/> <json-body> — one coordinator
+# request as <user>, printing the response body. Fails on an HTTP error, so a
+# request the coordinator refused is not mistaken for one that worked.
+caller_post() {
+  local user="$1" path="$2" body="$3" auth token api_key
   auth=$(curl -sS --max-time 20 \
-    "https://$RING_TOKEN_HOST/api/auth/create-token?environment=$RING_ENV&user_id=$caller") || return 1
+    "https://$RING_TOKEN_HOST/api/auth/create-token?environment=$RING_ENV&user_id=$user") || return 1
   token=$(printf '%s' "$auth" | sed -n 's/.*"token" *: *"\([^"]*\)".*/\1/p')
   api_key=$(printf '%s' "$auth" | sed -n 's/.*"apiKey" *: *"\([^"]*\)".*/\1/p')
-  curl -sS --max-time 20 -o /dev/null \
-    -X POST "$RING_COORDINATOR/video/call/default/$call_id/mark_ended?api_key=$api_key" \
-    -H "Authorization: $token" -H "stream-auth-type: jwt" -H "Content-Type: application/json" \
-    -d '{}'
+  [ -n "$token" ] && [ -n "$api_key" ] || return 1
+  # The token goes in on stdin: arguments are readable by every process on the host.
+  printf 'header = "Authorization: %s"\n' "$token" | curl -sS --fail-with-body --max-time 20 -K - \
+    -X POST "$RING_COORDINATOR/video/call/$path?api_key=$api_key" \
+    -H "stream-auth-type: jwt" -H "Content-Type: application/json" \
+    -d "$body"
+}
+
+# caller_cancel_ring <call-id> — the caller withdraws its ring the way its SDK
+# does when the user hangs up before anyone answers: a reject with reason
+# `cancel`, sent by the call's creator. The callee recognises it as the caller
+# cancelling (`_onRingingCancelled`), not as a decline. mark_ended would end
+# the call instead, a different event on a different path.
+caller_cancel_ring() {
+  [ -n "${1:-}" ] || return 1
+  caller_post "$RING_CALLER" "default/$1/reject" '{"reason":"cancel"}' >/dev/null
+}
+
+# rest_ring <call-id> — a second ringing call from the caller user, created over
+# REST rather than through the caller app.
+#
+# Only for cases that need two rings in flight at once: the caller app can hold
+# one outgoing call, and a second app instance would need a third emulator. The
+# members are the same two users, so nothing about the callee's side differs
+# from a ring placed with Direct Call. Both users already exist, because
+# install.sh logged them in; a user that never connected makes this fail.
+rest_ring() {
+  [ -n "${1:-}" ] || return 1
+  caller_post "$RING_CALLER" "default/$1" \
+    "{\"ring\":true,\"data\":{\"members\":[{\"user_id\":\"$RING_CALLER\"},{\"user_id\":\"$RING_CALLEE\"}]}}" \
+    >/dev/null
 }
 
 # The call id is read off the callee's log rather than chosen by us, because the
@@ -596,9 +741,119 @@ incoming_notification_present() {
     | grep -E "pkg=$ANDROID_PKG" | grep -q "channel=$INCOMING_CHANNEL"
 }
 
-missed_notification_present() {
+# missed_notification_keys — one line per missed-call notification posted now. The
+# key carries the notification id, which the SDK derives from the call.
+missed_notification_keys() {
   adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' \
-    | grep -E "pkg=$ANDROID_PKG" | grep -q "channel=$MISSED_CHANNEL"
+    | grep -E "pkg=$ANDROID_PKG" | grep "channel=$MISSED_CHANNEL" \
+    | grep -oE "key=[^ ]+" | sort -u
+}
+
+# new_missed_notification_present — one that was not posted when MISSED_BEFORE was read.
+new_missed_notification_present() {
+  missed_notification_keys | grep -vxF "${MISSED_BEFORE:-}" | grep -q .
+}
+
+# incoming_notification_count — how many incoming-call notifications are posted
+# now. Counted by notification key, so a record the dump lists in more than one
+# section is still one notification.
+incoming_notification_count() {
+  adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' \
+    | grep -E "pkg=$ANDROID_PKG" | grep "channel=$INCOMING_CHANNEL" \
+    | grep -oE "key=[^ ]+" | sort -u | grep -c . || true
+}
+
+caller_adb_alive() { ( export ANDROID_SERIAL="$RING_CALLER_SERIAL"; adb_alive ); }
+
+# caller_telecom_call_present — the CALLER's own app holds a live Telecom call,
+# as it does for an outgoing ring with AndroidPushConfiguration.reportOutgoingCalls.
+caller_telecom_call_present() {
+  adbc shell dumpsys telecom 2>/dev/null | tr -d '\r' \
+    | sed -n '/^  mCalls:/,/^  mCallAudioManager:/p' \
+    | grep -qiE "$ANDROID_PKG|Call id"
+}
+
+# ---------------------------------------------------------------- network
+# The callee's network, both radios. An emulator reaches the network over its
+# virtual Wi-Fi and its virtual mobile data, so turning off one leaves it online.
+callee_offline() {
+  adb shell svc wifi disable >/dev/null 2>&1
+  adb shell svc data disable >/dev/null 2>&1
+}
+callee_online() {
+  adb shell svc wifi enable >/dev/null 2>&1
+  adb shell svc data enable >/dev/null 2>&1
+}
+callee_has_network() {
+  adb shell dumpsys connectivity 2>/dev/null | tr -d '\r' \
+    | grep -qE "Active default network: [0-9]+"
+}
+
+# ---------------------------------------------------------------- phone calls
+# Cellular calls come from the emulator console (`adb emu gsm`), so they reach
+# the device through its real telephony stack and Telecom treats them exactly as
+# a carrier call. Only an emulator has this console: on a phone these cases stay
+# manual.
+#
+# Their state is read from Telecom, not from `adb emu gsm list`: on the API 37
+# Play image the console lists no call at all, incoming or outgoing.
+GSM_NUMBER="${GSM_NUMBER:-5551234}"
+
+# _telecom_calls — the `mCalls:` block of dumpsys telecom, one call per line.
+_telecom_calls() {
+  adb shell dumpsys telecom 2>/dev/null | tr -d '\r' \
+    | sed -n '/^  mCalls:/,/^  mCallAudioManager:/p' | grep "Call id="
+}
+
+# phone_call_state — RINGING, DIALING, ACTIVE, ON_HOLD... of the cellular call,
+# or nothing when there is none.
+phone_call_state() {
+  _telecom_calls | grep "TelephonyConnectionService" | head -1 \
+    | grep -oE "state=[A-Z_]+" | sed 's/state=//'
+}
+gsm_active()  { [ "$(phone_call_state)" = "ACTIVE" ]; }
+gsm_ringing() { [ "$(phone_call_state)" = "RINGING" ]; }
+gsm_gone()    { [ -z "$(phone_call_state)" ]; }
+
+# app_call_states — the states of this app's own Telecom calls, one per line.
+# telecom_call_present counts every call in mCalls, a phone call included, so
+# the phone-call cases judge the app's calls with these instead.
+app_call_states() {
+  _telecom_calls | grep "tpac=ComponentInfo{$ANDROID_PKG/" \
+    | grep -oE "state=[A-Z_]+" | sed 's/state=//'
+}
+app_call_count()           { app_call_states | grep -c . || true; }
+app_telecom_call_present() { [ "$(app_call_count)" -ge 1 ]; }
+app_call_active()          { app_call_states | grep -qx ACTIVE; }
+two_app_calls()            { [ "$(app_call_count)" -ge 2 ]; }
+one_app_call()             { [ "$(app_call_count)" -eq 1 ]; }
+
+# A call from GSM_NUMBER to the device.
+gsm_incoming() { adb emu gsm call "$GSM_NUMBER" >/dev/null 2>&1; }
+
+# Ends the phone call: the remote side hangs up a call the console placed, and
+# the end-call key ends one the device dialled, which the console does not know.
+gsm_hangup() {
+  adb emu gsm cancel "$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_gone 3 && return 0
+  adb shell input keyevent KEYCODE_ENDCALL >/dev/null 2>&1
+  wait_probe gsm_gone 5
+}
+
+# Puts the device on a phone call it placed itself. The emulator's modem answers
+# a dial-out on its own; `gsm accept` covers an image whose modem does not.
+gsm_outgoing_active() {
+  adb shell am start -a android.intent.action.CALL -d "tel:$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_active 8 && return 0
+  adb emu gsm accept "$GSM_NUMBER" >/dev/null 2>&1
+  wait_probe gsm_active 8
+}
+
+# Answers the phone call ringing on the device, as a headset's call button does.
+# Telecom's own media-button handler takes it, so no dialer UI has to be tapped.
+answer_ringing_phone_call() {
+  adb shell input keyevent KEYCODE_HEADSETHOOK >/dev/null 2>&1
+  wait_probe gsm_active 10
 }
 
 # wait_probe <probe-fn> <timeout-seconds>
@@ -611,6 +866,18 @@ wait_probe() {
   return 1
 }
 
+# wait_probe_clears <probe-fn> <timeout-seconds> — true once the probe is false on a
+# device that still answers. caller_* probes read the caller's device.
+wait_probe_clears() {
+  local fn="$1" t="${2:-15}" i alive=adb_alive
+  case "$fn" in caller_*) alive=caller_adb_alive ;; esac
+  for i in $(seq 1 $((t * 2))); do
+    if ! "$fn" && "$alive"; then return 0; fi
+    sleep 0.5
+  done
+  return 1
+}
+
 # assert_probe <id> <desc> <probe-fn> [timeout]
 assert_probe() {
   if wait_probe "$3" "${4:-15}"; then pass "$1" "$2"; else fail "$1" "$2"; fi
@@ -618,19 +885,18 @@ assert_probe() {
 
 # assert_probe_clears <id> <desc> <probe-fn> [timeout]
 assert_probe_clears() {
-  local fn="$3" t="${4:-20}" i
-  for i in $(seq 1 $((t * 2))); do
-    if ! "$fn"; then pass "$1" "$2"; return 0; fi
-    sleep 0.5
-  done
-  fail "$1" "$2"
+  if wait_probe_clears "$3" "${4:-20}"; then pass "$1" "$2"; return 0; fi
+  if adb_alive; then fail "$1" "$2"; else fail "$1" "the device does not answer adb; not judged ($2)"; fi
+  return 1
 }
 
 # telecom_enabled_in_app — reads the app's own report rather than assuming.
 # Without this a whole run can pass vacuously with Telecom switched off.
-telecom_enabled_in_app() {
-  grep -qE "\[init\] telecom enabled=true" "$ANDROID_LOG"
-}
+TELECOM_ENABLED_PAT="\[init\] telecom enabled=true"
+telecom_enabled_in_app() { grep -qE "$TELECOM_ENABLED_PAT" "$ANDROID_LOG"; }
+
+# The coordinator session is up. `[connectUser] user.id` only says it was attempted.
+CONNECTED_PAT="\[connectUser\] WS connected"
 
 # ---------------------------------------------------------------- ringing ui
 # The accept and decline controls live in two different places depending on how
@@ -683,7 +949,7 @@ ring_ended() {
 }
 
 _ring_action() {
-  local activity_id="$1" label="$2" marker="$3" wait_s="${4:-12}" i M
+  local activity_id="$1" label="$2" marker="$3" wait_s="${4:-12}" first="${5:-}" i M
   # checks.sh and elsewhere.sh stamp RING_LOGMARK with RING_START. Without it, the
   # loop's own start is the best available bound, and still excludes earlier rings.
   local from="${RING_LOGMARK:-$(logline "$ANDROID_LOG")}"
@@ -724,10 +990,16 @@ _ring_action() {
     fi
 
     # Waits on the ring ending too, so a cancel that lands mid-wait ends the loop now
-    # instead of after the full wait. The marker wins a tie: if the join started, the
-    # tap worked, whatever the caller did a moment later.
+    # instead of after the full wait. For an accept the marker wins a tie: if the join
+    # started, the tap worked, whatever the caller did a moment later.
     if wait_log "$ANDROID_LOG" "$marker|$RING_GONE_PAT" "$wait_s" "$M"; then
-      if tail -n "+$M" "$ANDROID_LOG" | grep -qE "$marker"; then return 0; fi
+      if [ "$first" = "gone-first-fails" ]; then
+        # Whichever line came first decides (see decline_ring).
+        tail -n "+$M" "$ANDROID_LOG" | grep -E "$marker|$RING_GONE_PAT" | head -1 \
+          | grep -qE "$RING_GONE_PAT" || return 0
+      elif tail -n "+$M" "$ANDROID_LOG" | grep -qE "$marker"; then
+        return 0
+      fi
       info "giving up after attempt $i: the ring ended before the tap took effect"
       return 1
     fi
@@ -748,5 +1020,7 @@ accept_ring()  { _ring_action ivAcceptCall  "Accept|Answer|Video|Audio" \
 # ring that merely expired. A timeout ends up broadcasting the same event (the SDK
 # ends an unaccepted call by declining it), so the event alone proves nothing — but
 # the ring lives about 24s while a tapped decline lands in one or two, so a short
-# wait after the tap cannot be satisfied by the timeout.
-decline_ring() { _ring_action ivDeclineCall "Decline|Reject" "ActionCallDecline" 8; }
+# wait after the tap is rarely satisfied by the timeout. When both land in that wait,
+# the first line decides: a timeout logs its reject before the event it causes, and a
+# tapped decline logs the event first.
+decline_ring() { _ring_action ivDeclineCall "Decline|Reject" "ActionCallDecline" 8 gone-first-fails; }

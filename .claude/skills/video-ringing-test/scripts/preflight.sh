@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # Phase 0 — environment. Exits non-zero with a single actionable line if the run
 # cannot be deterministic. Never guesses, never repairs beyond granting.
-cd "$(dirname "$0")" && . ./lib.sh
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# Nothing of an earlier run may be read as this one's. env.sh goes first: if this
+# preflight fails, the later phases have to refuse rather than use the old serials.
+rm -f "$RING_DIR/env.sh"
+stop_logcat; stop_caller_logcat; stop_callee2_logcat
+rm -f "$ANDROID_LOG" "$CALLER_LOG" "$CALLEE2_LOG"
 : >"$RESULTS"
 echo "== preflight =="
 
@@ -49,9 +54,11 @@ if [ "$RING_CALLER_PLATFORM" = "android" ]; then
 fi
 export ANDROID_SERIAL="$RING_CALLEE_SERIAL"
 
-# prepare_callee — everything a device that RECEIVES the ring needs. Runs against
-# the current ANDROID_SERIAL, so the second callee goes through on_callee2.
-prepare_callee() {
+# check_callee, prepare_callee — everything a device that RECEIVES the ring needs.
+# Both run against the current ANDROID_SERIAL, so the second callee goes through
+# on_callee2. Every device is checked before any is changed: a preflight that stops
+# leaves no env.sh, so nothing could restore a device it had already prepared.
+check_callee() {
   local api
   api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 
@@ -64,6 +71,11 @@ prepare_callee() {
   # arrives and every check fails for one reason that has nothing to do with the SDK.
   adb shell pm list packages 2>/dev/null | grep -q "com.google.android.gms" \
     || fatal "$ANDROID_SERIAL has no Google Play services; FCM cannot deliver. Use a Play-enabled AVD."
+}
+
+prepare_callee() {
+  local api
+  api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 
   # A permission dialog on top of the ringing UI eats the accept tap, and a
   # missing POST_NOTIFICATIONS means the incoming notification silently never
@@ -78,12 +90,8 @@ prepare_callee() {
       || info "WARN: could not set USE_FULL_SCREEN_INTENT; the full-screen checks may fail"
   fi
 
-  # Keep the screen on and awake for the whole run.
-  adb shell svc power stayon true >/dev/null 2>&1 || true
-
-  # Take the device out of idle. A dozing emulator defers FCM, and the ring then never
-  # arrives — a failure that has nothing to do with the SDK. Restored by stop.sh.
-  adb shell dumpsys deviceidle disable >/dev/null 2>&1 || true
+  # For the whole run; finish.sh and stop.sh undo it (restore_device).
+  keep_awake
 }
 
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
@@ -122,13 +130,12 @@ if [ "$RING_BUILD_MODE" = "release" ] && [ ! -f android/key.properties ] \
 fi
 
 # --- callee devices ---------------------------------------------------------
+check_callee
+if [ "$RING_MULTI_DEVICE" = "1" ]; then on_callee2 check_callee || exit 1; fi
 prepare_callee
-if [ "$RING_MULTI_DEVICE" = "1" ]; then
-  on_callee2 prepare_callee || exit 1
-fi
+if [ "$RING_MULTI_DEVICE" = "1" ]; then on_callee2 prepare_callee; fi
 
 # --- record the environment for later phases --------------------------------
-mkdir -p "$RING_DIR"
 cat >"$RING_DIR/env.sh" <<EOF
 export ANDROID_SERIAL=$ANDROID_SERIAL
 export RING_CALLEE_SERIAL=$RING_CALLEE_SERIAL
@@ -141,6 +148,10 @@ export RING_BUILD_MODE=$RING_BUILD_MODE
 export RING_FLAVOR=$RING_FLAVOR
 export RING_CALLEE=$RING_CALLEE
 export RING_CALLER=$RING_CALLER
+export RING_ENV=$RING_ENV
+export RING_TOKEN_HOST=$RING_TOKEN_HOST
+export RING_COORDINATOR=$RING_COORDINATOR
+export RING_TTL=$RING_TTL
 ANDROID_API=$API
 ANDROID_API2=$API2
 EOF

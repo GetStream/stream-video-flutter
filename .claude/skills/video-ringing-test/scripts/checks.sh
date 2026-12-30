@@ -4,15 +4,14 @@
 # Usage: checks.sh <app-state>-<action>
 #
 #   app-state: foreground | background | terminated
-#   action:    accept | decline | timeout
+#   action:    accept | decline | timeout | cancel
 #
 # The two are orthogonal: the app state decides how the ring is surfaced, the
 # action decides how it ends, and each combination is a separate ring. Every
 # invocation places exactly one real ringing call and sets its state up from
 # scratch, so the order does not matter and a single case can be retried alone.
-cd "$(dirname "$0")" && . ./lib.sh
-. "$RING_DIR/env.sh" 2>/dev/null || true
-derive_pkg || exit 1
+cd "$(dirname "$0")" && . ./lib.sh || exit 1
+load_env || exit 1
 android_geometry >/dev/null || exit 1
 
 CASE="${1:-}"
@@ -20,9 +19,9 @@ APP_STATE="${CASE%-*}"
 ACTION="${CASE##*-}"
 
 case "$APP_STATE" in foreground|background|terminated) ;; *) APP_STATE="" ;; esac
-case "$ACTION" in accept|decline|timeout) ;; *) ACTION="" ;; esac
+case "$ACTION" in accept|decline|timeout|cancel) ;; *) ACTION="" ;; esac
 if [ -z "$APP_STATE" ] || [ -z "$ACTION" ]; then
-  echo "usage: checks.sh <foreground|background|terminated>-<accept|decline|timeout>" >&2
+  echo "usage: checks.sh <foreground|background|terminated>-<accept|decline|timeout|cancel>" >&2
   exit 2
 fi
 
@@ -46,13 +45,21 @@ else
 fi
 
 echo "== ring: $APP_STATE / $ACTION =="
+begin_case "$CASE"
 
-[ -f "$RING_DIR/logcat.pid" ] || start_logcat
+# A pid file can outlive its capture when the shell that started it exited, and
+# asserting against a frozen log fails every check. elsewhere.sh and edge.sh
+# check the same way.
+capture_alive logcat || start_logcat
+capture_alive caller-logcat || [ "$RING_CALLER_PLATFORM" != "android" ] || start_caller_logcat
 
-# A timeout is judged by a missed-call notification appearing, so any left over
-# from an earlier case has to go first or the assertion passes without this ring
-# having produced anything.
-[ "$ACTION" = "timeout" ] && clear_notifications
+# A timeout is judged by a missed-call notification appearing. Old ones are cleared,
+# and whatever survives that is remembered, so only a new one counts.
+MISSED_BEFORE=""
+if [ "$ACTION" = "timeout" ]; then
+  clear_notifications
+  MISSED_BEFORE=$(missed_notification_keys)
+fi
 
 # --- put the app into the state under test ----------------------------------
 case "$APP_STATE" in
@@ -125,8 +132,14 @@ fi
 assert_log_since "ring-event-$CASE" "the ringing event reached Dart" \
   "$ANDROID_LOG" "ActionCallIncoming|handleRingingFlowNotifications" "$MARK"
 
-CALL_ID=$(last_call_id)
-[ -n "$CALL_ID" ] && echo "CALL_ID=$CALL_ID" >>"$RING_DIR/env.sh"
+# This ring's own id, read only from lines after MARK and waited for: the Dart
+# line carrying it can lag seconds behind, and reading the whole log then picked
+# up the previous case's id, so teardown ended the wrong call and the accepted
+# one stayed up, which kept the next cases from killing the app.
+wait_log "$ANDROID_LOG" "callCid: default:" 20 "$MARK" || true
+CALL_ID=$(tail -n "+$MARK" "$ANDROID_LOG" | grep -oE "callCid: default:[A-Za-z0-9_-]+" \
+  | tail -1 | sed 's/.*://')
+remember_call "$CALL_ID"
 
 if [ "$APP_STATE" = "terminated" ]; then
   if pid_of_app >/dev/null; then
@@ -246,7 +259,7 @@ case "$ACTION" in
 
     # The user-visible result of a ring nobody answered.
     assert_probe "missed-notif-$CASE" "a missed call notification is shown" \
-      missed_notification_present 30
+      new_missed_notification_present 30
 
     if [ "$TELECOM_ON" = "1" ]; then
       if wait_log "$ANDROID_LOG" "\[onIsCallDisconnected\]" 30 "$RMARK"; then
@@ -256,6 +269,59 @@ case "$ACTION" in
       fi
     else
       skip "telecom-timeout-$CASE" "Telecom not enabled in the app config"
+    fi
+    ;;
+
+  cancel)
+    # The caller withdraws the ring a few seconds in, as its SDK does when the
+    # user hangs up first: a reject with reason `cancel` by the call's creator.
+    # What is judged is the callee: its ring has to end soon after, silently,
+    # without sending a decline of its own, which would be a second reject the
+    # backend should never get.
+    if [ -z "$CALL_ID" ]; then
+      fail "cancel-$CASE" "no call id read from the callee's log; cannot cancel this ring"
+    else
+      sleep 3
+      CMARK=$(logline "$ANDROID_LOG")
+      CANCELLED_AT=$(date +%s)
+      if caller_cancel_ring "$CALL_ID"; then
+        info "caller cancelled $CALL_ID"
+      else
+        fail "cancel-sent-$CASE" "the caller's cancel was refused by the coordinator"
+      fi
+      # The notification going away is the user-visible half. Judged against the
+      # cancel's own clock: the ring lives ~25s, and a ring that only clears at
+      # its timeout must not pass as one the cancel ended.
+      if wait_probe_clears incoming_notification_present 20; then
+        ELAPSED=$(( $(date +%s) - CANCELLED_AT ))
+        if tail -n "+$CMARK" "$ANDROID_LOG" | grep -qE "\[reject\] reason: timeout"; then
+          fail "cancel-$CASE" "the ring ended by the callee's own timeout, not the cancel"
+        else
+          pass "cancel-$CASE" "the ring ended ${ELAPSED}s after the caller cancelled"
+        fi
+      else
+        fail "cancel-$CASE" "the incoming call was still shown 20s after the caller cancelled"
+        shot "err-$CASE-cancel"
+      fi
+      # The other half: no decline from the callee. Given a few seconds, because
+      # a wrongly sent reject would follow the dismissal, not precede it. Dart
+      # lines lag behind native ones, so this waits rather than reading at once.
+      sleep 6
+      if tail -n "+$CMARK" "$ANDROID_LOG" | grep -qE "ActionCallDecline|\[reject\] reason"; then
+        fail "cancel-no-decline-$CASE" "the callee sent a decline after the caller had cancelled"
+      else
+        pass "cancel-no-decline-$CASE" "the callee dropped the ring without a decline of its own"
+      fi
+      if [ "$TELECOM_ON" = "1" ]; then
+        # cause=2 is DisconnectCause.REMOTE: the other side ended it.
+        if wait_log "$ANDROID_LOG" "\[onIsCallDisconnected\].*cause=2" 20 "$CMARK"; then
+          pass "telecom-cancel-$CASE" "Telecom disconnected the call as ended remotely"
+        else
+          fail "telecom-cancel-$CASE" "Telecom did not record the call ending remotely"
+        fi
+      else
+        skip "telecom-cancel-$CASE" "Telecom not enabled in the app config"
+      fi
     fi
     ;;
 esac
@@ -277,4 +343,5 @@ if [ "$ACTION" = "accept" ]; then
 fi
 
 shot "30-$CASE-resolved"
+end_case
 echo "OK ring/$CASE"
