@@ -161,15 +161,12 @@ class HlsStatsReporter {
   /// Whether a `stats` tick is reading the player's metrics.
   bool _sampling = false;
 
-  /// The metrics the player last returned.
-  HlsPlayerMetrics? _lastMetrics;
+  /// The metrics the player last returned, and when.
+  ({HlsPlayerMetrics metrics, DateTime readAt})? _lastRead;
   _ReporterPhase _phase = const _Idle();
 
   /// Whether the server refused the reports for good: nothing more is sent.
   bool _isRefused = false;
-
-  /// The statuses after which no report can succeed.
-  static const _permanentStatuses = {400, 403, 404};
 
   /// Sends `started` and starts the `stats` reports.
   void start() {
@@ -205,10 +202,7 @@ class HlsStatsReporter {
       return;
     }
 
-    final stats = await _sample(
-      timeout: finalMetricsTimeout,
-      fallback: _lastMetrics,
-    );
+    final stats = await _sample(timeout: finalMetricsTimeout);
     _tracer.stop();
     final errorCode = _tracer.errorCode;
     unawaited(
@@ -245,8 +239,7 @@ class HlsStatsReporter {
     _sampling = true;
     final HLSPlaybackStats stats;
     try {
-      // A failed read repeats the last metrics rather than reporting zeros.
-      stats = await _sample(fallback: _lastMetrics);
+      stats = await _sample();
     } finally {
       _sampling = false;
     }
@@ -343,13 +336,14 @@ class HlsStatsReporter {
         ),
       );
 
-  /// Handles a report the backend refused: a permanent refusal stops the
-  /// reports, and a failure worth retrying puts [events] back for the next
-  /// report. Returns whether the report may be retried.
+  /// Handles a report that failed. A 403 refuses the stats token, so it stops
+  /// the reports. A failure worth retrying puts [events] back for the next
+  /// report; any other drops them with this report only. Returns whether the
+  /// report may be retried.
   bool _onSendFailed(Failure failure, List<HLSPlayerEvent> events) {
     final status = _apiStatusCode(failure.error);
-    if (_permanentStatuses.contains(status)) {
-      _logger.w(() => '[send] refused with $status, stopping the reports');
+    if (status == 403) {
+      _logger.w(() => '[send] stats token refused, stopping the reports');
       _isRefused = true;
       if (_phase case _Started(:final timer)) timer.cancel();
     }
@@ -359,22 +353,21 @@ class HlsStatsReporter {
     return retryable;
   }
 
-  /// Reads the stats, with [fallback] as the metrics when the player does
-  /// not answer within [timeout].
-  Future<HLSPlaybackStats> _sample({
-    Duration timeout = metricsTimeout,
-    HlsPlayerMetrics? fallback,
-  }) async {
-    var metrics = fallback ?? const HlsPlayerMetrics();
+  /// Reads the stats. When the player does not answer within [timeout], the
+  /// metrics it last returned are repeated rather than reported as zeros.
+  Future<HLSPlaybackStats> _sample({Duration timeout = metricsTimeout}) async {
     try {
-      metrics = _lastMetrics = await _player.metrics().timeout(timeout);
+      final metrics = await _player.metrics().timeout(timeout);
+      _lastRead = (metrics: metrics, readAt: clock.now());
     } catch (e, stk) {
       _logger.w(() => '[sample] reading the player metrics failed: $e\n$stk');
     }
+    final lastRead = _lastRead;
     return hlsPlaybackStats(
-      metrics: metrics,
+      metrics: lastRead?.metrics ?? const HlsPlayerMetrics(),
       totals: _tracer.sample(),
-      now: clock.now(),
+      // Not the current time: repeated metrics would inflate the live latency.
+      now: lastRead?.readAt ?? clock.now(),
     );
   }
 }
