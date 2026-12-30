@@ -143,4 +143,7 @@ LivestreamPlayer(
 - **iOS:** the video moves to a system picture-in-picture window when the app goes to the
   background. It needs the `audio` background mode. In a custom UI, pass
   `enablePictureInPicture: true` to `StreamHlsVideoRenderer`.
-- macOS and the web have no picture in picture for HLS.
+- **Web:** the browser can open the video in a picture-in-picture window when the user switches
+  tabs, unless `WebPictureInPictureConfiguration.enableAutomaticPictureInPicture` is false. In a
+  custom UI, pass `enablePictureInPicture: true` to `StreamHlsVideoRenderer`.
+- macOS has no picture in picture for HLS.
