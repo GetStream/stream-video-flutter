@@ -26,6 +26,10 @@ const _baseline = 'baseline';
 const _bases = {'stream_video_hls': 'stream_video_flutter'};
 
 String _baseOf(String variant) => _bases[variant] ?? _baseline;
+
+/// Variants whose `main.dart` a tool writes, regenerated before they are built.
+const _generated = {'stream_video_flutter_all': 'generate_all_code.dart'};
+
 const _platforms = ['android', 'ios', 'pub'];
 
 final _root = File.fromUri(Platform.script).parent.parent.parent.parent;
@@ -48,6 +52,14 @@ Future<void> main(List<String> args) async {
   final variants = _variants(only: options.variants);
   final totals = <String, int>{};
   final components = <String, Map<String, int>>{};
+
+  for (final variant in variants.where(_generated.containsKey)) {
+    stdout.writeln('\n▶ Generating $variant');
+    await _run('dart', [
+      'run',
+      '${_metricsDir.path}/tool/${_generated[variant]}',
+    ], workingDirectory: _root.path);
+  }
 
   final template = await _createTemplate();
   for (final variant in variants) {

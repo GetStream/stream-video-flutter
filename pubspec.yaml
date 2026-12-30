@@ -24,6 +24,7 @@ workspace:
   - webrtc/stream_webrtc_interface
 
 dev_dependencies:
+  analyzer: ^13.3.0
   lints: ^6.0.0
   melos: ^8.1.0
   path: ^1.9.0
