@@ -98,10 +98,11 @@ class StreamVideoPushNotificationPlugin : FlutterPlugin, ActivityAware {
     }
 
     /**
-     * This engine as a target for foreground pushes, while it shows an activity. Background
-     * engines never do. Its Dart answers `notImplemented` while no push manager takes pushes, and
-     * the router then sends the push to the background engine. Flutter drops the reply of a call
-     * in flight when its engine goes away, so [detach] answers those itself.
+     * This engine as a target for foreground pushes, while it is attached to an activity, also one
+     * in the background. Background engines never are. Its Dart answers `notImplemented` while no
+     * push manager takes pushes, and the router then sends the push to the background engine.
+     * Flutter drops the reply of a call in flight when its engine goes away, so [detach] answers
+     * those itself.
      */
     private class EnginePushTarget(
         private val handler: PushMethodCallHandler,

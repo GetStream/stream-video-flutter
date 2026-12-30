@@ -1,7 +1,5 @@
 package io.getstream.video.flutter.stream_video_push_notification.messaging
 
-import android.app.ActivityManager
-import android.app.KeyguardManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -12,16 +10,19 @@ import io.getstream.video.flutter.stream_video_push_notification.background.Back
 import io.getstream.video.flutter.stream_video_push_notification.background.PushOutcome
 
 /**
- * Takes on the Stream pushes of an app that registered a background handler, and sends each where
- * FlutterFire would: to the running app in the foreground, to a background engine otherwise.
+ * Takes on the Stream pushes of an app that registered a background handler, and sends each to
+ * the running app's engine when there is one, to a background engine otherwise.
  *
- * - With the app in the foreground and unlocked, the push goes to the engine showing the app,
- *   whose push manager hands it to its client, as an app's `onMessage` handler does. When no
- *   engine shows the app, or its Dart has no push manager, goes away or does not answer within
- *   [FOREGROUND_TIMEOUT_MS], it goes to the background engine: unlike FlutterFire, which only
- *   posts it to `onMessage`, so a push nobody listens for still rings. A push the app's Dart
- *   failed on is settled as not handled, not run again: it may have rung already.
- * - Otherwise, backgrounded, locked or not running, the plugin's background engine runs it.
+ * - While an engine is attached to the app's activity, the push goes to it, whose push manager
+ *   hands it to its client. That holds in the background and on the lock screen too, unlike
+ *   FlutterFire, which hands a push to `onMessage` only while the app is in front: the app's
+ *   client is still connected there, and a background engine would build a second client that
+ *   answers the same ring, both of them declining it when the user does. When the engine's Dart
+ *   has no push manager, goes away or does not answer within [APP_ENGINE_TIMEOUT_MS], the push
+ *   goes to the background engine, so a push nobody listens for still rings. A push the app's
+ *   Dart failed on is settled as not handled, not run again: it may have rung already.
+ * - With no engine attached to an activity, the app not running or its activity finished, the
+ *   plugin's background engine runs it.
  *
  * Each push is recorded in [PushClaims], so the app's own Firebase handler leaves it alone unless
  * the plugin released it. A push without a registered handler is left to the app entirely.
@@ -30,8 +31,12 @@ internal object StreamPushRouter {
 
     private const val TAG = "StreamPushRouter"
 
-    /** How long the foreground engine may take to answer a push before the background one runs it. */
-    const val FOREGROUND_TIMEOUT_MS = 15_000L
+    /**
+     * How long the app's engine may take to answer a push before the background one runs it.
+     * [StreamPushReceiver] keeps its broadcast open that long, so it has to stay below the 10 s
+     * the system gives a foreground broadcast, which a high-priority push is.
+     */
+    const val APP_ENGINE_TIMEOUT_MS = 8_000L
     private const val SENDER = "stream.video"
 
     /**
@@ -39,9 +44,6 @@ internal object StreamPushRouter {
      * as `call.notification`, stays with the app.
      */
     private val ROUTED_TYPES = setOf("call.ring", "call.missed")
-
-    @VisibleForTesting
-    var isForeground: (Context) -> Boolean = ::isApplicationForeground
 
     @VisibleForTesting
     var claims: () -> PushClaims = { PushClaims.shared }
@@ -67,32 +69,42 @@ internal object StreamPushRouter {
     /**
      * Routes [data] if the plugin [accepts] it, on the main thread, and answers whether it does.
      * The same push delivered again while it is pending is not routed again. Any thread.
+     *
+     * For a push it accepts, [onSettled] is called once, on the main thread: when the app's engine
+     * answered, or when the push is queued for the background engine, whose job keeps the process
+     * alive from there. Until then the caller has to keep the process alive.
      */
-    fun handle(context: Context, data: Map<String, String>): Boolean {
+    fun handle(
+        context: Context,
+        data: Map<String, String>,
+        onSettled: () -> Unit = {},
+    ): Boolean {
         if (!accepts(context, data)) return false
 
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            route(context, data)
+            route(context, data, onSettled)
         } else {
-            Handler(Looper.getMainLooper()).post { route(context, data) }
+            Handler(Looper.getMainLooper()).post { route(context, data, onSettled) }
         }
         return true
     }
 
-    private fun route(context: Context, data: Map<String, String>) {
+    private fun route(context: Context, data: Map<String, String>, onSettled: () -> Unit) {
         val callCid = data.getValue("call_cid")
         val type = data["type"]
         val claims = claims()
         val claim = claims.claim(type, callCid)
         if (claim == null) {
             Log.d(TAG, "[route] $type for $callCid is pending already")
+            onSettled()
             return
         }
 
-        val target = if (isForeground(context)) ForegroundPushTargets.ready() else null
+        val target = ForegroundPushTargets.ready()
         if (target == null) {
             Log.i(TAG, "[route] $type for $callCid to the background engine")
             enqueue(context, data, claim)
+            onSettled()
             return
         }
 
@@ -106,9 +118,10 @@ internal object StreamPushRouter {
         val timeout = Runnable {
             if (settled) return@Runnable
             settled = true
-            toBackground("no answer within $FOREGROUND_TIMEOUT_MS ms")
+            toBackground("no answer within $APP_ENGINE_TIMEOUT_MS ms")
+            onSettled()
         }
-        mainHandler.postDelayed(timeout, FOREGROUND_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, APP_ENGINE_TIMEOUT_MS)
         target.handlePush(data) { result ->
             mainHandler.removeCallbacks(timeout)
             if (settled) return@handlePush
@@ -126,22 +139,7 @@ internal object StreamPushRouter {
                     }
                 },
             )
-        }
-    }
-
-    /**
-     * FlutterFire's own test (`FlutterFirebaseMessagingUtils.isApplicationForeground`): the app's
-     * process is in the foreground and the screen is not locked.
-     */
-    private fun isApplicationForeground(context: Context): Boolean {
-        val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if (keyguard?.isKeyguardLocked == true) return false
-
-        val activityManager =
-            context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
-        return activityManager.runningAppProcesses.orEmpty().any {
-            it.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
-                it.processName == context.packageName
+            onSettled()
         }
     }
 }

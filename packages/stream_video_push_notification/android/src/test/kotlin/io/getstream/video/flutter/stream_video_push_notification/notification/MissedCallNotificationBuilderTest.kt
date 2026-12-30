@@ -7,6 +7,7 @@ import io.getstream.video.flutter.stream_video_push_notification.R
 import io.getstream.video.flutter.stream_video_push_notification.core.CallPayloadMapper
 import io.getstream.video.flutter.stream_video_push_notification.core.RingingCall
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,7 +30,17 @@ class MissedCallNotificationBuilderTest {
     }
 
     @Test
-    fun `derives the id from the call id when the call carries none`() {
+    fun `reports of the same missed call under different call ids share a notification`() {
+        fun missed(id: String, cid: String) = NotificationIds.missed(
+            CallPayloadMapper.toBundle(RingingCall(id = id, extra = mapOf("callCid" to cid))),
+        )
+
+        assertEquals(missed("call-1", "default:a"), missed("call-2", "default:a"))
+        assertNotEquals(missed("call-1", "default:a"), missed("call-1", "default:b"))
+    }
+
+    @Test
+    fun `derives the id from the call id when the call carries neither an id nor a cid`() {
         val content = build(RingingCall(id = "call-1"))!!
 
         assertEquals("missing_call-1".hashCode(), content.id)

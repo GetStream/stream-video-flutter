@@ -33,7 +33,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 
 ### ✅ Added
 
-- [Android] The plugin can deliver Stream's ring and missed-call pushes itself: `StreamVideoPushHandler.registerBackgroundHandler(createStreamVideo, onDispose:)` takes top-level `@pragma('vm:entry-point')` functions that build and tear down the background client.
+- [Android] The plugin can deliver Stream's ring and missed-call pushes itself: `StreamVideoPushHandler.registerBackgroundHandler(createStreamVideo, onDispose:)` takes top-level `@pragma('vm:entry-point')` functions that build and tear down the background client. A push goes to the running app's client, also in the background or behind the lock screen, and to the background client when the app isn't running or doesn't answer within 8 seconds.
 - [Android] An app with its own `FirebaseMessagingService` can remove the plugin's `StreamPushReceiver` and call `StreamPushMessageHandler.handleMessage` from it.
 - `StreamVideoPushHandler.handleBackgroundMessage(message.data, createStreamVideo:, onDispose:)` runs a ringing push through its whole background lifecycle from a Firebase background handler.
 - `reportOutgoingCalls` on `AndroidPushConfiguration` and `IOSPushConfiguration`, off by default, reports calls the user starts to Telecom or CallKit as outgoing calls.
@@ -46,6 +46,7 @@ The push and ringing integration was redesigned. `stream_video` now decides when
 - Push tokens are read natively: the FCM token from the default `FirebaseApp`, which still needs `google-services.json`, and a new VoIP or APNs token as soon as iOS issues it. A failed registration is retried on the next connect.
 - [Android] The plugin links Firebase Messaging at the app's FlutterFire BoM version and merges its own push receiver and services into the manifest.
 - [Android] An incoming call rings natively for the call's `autoRejectTimeout` instead of a fixed 30 seconds.
+- [Android] Missed calls with the same call cid share one notification, which the latest one updates.
 - `endCallByCid(silent: true)` suppresses only that cid's end reports instead of every ringing event for 500 ms, and ends nothing when no native call matches.
 - [iOS] `endCall` and `setCallConnected` act only on the call their id names. `endCall` sends no event itself: `ActionCallEnded` or `ActionCallDecline` follows from CallKit, with the data of the call it ended.
 
