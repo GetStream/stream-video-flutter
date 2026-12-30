@@ -7,7 +7,7 @@
 
 @interface FlutterWebRTCPlugin (RTCMediaStream)
 
-- (RTCVideoTrack* _Nullable)cloneTrack:(nonnull NSString*)trackId;
+- (RTCMediaStreamTrack* _Nullable)cloneTrack:(nonnull NSString*)trackId;
 
 - (void)getUserMedia:(nonnull NSDictionary*)constraints
            factoryId:(nullable NSString*)factoryId

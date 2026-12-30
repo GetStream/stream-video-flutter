@@ -3,44 +3,59 @@
 #if TARGET_OS_IPHONE
 #import "include/stream_webrtc_flutter/AudioUtils.h"
 #endif
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/CameraUtils.h"
+#endif
 
 #import "include/stream_webrtc_flutter/AudioManager.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/FlutterDataPacketCryptor.h"
 #import "include/stream_webrtc_flutter/FlutterRTCDataChannel.h"
 #import "include/stream_webrtc_flutter/FlutterRTCDesktopCapturer.h"
 #import "include/stream_webrtc_flutter/FlutterRTCEncryptionManager.h"
+#endif
 #import "include/stream_webrtc_flutter/FlutterRTCMediaStream.h"
 #import "include/stream_webrtc_flutter/FlutterRTCPeerConnection.h"
 #if TARGET_OS_IPHONE
+#if !STREAM_AUDIO_ONLY
 #import "Broadcast/FlutterBroadcastObserver.h"
 #import "Broadcast/FlutterBroadcastPicker.h"
 #import "include/stream_webrtc_flutter/FlutterRTCMediaRecorder.h"
 #import "include/stream_webrtc_flutter/FlutterRTCVideoPlatformViewController.h"
 #import "include/stream_webrtc_flutter/FlutterRTCVideoPlatformViewFactory.h"
 #endif
+#endif
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/FlutterRTCVideoRenderer.h"
 #import "include/stream_webrtc_flutter/ProcessorProvider.h"
 #import "include/stream_webrtc_flutter/VideoEffectProcessor.h"
 #import "include/stream_webrtc_flutter/VideoFrameProcessor.h"
+#endif
 
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
 
+#if !STREAM_AUDIO_ONLY
 #import <StreamWebRTC/RTCCallbackLogger.h>
+#endif
 #import <StreamWebRTC/RTCFieldTrials.h>
 #import <StreamWebRTC/RTCLogging.h>
 #import <StreamWebRTC/StreamWebRTC.h>
 
 #import "include/stream_webrtc_flutter/LocalAudioTrack.h"
 #import "include/stream_webrtc_flutter/LocalTrack.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/LocalVideoTrack.h"
+#endif
 #import "include/stream_webrtc_flutter/NativePeerConnectionFactory.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/VideoFactoriesPrivate.h"
+#endif
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wprotocol"
 
+#if !STREAM_AUDIO_ONLY
 NSArray<RTC_OBJC_TYPE(RTCVideoCodecInfo) *>* motifyH264ProfileLevelId(
     NSArray<RTC_OBJC_TYPE(RTCVideoCodecInfo) *>* codecs) {
   NSMutableArray* newCodecs = [[NSMutableArray alloc] init];
@@ -92,6 +107,7 @@ NSArray<RTC_OBJC_TYPE(RTCVideoCodecInfo) *>* motifyH264ProfileLevelId(
   return motifyH264ProfileLevelId(codecs);
 }
 @end
+#endif
 
 void postEvent(FlutterEventSink _Nullable sink, id _Nullable event) {
   if (sink == nil) {
@@ -274,7 +290,9 @@ NSNotificationName const FlutterWebRTCAudioEngineStartFailedNotification =
   BOOL _audioEngineAvailable;
   BOOL _callKitAudioSessionActive;
 #if TARGET_OS_IPHONE
+#if !STREAM_AUDIO_ONLY
   FLutterRTCVideoPlatformViewFactory* _platformViewFactory;
+#endif
   dispatch_block_t _stereoRefreshDebounceBlock;
   /**
    * Serial queue for AVAudioSession reconfiguration, both requested from Dart
@@ -302,7 +320,9 @@ NSNotificationName const FlutterWebRTCAudioEngineStartFailedNotification =
    */
   dispatch_queue_t _deviceEnumerationQueue;
 
+#if !STREAM_AUDIO_ONLY
   RTC_OBJC_TYPE(RTCCallbackLogger) * loggerCallback;
+#endif
 
   /**
    * Serial queue for `-[RTCPeerConnection close]`. Close is a synchronous call
@@ -365,7 +385,9 @@ static FlutterWebRTCPlugin* sharedSingleton;
                                       withTextures:[registrar textures]];
   [registrar addMethodCallDelegate:instance channel:channel];
 #if TARGET_OS_IPHONE
+#if !STREAM_AUDIO_ONLY
   [FlutterBroadcastObserver startObserving];
+#endif
 #endif
 }
 
@@ -410,9 +432,11 @@ static FlutterWebRTCPlugin* sharedSingleton;
         dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _audioSuspendedFactoryIds = [NSMutableSet set];
     self.viewController = viewController;
+#if !STREAM_AUDIO_ONLY
     _platformViewFactory = [[FLutterRTCVideoPlatformViewFactory alloc] initWithMessenger:messenger];
     [registrar registerViewFactory:_platformViewFactory
                             withId:FLutterRTCVideoPlatformViewFactoryID];
+#endif
 #endif
   }
 
@@ -449,16 +473,20 @@ static FlutterWebRTCPlugin* sharedSingleton;
 }
 
 - (void)detachFromEngineForRegistrar:(NSObject<FlutterPluginRegistrar>*)registrar {
+#if !STREAM_AUDIO_ONLY
   [self disposeAllEncryptionManagers];
+#endif
 
   // Connections still closing fire their last state changes from the close
   // queue, so they must stop posting to this engine too.
   NSArray<RTCPeerConnection*>* peerConnections =
       [_peerConnections.allValues arrayByAddingObjectsFromArray:_closingPeerConnections.allObjects];
   for (RTCPeerConnection* peerConnection in peerConnections) {
+#if !STREAM_AUDIO_ONLY
     for (RTCDataChannel* dataChannel in peerConnection.dataChannels.allValues) {
       dataChannel.eventSink = nil;
     }
+#endif
     peerConnection.eventSink = nil;
   }
   _eventSink = nil;
@@ -569,6 +597,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
 }
 
 - (void)initLoggerCallback:(RTCLoggingSeverity)severity {
+#if !STREAM_AUDIO_ONLY
   if (loggerCallback == nil) {
     loggerCallback = [RTC_OBJC_TYPE(RTCCallbackLogger) new];
     [loggerCallback start:^(NSString* logMessage) {
@@ -577,6 +606,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   }
 
   loggerCallback.severity = severity;
+#endif
 }
 
 - (RTCLoggingSeverity)str2LogSeverity:(NSString*)str {
@@ -733,6 +763,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
         }
       });
     });
+#if !STREAM_AUDIO_ONLY
   } else if ([@"setVideoEffects" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* trackId = argsMap[@"trackId"];
@@ -740,6 +771,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
 
     [self mediaStreamTrackSetVideoEffects:trackId names:names];
     result(nil);
+#endif
   } else if ([@"handleCallInterruptionCallbacks" isEqualToString:call.method]) {
 #if TARGET_OS_IPHONE
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -777,7 +809,9 @@ static FlutterWebRTCPlugin* sharedSingleton;
 
     peerConnection.remoteStreams = [NSMutableDictionary new];
     peerConnection.remoteTracks = [NSMutableDictionary new];
+#if !STREAM_AUDIO_ONLY
     peerConnection.dataChannels = [NSMutableDictionary new];
+#endif
 
     NSString* peerConnectionId = [[NSUUID UUID] UUIDString];
     peerConnection.flutterId = peerConnectionId;
@@ -802,6 +836,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     NSDictionary* constraints = argsMap[@"constraints"];
     NSString* factoryId = argsMap[@"factoryId"];
     [self getUserMedia:constraints factoryId:factoryId result:result];
+#if !STREAM_AUDIO_ONLY
   } else if ([@"getDisplayMedia" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSDictionary* constraints = argsMap[@"constraints"];
@@ -830,6 +865,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     result([FlutterError errorWithCode:@"UnsupportedPlatformError"
                                message:@"stopBroadcast is only supported on iOS"
                                details:nil]);
+#endif
 #endif
   } else if ([@"createLocalMediaStream" isEqualToString:call.method]) {
     NSString* factoryId = call.arguments[@"factoryId"];
@@ -922,6 +958,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
                             stringWithFormat:@"Error: peerConnection or mediaStream not found!"]
                 details:nil]);
     }
+#if !STREAM_AUDIO_ONLY
   } else if ([@"captureFrame" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* path = argsMap[@"path"];
@@ -942,6 +979,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
                                    details:nil]);
       }
     }
+#endif
   } else if ([@"setLocalDescription" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* peerConnectionId = argsMap[@"peerConnectionId"];
@@ -1065,6 +1103,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
                 message:[NSString stringWithFormat:@"Error: peerConnection not found!"]
                 details:nil]);
     }
+#if !STREAM_AUDIO_ONLY
   } else if ([@"createDataChannel" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* peerConnectionId = argsMap[@"peerConnectionId"];
@@ -1096,6 +1135,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     NSString* dataChannelId = argsMap[@"dataChannelId"];
     [self dataChannelClose:peerConnectionId dataChannelId:dataChannelId];
     result(nil);
+#endif
   } else if ([@"streamDispose" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* streamId = argsMap[@"streamId"];
@@ -1103,6 +1143,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     NativePeerConnectionFactory* ownerNf = [self resolveFactoryForStreamId:streamId];
     BOOL shouldCallResult = YES;
     if (stream) {
+#if !STREAM_AUDIO_ONLY
       for (RTCVideoTrack* track in stream.videoTracks) {
         [_localTracks removeObjectForKey:track.trackId];
         [self.trackFactoryId removeObjectForKey:track.trackId];
@@ -1127,6 +1168,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
           [self.videoCaptureState removeObjectForKey:videoTrack.trackId];
         }
       }
+#endif
       for (RTCAudioTrack* track in stream.audioTracks) {
         [_localTracks removeObjectForKey:track.trackId];
         [self.trackFactoryId removeObjectForKey:track.trackId];
@@ -1171,9 +1213,11 @@ static FlutterWebRTCPlugin* sharedSingleton;
         if ([track isKindOfClass:[RTCAudioTrack class]]) {
           RTCAudioTrack* audioTrack = (RTCAudioTrack*)track;
           [stream addAudioTrack:audioTrack];
+#if !STREAM_AUDIO_ONLY
         } else if ([track isKindOfClass:[RTCVideoTrack class]]) {
           RTCVideoTrack* videoTrack = (RTCVideoTrack*)track;
           [stream addVideoTrack:videoTrack];
+#endif
         }
       } else {
         result([FlutterError errorWithCode:@"mediaStreamAddTrack: Track is nil"
@@ -1197,9 +1241,11 @@ static FlutterWebRTCPlugin* sharedSingleton;
         if ([track isKindOfClass:[LocalAudioTrack class]]) {
           RTCAudioTrack* audioTrack = ((LocalAudioTrack*)track).audioTrack;
           [stream removeAudioTrack:audioTrack];
+#if !STREAM_AUDIO_ONLY
         } else if ([track isKindOfClass:[LocalVideoTrack class]]) {
           RTCVideoTrack* videoTrack = ((LocalVideoTrack*)track).videoTrack;
           [stream removeVideoTrack:videoTrack];
+#endif
         }
       } else {
         result([FlutterError errorWithCode:@"mediaStreamRemoveTrack: Track is nil"
@@ -1224,6 +1270,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
           audioTrack = YES;
         }
       }
+#if !STREAM_AUDIO_ONLY
       for (RTCVideoTrack* track in stream.videoTracks) {
         if ([trackId isEqualToString:track.trackId]) {
           [stream removeVideoTrack:track];
@@ -1237,6 +1284,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
           }
         }
       }
+#endif
     }
     NSString* ownerFactoryId = self.trackFactoryId[trackId];
     [_localTracks removeObjectForKey:trackId];
@@ -1250,10 +1298,12 @@ static FlutterWebRTCPlugin* sharedSingleton;
     if (audioTrack) {
       [self ensureAudioSession];
     }
+#if !STREAM_AUDIO_ONLY
     FlutterRTCVideoRenderer* renderer = [self findRendererByTrackId:trackId];
     if (renderer != nil) {
       renderer.videoTrack = nil;
     }
+#endif
     result(nil);
   } else if ([@"restartIce" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
@@ -1282,6 +1332,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     }
 
     [self closePeerConnectionWithId:peerConnectionId result:result];
+#if !STREAM_AUDIO_ONLY
   } else if ([@"createVideoRenderer" isEqualToString:call.method]) {
     FlutterRTCVideoRenderer* render = [self createWithTextureRegistry:_textures
                                                             messenger:_messenger];
@@ -1513,6 +1564,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
                                    details:nil]);
       }
     }
+#endif
   } else if ([@"setVolume" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSString* trackId = argsMap[@"trackId"];
@@ -2105,6 +2157,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
       }
       reply(@{@"transceivers" : transceivers});
     });
+#if !STREAM_AUDIO_ONLY
   } else if ([@"getDesktopSources" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     [self getDesktopSources:argsMap result:result];
@@ -2122,6 +2175,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   } else if ([@"getDesktopSourceThumbnail" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     [self getDesktopSourceThumbnail:argsMap result:result];
+#endif
   } else if ([@"setCodecPreferences" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     [self transceiverSetCodecPreferences:argsMap result:result];
@@ -2184,7 +2238,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
     NSString* severityStr = argsMap[@"severity"];
     RTCLoggingSeverity severity = [self str2LogSeverity:severityStr];
     [self initLoggerCallback:severity];
-#if TARGET_OS_IOS
+#if TARGET_OS_IOS && !STREAM_AUDIO_ONLY
   } else if ([@"startRecordToFile" isEqualToString:call.method]) {
     NSDictionary* argsMap = call.arguments;
     NSNumber* recorderId = argsMap[@"recorderId"];
@@ -2682,11 +2736,15 @@ static FlutterWebRTCPlugin* sharedSingleton;
       result(nil);
     });
   } else {
+#if !STREAM_AUDIO_ONLY
     if ([self handleEncryptionManagerMethodCall:call result:result]) {
       return;
     }
 
     [self handleDataPacketCryptorMethodCall:call result:result];
+#else
+    result(FlutterMethodNotImplemented);
+#endif
   }
 }
 
@@ -2825,6 +2883,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
       [peerConnection.remoteStreams removeAllObjects];
       [peerConnection.remoteTracks removeAllObjects];
 
+#if !STREAM_AUDIO_ONLY
       // Clean up peerConnection's dataChannels.
       NSMutableDictionary<NSString*, RTCDataChannel*>* dataChannels = peerConnection.dataChannels;
       for (NSString* dataChannelId in dataChannels) {
@@ -2833,6 +2892,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
         // RTCPeerConnection and the latter will close the former.
       }
       [dataChannels removeAllObjects];
+#endif
     }
 
     NSString* factoryIdForPc = self.pcFactoryId[peerConnectionId];
@@ -3018,6 +3078,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
 #endif
 }
 
+#if !STREAM_AUDIO_ONLY
 - (void)mediaStreamTrackSetVideoEffects:(nonnull NSString*)trackId
                                   names:(nonnull NSArray<NSString*>*)names {
   RTCMediaStreamTrack* track = [self trackForId:trackId peerConnectionId:nil];
@@ -3144,6 +3205,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   }
 #endif
 }
+#endif
 
 - (void)mediaStreamGetTracks:(NSString*)streamId result:(FlutterResult)result {
   RTCMediaStream* stream = [self streamForId:streamId peerConnectionId:@""];
@@ -3172,6 +3234,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
       }];
     }
 
+#if !STREAM_AUDIO_ONLY
     for (RTCMediaStreamTrack* track in stream.videoTracks) {
       NSString* trackId = track.trackId;
       [_localTracks setObject:[[LocalVideoTrack alloc] initWithTrack:(RTCVideoTrack*)track]
@@ -3191,6 +3254,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
         @"remote" : @(NO)
       }];
     }
+#endif
 
     result(@{@"audioTracks" : audioTracks, @"videoTracks" : videoTracks});
   } else {
@@ -3213,6 +3277,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   return stream;
 }
 
+#if !STREAM_AUDIO_ONLY
 /**
  * The video track of `stream` with `trackId`, else its first video track.
  * Waits for WebRTC's signaling thread.
@@ -3230,6 +3295,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   }
   return videoTrack;
 }
+#endif
 
 - (RTCMediaStream*)streamForId:(NSString*)streamId peerConnectionId:(NSString*)peerConnectionId {
   RTCMediaStream* stream = nil;
@@ -3580,6 +3646,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   return config;
 }
 
+#if !STREAM_AUDIO_ONLY
 - (RTCDataChannelConfiguration*)RTCDataChannelConfiguration:(id)json {
   if (!json) {
     return nil;
@@ -3606,6 +3673,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   }
   return nil;
 }
+#endif
 
 - (CGRect)parseRect:(NSDictionary*)rect {
   return CGRectMake(
@@ -3717,9 +3785,11 @@ static FlutterWebRTCPlugin* sharedSingleton;
     [audioTracks addObject:[self mediaTrackToMap:track]];
   }
 
+#if !STREAM_AUDIO_ONLY
   for (RTCMediaStreamTrack* track in stream.videoTracks) {
     [videoTracks addObject:[self mediaTrackToMap:track]];
   }
+#endif
 
   return @{
     @"streamId" : stream.streamId,
@@ -3989,6 +4059,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   return params;
 }
 
+#if !STREAM_AUDIO_ONLY
 - (FlutterRTCVideoRenderer*)findRendererByTrackId:(NSString*)trackId {
   for (FlutterRTCVideoRenderer* renderer in self.renders.allValues) {
     if (renderer.videoTrack != nil && [renderer.videoTrack.trackId isEqualToString:trackId]) {
@@ -3997,6 +4068,7 @@ static FlutterWebRTCPlugin* sharedSingleton;
   }
   return nil;
 }
+#endif
 
 #pragma mark - Event Posting Helper
 

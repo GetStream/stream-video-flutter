@@ -587,6 +587,13 @@ public class GetUserMediaImpl {
             }
         }
 
+        // The audio-only WebRTC has no video, so the whole request fails.
+        if (BuildConfig.STREAM_AUDIO_ONLY && requestPermissions.contains(PERMISSION_VIDEO)) {
+            resultError("getUserMedia",
+                    "NotSupportedError, video is not supported in the audio-only build", result);
+            return;
+        }
+
         // According to step 2 of the getUserMedia() algorithm,
         // requestedMediaTypes is the set of media types in constraints with
         // either a dictionary value or a value of "true".

@@ -21,6 +21,8 @@ workspace:
   - webrtc/stream_dart_webrtc
   - webrtc/stream_webrtc_flutter
   - webrtc/stream_webrtc_flutter/example
+  - webrtc/stream_webrtc_flutter_audio_only
+  - webrtc/stream_webrtc_flutter_audio_only/example
   - webrtc/stream_webrtc_interface
 
 dev_dependencies:

@@ -1,5 +1,7 @@
 #import "NativePeerConnectionFactory+Private.h"
+#if !STREAM_AUDIO_ONLY
 #import "include/stream_webrtc_flutter/VideoFactoriesPrivate.h"
+#endif
 
 #import <StreamWebRTC/StreamWebRTC.h>
 
@@ -33,17 +35,28 @@
     // audio-session queue, serialized with the other AVAudioSession work, so
     // building a factory does not reconfigure the session on the main thread.
 
+#if !STREAM_AUDIO_ONLY
     VideoDecoderFactory* decoderFactory = [[VideoDecoderFactory alloc] init];
     VideoEncoderFactory* encoderFactory = [[VideoEncoderFactory alloc] init];
     VideoEncoderFactorySimulcast* simulcastFactory =
         [[VideoEncoderFactorySimulcast alloc] initWithPrimary:encoderFactory
                                                      fallback:encoderFactory];
+#endif
 
+#if !STREAM_AUDIO_ONLY
+    RTCAudioDeviceModuleType admType = RTCAudioDeviceModuleTypeAudioEngine;
+#else
+    // With the audio engine, more of what the loudspeaker starts to play gets
+    // back into the microphone. An agent hears that as the person interrupting it.
+    RTCAudioDeviceModuleType admType = RTCAudioDeviceModuleTypePlatformDefault;
+#endif
     _factory = [[RTCPeerConnectionFactory alloc]
-        initWithAudioDeviceModuleType:RTCAudioDeviceModuleTypeAudioEngine
+        initWithAudioDeviceModuleType:admType
                 bypassVoiceProcessing:bypassVoiceProcessing
+#if !STREAM_AUDIO_ONLY
                        encoderFactory:simulcastFactory
                        decoderFactory:decoderFactory
+#endif
                 audioProcessingModule:apm];
 
     RTCPeerConnectionFactoryOptions* options = [[RTCPeerConnectionFactoryOptions alloc] init];

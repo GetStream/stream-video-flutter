@@ -161,7 +161,9 @@ FOUNDATION_EXPORT NSNotificationName _Nonnull const FlutterWebRTCAudioEngineStar
 
 @property(nonatomic, strong) FlutterEventSink _Nullable eventSink;
 @property(nonatomic, strong) NSObject<FlutterBinaryMessenger>* _Nonnull messenger;
+#if !STREAM_AUDIO_ONLY
 @property(nonatomic, strong) RTCCameraVideoCapturer* _Nullable videoCapturer;
+#endif
 @property(nonatomic, strong) FlutterRTCFrameCapturer* _Nullable frameCapturer;
 #if TARGET_OS_IPHONE
 @property(nonatomic, strong) AVAudioSessionPort _Nullable preferredInput;
