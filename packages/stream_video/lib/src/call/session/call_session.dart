@@ -267,6 +267,10 @@ class CallSession extends Disposable {
 
       _logger.v(() => '[start] sfu connected');
 
+      // Before the native factory is used: the call disposes it on leave, and
+      // using it again would build a new one that nothing disposes.
+      if (_isLeavingOrClosed) return _rejectClosed('start');
+
       final genericSdpFactory = await rtcManagerFactory.pcFactory
           .ensureNativeFactory();
       final subscriberSdp = await RtcManager.getGenericSdp(
@@ -357,6 +361,8 @@ class CallSession extends Disposable {
       // Ensure WebRTC initialization completes before creating rtcManager
       await _streamVideo.webrtcInitializationCompleter.future;
 
+      if (_isLeavingOrClosed) return _rejectClosed('start');
+
       if (isAnonymousUser) {
         rtcManager =
             await rtcManagerFactory.makeRtcManager(
@@ -407,6 +413,10 @@ class CallSession extends Disposable {
               ..onRenegotiationNeeded = negotiateOrRecover
               ..onRemoteTrackReceived = _onRemoteTrackReceived;
       }
+
+      // The call disposes this session again, and with it the rtcManager that
+      // a close during its creation could not find.
+      if (_isLeavingOrClosed) return _rejectClosed('start');
 
       await onRtcManagerCreatedCallback?.call(rtcManager!);
       _rtcManagerSubject!.add(rtcManager!);
@@ -491,6 +501,8 @@ class CallSession extends Disposable {
     try {
       _logger.d(() => '[fastReconnect] no args');
 
+      if (_isLeavingOrClosed) return _rejectClosed('fastReconnect');
+
       _tracer.trace(TraceTag.fastReconnect, reconnectDetails.toJson());
 
       final genericSdpFactory = await rtcManagerFactory.pcFactory
@@ -507,6 +519,8 @@ class CallSession extends Disposable {
       Result<({SfuCallState callState, Duration fastReconnectDeadline})?>?
       result;
 
+      if (_isLeavingOrClosed) return _rejectClosed('fastReconnect');
+
       _logger.d(() => '[fastReconnect] sfu not connected, recreating');
       final wsResult = await sfuWS.recreate();
       if (wsResult.isFailure) {
@@ -515,6 +529,9 @@ class CallSession extends Disposable {
           VideoError(message: 'SFU WS reconnect failed'),
         );
       }
+
+      // Recreating the socket opens it again even when it was closed meanwhile.
+      if (_isLeavingOrClosed) return _rejectClosed('fastReconnect');
 
       _logger.d(() => '[fastReconnect] sfu connected, sending join request');
       sfuWS.send(
@@ -737,6 +754,11 @@ class CallSession extends Disposable {
 
     await close(StreamWebSocketCloseCode.normalClosure);
     return await super.dispose();
+  }
+
+  Result<T> _rejectClosed<T>(String operation) {
+    _logger.w(() => '[$operation] rejected (session closed)');
+    return const Result.failure(VideoError(message: 'session closed'));
   }
 
   Future<Result<None>> setLocalTrack(RtcLocalTrack track) async {

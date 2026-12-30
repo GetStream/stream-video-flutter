@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_video/protobuf/video/sfu/event/events.pb.dart'
+    as sfu_events;
 import 'package:stream_video/protobuf/video/sfu/models/models.pbenum.dart';
 import 'package:stream_video/src/call/session/call_session.dart';
 import 'package:stream_video/src/call/session/call_session_config.dart';
@@ -35,6 +38,7 @@ MockStreamVideo _buildMockStreamVideo() {
 CallSession _buildTestSession({
   required void Function(StreamPeerConnection, SfuReconnectionStrategy)
   onReconnectionNeeded,
+  String sfuWsEndpoint = 'wss://test.example.com/ws',
 }) {
   final callCid = SampleCallData.defaultCid;
   final stateManager = createTestCallStateManager();
@@ -43,12 +47,12 @@ CallSession _buildTestSession({
     callCid: callCid,
     sessionSeq: 0,
     sessionId: 'test-session',
-    config: const CallSessionConfig(
+    config: CallSessionConfig(
       sfuName: 'test-sfu',
       sfuToken: 'test-token',
       sfuUrl: 'https://test.example.com',
-      sfuWsEndpoint: 'wss://test.example.com/ws',
-      rtcConfig: RTCConfiguration(),
+      sfuWsEndpoint: sfuWsEndpoint,
+      rtcConfig: const RTCConfiguration(),
     ),
     stateManager: stateManager,
     dynascaleManager: DynascaleManager(stateManager: stateManager),
@@ -316,6 +320,45 @@ void main() {
     );
   });
 
+  group('a CallSession that was left', () {
+    test('stops starting once its socket has connected', () async {
+      final sfu = await _startSfuServer();
+      final session = _buildTestSession(
+        onReconnectionNeeded: (_, __) {},
+        sfuWsEndpoint: sfu.endpoint,
+      );
+      addTearDown(session.dispose);
+
+      final result = await _withRealHttp(() {
+        final start = session.start();
+        session.leave();
+        return start;
+      });
+
+      expect(sfu.connections, 1);
+      expect(result.getErrorOrNull()?.message, 'session closed');
+      expect(session.rtcManager, isNull);
+    });
+
+    test('does not open its socket again for a fast reconnect', () async {
+      final sfu = await _startSfuServer();
+      final session = _buildTestSession(
+        onReconnectionNeeded: (_, __) {},
+        sfuWsEndpoint: sfu.endpoint,
+      );
+      await session.dispose();
+
+      final result = await _withRealHttp(
+        () => session.fastReconnect(
+          reconnectDetails: sfu_events.ReconnectDetails(),
+        ),
+      );
+
+      expect(result.getErrorOrNull()?.message, 'session closed');
+      expect(sfu.connections, 0);
+    });
+  });
+
   group('CallSession.getReconnectDetails', () {
     test(
       'rejoin includes the current sessionId as previousSessionId',
@@ -440,3 +483,31 @@ void main() {
     });
   });
 }
+
+/// A local server that accepts the SFU socket and answers nothing.
+class _SfuServer {
+  _SfuServer(this._server) {
+    _server.listen((request) async {
+      connections++;
+      (await WebSocketTransformer.upgrade(request)).listen((_) {});
+    });
+  }
+
+  final HttpServer _server;
+  int connections = 0;
+
+  String get endpoint => 'ws://127.0.0.1:${_server.port}/ws';
+}
+
+Future<_SfuServer> _startSfuServer() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(() => server.close(force: true));
+  return _SfuServer(server);
+}
+
+/// Runs [body] without the test binding's HTTP client, which refuses every
+/// request.
+Future<T> _withRealHttp<T>(Future<T> Function() body) =>
+    HttpOverrides.runWithHttpOverrides(body, _RealHttpOverrides());
+
+class _RealHttpOverrides extends HttpOverrides {}
