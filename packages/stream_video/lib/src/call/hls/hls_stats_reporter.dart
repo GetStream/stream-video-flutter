@@ -46,9 +46,8 @@ typedef HlsStatsClient = ({
 /// player starts loading, `stats` every interval, and `ended`.
 ///
 /// `started` and `ended` are retried after 1, 2 and 4 s on a network error,
-/// a timeout, 408, 429 or 5xx. A 400, 403 or 404 stops the reports. Events a
-/// report fails to deliver go back in the buffer when the failure is
-/// retryable.
+/// a timeout, 408, 429 or 5xx. A 403 stops the reports. Events a report fails
+/// to deliver go back in the buffer when the failure is retryable.
 @internal
 class HlsStatsReporter {
   HlsStatsReporter({
@@ -167,9 +166,6 @@ class HlsStatsReporter {
 
   /// Whether the server refused the reports for good: nothing more is sent.
   bool _isRefused = false;
-
-  /// The statuses after which no report can succeed.
-  static const _permanentStatuses = {400, 403, 404};
 
   /// Sends `started` and starts the `stats` reports.
   void start() {
@@ -343,12 +339,12 @@ class HlsStatsReporter {
         ),
       );
 
-  /// Handles a report the backend refused: a permanent refusal stops the
-  /// reports, and a failure worth retrying puts [events] back for the next
+  /// Handles a report that failed: a 403 refuses the stats token, so it stops
+  /// the reports, and a failure worth retrying puts [events] back for the next
   /// report. Returns whether the report may be retried.
   bool _onSendFailed(Failure failure, List<HLSPlayerEvent> events) {
     final status = _apiStatusCode(failure.error);
-    if (_permanentStatuses.contains(status)) {
+    if (status == 403) {
       _logger.w(() => '[send] refused with $status, stopping the reports');
       _isRefused = true;
       if (_phase case _Started(:final timer)) timer.cancel();

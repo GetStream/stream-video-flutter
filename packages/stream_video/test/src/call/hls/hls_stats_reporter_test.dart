@@ -493,16 +493,33 @@ void main() {
     });
   });
 
-  for (final status in [400, 403, 404]) {
-    test('stops reporting once refused with $status', () {
+  test('stops reporting once refused with 403', () {
+    fakeAsync((async) {
+      answers = [_failure(403)];
+      final reporter = create()..start();
+      async.elapse(const Duration(seconds: 10));
+      reporter.stop();
+      async.flushMicrotasks();
+
+      expect(sent, hasLength(1));
+    });
+  });
+
+  for (final status in [400, 404]) {
+    test('drops only the report refused with $status', () {
       fakeAsync((async) {
-        answers = [_failure(status)];
+        answers = [const Result.success(none), _failure(status)];
         final reporter = create()..start();
-        async.elapse(const Duration(seconds: 10));
+        async.elapse(const Duration(seconds: 4));
         reporter.stop();
         async.flushMicrotasks();
 
-        expect(sent, hasLength(1));
+        expect(sent.map((r) => r.type), [
+          ReportHLSStatsRequestTypeEnum.started,
+          ReportHLSStatsRequestTypeEnum.stats,
+          ReportHLSStatsRequestTypeEnum.stats,
+          ReportHLSStatsRequestTypeEnum.ended,
+        ]);
       });
     });
   }
