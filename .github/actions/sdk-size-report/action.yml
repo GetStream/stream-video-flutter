@@ -33,9 +33,8 @@ runs:
       shell: bash
       working-directory: metrics/sdk_size
       env:
-        # The sdk_size lane clones and pushes stream-internal-metrics over SSH; this rewrites the clone
-        # to HTTPS with the app token.
-        GIT_CONFIG_COUNT: 1
-        GIT_CONFIG_KEY_0: url.https://x-access-token:${{ inputs.metrics-token }}@github.com/GetStream/stream-internal-metrics.insteadOf
-        GIT_CONFIG_VALUE_0: git@github.com:GetStream/stream-internal-metrics
+        # show_sdk_size clones and pushes stream-internal-metrics over HTTPS with GITHUB_TOKEN, so that has
+        # to be the app token. gh reads GH_TOKEN first, so the PR comments still use the workflow token.
+        GITHUB_TOKEN: ${{ inputs.metrics-token }}
+        GH_TOKEN: ${{ github.token }}
       run: bundle exec fastlane sdk_size
