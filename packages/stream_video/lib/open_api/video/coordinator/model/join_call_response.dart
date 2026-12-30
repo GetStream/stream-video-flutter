@@ -20,6 +20,7 @@ class JoinCallResponse {
     this.members = const [],
     this.membership,
     this.ownCapabilities = const [],
+    this.playback,
     this.ringId,
     required this.statsOptions,
   });
@@ -44,6 +45,14 @@ class JoinCallResponse {
 
   List<OwnCapability> ownCapabilities;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  PlaybackResponse? playback;
+
   /// The id of the ring sent, when the request rang
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
@@ -66,6 +75,7 @@ class JoinCallResponse {
           _deepEquality.equals(other.members, members) &&
           other.membership == membership &&
           _deepEquality.equals(other.ownCapabilities, ownCapabilities) &&
+          other.playback == playback &&
           other.statsOptions == statsOptions &&
           other.ringId == ringId;
 
@@ -79,12 +89,13 @@ class JoinCallResponse {
       (members.hashCode) +
       (membership == null ? 0 : membership!.hashCode) +
       (ownCapabilities.hashCode) +
+      (playback == null ? 0 : playback!.hashCode) +
       (statsOptions.hashCode) +
       (ringId == null ? 0 : ringId!.hashCode);
 
   @override
   String toString() =>
-      'JoinCallResponse[call=$call, created=$created, credentials=$credentials, duration=$duration, members=$members, membership=$membership, ownCapabilities=$ownCapabilities, ringId=$ringId, statsOptions=$statsOptions]';
+      'JoinCallResponse[call=$call, created=$created, credentials=$credentials, duration=$duration, members=$members, membership=$membership, ownCapabilities=$ownCapabilities, playback=$playback, ringId=$ringId, statsOptions=$statsOptions]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -99,6 +110,11 @@ class JoinCallResponse {
       json[r'membership'] = null;
     }
     json[r'own_capabilities'] = this.ownCapabilities;
+    if (this.playback != null) {
+      json[r'playback'] = this.playback;
+    } else {
+      json[r'playback'] = null;
+    }
     if (this.ringId != null) {
       json[r'ring_id'] = this.ringId;
     } else {
@@ -158,6 +174,7 @@ class JoinCallResponse {
         members: MemberResponse.listFromJson(json[r'members']),
         membership: MemberResponse.fromJson(json[r'membership']),
         ownCapabilities: OwnCapability.listFromJson(json[r'own_capabilities']),
+        playback: PlaybackResponse.fromJson(json[r'playback']),
         ringId: mapValueOfType<String>(json, r'ring_id'),
         statsOptions: StatsOptions.fromJson(json[r'stats_options'])!,
       );

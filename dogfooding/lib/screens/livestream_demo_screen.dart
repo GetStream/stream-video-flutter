@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
+import 'package:stream_video_hls/stream_video_hls.dart';
 
 import '../core/model/environment.dart';
 import '../core/repos/token_service.dart';
@@ -36,6 +37,9 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
     final streamVideo = StreamVideo.create(
       tokenResponse.apiKey,
       user: User.regular(userId: userId),
+      options: StreamVideoOptions(
+        hlsPlayerFactory: const StreamHlsPlayerFactory(),
+      ),
       tokenLoader: (userId) async {
         final token = await _tokenService.loadToken(
           userId: userId,
@@ -103,7 +107,15 @@ class _LivestreamDemoScreenState extends State<LivestreamDemoScreen> {
       ),
       body: switch (_call) {
         null => const Center(child: CircularProgressIndicator()),
-        final Call call => LivestreamPlayer(call: call),
+        final Call call => LivestreamPlayer(
+          call: call,
+          hls: const LivestreamHlsOptions(
+            videoBuilder: StreamHlsVideoRenderer.builder,
+          ),
+          pictureInPictureConfiguration: const PictureInPictureConfiguration(
+            enablePictureInPicture: true,
+          ),
+        ),
       },
     );
   }

@@ -22,8 +22,10 @@ class JoinCallRequest {
     this.migratingFrom,
     this.migratingFromList = const [],
     this.notify,
+    this.playbackCapabilities = const [],
     this.ring,
     this.ringId,
+    this.unifiedSessionId,
     this.video,
   });
 
@@ -100,6 +102,9 @@ class JoinCallRequest {
   /// source code must fall back to having a nullable type.
   /// Consider adding a "default:" property in the specification file to hide this note.
   ///
+  /// Playback modes other than WebRTC that the client can play. One of: hls. When empty, the response always contains SFU credentials
+  List<JoinCallRequestPlaybackCapabilitiesEnum> playbackCapabilities;
+
   bool? ring;
 
   /// The id of the ring this join answers, if any
@@ -110,6 +115,15 @@ class JoinCallRequest {
   /// Consider adding a "default:" property in the specification file to hide this note.
   ///
   String? ringId;
+
+  /// SDK session ID for this call, the same value the SDK sends for its WebRTC sessions and HLS stats reports
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? unifiedSessionId;
 
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
@@ -133,9 +147,14 @@ class JoinCallRequest {
           other.migratingFrom == migratingFrom &&
           _deepEquality.equals(other.migratingFromList, migratingFromList) &&
           other.notify == notify &&
+          _deepEquality.equals(
+            other.playbackCapabilities,
+            playbackCapabilities,
+          ) &&
           other.ring == ring &&
           other.video == video &&
-          other.ringId == ringId;
+          other.ringId == ringId &&
+          other.unifiedSessionId == unifiedSessionId;
 
   @override
   int get hashCode =>
@@ -151,13 +170,15 @@ class JoinCallRequest {
       (migratingFrom == null ? 0 : migratingFrom!.hashCode) +
       (migratingFromList.hashCode) +
       (notify == null ? 0 : notify!.hashCode) +
+      (playbackCapabilities.hashCode) +
       (ring == null ? 0 : ring!.hashCode) +
       (video == null ? 0 : video!.hashCode) +
-      (ringId == null ? 0 : ringId!.hashCode);
+      (ringId == null ? 0 : ringId!.hashCode) +
+      (unifiedSessionId == null ? 0 : unifiedSessionId!.hashCode);
 
   @override
   String toString() =>
-      'JoinCallRequest[create=$create, data=$data, e2ee=$e2ee, hintHighScaleLivestreamPublisher=$hintHighScaleLivestreamPublisher, location=$location, membersLimit=$membersLimit, migratingFrom=$migratingFrom, migratingFromList=$migratingFromList, notify=$notify, ring=$ring, ringId=$ringId, video=$video]';
+      'JoinCallRequest[create=$create, data=$data, e2ee=$e2ee, hintHighScaleLivestreamPublisher=$hintHighScaleLivestreamPublisher, location=$location, membersLimit=$membersLimit, migratingFrom=$migratingFrom, migratingFromList=$migratingFromList, notify=$notify, playbackCapabilities=$playbackCapabilities, ring=$ring, ringId=$ringId, unifiedSessionId=$unifiedSessionId, video=$video]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -199,6 +220,10 @@ class JoinCallRequest {
     } else {
       json[r'notify'] = null;
     }
+    // MANUAL_EDIT: left out when empty, so a join that cannot play HLS is sent as before.
+    if (this.playbackCapabilities.isNotEmpty) {
+      json[r'playback_capabilities'] = this.playbackCapabilities;
+    }
     if (this.ring != null) {
       json[r'ring'] = this.ring;
     } else {
@@ -207,6 +232,11 @@ class JoinCallRequest {
     // MANUAL_EDIT: left out when null, so a request without a ring id is sent as before.
     if (this.ringId != null) {
       json[r'ring_id'] = this.ringId;
+    }
+    if (this.unifiedSessionId != null) {
+      json[r'unified_session_id'] = this.unifiedSessionId;
+    } else {
+      json[r'unified_session_id'] = null;
     }
     if (this.video != null) {
       json[r'video'] = this.video;
@@ -250,7 +280,13 @@ class JoinCallRequest {
             : const [],
         notify: mapValueOfType<bool>(json, r'notify'),
         ring: mapValueOfType<bool>(json, r'ring'),
+        playbackCapabilities:
+            JoinCallRequestPlaybackCapabilitiesEnum.listFromJson(
+                  json[r'playback_capabilities'],
+                ) ??
+                const [],
         ringId: mapValueOfType<String>(json, r'ring_id'),
+        unifiedSessionId: mapValueOfType<String>(json, r'unified_session_id'),
         video: mapValueOfType<bool>(json, r'video'),
       );
     }
@@ -310,4 +346,81 @@ class JoinCallRequest {
   static const requiredKeys = <String>{
     'location',
   };
+}
+
+class JoinCallRequestPlaybackCapabilitiesEnum {
+  /// Instantiate a new enum with the provided [value].
+  const JoinCallRequestPlaybackCapabilitiesEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const hls = JoinCallRequestPlaybackCapabilitiesEnum._(r'hls');
+
+  /// List of all possible values in this [enum][JoinCallRequestPlaybackCapabilitiesEnum].
+  static const values = <JoinCallRequestPlaybackCapabilitiesEnum>[
+    hls,
+  ];
+
+  static JoinCallRequestPlaybackCapabilitiesEnum? fromJson(dynamic value) =>
+      JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer().decode(value);
+
+  static List<JoinCallRequestPlaybackCapabilitiesEnum>? listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
+    final result = <JoinCallRequestPlaybackCapabilitiesEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = JoinCallRequestPlaybackCapabilitiesEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [JoinCallRequestPlaybackCapabilitiesEnum] to String,
+/// and [decode] dynamic data back to [JoinCallRequestPlaybackCapabilitiesEnum].
+class JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer {
+  factory JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer() =>
+      _instance ??=
+          const JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer._();
+
+  const JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer._();
+
+  String encode(JoinCallRequestPlaybackCapabilitiesEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a JoinCallRequestPlaybackCapabilitiesEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  JoinCallRequestPlaybackCapabilitiesEnum? decode(dynamic data,
+      {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'hls':
+          return JoinCallRequestPlaybackCapabilitiesEnum.hls;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer] instance.
+  static JoinCallRequestPlaybackCapabilitiesEnumTypeTransformer? _instance;
 }

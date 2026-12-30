@@ -28,6 +28,7 @@ export 'src/call/call_events.dart';
 export 'src/call/call_reject_reason.dart';
 export 'src/call/call_ringing_state.dart';
 export 'src/call/call_type.dart';
+export 'src/call/hls/hls_player.dart' show HlsPlayerFactory;
 export 'src/call/session/dynascale_manager.dart';
 export 'src/call/state/call_state_selection.dart';
 export 'src/call_state.dart';

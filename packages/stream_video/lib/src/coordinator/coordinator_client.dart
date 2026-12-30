@@ -101,6 +101,12 @@ abstract class CoordinatorClient {
 
     /// The id of the ring this join answers, sent only when not null.
     String? ringId,
+
+    /// Whether the coordinator may grant HLS playback instead of an SFU.
+    bool enableHlsPlayback = false,
+
+    /// The id that ties this join to the call's other sessions and stats.
+    String? unifiedSessionId,
   });
 
   /// Rings [membersIds]; the result holds the members rung and the id the
@@ -121,6 +127,12 @@ abstract class CoordinatorClient {
     required StreamCallCid cid,
     String? reason,
     String? ringId,
+  });
+
+  /// Sends one HLS playback stats report of the call [callCid].
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
   });
 
   /// Sends a custom event to the API to notify if we've changed something

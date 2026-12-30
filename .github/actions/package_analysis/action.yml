@@ -29,6 +29,10 @@ runs:
       shell: bash
       run: cd packages/stream_video_flutter/lib && dart analyze --no-fatal-warnings . && cd .. && flutter test --exclude-tags golden
 
+    - name: 🔍 Analyze stream_video_hls
+      shell: bash
+      run: cd packages/stream_video_hls/lib && dart analyze --no-fatal-warnings . && cd .. && flutter test
+
     # No tests yet in this package.
     - name: 🔍 Analyze stream_video_push_notification
       shell: bash

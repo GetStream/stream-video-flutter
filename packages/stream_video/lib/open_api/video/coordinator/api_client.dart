@@ -800,6 +800,16 @@ class ApiClient {
           return StartTranscriptionRequest.fromJson(value);
         case 'StartTranscriptionResponse':
           return StartTranscriptionResponse.fromJson(value);
+        case 'PlaybackResponse':
+          return PlaybackResponse.fromJson(value);
+        case 'ReportHLSStatsResponse':
+          return ReportHLSStatsResponse.fromJson(value);
+        case 'ReportHLSStatsRequest':
+          return ReportHLSStatsRequest.fromJson(value);
+        case 'HLSPlaybackStats':
+          return HLSPlaybackStats.fromJson(value);
+        case 'HLSPlayerEvent':
+          return HLSPlayerEvent.fromJson(value);
         case 'StatsOptions':
           return StatsOptions.fromJson(value);
         case 'StopAllRTMPBroadcastsResponse':

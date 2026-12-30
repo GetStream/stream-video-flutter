@@ -223,6 +223,8 @@ void main() {
         membersLimit: any(named: 'membersLimit'),
         e2ee: any(named: 'e2ee'),
         ringId: ringId,
+        enableHlsPlayback: any(named: 'enableHlsPlayback'),
+        unifiedSessionId: any(named: 'unifiedSessionId'),
       ),
     );
 
@@ -266,6 +268,8 @@ void main() {
           membersLimit: any(named: 'membersLimit'),
           e2ee: any(named: 'e2ee'),
           ringId: any(named: 'ringId'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).thenAnswer(
         (_) async => Result.success(
@@ -313,6 +317,8 @@ void main() {
           membersLimit: any(named: 'membersLimit'),
           e2ee: any(named: 'e2ee'),
           ringId: any(named: 'ringId'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).thenAnswer((_) {
         requested.complete();

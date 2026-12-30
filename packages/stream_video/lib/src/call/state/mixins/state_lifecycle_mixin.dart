@@ -182,6 +182,15 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
     state = state.copyWithRingId(null);
   }
 
+  /// Puts a disconnected call's playback back to WebRTC, so an HLS renderer
+  /// lets go of the released player. A call still being left keeps its
+  /// playback type until [lifecycleCallDisconnected].
+  void clearHlsPlayback() {
+    if (!state.status.isDisconnected || !state.playbackType.isHls) return;
+    _logWithState('clearHlsPlayback');
+    state = state.copyWith(playbackType: const PlaybackType.webRtc());
+  }
+
   void lifecycleCallJoining() {
     _logWithState('lifecycleCallJoining');
 
@@ -240,6 +249,7 @@ mixin StateLifecycleMixin on StateNotifier<CallState> {
       ),
       sessionId: '',
       callParticipants: const [],
+      playbackType: const PlaybackType.webRtc(),
     );
   }
 

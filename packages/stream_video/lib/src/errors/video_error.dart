@@ -47,6 +47,21 @@ class VideoErrorWithCause extends VideoError {
   List<Object?> get props => [...super.props, cause];
 }
 
+/// Returned by `Call.join` when the coordinator granted a playback this
+/// join cannot use: one it did not ask for, of an unknown type, an HLS
+/// playlist that is not on https, or one whose player could not be created.
+/// The join is not retried.
+class UnsupportedPlaybackException extends VideoError {
+  /// Creates an [UnsupportedPlaybackException].
+  const UnsupportedPlaybackException({
+    required super.message,
+    super.stackTrace,
+  });
+
+  @override
+  String toString() => 'UnsupportedPlaybackException{message: $message}';
+}
+
 extension VideoErrorApiDetails on VideoError {
   APIError? get apiError {
     final self = this;

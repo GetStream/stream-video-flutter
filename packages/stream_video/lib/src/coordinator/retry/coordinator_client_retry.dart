@@ -34,10 +34,18 @@ class CoordinatorClientRetry extends CoordinatorClient {
        _retryManager = RpcRetryManager(
          retryPolicy,
          tokenManager: tokenManager,
+       ),
+       _authRetryManager = RpcRetryManager(
+         const RetryPolicy(config: RetryConfig(rpcMaxRetries: 1)),
+         tokenManager: tokenManager,
        );
 
   final CoordinatorClient _delegate;
   final RpcRetryManager _retryManager;
+
+  // Only refreshes the token and sends again on a 401, for a caller that
+  // retries other failures on its own.
+  final RpcRetryManager _authRetryManager;
 
   final _logger = taggedLogger(tag: 'SV:CoordinatorClientRetry');
 
@@ -286,6 +294,8 @@ class CoordinatorClientRetry extends CoordinatorClient {
     bool? hintHighScaleLivestreamPublisher,
     bool? e2ee,
     String? ringId,
+    bool enableHlsPlayback = false,
+    String? unifiedSessionId,
   }) {
     return _retryManager.execute(
       () => _delegate.joinCall(
@@ -298,6 +308,8 @@ class CoordinatorClientRetry extends CoordinatorClient {
         hintHighScaleLivestreamPublisher: hintHighScaleLivestreamPublisher,
         e2ee: e2ee,
         ringId: ringId,
+        enableHlsPlayback: enableHlsPlayback,
+        unifiedSessionId: unifiedSessionId,
       ),
       (error, nextAttemptDelay) async {
         _logRetry('joinCall', error, nextAttemptDelay);
@@ -527,6 +539,18 @@ class CoordinatorClientRetry extends CoordinatorClient {
       (error, nextAttemptDelay) async {
         _logRetry('videoUnpin', error, nextAttemptDelay);
       },
+    );
+  }
+
+  /// Sent again only after a 401, with a refreshed token: the HLS stats
+  /// reporter retries other failures on its own.
+  @override
+  Future<Result<None>> reportHlsStats({
+    required StreamCallCid callCid,
+    required open.ReportHLSStatsRequest request,
+  }) {
+    return _authRetryManager.execute(
+      () => _delegate.reportHlsStats(callCid: callCid, request: request),
     );
   }
 

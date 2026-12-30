@@ -62,6 +62,8 @@ void main() {
           video: any(named: 'video'),
           membersLimit: any(named: 'membersLimit'),
           e2ee: any(named: 'e2ee'),
+          enableHlsPlayback: any(named: 'enableHlsPlayback'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
         ),
       ).thenAnswer((_) async => Result.error('join not implemented in test'));
     });

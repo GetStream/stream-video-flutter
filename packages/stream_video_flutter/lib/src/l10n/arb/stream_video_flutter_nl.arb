@@ -10,6 +10,9 @@
   "livestreamEndedStatus": "De livestream is afgelopen.",
   "livestreamEndedWatchRecordings": "Bekijk de opnames:",
   "livestreamHostNotAvailable": "De video van de host is niet beschikbaar.",
+  "livestreamPlaybackFailed": "De livestream kon niet worden afgespeeld.",
+  "livestreamRetry": "Opnieuw proberen",
+  "livestreamPlay": "Afspelen",
   "livestreamBackstage": "Backstage",
   "livestreamLive": "Live"
 }
