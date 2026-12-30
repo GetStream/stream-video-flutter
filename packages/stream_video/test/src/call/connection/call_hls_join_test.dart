@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_video/hls.dart';
 import 'package:stream_video/src/call/call.dart';
 import 'package:stream_video/src/coordinator/models/coordinator_models.dart';
+import 'package:stream_video/src/core/client_state.dart';
 import 'package:stream_video/src/models/call_joined_data.dart';
 import 'package:stream_video/stream_video.dart';
 
@@ -508,6 +509,55 @@ void main() {
         call.state.value.status,
         CallStatus.disconnected(const DisconnectReasonEnded()),
       );
+    });
+  });
+
+  group('joining again while the player is slow to release', () {
+    late MutableClientState clientState;
+
+    setUp(() {
+      clientState = MutableClientState(
+        User(id: SampleCallData.defaultUserInfo.id),
+        allowMultipleActiveCalls: false,
+        multiCallAudioPolicy: MultiCallAudioPolicy.manual,
+      );
+      when(() => harness.streamVideo.state).thenReturn(clientState);
+    });
+
+    test('after a leave keeps the new call active', () async {
+      final first = harness.buildCall();
+      await first.join(enableHlsPlayback: true);
+      final gate = playerFactory.last.disposeGate = Completer<void>();
+      final leave = first.leave();
+      await pumpEventQueue();
+
+      final second = harness.buildCall();
+      final result = await second.join(enableHlsPlayback: true);
+      gate.complete();
+      await leave;
+
+      expect(result.isSuccess, isTrue);
+      expect(clientState.activeCalls.value, [same(second)]);
+      expect(clientState.watchedCalls.value, [same(second)]);
+    });
+
+    test('after a remote end keeps the new call active', () async {
+      final first = harness.buildCall();
+      await first.join(enableHlsPlayback: true);
+      final gate = playerFactory.last.disposeGate = Completer<void>();
+      harness.stateManager.state = harness.stateManager.callState.copyWith(
+        status: CallStatus.disconnected(const DisconnectReason.ended()),
+      );
+      await pumpEventQueue();
+
+      final second = harness.buildCall();
+      final result = await second.join(enableHlsPlayback: true);
+      gate.complete();
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isTrue);
+      expect(clientState.activeCalls.value, [same(second)]);
+      expect(clientState.watchedCalls.value, [same(second)]);
     });
   });
 

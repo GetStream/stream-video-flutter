@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 import 'package:stream_video_hls/stream_video_hls.dart';
 
@@ -26,12 +26,7 @@ Future<void> main() async {
   );
   await call.join(enableHlsPlayback: true);
 
-  runApp(
-    Directionality(
-      textDirection: TextDirection.ltr,
-      child: _Viewer(call: call),
-    ),
-  );
+  runApp(MaterialApp(home: _Viewer(call: call)));
 }
 
 class _Viewer extends StatelessWidget {

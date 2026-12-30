@@ -3014,14 +3014,17 @@ class CallConnectionCoordinator {
   Future<void> _clear(String src) async {
     _call._logger.d(() => '[clear] src: $src');
 
+    Future<void>? hlsDisposed;
+
     // The client state is cleared even when an earlier step throws, so a
     // call that failed to tear down fully is not left looking active.
     try {
       // Events stop first, so none can arm a timer after it is cancelled.
       _call._subscriptions.cancelAll();
       // The HLS player is released before any step below can throw, so its
-      // timers stop with the call.
-      await _disposeHls();
+      // timers stop with the call. Awaited last, so a slow player does not
+      // keep the call active and block joining it again.
+      hlsDisposed = _disposeHls();
       // Subscription changes stop with them: none goes to an SFU this call
       // is leaving, not even one still waiting to be sent.
       _call.dynascaleManager.detachSession();
@@ -3084,6 +3087,8 @@ class CallConnectionCoordinator {
         await _call._host.state.setIncomingCall(null);
       }
     }
+
+    await hlsDisposed;
 
     _call._logger.v(() => '[clear] completed');
   }
