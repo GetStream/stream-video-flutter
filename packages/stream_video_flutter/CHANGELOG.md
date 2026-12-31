@@ -36,6 +36,7 @@ The UI is rebuilt on the Stream design system (`stream_core_flutter`): widgets t
 
 ### ⚠️ Deprecated
 
+- **`StateEmitter.valueStream`.** Use the emitter itself, such as `call.state`: it is a stream. `User.regular` is removed, and `dart fix --apply` replaces it with `User`.
 - **Call control names.** `ToggleMicrophoneOption`, `ToggleCameraOption`, `LeaveCallOption` and the seven other `*Option` controls are `Stream*Button`. The old names remain as typedefs; `dart fix --apply` renames them.
 - **`CallControlOption`.** Use `CallControlButton` or `CallFeatureButton`. It keeps its 1.8.0 look, and is the only control that still reads the `option*` fields of `StreamCallControlsThemeData`.
 - **Layout modes.** `ParticipantLayoutMode.spotlight` is `speakerTop` and `pictureInPicture` is `speakerOneToOne` (`dart fix --apply`).
