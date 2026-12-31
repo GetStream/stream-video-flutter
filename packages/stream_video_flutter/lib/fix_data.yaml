@@ -1504,6 +1504,25 @@ transforms:
     changes:
       - kind: "rename"
         newName: "FeatureActivationMode"
+  # The constructor is gone, because User comes from stream_core. The fix runs on
+  # the undefined_method error that a call to it now gives.
+  - title: "replace User.regular with User"
+    date: "2026-12-31"
+    bulkApply: true
+    element:
+      uris: ["package:stream_video_flutter/stream_video_flutter.dart"]
+      constructor: "regular"
+      inClass: "User"
+    changes:
+      - kind: "renameParameter"
+        oldName: "userId"
+        newName: "id"
+      - kind: "renameParameter"
+        oldName: "extraData"
+        newName: "custom"
+      - kind: "rename"
+        newName: ""
+
   #endregion stream_video migration (barrel)
 
   #region Livestream mute toggle
