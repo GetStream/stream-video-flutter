@@ -2,6 +2,7 @@
 
 * [Linux/Windows] Fixed a `FormatException` when creating a microphone track.
 * [Linux/Windows] `getUserMedia` now selects the audio devices by the ids `getSources` reports.
+* [Android] fix: disposing a video renderer or changing its track no longer freezes the app when the renderer is waiting for a free buffer, for example after another app opened during a screen share.
 * [iOS/macOS] fix: attaching a texture video renderer to a track no longer blocks the main thread while a call starts.
 * Updated WebRTC to 156.0.7 on Android, iOS and macOS, and to m150.7871.09 on Windows and Linux.
 * **Breaking:** [Android] uses the repackaged WebRTC build, `stream-video-webrtc-android-repackaged`. Its classes are in `io.getstream.webrtc` instead of `org.webrtc`.
