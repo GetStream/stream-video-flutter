@@ -74,7 +74,7 @@ Other changes to the constructor and its options:
 **Behaviour changes**
 
 - `dispose()` now leaves and disposes every call the client tracks, and cancels an outgoing call that still rings. In 1.x it left the calls alone.
-- `dispose()` keeps the push device registered, as in 1.x. Now that it also leaves the calls it can look like a log out, but do not log a user out with `dispose()` alone, or their calls keep ringing on the device. Log out with `disconnect()` and check its result: it fails when the push device could not be unregistered, for example offline. `StreamVideo.reset(disconnect: true)` ignores that failure:
+- `dispose()` keeps the push device registered, as in 1.x. Now that it also leaves the calls it can look like a log out, but do not log a user out with `dispose()` alone, or their calls keep ringing on the device. Log out with `disconnect()` and check its result: it fails when the push device could not be unregistered, for example offline. `StreamVideo.reset(disconnect: true)` returns the same result, but clears `StreamVideo.instance` even when the disconnect fails, so a retry needs a reference to the client taken before the reset. Disconnecting first avoids that:
 
   ```dart
   Future<bool> logOut() async {

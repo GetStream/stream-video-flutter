@@ -118,7 +118,7 @@ RULES: list[tuple[str, str, tuple[str, ...], str, str]] = [
     ("client.md", "silent", DART, r"\.name\s*(\?\?|==\s*null|\.isEmpty|\?\.)",
      "If this is a Stream user: user.name is non-null and falls back to the id; read originalName"),
     ("client.md", "silent", DART, r"\bStreamVideo\.reset\(|\.disconnect\(\)|\bStreamVideo\.instance\.dispose\(|\b(?!\w*Controller)\w*([Cc]lient|[Ss]treamVideo)\w*[?!]?\.dispose\(",
-     "Log out and disposal: reset(disconnect: true) ignores a failed disconnect; dispose() now leaves calls but keeps the push device; connect/disconnect semantics changed"),
+     "Log out and disposal: disconnect() and reset(disconnect: true) return a failure when the push device stays registered, so check the result; dispose() now leaves calls but keeps the push device; connect/disconnect semantics changed"),
 
     # --- results-errors-streams.md
     ("results-errors-streams.md", "manual", DART, r"\.fold\(\s*(success|failure):",
