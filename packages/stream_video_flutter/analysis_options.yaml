@@ -7,6 +7,8 @@ formatter:
 analyzer:
   exclude:
     - build/**
+    # Input of the dart fix tests, which includes code that no longer compiles.
+    - test_fixes/**
     - android/**
     - ios/**
     - web/**

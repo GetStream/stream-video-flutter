@@ -134,6 +134,7 @@ export 'src/token/token.dart';
 export 'src/types/other.dart';
 export 'src/utils/none.dart';
 export 'src/utils/result.dart';
+export 'src/utils/state_emitter.dart';
 export 'src/utils/string.dart';
 export 'src/utils/subscriptions.dart';
 export 'src/webrtc/e2ee/call_encryption_key.dart';
