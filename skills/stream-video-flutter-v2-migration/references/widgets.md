@@ -107,7 +107,33 @@ See [Call controls](https://getstream.io/video/docs/flutter/v2/ui-cookbook/repla
 **Behaviour changes**
 
 - **The default layout is `auto`.** `StreamCallContent` and `StreamCallParticipants` used `grid`. With one other participant, `auto` shows them full screen with your own video floating over it, on desktop too. In 1.x a desktop call between two people showed two equal tiles. With more participants `auto` shows a grid, and floats your own video only on mobile with at most two other participants. Pass `layoutMode: ParticipantLayoutMode.grid` for equal tiles.
-- **`grid` gives the local participant a tile.** In 1.x the local video floated over the grid on mobile. `enableFloatingSelfView` is only read by `auto` and `speakerOneToOne`.
+- **`grid` gives the local participant a tile.** In 1.x the local video floated over the grid on mobile. `enableFloatingSelfView` is only read by `auto` and `speakerOneToOne`. An app that passed `grid` itself and relied on the floating self-view has to pass `auto` or `speakerOneToOne` to keep it. Add `enableFloatingSelfView: false` for a one-on-one view without it.
+- **A small call panel needs its own padding, corners and self-view size.** This applies to `StreamCallParticipants` in a small fixed-size box, such as a floating call over a livestream. With one other participant, `auto` and `speakerOneToOne` pad the video by 8 on the left and right only, where the 1.x grid padded all sides, and tiles have large rounded corners, so the panel's background shows as bands beside the video. The default self-view, 140 by 228, can cover the whole panel. For a panel with a corner radius of 16:
+
+  ```dart
+  StreamCallParticipantsSpotlightTheme(
+    data: const StreamCallParticipantsSpotlightThemeData(
+      style: StreamCallParticipantsSpotlightStyle(padding: EdgeInsets.zero),
+    ),
+    child: StreamCallParticipants(
+      call: call,
+      layoutMode: ParticipantLayoutMode.speakerOneToOne,
+      // Or keep it, and size it with StreamFloatingParticipantTileTheme.
+      enableFloatingSelfView: false,
+      callParticipantBuilder: (context, call, participant) =>
+          StreamParticipantTile(
+            key: Key(participant.uniqueParticipantKey),
+            call: call,
+            participant: participant,
+            style: const StreamParticipantTileStyle(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+            ),
+          ),
+    ),
+  );
+  ```
+
+  The analyzer and a build show none of this: compare the panel on a device.
 - **`pictureInPicture` drew a grid** in 1.x. Under its new name, `speakerOneToOne`, it shows one participant with a floating self-view. If you used it to get a grid, pass `grid`.
 - **The grid changed.** It chooses its small or large form by window size, not by platform: a window of at least 768 by 480 shows 12 tiles per page, where 1.x showed 16 on desktop, and a smaller one 6. Set `pageSize`, `compactPageSize`, `mainAxisSpacing` and `crossAxisSpacing` on `StreamCallParticipantsGridThemeData` to change them.
 - **The floating self-view is 140 by 228** instead of 125 by 150, and keeps clear of the safe area by itself. If your layout added the safe-area inset to its padding, remove that.
@@ -164,11 +190,11 @@ See [Outgoing call](https://getstream.io/video/docs/flutter/v2/outgoing-call/) a
 **Behaviour changes**
 
 - **`LivestreamPlayer` stays on its ended view.** When the host ends the livestream and you have not passed `onCallDisconnected`, `LivestreamPlayer` now shows its ended view and stays on it, instead of closing the route. For any other disconnect it closes its own route. Without a `backButtonBuilder`, the ended view shows a back button. See [Watching a livestream](https://getstream.io/video/docs/flutter/v2/ui-cookbook/watching-a-livestream/#when-the-livestream-ends).
-- **`LivestreamPlayer` leaves on dispose**, but only a call it joined itself through an auto-join `joinBehaviour`. Pass `leaveCallOnDispose: false` for a mini player that outlives the screen.
-- **Defaults changed.** `showRecordingsWhenEnded` is `false` (was `true`), and `videoFit` is `VideoFit.adaptive` (was `VideoFit.contain`). `showRecordings` of `LivestreamEndedContent` is `false` too. Pass the old values to keep the 1.x behaviour.
+- **`LivestreamPlayer` leaves on dispose**, but only a call it joined itself through an auto-join `joinBehaviour`. Pass `leaveCallOnDispose: false` for a mini player that outlives the screen, and when the app swaps the player for a view of its own while the call is backstage: the swap disposes the player, and the call it left cannot be joined again when the host goes live. Then call `Call.leave` yourself when the screen closes.
+- **Defaults changed.** `showRecordingsWhenEnded` is `false` (was `true`), and `videoFit` is `VideoFit.adaptive` (was `VideoFit.contain`). Fullscreen has its own `fullscreenVideoFit`, also `VideoFit.adaptive`, where 1.x always used `VideoFit.cover`. `showRecordings` of `LivestreamEndedContent` is `false` too. Pass the old values to keep the 1.x behaviour.
 - **The mute button is off by default.** 1.x always showed it. Pass `showMuteToggle: true` to `LivestreamPlayer`.
 - **A host without video is shown as an avatar.** `livestreamHostsUnavailableBuilder` runs only when neither a participant with the `host` role nor the creator of the call is in it.
-- **The layout is new.** The video sits in a tile under an app bar that shows the duration, and `backButtonBuilder` is drawn at the start of that app bar. In fullscreen there is no app bar, so no back button either, and the system back leaves fullscreen first.
+- **The layout is new.** The video sits in a tile under an app bar that shows the duration, and `backButtonBuilder` is drawn at the start of that app bar. In fullscreen there is no app bar, so no back button either, and the system back leaves fullscreen first. An app that draws its own back button, live badge or viewer count over the player in a `Stack` can now overlap the app bar: check that screen on a device.
 - **`LivestreamContent`, `LivestreamEndedContent` and `LivestreamBackstageContent` build no `Scaffold`.** Wrap them when you use them on their own.
 
 ### Picture-in-picture

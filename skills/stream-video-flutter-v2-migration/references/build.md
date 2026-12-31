@@ -34,7 +34,7 @@ The other `stream_video_*` packages share the same version. Then check the follo
 The iOS and macOS plugins are distributed as Swift packages. CocoaPods is not supported.
 
 - Flutter 3.44 enables Swift Package Manager by default. If you turned it off, run `flutter config --enable-swift-package-manager` (it applies to every project on the machine) and rebuild, so that Flutter adds the packages to your Xcode project.
-- A `Podfile` can stay for other plugins. Remove `pod 'stream_video_screen_sharing'` and any WebRTC `post_install` workaround from it.
+- A `Podfile` can stay for other plugins. Remove `pod 'stream_video_screen_sharing'` and any WebRTC `post_install` workaround from it. Keep Flutter's own `post_install` block, which only calls `flutter_additional_ios_build_settings`.
 - A broadcast extension for screen sharing has to link the `stream-video-screen-sharing` library from the plugin's Swift package instead of the pod. See [Screen sharing](https://getstream.io/video/docs/flutter/v2/guides/screensharing/).
 - Native code that imported a private header of the WebRTC plugin through CocoaPods can only import its public headers now.
 

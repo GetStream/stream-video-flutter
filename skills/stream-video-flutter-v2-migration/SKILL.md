@@ -89,7 +89,7 @@ Work in the order below. The order matters: the first step finds what would stop
   - **Flutter and Dart** (`flutter --version`) meet the minimums in `references/build.md`. If they do not, stop and say so: upgrading Flutter is the user's call and can break other things.
   - **A 2.x release exists.** Look it up with `flutter pub outdated --prereleases`, or on pub.dev, instead of assuming one. If there is none, report that and stop rather than pointing the app at a git ref.
   - **The push guide opens, if the app rings** (push, CallKit). `references/ringing-push.md` is a summary, not enough to migrate from. If the guide cannot be opened, tell the user that the ringing part cannot be finished now, and let them choose between waiting and migrating the rest.
-- Ask the user to confirm that their work is backed up or committed, and suggest they do the migration on its own branch. That is theirs to do: do not run version control commands yourself. **Wait for the answer: change nothing before they confirm.**
+- Ask the user to confirm that their work is backed up or committed, and suggest they do the migration on its own branch. That is theirs to do: do not run version control commands yourself. **Wait for the answer: change nothing before they confirm.** That includes `flutter analyze`, `flutter pub get` and `flutter test`: they resolve packages, which can rewrite `pubspec.lock` and `analysis_options.yaml`.
 - Record the starting point: run `flutter analyze`, and `flutter test` if the user agrees. Errors, warnings and failing tests that are there now are not part of the migration. Leave them, and compare against them later.
 - Run the scan and keep its output; it is the work list for the rest of the migration:
 
@@ -143,13 +143,14 @@ The ones that most often cause real bugs, so check these even if the scan is qui
 6. `StreamVideoTheme.colorTheme` and `textTheme` no longer style most of the UI. Brand colors and fonts move to `StreamTheme`.
 7. The default participant layout is `auto`, not `grid`.
 8. A ringing call is not in `activeCalls` until it is accepted.
+9. `StreamCallParticipants` in a small panel looks different: `grid` no longer floats the self-view, and the one-on-one layout has its own padding, corners and self-view size. See "Participants and layouts" in `references/widgets.md`.
 
 ### 6. Verify and report
 
 - `flutter analyze` and the tests show nothing new compared with the starting point, or you say exactly what they show.
 - Go through the files you changed once more. Undo any edit that is not part of the migration.
 - The build changes are not covered by the analyzer, so offer to build one platform (`flutter build apk --debug`, or `flutter build ios --no-codesign`) and do it if the user agrees. If no build ran, say so.
-- Do not claim the migration is verified at runtime unless the app was actually run. Calls, ringing and audio need a device.
+- Do not claim the migration is verified at runtime unless the app was actually run. Calls, ringing and audio need a device. So does the look of a screen: a clean analyze and a build that succeeds say nothing about layout. Name each screen that embeds SDK widgets in a layout of the app's own, such as a floating panel or an overlay on the livestream player, under "Test by hand".
 
 Finish with a report in this shape, so the user knows what to test:
 
