@@ -337,6 +337,17 @@ class RtcPublisher {
     return handedOver;
   }
 
+  /// Makes this publisher send silence or black frames for [trackType], without
+  /// touching the capture, which the next session may take or already has.
+  void silence(SfuTrackType trackType) {
+    for (final track in tracks.values) {
+      if (track.trackType != trackType) continue;
+      for (final clone in track.clonedTracks) {
+        clone.enabled = false;
+      }
+    }
+  }
+
   /// Whether a sender of [trackType] has an enabled track.
   bool isPublishing(SfuTrackType trackType) {
     for (final item in transceiversManager.items()) {

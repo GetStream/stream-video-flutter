@@ -88,6 +88,7 @@
 - A participant's video no longer shows a placeholder when its media arrived before the participant was known.
 - The client reconnects after a network loss or a quick trip to the background, instead of the coordinator connection staying closed.
 - A `connect()` that fails on the network, such as while offline, still returns the failure, but the client keeps trying until it connects or `disconnect()` is called.
+- The microphone and camera can be turned off while the call is still connecting. It used to fail, and the device went live anyway.
 - Other participants see the correct state of a muted or recaptured microphone or camera. On web, joining with the microphone on could leave it muted for everyone else.
 - A ring accepted, declined or ended elsewhere now ends on this device too, including one handled in the background, and a socket drop while ringing no longer leaves the ring stale.
 - Hanging up on the native call screen after answering, before the call is joined, rejects the call instead of joining it. Declining there rejects the call even when it can't be fetched, a failed accept no longer keeps the caller ringing, and a call answered there that is no longer ringing is ended without sending an accept.

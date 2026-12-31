@@ -62,10 +62,14 @@ class LocalMediaController {
     required this._logger,
     AudioFilter? Function()? audioProcessorFilter,
     this._hlsPlayback,
+    this._supersededSessions,
   }) : _audioProcessorFilter = audioProcessorFilter;
 
   final CallStateNotifier _stateManager;
   final CallSession? Function() _session;
+
+  /// The sessions the current one replaced, which send until it took over.
+  final Iterable<CallSession> Function()? _supersededSessions;
   final SfuStatsReporter? Function() _sfuStatsReporter;
   final bool Function(CallPermission permission) _hasPermission;
   final RtcMediaDeviceNotifier Function() _rtcMediaDeviceNotifier;
@@ -158,6 +162,17 @@ class LocalMediaController {
   /// The session that last finished applying the options, also when the
   /// apply failed.
   CallSession? _optionsAppliedTo;
+
+  /// How far the running apply is with each device whose option it has yet to
+  /// finish. Every apply has its own map, so one that another session overtook
+  /// does not touch the newer one's.
+  Map<SfuTrackType, _OptionStage> _optionStages = const {};
+
+  /// The camera and microphone turned off while the call was connecting, each
+  /// with the option it had. Kept until the device is turned on again or a new
+  /// join starts, because a join retry resolves the options from the call
+  /// settings again.
+  final _turnedOff = <SfuTrackType, TrackOption>{};
 
   /// The call's status when [_optionsAppliedTo] finished applying them.
   CallStatus? _optionsAppliedDuring;
@@ -252,6 +267,10 @@ class LocalMediaController {
     }
 
     _logger.d(() => '[setConnectOptions] connectOptions: $connectOptions');
+    // A device these options turn on is no longer off by the user's choice.
+    _turnedOff.removeWhere(
+      (trackType, _) => !_deviceOption(connectOptions, trackType).isDisabled,
+    );
     // Options read from the call and written back with another field changed
     // carry its default output along, which is no choice of the app's.
     final output = connectOptions.audioOutputDevice;
@@ -266,6 +285,14 @@ class LocalMediaController {
     }
     return const Result.success(none);
   }
+
+  /// Forgets what was turned off during an earlier join.
+  void onJoinStarted() => _turnedOff.clear();
+
+  /// The tracks the app provided for the devices turned off since, which no
+  /// session has taken.
+  Iterable<RtcLocalTrack> get turnedOffTracks =>
+      _turnedOff.values.map((option) => option.trackOrNull).nonNulls;
 
   /// Resolves the connect options for a join from [settings], then merges
   /// [joinOptions] and an override over them. An iOS broadcast that started
@@ -285,6 +312,17 @@ class LocalMediaController {
         _connectOptions = _connectOptions.merge(override);
       }
     });
+
+    for (final trackType in [..._turnedOff.keys]) {
+      final option = _deviceOption(_connectOptions, trackType);
+      if (!option.isDisabled) {
+        // The join's options name a provided track again on a retry, also when
+        // an earlier attempt already stopped it.
+        final stopped = option.isProvided && !_turnedOff[trackType]!.isProvided;
+        _turnedOff[trackType] = stopped ? TrackOption.enabled() : option;
+      }
+      _setDeviceOption(trackType, TrackOption.disabled());
+    }
 
     // An output the app joins with is its choice, which stays as the user's
     // would, also when it is the one the settings ask for.
@@ -424,6 +462,10 @@ class LocalMediaController {
     List<RtcLocalTrack> inheritedTracks = const [],
   }) async {
     _optionsAppliedBy = session;
+    final stages = _optionStages = {
+      SfuTrackType.video: _OptionStage.waiting,
+      SfuTrackType.audio: _OptionStage.waiting,
+    };
     _connectOptionsOverride = null;
     _overrideChoosesOutput = false;
     _broadcast.adoptRunningBroadcast();
@@ -460,6 +502,50 @@ class LocalMediaController {
       return _adoptInheritedTrack(session, track);
     }
 
+    // Applies the option a device has by its turn: it may have been turned off
+    // or on while the devices before it were applied.
+    Future<Result<None>> applyDevice(
+      SfuTrackType trackType, {
+      required RtcLocalTrack? inheritedTrack,
+      required Future<Result<None>> Function() open,
+      required Future<Result<None>> Function() turnOff,
+    }) async {
+      // The newer session applies the options itself.
+      if (!identical(_optionsAppliedBy, session)) {
+        return inheritedTrack == null
+            ? const Result.success(none)
+            : await adopt(inheritedTrack);
+      }
+
+      if (_deviceOption(_connectOptions, trackType).isDisabled) {
+        stages.remove(trackType);
+        final provided = _turnedOff[trackType]?.trackOrNull;
+        unpublished.remove(inheritedTrack);
+        // Turned on again after this, the device is opened anew.
+        if (provided != null) _turnedOff[trackType] = TrackOption.enabled();
+        for (final track in {?inheritedTrack, ?provided}) {
+          await _stopAndRelease(track);
+        }
+        return const Result.success(none);
+      }
+
+      _turnedOff.remove(trackType);
+      stages[trackType] = _OptionStage.opening;
+      try {
+        final result = inheritedTrack != null
+            ? await adopt(inheritedTrack)
+            : await open();
+        // Gone already when it was turned off right as it opened.
+        final opening = stages.remove(trackType) != null;
+
+        return opening && result.isSuccess && _turnedOff.containsKey(trackType)
+            ? await turnOff()
+            : result;
+      } finally {
+        stages.remove(trackType);
+      }
+    }
+
     // A refused option leaves the device off, so the intent comes down with
     // it: the setters only downgrade `_connectOptions` on success, and a
     // control that reads the intent while no track has been reported would
@@ -491,31 +577,33 @@ class LocalMediaController {
 
       final cameraFailed = failed(
         'camera',
-        camera != null
-            ? await adopt(camera)
-            : await _applyCameraOption(
-                _connectOptions.camera,
-                _connectOptions.cameraFacingMode,
-                _connectOptions.targetResolution,
-                _connectOptions.videoInputDevice?.id,
-              ),
+        await applyDevice(
+          SfuTrackType.video,
+          inheritedTrack: camera,
+          open: () => _applyCameraOption(
+            _connectOptions.camera,
+            _connectOptions.cameraFacingMode,
+            _connectOptions.targetResolution,
+            _connectOptions.videoInputDevice?.id,
+          ),
+          turnOff: () => _setCameraEnabled(enabled: false),
+        ),
       );
       if (cameraFailed) {
-        _connectOptions = _connectOptions.copyWith(
-          camera: TrackOption.disabled(),
-        );
+        await _showDeviceNotOpened(SfuTrackType.video);
       }
 
       final microphoneFailed = failed(
         'microphone',
-        microphone != null
-            ? await adopt(microphone)
-            : await _applyMicrophoneOption(_connectOptions.microphone),
+        await applyDevice(
+          SfuTrackType.audio,
+          inheritedTrack: microphone,
+          open: () => _applyMicrophoneOption(_connectOptions.microphone),
+          turnOff: () => _setMicrophoneEnabled(enabled: false),
+        ),
       );
       if (microphoneFailed) {
-        _connectOptions = _connectOptions.copyWith(
-          microphone: TrackOption.disabled(),
-        );
+        await _showDeviceNotOpened(SfuTrackType.audio);
       }
 
       // A broadcast that starts after this is shared once the apply is done.
@@ -539,6 +627,7 @@ class LocalMediaController {
       try {
         await _stopUnpublished(unpublished);
       } finally {
+        stages.clear();
         _optionsAppliedTo = session;
         _optionsAppliedDuring = _state.status;
       }
@@ -616,13 +705,13 @@ class LocalMediaController {
     String? deviceId,
   ) async {
     if (cameraOption is TrackProvided) {
-      return setLocalTrack(cameraOption.track);
+      return _setLocalTrack(cameraOption.track);
     } else if (cameraOption is TrackEnabled) {
       final constraints = cameraOption.constraints is CameraConstraints
           ? cameraOption.constraints as CameraConstraints?
           : null;
 
-      return setCameraEnabled(
+      return _setCameraEnabled(
         enabled: true,
         constraints:
             constraints ??
@@ -643,12 +732,12 @@ class LocalMediaController {
     TrackOption microphoneOption,
   ) async {
     if (microphoneOption is TrackProvided) {
-      return setLocalTrack(microphoneOption.track);
+      return _setLocalTrack(microphoneOption.track);
     } else if (microphoneOption is TrackEnabled) {
       final constraints = microphoneOption.constraints is AudioConstraints
           ? microphoneOption.constraints as AudioConstraints?
           : null;
-      return setMicrophoneEnabled(enabled: true, constraints: constraints);
+      return _setMicrophoneEnabled(enabled: true, constraints: constraints);
     }
 
     return const Result.success(none);
@@ -775,6 +864,19 @@ class LocalMediaController {
 
   /// Publishes [track] on the current session.
   Future<Result<None>> setLocalTrack(RtcLocalTrack track) async {
+    final result = await _setLocalTrack(track);
+    if (result.isSuccess) {
+      _turnedOff.remove(track.trackType);
+      if (track.trackType == SfuTrackType.video) {
+        _cameraMutedInBackground = false;
+      } else if (track.trackType == SfuTrackType.audio) {
+        _clearMicrophoneMutes();
+      }
+    }
+    return result;
+  }
+
+  Future<Result<None>> _setLocalTrack(RtcLocalTrack track) async {
     _logger.d(() => '[setLocalTrack] localTrack: $track');
     final session = _session();
     if (session == null) {
@@ -792,14 +894,18 @@ class LocalMediaController {
     final mediaConstraints = track.mediaConstraints;
     if (mediaConstraints is AudioConstraints) {
       _logger.v(() => '[setLocalTrack]: setMicrophoneEnabled true');
-      await setMicrophoneEnabled(
-        enabled: track.mediaTrack.enabled,
+      await _setMicrophoneEnabled(
+        enabled:
+            track.mediaTrack.enabled &&
+            !_takeTurnedOffWhileOpening(SfuTrackType.audio),
         constraints: mediaConstraints,
       );
     } else if (mediaConstraints is CameraConstraints) {
       _logger.v(() => '[setLocalTrack]: setCameraEnabled true');
-      await setCameraEnabled(
-        enabled: track.mediaTrack.enabled,
+      await _setCameraEnabled(
+        enabled:
+            track.mediaTrack.enabled &&
+            !_takeTurnedOffWhileOpening(SfuTrackType.video),
         constraints: mediaConstraints,
       );
     } else if (mediaConstraints is ScreenShareConstraints) {
@@ -1168,7 +1274,152 @@ class LocalMediaController {
     CameraConstraints? constraints,
   }) {
     _cameraMutedInBackground = false;
-    return _setCameraEnabled(enabled: enabled, constraints: constraints);
+    return _requestCamera(enabled: enabled, constraints: constraints);
+  }
+
+  Future<Result<None>> _requestCamera({
+    required bool enabled,
+    CameraConstraints? constraints,
+  }) => _requestDevice(
+    SfuTrackType.video,
+    enabled: enabled,
+    set: () => _setCameraEnabled(enabled: enabled, constraints: constraints),
+  );
+
+  /// Turns the camera or microphone on or off through [set]. While the call is
+  /// connecting, there may be no track to act on yet, so the choice also goes
+  /// to the connect options, which the session applies when it gets to the
+  /// device.
+  Future<Result<None>> _requestDevice(
+    SfuTrackType trackType, {
+    required bool enabled,
+    required Future<Result<None>> Function() set,
+  }) async {
+    final stage = _optionStageOf(trackType);
+    if (stage == null && _state.status is! CallStatusConnecting) {
+      if (enabled) _turnedOff.remove(trackType);
+      return set();
+    }
+
+    if (!enabled) {
+      final option = _deviceOption(connectOptions, trackType);
+      if (!option.isDisabled) _turnedOff[trackType] = option;
+      _setDeviceOption(trackType, TrackOption.disabled());
+      for (final session in _supersededSessions?.call() ?? <CallSession>[]) {
+        session.silence(trackType);
+      }
+      await _showDevice(trackType, enabled: false);
+
+      // The apply turns it off as soon as it is open.
+      if (stage == _OptionStage.opening) return const Result.success(none);
+
+      // It has a track already when it was turned on before its turn, or when
+      // no new session has replaced this one yet.
+      final result = await set();
+      if (result case Failure(:final error)) {
+        _logger.d(() => '[requestDevice] $trackType had no track: $error');
+      }
+      return const Result.success(none);
+    }
+
+    final option = _turnedOff[trackType];
+    final blocked = trackType == SfuTrackType.video
+        ? _sendVideoBlockedReason()
+        : _sendAudioBlockedReason();
+    if (option == null || blocked != null) return set();
+
+    // Turned off and on again: the session opens it as it would have.
+    if (stage == null) {
+      final result = await set();
+      if (result.isSuccess) _turnedOff.remove(trackType);
+      if (result.isSuccess || !_awaitsNextSession) return result;
+    }
+    _turnedOff.remove(trackType);
+    _setDeviceOption(trackType, option);
+    await _showDevice(trackType, enabled: true);
+    return const Result.success(none);
+  }
+
+  /// Whether a session that has yet to start will apply the connect options:
+  /// the first one, or the one a rejoin or a migration connects.
+  bool get _awaitsNextSession {
+    final session = _session();
+    return session == null ||
+        (identical(_optionsAppliedTo, session) &&
+            !_hasAppliedInCurrentConnect(session));
+  }
+
+  /// How far the call's session is with the connect option of [trackType], or
+  /// null once it applied it. A session that has yet to start applying is
+  /// waiting with all of them.
+  _OptionStage? _optionStageOf(SfuTrackType trackType) {
+    final session = _session();
+    if (session != null && identical(_optionsAppliedBy, session)) {
+      return _optionStages[trackType];
+    }
+    return session != null && _state.status is CallStatusConnecting
+        ? _OptionStage.waiting
+        : null;
+  }
+
+  static TrackOption _deviceOption(
+    CallConnectOptions options,
+    SfuTrackType trackType,
+  ) => trackType == SfuTrackType.video ? options.camera : options.microphone;
+
+  void _setDeviceOption(SfuTrackType trackType, TrackOption option) {
+    CallConnectOptions write(CallConnectOptions options) =>
+        trackType == SfuTrackType.video
+        ? options.copyWith(camera: option)
+        : options.copyWith(microphone: option);
+
+    _connectOptions = write(_connectOptions);
+    // A join attempt merges the override over the options again.
+    if (_connectOptionsOverride case final override?) {
+      _connectOptionsOverride = write(override);
+    }
+  }
+
+  /// Takes the choice down of a device the session could not open, and shows it
+  /// as off if it was shown as on ahead of that.
+  Future<void> _showDeviceNotOpened(SfuTrackType trackType) async {
+    _setDeviceOption(trackType, TrackOption.disabled());
+    final participant = _state.localParticipant;
+    final shownOn = trackType == SfuTrackType.video
+        ? participant?.isVideoEnabled
+        : participant?.isAudioEnabled;
+    if (shownOn ?? false) {
+      await _showDevice(trackType, enabled: false);
+    }
+  }
+
+  /// Shows a device as on or off before the session has a track for it.
+  Future<void> _showDevice(
+    SfuTrackType trackType, {
+    required bool enabled,
+  }) async {
+    if (trackType == SfuTrackType.video) {
+      _stateManager.participantSetCameraEnabled(
+        enabled: enabled,
+        iOSMultitaskingCameraAccessEnabled:
+            _state.iOSMultitaskingCameraAccessEnabled,
+      );
+    } else {
+      _stateManager.participantSetMicrophoneEnabled(enabled: enabled);
+      await _onMicrophoneMuted(!enabled);
+    }
+  }
+
+  /// Whether [trackType] was turned off while the session was opening it. If
+  /// so, its option counts as applied and the caller turns it off, so turning
+  /// it on again meanwhile acts on the track.
+  bool _takeTurnedOffWhileOpening(SfuTrackType trackType) {
+    if (_optionStageOf(trackType) != _OptionStage.opening ||
+        !_turnedOff.containsKey(trackType)) {
+      return false;
+    }
+    _optionStages.remove(trackType);
+    return true;
   }
 
   Future<Result<None>> _setCameraEnabled({
@@ -1183,6 +1434,12 @@ class LocalMediaController {
     final result =
         await _session()?.setCameraEnabled(enabled, constraints: constraints) ??
         failureWithError('Session is null');
+
+    if (enabled &&
+        result.isSuccess &&
+        _takeTurnedOffWhileOpening(SfuTrackType.video)) {
+      return _setCameraEnabled(enabled: false);
+    }
 
     if (result.isSuccess) {
       _sendSfuStatsSoon(result.getDataOrNull()!);
@@ -1253,15 +1510,33 @@ class LocalMediaController {
     AudioConstraints? constraints,
     bool? stopTrackOnMute,
   }) {
-    _microphoneMutedInBackground = false;
-    _microphoneMutedByInterruption = false;
-    _muteMicrophoneWhileInterrupted = false;
-    return _setMicrophoneEnabled(
+    _clearMicrophoneMutes();
+    return _requestMicrophone(
       enabled: enabled,
       constraints: constraints,
       stopTrackOnMute: stopTrackOnMute,
     );
   }
+
+  void _clearMicrophoneMutes() {
+    _microphoneMutedInBackground = false;
+    _microphoneMutedByInterruption = false;
+    _muteMicrophoneWhileInterrupted = false;
+  }
+
+  Future<Result<None>> _requestMicrophone({
+    required bool enabled,
+    AudioConstraints? constraints,
+    bool? stopTrackOnMute,
+  }) => _requestDevice(
+    SfuTrackType.audio,
+    enabled: enabled,
+    set: () => _setMicrophoneEnabled(
+      enabled: enabled,
+      constraints: constraints,
+      stopTrackOnMute: stopTrackOnMute,
+    ),
+  );
 
   Future<Result<None>> _setMicrophoneEnabled({
     required bool enabled,
@@ -1281,6 +1556,13 @@ class LocalMediaController {
           stopTrackOnMute: stopTrackOnMute,
         ) ??
         failureWithError('Session is null');
+
+    // Mute right away, before the rest of turning it on.
+    if (enabled &&
+        result.isSuccess &&
+        _takeTurnedOffWhileOpening(SfuTrackType.audio)) {
+      return _setMicrophoneEnabled(enabled: false);
+    }
 
     if (result.isSuccess) {
       // Make sure the audio input device is set
@@ -1553,7 +1835,7 @@ class LocalMediaController {
     if (muteCamera) {
       if (await _backgroundStep(
         'onAppPaused camera',
-        () => _setCameraEnabled(enabled: false),
+        () => _requestCamera(enabled: false),
       )) {
         _cameraMutedInBackground = true;
       }
@@ -1561,7 +1843,7 @@ class LocalMediaController {
     if (_muteAudioWhenInBackground() && isAudioEnabled) {
       if (await _backgroundStep(
         'onAppPaused microphone',
-        () => _setMicrophoneEnabled(enabled: false),
+        () => _requestMicrophone(enabled: false),
       )) {
         _microphoneMutedInBackground = true;
       }
@@ -1576,7 +1858,7 @@ class LocalMediaController {
     if (_cameraMutedInBackground &&
         await _backgroundStep(
           'onAppResumed camera',
-          () => _setCameraEnabled(enabled: true),
+          () => _requestCamera(enabled: true),
         )) {
       _cameraMutedInBackground = false;
     }
@@ -1587,7 +1869,7 @@ class LocalMediaController {
     } else if (_microphoneMutedInBackground &&
         await _backgroundStep(
           'onAppResumed microphone',
-          () => _setMicrophoneEnabled(enabled: true),
+          () => _requestMicrophone(enabled: true),
         )) {
       _microphoneMutedInBackground = false;
     }
@@ -1613,7 +1895,7 @@ class LocalMediaController {
         if (isAudioEnabled &&
             await _backgroundStep(
               'onAudioInterruptionStarted microphone',
-              () => _setMicrophoneEnabled(enabled: false),
+              () => _requestMicrophone(enabled: false),
             )) {
           _microphoneMutedByInterruption = true;
         }
@@ -1638,7 +1920,7 @@ class LocalMediaController {
 
         if (!await _backgroundStep(
           'onAudioInterruptionEnded microphone',
-          () => _setMicrophoneEnabled(enabled: true),
+          () => _requestMicrophone(enabled: true),
         )) {
           _connectOptions = _connectOptions.copyWith(
             microphone: TrackOption.enabled(),
@@ -1670,4 +1952,13 @@ class LocalMediaController {
 /// The track the camera captures for [track], before any filter.
 rtc.MediaStreamTrack _cameraTrackOf(RtcTrack track) {
   return track is RtcLocalTrack ? track.capturedTrack : track.mediaTrack;
+}
+
+/// How far a session is with applying a device's connect option.
+enum _OptionStage {
+  /// The device's turn has not come. Its option can still change.
+  waiting,
+
+  /// The device is being opened, or its inherited track published.
+  opening,
 }

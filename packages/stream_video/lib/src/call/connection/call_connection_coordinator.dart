@@ -18,6 +18,9 @@ class CallConnectionCoordinator {
 
   /// Sessions a newer session has replaced and that are not released yet.
   final _supersededSessions = <CallSession>{};
+
+  /// The replaced sessions, which keep sending until they are released.
+  Iterable<CallSession> get supersededSessions => _supersededSessions;
   StreamPeerConnectionFactory? _pcFactory;
 
   StatsOptions? _sfuStatsOptions;
@@ -506,6 +509,8 @@ class CallConnectionCoordinator {
     _call._host.clientEventReporter
       ..registerCall(_call.callCid)
       ..reportEvent(_call.callCid, ClientEventStage.joinInitiated);
+
+    _call._media.onJoinStarted();
 
     final outcome =
         await _serially(
@@ -3114,6 +3119,7 @@ class CallConnectionCoordinator {
       options.camera.trackOrNull,
       options.microphone.trackOrNull,
       options.screenShare.trackOrNull,
+      ..._call._media.turnedOffTracks,
     ].nonNulls.where((track) => track.nativeFactory?.factoryId == factoryId);
 
     for (final track in tracks) {
