@@ -428,13 +428,17 @@ class StreamVideo extends Disposable implements CallHost {
   /// This is useful if you want to re-initialise the SDK with a different
   /// API key.
   ///
-  /// If [disconnect] is true, disconnects the user first and ignores a
-  /// failure. Call [StreamVideo.disconnect] yourself to handle it.
-  static Future<void> reset({bool disconnect = false}) async {
+  /// If [disconnect] is true, disconnects the user first and returns the
+  /// result of [StreamVideo.disconnect]. The instance is reset even when that
+  /// fails, so keep a reference to the client to retry on it. Otherwise this
+  /// always succeeds.
+  static Future<Result<None>> reset({bool disconnect = false}) async {
+    var result = const Result<None>.success(none);
     if (disconnect && _instanceHolder.isInitialized()) {
-      await _instanceHolder.instance.disconnect();
+      result = await _instanceHolder.instance.disconnect();
     }
-    return _instanceHolder.reset();
+    _instanceHolder.reset();
+    return result;
   }
 
   /// Return if the singleton instance of the Stream Video Client has already
