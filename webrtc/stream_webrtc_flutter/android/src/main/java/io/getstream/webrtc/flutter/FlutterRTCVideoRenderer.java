@@ -1,5 +1,7 @@
 package io.getstream.webrtc.flutter;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.graphics.SurfaceTexture;
 import android.view.Surface;
@@ -21,6 +23,11 @@ import io.flutter.view.TextureRegistry;
 public class FlutterRTCVideoRenderer implements EventChannel.StreamHandler {
 
     private static final String TAG = FlutterWebRTCPlugin.TAG;
+
+    private static final RendererDisposer DISPOSER = new RendererDisposer(
+            task -> new Thread(task, "VideoRendererDispose").start(),
+            new Handler(Looper.getMainLooper())::post);
+
     private final TextureRegistry.SurfaceProducer producer;
     private int id = -1;
     private MediaStream mediaStream;
@@ -28,15 +35,27 @@ public class FlutterRTCVideoRenderer implements EventChannel.StreamHandler {
     private String ownerTag;
 
     public void Dispose() {
-        //destroy
-        if (surfaceTextureRenderer != null) {
-            surfaceTextureRenderer.release();
-        }
+        // Stop the frames first: one that arrives after the producer is released
+        // would make it create a new surface.
+        setVideoTrack(null);
+
         if (eventChannel != null)
             eventChannel.setStreamHandler(null);
 
         eventSink = null;
-        producer.release();
+
+        DISPOSER.dispose(surfaceTextureRenderer::release, this::releaseProducer);
+    }
+
+    private void releaseProducer() {
+        try {
+            producer.release();
+        } catch (RuntimeException e) {
+            // The engine was destroyed in the meantime, and its textures with it. Or,
+            // on API < 29, the producer never had a surface, which Flutter's
+            // release() does not check for; its texture is released by then.
+            Log.w(TAG, "releaseProducer: " + e);
+        }
     }
 
     /**
@@ -279,10 +298,10 @@ public class FlutterRTCVideoRenderer implements EventChannel.StreamHandler {
                 return;
             }
 
-            surfaceTextureRenderer.release();
+            // Not release() and init(): release() blocks the main thread on the
+            // render thread, see RendererDisposer.
             listenRendererEvents();
-            surfaceTextureRenderer.init(sharedContext, rendererEvents);
-            surfaceTextureRenderer.surfaceCreated(producer);
+            surfaceTextureRenderer.reset(rendererEvents);
 
             videoTrack.addSink(surfaceTextureRenderer);
         }

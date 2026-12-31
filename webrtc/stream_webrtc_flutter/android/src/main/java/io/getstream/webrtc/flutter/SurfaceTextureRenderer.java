@@ -23,7 +23,7 @@ import io.flutter.view.TextureRegistry;
  * Interaction from SurfaceHolder lifecycle in surfaceCreated, surfaceChanged, and surfaceDestroyed.
  */
 public class SurfaceTextureRenderer extends EglRenderer {
-  // Callback for reporting renderer events. Read-only after initilization so no lock required.
+  // Callback for reporting renderer events. Guarded by layoutLock.
   private RendererCommon.RendererEvents rendererEvents;
   private final Object layoutLock = new Object();
   private boolean isRenderingPaused;
@@ -54,15 +54,25 @@ public class SurfaceTextureRenderer extends EglRenderer {
                    RendererCommon.RendererEvents rendererEvents, final int[] configAttributes,
                    RendererCommon.GlDrawer drawer) {
     ThreadUtils.checkIsOnMainThread();
-    this.rendererEvents = rendererEvents;
+    reset(rendererEvents);
+    super.init(sharedContext, configAttributes, drawer);
+  }
+
+  /**
+   * Prepares an initialized renderer for the frames of another track, without waiting for the
+   * render thread. The first frame that follows recreates the EGL surface and reports its size and
+   * rotation to |rendererEvents|.
+   */
+  public void reset(RendererCommon.RendererEvents rendererEvents) {
     synchronized (layoutLock) {
+      this.rendererEvents = rendererEvents;
       isFirstFrameRendered = false;
       rotatedFrameWidth = 0;
       rotatedFrameHeight = 0;
       frameRotation = -1;
     }
-    super.init(sharedContext, configAttributes, drawer);
   }
+
   @Override
   public void init(final EglBase.Context sharedContext, final int[] configAttributes,
                    RendererCommon.GlDrawer drawer) {
