@@ -335,6 +335,7 @@ class Call {
   late final LocalMediaController _media = LocalMediaController(
     stateManager: _stateManager,
     session: () => _session,
+    supersededSessions: () => _connection.supersededSessions,
     sfuStatsReporter: () => _sfuStatsReporter,
     hasPermission: hasPermission,
     rtcMediaDeviceNotifier: () => _rtcMediaDeviceNotifier,

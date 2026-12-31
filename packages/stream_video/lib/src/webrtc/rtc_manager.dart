@@ -374,6 +374,10 @@ class RtcManager extends Disposable {
   /// stay here and are stopped on dispose. A second call returns nothing.
   List<RtcLocalTrack> handOverLocalTracks() => _publisher.handOverLocalTracks();
 
+  /// Silences what this manager still sends of [trackType] while the next one
+  /// takes over, and leaves the capture alone.
+  void silence(SfuTrackType trackType) => _publisher.silence(trackType);
+
   /// Applies the SFU's new [publishOptions]: adds a transceiver for each new
   /// one of a track type being published, and removes the ones dropped.
   Future<void> onPublishOptionsChanged(

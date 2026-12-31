@@ -102,6 +102,242 @@ void main() {
       return call;
     }
 
+    group('a device turned off while the options are applied', () {
+      late Completer<void> cameraOpens;
+      late MockRtcLocalTrack track;
+
+      // Turning a device off fails until it was turned on, as without a track.
+      void stubDevices() {
+        cameraOpens = Completer<void>();
+        track = MockRtcLocalTrack();
+        when(() => track.mediaTrack).thenReturn(_FakeMediaStreamTrack());
+
+        var cameraOpened = false;
+        when(
+          () => callSession.setCameraEnabled(
+            any(),
+            constraints: any(named: 'constraints'),
+          ),
+        ).thenAnswer((invocation) async {
+          if (invocation.positionalArguments.first as bool) {
+            await cameraOpens.future;
+            cameraOpened = true;
+          }
+          return cameraOpened
+              ? Result.success(track)
+              : failureWithError('Track not found');
+        });
+
+        var microphoneOpened = false;
+        when(
+          () => callSession.setMicrophoneEnabled(
+            any(),
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        ).thenAnswer((invocation) async {
+          if (invocation.positionalArguments.first as bool) {
+            microphoneOpened = true;
+          }
+          return microphoneOpened
+              ? Result.success(track)
+              : failureWithError('Track not found');
+        });
+      }
+
+      List<bool> microphoneCalls() => verify(
+        () => callSession.setMicrophoneEnabled(
+          captureAny(),
+          constraints: any(named: 'constraints'),
+          stopTrackOnMute: any(named: 'stopTrackOnMute'),
+        ),
+      ).captured.cast<bool>();
+
+      setUp(stubDevices);
+
+      test('keeps a microphone whose turn has not come closed', () async {
+        final call = await joinWith(
+          CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.enabled(),
+          ),
+        );
+
+        final result = await call.setMicrophoneEnabled(enabled: false);
+        expect(result.isSuccess, isTrue);
+        expect(call.connectOptions.microphone.isDisabled, isTrue);
+
+        cameraOpens.complete();
+        await pumpEventQueue();
+
+        expect(microphoneCalls(), [false]);
+        expect(call.connectOptions.microphone.isDisabled, isTrue);
+        expect(call.connectOptions.camera.isEnabled, isTrue);
+      });
+
+      test('opens a microphone that was turned on again', () async {
+        final call = await joinWith(
+          CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.enabled(),
+          ),
+        );
+
+        await call.setMicrophoneEnabled(enabled: false);
+        await call.setMicrophoneEnabled(enabled: true);
+        cameraOpens.complete();
+        await pumpEventQueue();
+
+        // Opened once, by the apply.
+        expect(microphoneCalls(), [false, true]);
+        expect(call.connectOptions.microphone.isEnabled, isTrue);
+      });
+
+      test('turns off a camera that was still opening', () async {
+        final call = await joinWith(
+          CallConnectOptions(camera: TrackOption.enabled()),
+        );
+
+        final result = await call.setCameraEnabled(enabled: false);
+        expect(result.isSuccess, isTrue);
+
+        cameraOpens.complete();
+        await pumpEventQueue();
+
+        final calls = verify(
+          () => callSession.setCameraEnabled(
+            captureAny(),
+            constraints: any(named: 'constraints'),
+          ),
+        ).captured;
+        expect(calls, [true, false]);
+        expect(call.connectOptions.camera.isDisabled, isTrue);
+      });
+
+      test('opens a camera turned on while the early mute runs', () async {
+        final muting = Completer<void>();
+        final calls = <bool>[];
+        when(
+          () => callSession.setCameraEnabled(
+            any(),
+            constraints: any(named: 'constraints'),
+          ),
+        ).thenAnswer((invocation) async {
+          final enabled = invocation.positionalArguments.first as bool;
+          calls.add(enabled);
+          if (calls.length == 1) await cameraOpens.future;
+          if (!enabled) await muting.future;
+          return Result.success(track);
+        });
+        final call = await joinWith(
+          CallConnectOptions(camera: TrackOption.enabled()),
+        );
+
+        await call.setCameraEnabled(enabled: false);
+        cameraOpens.complete();
+        await pumpEventQueue();
+        expect(calls, [true, false]);
+
+        final turnedOn = call.setCameraEnabled(enabled: true);
+        muting.complete();
+        expect((await turnedOn).isSuccess, isTrue);
+        await pumpEventQueue();
+
+        // The on reached the session, and nothing turned it off after.
+        expect(calls, [true, false, true]);
+      });
+
+      test('shows a microphone turned on again as off when it cannot be '
+          'opened', () async {
+        final call = await joinWith(
+          CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.enabled(),
+          ),
+        );
+        when(
+          () => callSession.setMicrophoneEnabled(
+            any(),
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        ).thenAnswer((_) async => failureWithError('permission denied'));
+
+        await call.setMicrophoneEnabled(enabled: false);
+        await call.setMicrophoneEnabled(enabled: true);
+        cameraOpens.complete();
+        await pumpEventQueue();
+
+        expect(call.connectOptions.microphone.isDisabled, isTrue);
+        expect(
+          call.state.value.localParticipant?.isAudioEnabled ?? false,
+          isFalse,
+        );
+      });
+
+      test('leaves a track the app sets later on', () async {
+        final call = await joinWith(
+          CallConnectOptions(camera: TrackOption.enabled()),
+        );
+        await call.setCameraEnabled(enabled: false);
+        cameraOpens.complete();
+        await pumpEventQueue();
+        clearInteractions(callSession);
+
+        final later = MockRtcLocalTrack();
+        when(() => later.trackType).thenReturn(SfuTrackType.video);
+        when(() => later.mediaTrack).thenReturn(_FakeMediaStreamTrack());
+        when(
+          () => later.mediaConstraints,
+        ).thenReturn(const CameraConstraints());
+        when(
+          () => callSession.setLocalTrack(later),
+        ).thenAnswer((_) async => const Result.success(none));
+        await call.setLocalTrack(later);
+
+        expect(
+          verify(
+            () => callSession.setCameraEnabled(
+              captureAny(),
+              constraints: any(named: 'constraints'),
+            ),
+          ).captured,
+          [true],
+        );
+        expect(call.connectOptions.camera.isEnabled, isTrue);
+      });
+
+      test('stops a track the app provided for it', () async {
+        final provided = MockRtcLocalTrack();
+        when(provided.stop).thenAnswer((_) async {});
+        when(() => provided.trackType).thenReturn(SfuTrackType.audio);
+        final call = await joinWith(
+          CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.provided(provided),
+          ),
+        );
+
+        await call.setMicrophoneEnabled(enabled: false);
+        cameraOpens.complete();
+        await pumpEventQueue();
+
+        verify(provided.stop).called(1);
+        verifyNever(() => callSession.setLocalTrack(provided));
+      });
+
+      test('still fails for a microphone that is off once the options are '
+          'applied', () async {
+        final call = await joinWith(
+          CallConnectOptions(microphone: TrackOption.disabled()),
+        );
+
+        final result = await call.setMicrophoneEnabled(enabled: false);
+
+        expect(result.isFailure, isTrue);
+      });
+    });
+
     // A refused apply leaves the device off. The intent has to come down with
     // it: a control that reads it while no track has been reported would
     // otherwise draw the device as live for the rest of the call, and refuse
@@ -1393,6 +1629,83 @@ void main() {
         verifyThirdKeptCameraOff();
         expect(call.connectOptions.camera.isDisabled, isTrue);
         expect(call.connectOptions.microphone.isDisabled, isTrue);
+      }, timeout: const Timeout(Duration(seconds: 30)));
+
+      test('keeps the devices turned off between them', () async {
+        late final Call call;
+        final results = <Future<Result<None>>>[];
+        failTwice(
+          beforeFailing: () => results.addAll([
+            call.setCameraEnabled(enabled: false),
+            call.setMicrophoneEnabled(enabled: false),
+          ]),
+        );
+        // Only the first session is asked, and it has no track.
+        when(
+          () => h.sessions.first.setMicrophoneEnabled(
+            false,
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        ).thenAnswer((_) async => failureWithError('Call not connected'));
+        call = h.buildCall();
+
+        expect((await call.join()).isSuccess, isTrue);
+        await pumpEventQueue();
+
+        for (final result in await Future.wait(results)) {
+          expect(result.isSuccess, isTrue);
+        }
+        verifyThirdKeptCameraOff();
+        expect(call.connectOptions.camera.isDisabled, isTrue);
+        expect(call.connectOptions.microphone.isDisabled, isTrue);
+      }, timeout: const Timeout(Duration(seconds: 30)));
+
+      test('lets connect options set between them turn a device back '
+          'on', () async {
+        late final Call call;
+        Result<None>? result;
+        failTwice(
+          beforeFailing: () {
+            unawaited(call.setCameraEnabled(enabled: false));
+            result = call.setConnectOptions(
+              call.connectOptions.copyWith(camera: TrackOption.enabled()),
+            );
+          },
+        );
+        call = h.buildCall();
+
+        expect((await call.join()).isSuccess, isTrue);
+        await pumpEventQueue();
+
+        expect(result?.isSuccess, isTrue);
+        verify(
+          () => h.sessions[2].setCameraEnabled(
+            true,
+            constraints: any(named: 'constraints'),
+          ),
+        ).called(1);
+      }, timeout: const Timeout(Duration(seconds: 30)));
+
+      test('opens a device turned off and on again between them', () async {
+        late final Call call;
+        failTwice(
+          beforeFailing: () {
+            unawaited(call.setCameraEnabled(enabled: false));
+            unawaited(call.setCameraEnabled(enabled: true));
+          },
+        );
+        call = h.buildCall();
+
+        expect((await call.join()).isSuccess, isTrue);
+        await pumpEventQueue();
+
+        verify(
+          () => h.sessions[2].setCameraEnabled(
+            true,
+            constraints: any(named: 'constraints'),
+          ),
+        ).called(1);
       }, timeout: const Timeout(Duration(seconds: 30)));
 
       test('keeps a change made before the first of them', () async {

@@ -845,6 +845,24 @@ void main() {
       },
     );
 
+    test(
+      'silences what is sent, and leaves the capture to hand over',
+      () async {
+        final rtcPublisher = publisher();
+        final track = (await rtcPublisher.publishAudioTrack(
+          track: localMic(),
+        )).getDataOrNull()!;
+
+        rtcPublisher.silence(SfuTrackType.video);
+        expect(fakeMediaOf(track).clones.single.enabled, isTrue);
+
+        rtcPublisher.silence(SfuTrackType.audio);
+        expect(fakeMediaOf(track).clones.single.enabled, isFalse);
+        expect(fakeMediaOf(track).enabled, isTrue);
+        expect(rtcPublisher.handOverLocalTracks(), hasLength(1));
+      },
+    );
+
     test('stops only the clones of a handed-over track', () async {
       final rtcPublisher = publisher();
       final track = (await rtcPublisher.publishAudioTrack(

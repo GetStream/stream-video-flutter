@@ -240,6 +240,235 @@ void main() {
     timeout: const Timeout(Duration(seconds: 30)),
   );
 
+  for (final (moment, muteDuring) in [
+    ('before its turn', SfuTrackType.video),
+    ('while it is published', SfuTrackType.audio),
+  ]) {
+    test(
+      'an inherited microphone turned off $moment does not go live on the new '
+      'session',
+      () async {
+        final [first, second] = setUpHarness(2).sessions;
+        final camera = liveTrack(SfuTrackType.video, const CameraConstraints());
+        final microphone = liveTrack(
+          SfuTrackType.audio,
+          const AudioConstraints(),
+        );
+        when(first.handOverLocalTracks).thenReturn([camera, microphone]);
+
+        final publishes = Completer<void>();
+        var publishing = false;
+        var microphonePublished = false;
+        when(() => second.setLocalTrack(any())).thenAnswer((invocation) async {
+          final track = invocation.positionalArguments.first as RtcLocalTrack;
+          if (track.trackType == muteDuring) {
+            publishing = true;
+            await publishes.future;
+          }
+          if (track.trackType == SfuTrackType.audio) microphonePublished = true;
+          return const Result.success(none);
+        });
+        when(
+          () => second.setMicrophoneEnabled(
+            any(),
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        ).thenAnswer(
+          (_) async => microphonePublished
+              ? Result.success(microphone)
+              : failureWithError('Track not found'),
+        );
+
+        final call = harness.buildCall();
+        await call.join(
+          connectOptions: CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.enabled(),
+          ),
+        );
+        await goAway(first);
+        await waitUntil(() => publishing);
+
+        final result = await call.setMicrophoneEnabled(enabled: false);
+        expect(result.isSuccess, isTrue);
+        publishes.complete();
+        await waitUntil(() => call.state.value.status is CallStatusConnected);
+        await pumpEventQueue();
+
+        verifyNever(
+          () => second.setMicrophoneEnabled(
+            true,
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        );
+        expect(call.connectOptions.microphone.isDisabled, isTrue);
+        if (muteDuring == SfuTrackType.video) {
+          verifyNever(() => second.setLocalTrack(microphone));
+          expect(stopCount(microphone), 1);
+        }
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+  }
+
+  for (final (name, inBackground) in [
+    ('off and on again', false),
+    ('off by the background and on again by the resume', true),
+  ]) {
+    test(
+      'an inherited microphone turned $name before its turn is published, not '
+      'captured again',
+      () async {
+        final [first, second] = setUpHarness(2).sessions;
+        when(() => harness.streamVideo.options).thenReturn(
+          StreamVideoOptions(
+            muteAudioWhenInBackground: true,
+            networkMonitorSettings: const NetworkMonitorSettings(
+              offlineCheckInterval: testReconnectSettleDelay,
+            ),
+          ),
+        );
+        final camera = liveTrack(SfuTrackType.video, const CameraConstraints());
+        final microphone = liveTrack(
+          SfuTrackType.audio,
+          const AudioConstraints(),
+        );
+        when(first.handOverLocalTracks).thenReturn([camera, microphone]);
+        final publishes = Completer<void>();
+        var publishing = false;
+        when(() => second.setLocalTrack(camera)).thenAnswer((_) async {
+          publishing = true;
+          await publishes.future;
+          return const Result.success(none);
+        });
+
+        final call = harness.buildCall();
+        await call.join(
+          connectOptions: CallConnectOptions(
+            camera: TrackOption.enabled(),
+            microphone: TrackOption.enabled(),
+          ),
+        );
+        await goAway(first);
+        await waitUntil(() => publishing);
+
+        if (inBackground) {
+          harness.stateManager.state = harness.stateManager.callState.copyWith(
+            callParticipants: [
+              CallParticipantState(
+                userId: harness.stateManager.callState.currentUserId,
+                roles: const [],
+                name: 'me',
+                custom: const {},
+                sessionId: 'session-1',
+                trackIdPrefix: 'me',
+                isLocal: true,
+                publishedTracks: {SfuTrackType.audio: TrackState.local()},
+              ),
+            ],
+          );
+          harness.stateManager.participantSetMicrophoneEnabled(enabled: true);
+          (harness.streamVideo.state.activeCalls
+                  as MutableStateEmitter<List<Call>>)
+              .value = [
+            call,
+          ];
+          final appState =
+              harness.streamVideo.state.appLifecycleState
+                  as MutableStateEmitter<VideoLifecycleState?>;
+          appState.value = VideoLifecycleState.paused;
+          await pumpEventQueue();
+          expect(call.connectOptions.microphone.isDisabled, isTrue);
+          appState.value = VideoLifecycleState.resumed;
+          await pumpEventQueue();
+        } else {
+          await call.setMicrophoneEnabled(enabled: false);
+          await call.setMicrophoneEnabled(enabled: true);
+        }
+        verifyNever(
+          () => second.setMicrophoneEnabled(
+            true,
+            constraints: any(named: 'constraints'),
+            stopTrackOnMute: any(named: 'stopTrackOnMute'),
+          ),
+        );
+
+        publishes.complete();
+        await waitUntil(() => call.state.value.status is CallStatusConnected);
+        await pumpEventQueue();
+
+        verify(() => second.setLocalTrack(microphone)).called(1);
+        expect(stopCount(microphone), 0);
+        expect(call.connectOptions.microphone.isEnabled, isTrue);
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+  }
+
+  test(
+    'a microphone turned off before the new session starts silences the old '
+    'one, which still sends',
+    () async {
+      final [first, second] = setUpHarness(2).sessions;
+      final microphone = liveTrack(
+        SfuTrackType.audio,
+        const AudioConstraints(),
+      );
+      when(first.handOverLocalTracks).thenReturn([microphone]);
+      when(
+        () => second.setMicrophoneEnabled(
+          any(),
+          constraints: any(named: 'constraints'),
+          stopTrackOnMute: any(named: 'stopTrackOnMute'),
+        ),
+      ).thenAnswer((_) async => failureWithError('Call not connected'));
+      final starts = Completer<void>();
+      var starting = false;
+      when(
+        () => second.start(
+          reconnectDetails: any(named: 'reconnectDetails'),
+          onRtcManagerCreatedCallback: any(
+            named: 'onRtcManagerCreatedCallback',
+          ),
+          isAnonymousUser: any(named: 'isAnonymousUser'),
+          capabilities: any(named: 'capabilities'),
+          unifiedSessionId: any(named: 'unifiedSessionId'),
+          clientEventRetryCount: any(named: 'clientEventRetryCount'),
+        ),
+      ).thenAnswer((invocation) async {
+        final onCreated =
+            invocation.namedArguments[#onRtcManagerCreatedCallback]
+                as FutureOr<void> Function(RtcManager)?;
+        starting = true;
+        await starts.future;
+        await onCreated?.call(_MockRtcManager());
+        return sessionStartSuccess();
+      });
+
+      final call = harness.buildCall();
+      await call.join(
+        connectOptions: CallConnectOptions(microphone: TrackOption.enabled()),
+      );
+      await goAway(first);
+      await waitUntil(() => starting);
+
+      final result = await call.setMicrophoneEnabled(enabled: false);
+      expect(result.isSuccess, isTrue);
+      verify(() => first.silence(SfuTrackType.audio)).called(1);
+
+      starts.complete();
+      await waitUntil(() => call.state.value.status is CallStatusConnected);
+      await pumpEventQueue();
+
+      verifyNever(() => second.setLocalTrack(any()));
+      expect(stopCount(microphone), 1);
+      expect(call.connectOptions.microphone.isDisabled, isTrue);
+    },
+    timeout: const Timeout(Duration(seconds: 30)),
+  );
+
   test(
     'inherited tracks whose options are disabled are stopped, not published',
     () async {

@@ -42,6 +42,10 @@ mixin _CallSessionMedia {
     return rtcManager?.handOverLocalTracks() ?? const [];
   }
 
+  /// Silences what this session still sends of [trackType] while another one
+  /// replaces it. See [RtcManager.silence].
+  void silence(SfuTrackType trackType) => rtcManager?.silence(trackType);
+
   RtcTrack? getTrack(String trackIdPrefix, SfuTrackType trackType) {
     final trackId = '$trackIdPrefix:$trackType';
     return rtcManager?.getTrack(trackId);
