@@ -39,6 +39,7 @@ After upgrading, `dart fix` migrates:
 
 | Area              | What is migrated                                                                                                                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Users             | `User.regular(userId:, extraData:)` to `User(id:, custom:)`. The old constructor is a compile error until the fix runs |
 | Errors and events | `VideoError` to `StreamVideoException`, every `CoordinatorCall*Event` and `CoordinatorIngress*Event` to `StreamCall*Event`, `user` to `acceptedBy` and `rejectedBy` on the accepted and rejected events, `CallKitEvent` to `RingingEvent`                                                 |
 | Calls             | `DisconnectReason.callEnded()` to `nativeCallEnded()`, `NoiseCancellationSettingsMode` to `FeatureActivationMode`                                                                                                                                           |
 | Call controls     | The ten control renames (see Call controls), the removed color parameters, `initialLayout` to `layout`                                                                                                                                    |
@@ -48,9 +49,9 @@ After upgrading, `dart fix` migrates:
 
 It does not migrate the following. Each is described in the reference for its area:
 
-- `User.regular`, `UserToken.jwt` and `UserType.authenticated`.
+- `UserToken.jwt`, `UserType.authenticated`, and the 1.x arguments of `User(info:)`, `User.guest` and `User.anonymous`.
 - `Result.fold`, `Result.error` and `failure.error`.
-- `call.state.valueStream`, `asStream()` and `valueOrNull`.
+- `asStream()` and `valueOrNull`, which are removed, and `call.state.valueStream`, which still compiles with a deprecation warning. Delete `.valueStream` by hand.
 - The audio members of `RtcMediaDeviceNotifier.instance`, which moved to `PlatformAudioController.instance`.
 - The ringing methods on `StreamVideo`, which moved to `StreamVideo.ringing`. The old ones still compile, with a deprecation warning.
 - The `livestreamEndedBuilder`, `livestreamBackstageBuilder` and `livestreamControlsBuilder` of `LivestreamPlayer`, and the `callState` argument of `LivestreamContent`.

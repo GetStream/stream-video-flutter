@@ -99,7 +99,9 @@ RULES: list[tuple[str, str, tuple[str, ...], str, str]] = [
      "Removed, no fix: rename to handleRingingFlowNotifications"),
 
     # --- client.md
-    ("client.md", "manual", DART, r"\bUser\.regular\(|\bUser\(\s*info:|\bUser\.guest\(\s*userId:|\bUser\.anonymous\(\s*userId:",
+    ("client.md", "fix", DART, r"\bUser\.regular\(",
+     "User.regular(userId:, extraData:) is User(id:, custom:)"),
+    ("client.md", "manual", DART, r"\bUser\(\s*info:|\bUser\.guest\(\s*userId:|\bUser\.anonymous\(\s*userId:",
      "User constructors changed: User(id:, name:, custom:), User.guest('id'), User.anonymous()"),
     ("client.md", "manual", DART, r"\buser\w*\.(info|extraData)\b|\bcurrentUser\.(info|extraData)\b",
      "user.info is user.toUserInfo() or the fields on user; extraData is custom. StreamVideo.instance.currentUser is still a UserInfo and does not change"),
@@ -134,7 +136,7 @@ RULES: list[tuple[str, str, tuple[str, ...], str, str]] = [
     ("results-errors-streams.md", "silent", DART, r"\bon\s+Error\s+catch\b",
      "StreamVideoException implements Exception, not Error: `on Error catch` no longer catches it"),
     ("results-errors-streams.md", "manual", DART, r"\.(valueStream|valueOrNull|hasValue)\b|\.asStream\(\)",
-     "State emitters are streams: use call.state directly, .value for the current value, and remove hasValue checks"),
+     "State emitters are streams: use call.state directly (valueStream is deprecated, asStream() is removed), .value for the current value, and remove hasValue checks"),
     ("results-errors-streams.md", "manual", DART, r"firstWhere\(" + ARGS + r"\btimeLimit:",
      "firstWhere(test, timeLimit:) is firstWhere(test).timeout(duration)"),
     ("results-errors-streams.md", "fix", DART, r"\bCoordinator(Call\w*|Ingress\w+)?Event\b",

@@ -16,6 +16,8 @@ Part of the 1.x to 2.0 migration notes for the Stream Video Flutter SDK. "Behavi
 | `user.extraData`                                       | `user.custom`                                |
 | `UserType.authenticated`                               | `UserType.regular`                           |
 
+After the upgrade, `dart fix` migrates `User.regular`. Change the others by hand.
+
 **Behaviour changes**
 
 - `user.name` is a non-null `String` and returns the user's `id` when no name was given. In 1.x a `User.regular` without a name had an empty name. Read `user.originalName` to tell whether a name was set.

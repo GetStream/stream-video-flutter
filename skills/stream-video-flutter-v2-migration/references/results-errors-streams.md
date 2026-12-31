@@ -50,6 +50,8 @@ final text = switch (result) {
 | `call.callEvents.asStream()`                       | `call.callEvents`                               |
 | `call.state.firstWhere(test, timeLimit: duration)` | `call.state.firstWhere(test).timeout(duration)` |
 
+`valueStream` still compiles, with a deprecation warning, and returns the emitter itself. The other 1.x names in the table are removed.
+
 `on<T>()` and `waitFor<T>(timeLimit:)` on `call.callEvents` are unchanged.
 
 **Behaviour changes**
