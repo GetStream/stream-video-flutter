@@ -33,7 +33,21 @@ The other `stream_video_*` packages share the same version. Then check the follo
 
 The iOS and macOS plugins are distributed as Swift packages. CocoaPods is not supported.
 
-- Flutter 3.44 enables Swift Package Manager by default. If you turned it off, run `flutter config --enable-swift-package-manager` (it applies to every project on the machine) and rebuild, so that Flutter adds the packages to your Xcode project.
+- Flutter 3.44 enables Swift Package Manager by default, but it can be turned off, and an old opt-out stays in place when Flutter is upgraded. The app then does not launch:
+
+  ```text
+  The following plugin(s) are only compatible with Swift Package Manager:
+    - stream_webrtc_flutter
+    - stream_video_flutter
+  ```
+
+  Check three places. The first that is set wins:
+
+  - The environment: `FLUTTER_SWIFT_PACKAGE_MANAGER=false`, typically on CI. The user has to change it.
+  - The app: `enable-swift-package-manager: false` under `flutter: config:` in `pubspec.yaml`. Remove that line, after asking.
+  - The machine: `flutter config --list` shows `enable-swift-package-manager: false`. Turn it on with `flutter config --enable-swift-package-manager`. It applies to every project on the machine, so ask first, and remind the user that teammates and CI machines have their own setting.
+
+  Then rebuild, so that Flutter adds the packages to the Xcode project.
 - A `Podfile` can stay for other plugins. Remove `pod 'stream_video_screen_sharing'` and any WebRTC `post_install` workaround from it. Keep Flutter's own `post_install` block, which only calls `flutter_additional_ios_build_settings`.
 - A broadcast extension for screen sharing has to link the `stream-video-screen-sharing` library from the plugin's Swift package instead of the pod. See [Screen sharing](https://getstream.io/video/docs/flutter/v2/guides/screensharing/).
 - Native code that imported a private header of the WebRTC plugin through CocoaPods can only import its public headers now.
@@ -58,3 +72,38 @@ The iOS and macOS plugins are distributed as Swift packages. CocoaPods is not su
 - Remove any explicit Gradle dependency on `io.getstream:stream-video-webrtc-android` or `io.getstream:stream-video-android-noise-cancellation-libwebrtc`. The plugins now use `stream-video-webrtc-android-repackaged` and `stream-video-android-noise-cancellation`.
 
 On Windows and Linux, the WebRTC library is downloaded from `github.com/webrtc-sdk/webrtc-build` instead of `github.com/webrtc-sdk/libwebrtc`. Allow the new host if your CI restricts downloads.
+
+### Flutter's Android toolchain
+
+This is not a Stream change, but 2.0 needs a recent Flutter, and each Flutter release refuses to build with a Gradle, Android Gradle Plugin (AGP), Kotlin or Java version below its own minimum:
+
+```text
+Error: Your project's Gradle version (8.13.0) is lower than Flutter's minimum supported version of 9.3.1.
+```
+
+The minimums change between Flutter releases, so read them from the installed SDK instead of from memory. They are the `error...Version` values in `<flutter-root>/packages/flutter_tools/gradle/src/main/kotlin/DependencyVersionChecker.kt`; below the `warn...Version` values, Flutter only warns. As an example, Flutter 3.50.3 requires Gradle 9.3.1, AGP 9.1.1, Kotlin 2.4.10 and Java 17.
+
+| Version | Where the app sets it |
+| ------- | --------------------- |
+| Gradle  | `distributionUrl` in `android/gradle/wrapper/gradle-wrapper.properties` |
+| AGP     | `com.android.application` in `android/settings.gradle(.kts)`, or the `buildscript` classpath in `android/build.gradle` |
+| Kotlin  | `org.jetbrains.kotlin.android` in the same file as AGP |
+
+If one is too old, ask the user before raising it, since other plugins and CI depend on it too. Then:
+
+- Raise the versions together. Flutter checks them one after another, so raising only the one in the error message leads to the next error. The `warn...Version` values are a set that Flutter accepts without a warning.
+- A major Kotlin or AGP upgrade can also need changes in `android/app/build.gradle(.kts)`. If the build rejects or warns about `kotlinOptions` in the `android` block, move its `jvmTarget` to a top-level block, with the same Java version as `compileOptions`:
+
+  ```kotlin
+  kotlin {
+      compilerOptions {
+          jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+      }
+  }
+  ```
+
+- Do not build with `--android-skip-build-dependency-validation`. It hides the check, not the incompatibility.
+
+### Flutter's change to `analysis_options.yaml`
+
+Recent Flutter versions add `build/**` and the platform directories, such as `android/**` and `ios/**`, to `analyzer: exclude:` when they resolve packages, and print `Upgrading analysis_options.yaml to exclude build and platform directories.` Leave that change: Flutter makes it again on the next run. List the file in the report as changed by Flutter, and take the exclusions into account when you compare the analyzer's issue count with the starting point.

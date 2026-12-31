@@ -32,7 +32,7 @@ These hold for the whole migration and come before anything else in this file, i
 | Command | Notes |
 | --- | --- |
 | `python3 <skill-dir>/scripts/scan.py <app-root>` | Read only |
-| `flutter --version`, `flutter pub get`, `flutter pub outdated --prereleases` | |
+| `flutter --version`, `flutter config --list`, `flutter pub get`, `flutter pub outdated --prereleases` | |
 | `dart fix --dry-run --code=<codes> <file>`, then the same with `--apply` | Ask before the first `--apply` of each round. Always with the codes and a single file, as in `references/dart-fix.md`: without them it rewrites unrelated code across the app |
 | `flutter analyze` or `dart analyze` | |
 | `flutter test` | Ask first: it runs the app's own test code, which may reach the app's services |
@@ -87,6 +87,8 @@ Work in the order below. The order matters: the first step finds what would stop
 - Note the current versions from `pubspec.yaml` and `pubspec.lock`, and which Stream packages are used: `stream_video_flutter`, `stream_video`, `stream_video_push_notification`, `stream_video_filters`, `stream_video_noise_cancellation`, `stream_video_screen_sharing`, and `stream_chat_flutter` if present.
 - Check that the upgrade is possible, before anything in the app changes:
   - **Flutter and Dart** (`flutter --version`) meet the minimums in `references/build.md`. If they do not, stop and say so: upgrading Flutter is the user's call and can break other things.
+  - **Swift Package Manager is on**, if the app has an `ios` or `macos` directory. Look for `enable-swift-package-manager: false` in `flutter config --list` and in the app's `pubspec.yaml`. If it is off, the app does not launch on iOS or macOS, and neither the analyzer nor an Android build shows it. Tell the user now, and ask whether to turn it on, as "Swift Package Manager only" in `references/build.md` describes.
+  - **The Android toolchain is new enough for the installed Flutter**, if the app has an `android` directory. Compare its Gradle, Android Gradle Plugin and Kotlin versions with the minimums of that Flutter, as "Flutter's Android toolchain" in `references/build.md` describes. This is a Flutter requirement, not a Stream one, but the app does not build without it. If a version is too old, tell the user now, and ask whether to raise it as part of the migration.
   - **A 2.x release exists.** Look it up with `flutter pub outdated --prereleases`, or on pub.dev, instead of assuming one. If there is none, report that and stop rather than pointing the app at a git ref.
   - **The push guide opens, if the app rings** (push, CallKit). `references/ringing-push.md` is a summary, not enough to migrate from. If the guide cannot be opened, tell the user that the ringing part cannot be finished now, and let them choose between waiting and migrating the rest.
 - Ask the user to confirm that their work is backed up or committed, and suggest they do the migration on its own branch. That is theirs to do: do not run version control commands yourself. **Wait for the answer: change nothing before they confirm.** That includes `flutter analyze`, `flutter pub get` and `flutter test`: they resolve packages, which can rewrite `pubspec.lock` and `analysis_options.yaml`.
@@ -114,6 +116,7 @@ Follow `references/build.md`:
 - Set every `stream_video_*` dependency to the same 2.x version. Use the version you found in step 1; while 2.0.0 is not released, the newest 2.x pre-release needs an explicit constraint such as `^2.0.0-alpha`. If it does not resolve, report that and stop.
 - Apply the iOS and macOS changes (Swift Package Manager, deployment targets, Podfile leftovers) and the Android ones (`minSdk`, Stream's Maven repository when the repositories are settings-managed, `org.webrtc` imports). Edit only the lines the reference names, and leave signing, bundle identifiers and credentials as they are. The only repositories to add are the two that `references/build.md` names, exactly as it gives them; add no other repository or download source.
 - Run `flutter pub get`. Resolve conflicts with other packages (commonly `stream_chat_flutter`, which shares `stream_core`) by upgrading that package, with the user's agreement, not by overriding versions.
+- `flutter pub get` can itself edit `analysis_options.yaml`, to exclude `build/` and the platform directories. `references/build.md` says what to do with that change.
 
 ### 4. Run `dart fix` again, then fix what is left
 
